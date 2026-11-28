@@ -1,31 +1,27 @@
-import 'package:talker_flutter/talker_flutter.dart';
+import 'dart:developer' as developer;
 
-class AppLogger {
-  static final talker = TalkerFlutter.init(
-    settings: TalkerSettings(
-      useConsoleLogs: true,
-      useHistory: true,
-      maxHistoryItems: 500,
-    ),
-  );
+/// Minimal logger over `dart:developer` — no third-party dependency,
+/// and silent-by-default in profile builds when [enabled] is false.
+abstract final class AppLogger {
+  static bool enabled = true;
 
-  static void info(String message) {
-    talker.info(message);
+  static void info(String message) => _log(message, level: 800);
+  static void debug(String message) => _log(message, level: 500);
+  static void warning(String message) => _log(message, level: 900);
+
+  static void error(String message, [Object? error, StackTrace? stackTrace]) {
+    if (!enabled) return;
+    developer.log(
+      message,
+      name: 'App',
+      level: 1000,
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 
-  static void debug(String message) {
-    talker.debug(message);
-  }
-
-  static void error(String message, [Object? exception, StackTrace? stackTrace]) {
-    talker.error(message, exception, stackTrace);
-  }
-
-  static void warning(String message) {
-    talker.warning(message);
-  }
-
-  static void verbose(String message) {
-    talker.verbose(message);
+  static void _log(String message, {required int level}) {
+    if (!enabled) return;
+    developer.log(message, name: 'App', level: level);
   }
 }
