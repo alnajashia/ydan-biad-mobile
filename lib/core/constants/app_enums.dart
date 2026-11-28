@@ -2,7 +2,7 @@
 /// with their exact string values and Arabic display labels.
 enum Gender {
   male('male', 'ذكر'),
-  female('female', 'أنثى');
+  female('female', 'إنثى');
 
   const Gender(this.value, this.label);
   final String value;

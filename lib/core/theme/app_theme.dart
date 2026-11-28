@@ -141,8 +141,8 @@ abstract final class AppTheme {
         errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.error),
         prefixIconColor: p.textSecondary,
         suffixIconColor: p.textSecondary,
-        border: border(p.border),
-        enabledBorder: border(p.border),
+        border: border(p.borderStrong),
+        enabledBorder: border(p.borderStrong),
         focusedBorder: border(AppColors.primary, 1.5),
         errorBorder: border(AppColors.error),
         focusedErrorBorder: border(AppColors.error, 1.5),
@@ -280,8 +280,8 @@ abstract final class AppTheme {
           filled: true,
           fillColor: p.surface,
           contentPadding: AppSpacing.fieldContentPadding,
-          border: border(p.border),
-          enabledBorder: border(p.border),
+          border: border(p.borderStrong),
+          enabledBorder: border(p.borderStrong),
           focusedBorder: border(AppColors.primary, 1.5),
         ),
         menuStyle: MenuStyle(
@@ -313,6 +313,7 @@ class _Palette {
     required this.textSecondary,
     required this.textHint,
     required this.border,
+    required this.borderStrong,
     required this.divider,
   });
 
@@ -324,6 +325,7 @@ class _Palette {
   final Color textSecondary;
   final Color textHint;
   final Color border;
+  final Color borderStrong;
   final Color divider;
 
   static const _Palette light = _Palette(
@@ -335,6 +337,7 @@ class _Palette {
     textSecondary: AppColors.textSecondary,
     textHint: AppColors.textHint,
     border: AppColors.border,
+    borderStrong: AppColors.borderStrong,
     divider: AppColors.divider,
   );
 
@@ -347,6 +350,7 @@ class _Palette {
     textSecondary: AppColors.textSecondaryDark,
     textHint: AppColors.textSecondaryDark,
     border: AppColors.borderDark,
+    borderStrong: AppColors.borderDark,
     divider: AppColors.dividerDark,
   );
 }

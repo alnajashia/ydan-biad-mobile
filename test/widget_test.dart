@@ -11,15 +11,16 @@ void main() {
     registerThemeDependencies(sl);
   });
 
-  testWidgets('App boots into the shipment-request design preview', (
-    tester,
-  ) async {
+  testWidgets('App boots into the register screen (auth feature)',
+      (tester) async {
     await tester.pumpWidget(const YdanBiadApp());
     await tester.pump();
 
-    expect(find.text('طلب شحنة جديدة'), findsOneWidget);
-    expect(find.text('بيانات المستلم'), findsWidgets);
-    expect(find.text('التالي'), findsOneWidget);
-    expect(find.text('رجوع'), findsOneWidget);
+    expect(find.text('إنشاء حساب'), findsWidgets);
+    expect(find.text('الاسم'), findsOneWidget);
+    expect(find.text('الرقم'), findsOneWidget);
+    expect(find.text('كلمة المرور'), findsOneWidget);
+    expect(find.text('ذكر'), findsOneWidget);
+    expect(find.text('إنثى'), findsOneWidget);
   });
 }

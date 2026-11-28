@@ -6,7 +6,7 @@ import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/theme/app_theme.dart';
 import 'features/theme/presentation/cubit/theme_cubit.dart';
-import 'presentation/design_system_preview_page.dart';
+import 'features/auth/presentation/screens/register_screen.dart';
 
 /// Root widget. Arabic (RTL) is the default locale, matching the
 /// product design; English is available as a secondary locale.
@@ -34,7 +34,7 @@ class YdanBiadApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            home: const DesignSystemPreviewPage(),
+            home: const RegisterScreen(),
           );
         },
       ),
