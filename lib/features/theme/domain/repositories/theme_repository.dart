@@ -1,12 +1,9 @@
-import 'package:dahah/core/params/params.dart';
-import 'package:dahah/features/theme/domain/entities/theme_entity.dart';
+import 'package:flutter/material.dart';
 
-abstract class ThemeRepository {
-  Future<ThemeEntity> loadTheme();
-
-  void setTheme({required ThemeEntityParam param});
-
-  Future<ThemeEntity> updateCustomTheme({
-    required UpdateCustomThemeParam param,
-  });
+/// Persists the user's theme-mode preference. The app has exactly one
+/// brand theme (orange/turquoise, Almarai) in light and dark variants —
+/// this repository only stores WHICH of them is active.
+abstract interface class ThemeRepository {
+  Future<ThemeMode> loadThemeMode();
+  Future<void> saveThemeMode(ThemeMode mode);
 }
