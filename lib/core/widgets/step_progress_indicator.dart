@@ -17,7 +17,7 @@ class StepProgressIndicator extends StatelessWidget {
   final List<String> steps;
 
   /// Explicit numbers to show inside the circles, when the design's
-  /// numbering is not positional (e.g. 1, 2, 3, 5). Defaults to 1..n.
+  /// numbering is not positional. Defaults to 1..n.
   final List<int>? numbers;
 
   /// Zero-based index of the active step.

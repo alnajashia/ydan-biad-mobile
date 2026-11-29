@@ -6,7 +6,7 @@ import '../../domain/entities/shipment_draft.dart';
 import '../widgets/pickup_widgets.dart';
 import '../widgets/wizard_chrome.dart';
 
-/// الخطوة 5 في ترقيم التصميم — مراجعة الطلب قبل التأكيد.
+/// الخطوة 4 — مراجعة الطلب قبل التأكيد.
 class ReviewStep extends StatelessWidget {
   const ReviewStep({super.key, required this.draft, required this.dateLabel});
 

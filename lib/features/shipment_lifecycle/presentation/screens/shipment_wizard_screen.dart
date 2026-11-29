@@ -13,7 +13,7 @@ import '../widgets/wizard_chrome.dart';
 
 /// «طلب شحنة جديدة» — the shipment lifecycle wizard built from the
 /// approved designs: 1 بيانات المستلم، 2 تفاصيل الشحنة،
-/// 3 الاستلام والموعد، 5 المراجعة (numbering as in the designs).
+/// 3 الاستلام والموعد، 4 المراجعة.
 class ShipmentWizardScreen extends StatelessWidget {
   const ShipmentWizardScreen({super.key});
 
@@ -40,7 +40,7 @@ class _WizardViewState extends State<_WizardView> {
     'الاستلام والموعد',
     'المراجعة',
   ];
-  static const _stepNumbers = [1, 2, 3, 5];
+  static const _stepNumbers = [1, 2, 3, 4];
 
   final _step1Form = GlobalKey<FormState>();
   final _step3Form = GlobalKey<FormState>();
