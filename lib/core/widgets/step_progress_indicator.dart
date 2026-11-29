@@ -11,9 +11,14 @@ class StepProgressIndicator extends StatelessWidget {
     super.key,
     required this.steps,
     required this.currentStep,
+    this.numbers,
   });
 
   final List<String> steps;
+
+  /// Explicit numbers to show inside the circles, when the design's
+  /// numbering is not positional (e.g. 1, 2, 3, 5). Defaults to 1..n.
+  final List<int>? numbers;
 
   /// Zero-based index of the active step.
   final int currentStep;
@@ -38,7 +43,7 @@ class StepProgressIndicator extends StatelessWidget {
               ),
             ),
           _StepNode(
-            index: i,
+            index: numbers?[i] ?? i + 1,
             label: steps[i],
             state: i < currentStep
                 ? _StepState.done
@@ -101,7 +106,7 @@ class _StepNode extends StatelessWidget {
             child: state == _StepState.done
                 ? Icon(Icons.check, size: 18, color: fg)
                 : Text(
-                    '${index + 1}',
+                    '$index',
                     style: theme.textTheme.labelMedium?.copyWith(color: fg),
                   ),
           ),

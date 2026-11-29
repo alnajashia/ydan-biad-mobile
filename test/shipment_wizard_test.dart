@@ -1,0 +1,47 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ydan_biad/features/shipment_lifecycle/domain/entities/shipment_draft.dart';
+import 'package:ydan_biad/features/shipment_lifecycle/presentation/cubit/shipment_wizard_cubit.dart';
+
+void main() {
+  group('ShipmentDraft', () {
+    test('defaults match the designs', () {
+      const draft = ShipmentDraft();
+      expect(draft.parcelType, ParcelType.documents);
+      expect(draft.itemCount, 1);
+      expect(draft.isFragile, isTrue);
+      expect(draft.hasChemicals, isFalse);
+      expect(draft.pickupMethod, PickupMethod.anotherAddress);
+      expect(draft.pickupSlot, PickupTimeSlot.afternoon);
+    });
+
+    test('governorate derives from the branch name', () {
+      const draft = ShipmentDraft(pickupBranch: 'فرع تعز - المدينة');
+      expect(draft.governorate, 'تعز');
+    });
+
+    test('copyWith changes one field only', () {
+      const draft = ShipmentDraft();
+      final changed = draft.copyWith(itemCount: 3);
+      expect(changed.itemCount, 3);
+      expect(changed.recipientName, draft.recipientName);
+    });
+  });
+
+  group('ShipmentWizardCubit', () {
+    test('next/back move within bounds and confirm completes', () {
+      final cubit = ShipmentWizardCubit();
+      cubit.back();
+      expect(cubit.state.step, 0);
+      cubit.next();
+      cubit.next();
+      cubit.next();
+      expect(cubit.state.step, 3);
+      cubit.next();
+      expect(cubit.state.step, 3);
+      cubit.confirm();
+      expect(cubit.state.status.name, 'confirmed');
+      cubit.reset();
+      expect(cubit.state.step, 0);
+    });
+  });
+}

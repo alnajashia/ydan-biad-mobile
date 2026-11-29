@@ -6,6 +6,7 @@ import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../presentation/design_system_preview_page.dart';
+import '../../../shipment_lifecycle/presentation/screens/shipment_wizard_screen.dart';
 import '../cubit/register_cubit.dart';
 import '../cubit/register_state.dart';
 import '../widgets/gender_selector.dart';
@@ -166,6 +167,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                               ),
                               child: const Text('معاينة نظام التصميم'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const ShipmentWizardScreen(),
+                                ),
+                              ),
+                              child: const Text('طلب شحنة جديدة'),
                             ),
                           ],
                         ),

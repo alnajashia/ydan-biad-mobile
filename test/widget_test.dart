@@ -11,8 +11,9 @@ void main() {
     registerThemeDependencies(sl);
   });
 
-  testWidgets('App boots into the register screen (auth feature)',
-      (tester) async {
+  testWidgets('App boots into the register screen (auth feature)', (
+    tester,
+  ) async {
     await tester.pumpWidget(const YdanBiadApp());
     await tester.pump();
 
