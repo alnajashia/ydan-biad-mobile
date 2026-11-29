@@ -1,0 +1,309 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/step_progress_indicator.dart';
+import '../cubit/shipment_wizard_cubit.dart';
+import '../cubit/shipment_wizard_state.dart';
+import '../steps/pickup_step.dart';
+import '../steps/recipient_step.dart';
+import '../steps/review_step.dart';
+import '../steps/shipment_details_step.dart';
+import '../widgets/wizard_chrome.dart';
+
+/// «طلب شحنة جديدة» — the shipment lifecycle wizard built from the
+/// approved designs: 1 بيانات المستلم، 2 تفاصيل الشحنة،
+/// 3 الاستلام والموعد، 4 المراجعة.
+class ShipmentWizardScreen extends StatelessWidget {
+  const ShipmentWizardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ShipmentWizardCubit(),
+      child: const _WizardView(),
+    );
+  }
+}
+
+class _WizardView extends StatefulWidget {
+  const _WizardView();
+
+  @override
+  State<_WizardView> createState() => _WizardViewState();
+}
+
+class _WizardViewState extends State<_WizardView> {
+  static const _stepLabels = [
+    'بيانات المستلم',
+    'تفاصيل الشحنة',
+    'الاستلام والموعد',
+    'المراجعة',
+  ];
+  static const _stepNumbers = [1, 2, 3, 4];
+
+  final _step1Form = GlobalKey<FormState>();
+  final _step3Form = GlobalKey<FormState>();
+
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _altPhone = TextEditingController();
+  final _description = TextEditingController();
+  final _pickupPerson = TextEditingController();
+  final _address = TextEditingController();
+  final _note = TextEditingController();
+  final _date = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = context.read<ShipmentWizardCubit>().state.draft;
+    _name.text = draft.recipientName;
+    _pickupPerson.text = draft.pickupPerson;
+    final cubit = context.read<ShipmentWizardCubit>();
+    if (draft.pickupDate == null) {
+      cubit.updateDraft(draft.copyWith(pickupDate: DateTime(2026, 8, 11)));
+    }
+    _date.text = _formatDate(DateTime(2026, 8, 11));
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _name,
+      _phone,
+      _altPhone,
+      _description,
+      _pickupPerson,
+      _address,
+      _note,
+      _date,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  static const _weekdays = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+  static const _months = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  String _formatDate(DateTime d) =>
+      '${_weekdays[d.weekday - 1]}، ${d.day} ${_months[d.month - 1]} ${d.year}';
+
+  ShipmentWizardCubit get _cubit => context.read<ShipmentWizardCubit>();
+
+  void _syncTextFields() {
+    final d = _cubit.state.draft;
+    _cubit.updateDraft(
+      d.copyWith(
+        recipientName: _name.text.trim(),
+        recipientPhone: _phone.text.trim(),
+        recipientAltPhone: _altPhone.text.trim(),
+        parcelDescription: _description.text.trim(),
+        pickupPerson: _pickupPerson.text.trim(),
+        pickupAddress: _address.text.trim(),
+        pickupNote: _note.text.trim(),
+      ),
+    );
+  }
+
+  void _next() {
+    final step = _cubit.state.step;
+    if (step == 0 && !(_step1Form.currentState?.validate() ?? false)) return;
+    if (step == 2 && !(_step3Form.currentState?.validate() ?? false)) return;
+    _syncTextFields();
+    _cubit.next();
+  }
+
+  void _back() {
+    _syncTextFields();
+    if (_cubit.state.step == 0) {
+      Navigator.of(context).pop();
+    } else {
+      _cubit.back();
+    }
+  }
+
+  Future<void> _confirm() async {
+    _syncTextFields();
+    _cubit.confirm();
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        icon: const Icon(Icons.check_circle_outline, size: 40),
+        title: const Text('تم تأكيد الطلب'),
+        content: const Text(
+          'طلب الشحنة اكتمل محلياً. لا توجد واجهة شحنات في الباك إند بعد، '
+          'فلا يُرسل الطلب إلى خادم حتى تُبنى.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('حسناً'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) {
+      _cubit.reset();
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _pickDate() async {
+    final current = _cubit.state.draft.pickupDate ?? DateTime(2026, 8, 11);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(2025),
+      lastDate: DateTime(2030),
+    );
+    if (picked != null) {
+      _cubit.updateDraft(_cubit.state.draft.copyWith(pickupDate: picked));
+      _date.text = _formatDate(picked);
+    }
+  }
+
+  void _showPrices() {
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('قائمة الأسعار'),
+        content: const Text('السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('حسناً'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _pickLocation() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('تحديد الموقع يحتاج ربط خدمة خرائط أولاً'),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('طلب شحنة جديدة'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _back,
+        ),
+      ),
+      body: SafeArea(
+        child: BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
+          builder: (context, state) {
+            final draft = state.draft;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.sm,
+                AppSpacing.page,
+                AppSpacing.xxl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  StepProgressIndicator(
+                    steps: _stepLabels,
+                    numbers: _stepNumbers,
+                    currentStep: state.step,
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  Card(
+                    child: Padding(
+                      padding: AppSpacing.cardPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          switch (state.step) {
+                            0 => Form(
+                              key: _step1Form,
+                              child: RecipientStep(
+                                draft: draft,
+                                nameController: _name,
+                                phoneController: _phone,
+                                altPhoneController: _altPhone,
+                                onBranchChanged: (b) => _cubit.updateDraft(
+                                  draft.copyWith(pickupBranch: b),
+                                ),
+                              ),
+                            ),
+                            1 => ShipmentDetailsStep(
+                              draft: draft,
+                              descriptionController: _description,
+                              onDraftChanged: _cubit.updateDraft,
+                              onShowPrices: _showPrices,
+                            ),
+                            2 => Form(
+                              key: _step3Form,
+                              child: PickupStep(
+                                draft: draft,
+                                personController: _pickupPerson,
+                                addressController: _address,
+                                noteController: _note,
+                                dateController: _date,
+                                onDraftChanged: _cubit.updateDraft,
+                                onPickDate: _pickDate,
+                                onPickLocation: _pickLocation,
+                              ),
+                            ),
+                            _ => ReviewStep(
+                              draft: draft,
+                              dateLabel: _formatDate(
+                                draft.pickupDate ?? DateTime(2026, 8, 11),
+                              ),
+                            ),
+                          },
+                          const SizedBox(height: AppSpacing.xxl),
+                          WizardNavButtons(
+                            nextLabel: state.isReviewStep
+                                ? 'تأكيد الطلب'
+                                : 'التالي',
+                            onNext: state.isReviewStep ? _confirm : _next,
+                            onBack: _back,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
