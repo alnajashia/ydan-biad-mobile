@@ -62,6 +62,7 @@ class PickupStep extends StatelessWidget {
         AppTextField(
           label: 'الشخص الموجود عند الاستلام',
           controller: personController,
+          hint: 'مثال: محمد عبدالله عبدالمطلب',
           validator: AppValidators.fullName,
           textInputAction: TextInputAction.next,
         ),
@@ -69,16 +70,13 @@ class PickupStep extends StatelessWidget {
         AppTextField(
           label: 'العنوان بالتفصيل',
           controller: addressController,
+          hint: 'مثال: سوق العاصمة',
           validator: (v) =>
               AppValidators.required(v, field: 'العنوان بالتفصيل'),
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: AppSpacing.lg),
-        MapPlaceholder(
-          onPickLocation: onPickLocation,
-          latitude: draft.pickupLatitude,
-          longitude: draft.pickupLongitude,
-        ),
+        MapPlaceholder(onPickLocation: onPickLocation),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
           label: 'التاريخ المطلوب للاستلام',

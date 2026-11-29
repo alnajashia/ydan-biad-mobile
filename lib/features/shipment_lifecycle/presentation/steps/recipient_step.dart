@@ -43,6 +43,7 @@ class RecipientStep extends StatelessWidget {
         AppTextField(
           label: 'الاسم الكامل',
           controller: nameController,
+          hint: 'مثال: محمد عبدالله عبدالمطلب',
           validator: AppValidators.fullName,
           textInputAction: TextInputAction.next,
         ),

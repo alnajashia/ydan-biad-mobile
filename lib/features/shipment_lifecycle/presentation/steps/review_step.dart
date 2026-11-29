@@ -28,7 +28,7 @@ class ReviewStep extends StatelessWidget {
         ReviewRow(label: 'الجوال', value: draft.recipientPhone),
         ReviewRow(label: 'المحافظة', value: draft.governorate),
         ReviewRow(label: 'عنوان التسليم', value: draft.pickupAddress),
-        ReviewRow(label: 'الطرود', value: '${draft.itemCount}'),
+        ReviewRow(label: 'الطرود', value: '${draft.totalParcels}'),
         ReviewRow(label: 'نوع الاستلام', value: draft.pickupMethod.reviewLabel),
         ReviewRow(
           label: 'الموعد',

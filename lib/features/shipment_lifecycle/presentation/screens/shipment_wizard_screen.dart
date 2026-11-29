@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
+import '../../domain/entities/parcel.dart';
 import '../cubit/shipment_wizard_cubit.dart';
 import '../cubit/shipment_wizard_state.dart';
 import '../steps/pickup_step.dart';
-import 'map_picker_screen.dart';
 import '../steps/recipient_step.dart';
 import '../steps/review_step.dart';
 import '../steps/shipment_details_step.dart';
@@ -52,7 +51,6 @@ class _WizardViewState extends State<_WizardView> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _altPhone = TextEditingController();
-  final _description = TextEditingController();
   final _pickupPerson = TextEditingController();
   final _address = TextEditingController();
   final _note = TextEditingController();
@@ -77,7 +75,6 @@ class _WizardViewState extends State<_WizardView> {
       _name,
       _phone,
       _altPhone,
-      _description,
       _pickupPerson,
       _address,
       _note,
@@ -124,7 +121,6 @@ class _WizardViewState extends State<_WizardView> {
         recipientName: _name.text.trim(),
         recipientPhone: _phone.text.trim(),
         recipientAltPhone: _altPhone.text.trim(),
-        parcelDescription: _description.text.trim(),
         pickupPerson: _pickupPerson.text.trim(),
         pickupAddress: _address.text.trim(),
         pickupNote: _note.text.trim(),
@@ -175,6 +171,32 @@ class _WizardViewState extends State<_WizardView> {
     }
   }
 
+  void _addParcel() {
+    final parcels = _cubit.state.draft.parcels;
+    final nextId =
+        parcels.fold<int>(0, (max, p) => p.id > max ? p.id : max) + 1;
+    _cubit.updateDraft(
+      _cubit.state.draft.copyWith(
+        parcels: [
+          ...parcels,
+          Parcel(id: nextId),
+        ],
+      ),
+    );
+  }
+
+  void _updateParcel(int index, Parcel parcel) {
+    final parcels = [..._cubit.state.draft.parcels];
+    parcels[index] = parcel;
+    _cubit.updateDraft(_cubit.state.draft.copyWith(parcels: parcels));
+  }
+
+  void _removeParcel(int index) {
+    final parcels = [..._cubit.state.draft.parcels]..removeAt(index);
+    if (parcels.isEmpty) return;
+    _cubit.updateDraft(_cubit.state.draft.copyWith(parcels: parcels));
+  }
+
   Future<void> _pickDate() async {
     final current = _cubit.state.draft.pickupDate ?? DateTime(2026, 8, 11);
     final picked = await showDatePicker(
@@ -205,26 +227,14 @@ class _WizardViewState extends State<_WizardView> {
     );
   }
 
-  Future<void> _pickLocation() async {
-    final draft = _cubit.state.draft;
-    final picked = await Navigator.of(context).push<LatLng>(
-      MaterialPageRoute(
-        builder: (_) => MapPickerScreen(
-          initialLatitude: draft.pickupLatitude,
-          initialLongitude: draft.pickupLongitude,
-        ),
-      ),
-    );
-    if (picked == null || !mounted) return;
-    _cubit.updateDraft(
-      _cubit.state.draft.copyWith(
-        pickupLatitude: picked.latitude,
-        pickupLongitude: picked.longitude,
-      ),
-    );
+  void _pickLocation() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('تم حفظ الموقع')));
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('تحديد الموقع يحتاج ربط خدمة خرائط أولاً'),
+        ),
+      );
   }
 
   @override
@@ -277,9 +287,10 @@ class _WizardViewState extends State<_WizardView> {
                               ),
                             ),
                             1 => ShipmentDetailsStep(
-                              draft: draft,
-                              descriptionController: _description,
-                              onDraftChanged: _cubit.updateDraft,
+                              parcels: draft.parcels,
+                              onAddParcel: _addParcel,
+                              onParcelChanged: _updateParcel,
+                              onRemoveParcel: _removeParcel,
                               onShowPrices: _showPrices,
                             ),
                             2 => Form(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../domain/entities/shipment_draft.dart';
+import '../../domain/entities/parcel.dart';
 
 /// Selectable parcel-type tile (step 2): light orange fill + orange
 /// icon/label when selected, muted grey otherwise.
@@ -22,6 +22,13 @@ class ParcelTypeTile extends StatelessWidget {
     ParcelType.documents => Icons.description_outlined,
     ParcelType.parcel => Icons.inventory_2_outlined,
     ParcelType.electronics => Icons.devices_outlined,
+    ParcelType.clothes => Icons.checkroom_outlined,
+    ParcelType.food => Icons.restaurant_outlined,
+    ParcelType.medicine => Icons.medication_outlined,
+    ParcelType.books => Icons.menu_book_outlined,
+    ParcelType.cosmetics => Icons.spa_outlined,
+    ParcelType.toys => Icons.toys_outlined,
+    ParcelType.furniture => Icons.chair_outlined,
     ParcelType.other => Icons.more_horiz,
   };
 
