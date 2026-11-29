@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../cubit/shipment_wizard_cubit.dart';
 import '../cubit/shipment_wizard_state.dart';
 import '../steps/pickup_step.dart';
+import 'map_picker_screen.dart';
 import '../steps/recipient_step.dart';
 import '../steps/review_step.dart';
 import '../steps/shipment_details_step.dart';
@@ -203,14 +205,26 @@ class _WizardViewState extends State<_WizardView> {
     );
   }
 
-  void _pickLocation() {
+  Future<void> _pickLocation() async {
+    final draft = _cubit.state.draft;
+    final picked = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (_) => MapPickerScreen(
+          initialLatitude: draft.pickupLatitude,
+          initialLongitude: draft.pickupLongitude,
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _cubit.updateDraft(
+      _cubit.state.draft.copyWith(
+        pickupLatitude: picked.latitude,
+        pickupLongitude: picked.longitude,
+      ),
+    );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('تحديد الموقع يحتاج ربط خدمة خرائط أولاً'),
-        ),
-      );
+      ..showSnackBar(const SnackBar(content: Text('تم حفظ الموقع')));
   }
 
   @override
