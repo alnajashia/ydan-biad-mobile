@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/parcel.dart';
@@ -368,55 +368,18 @@ class _WizardViewState extends State<_WizardView> {
   }
 }
 
-/// Decorative header element from the reference design: a parcel on
-/// a light-orange tile with the location pin badge — drawn with flat
-/// brand colors, no image assets.
+/// Decorative header element from the reference design: the parcel
+/// + location-pin illustration, shipped as an SVG asset
+/// (`assets/images/parcel_header.svg`) and rendered with flutter_svg.
 class _HeaderArt extends StatelessWidget {
   const _HeaderArt();
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 104,
-      height: 84,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PositionedDirectional(
-            bottom: 0,
-            end: 8,
-            child: Container(
-              width: 84,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: AppRadius.borderLg,
-              ),
-              child: const Icon(
-                Icons.inventory_2,
-                color: AppColors.primary,
-                size: 38,
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            top: 0,
-            start: 6,
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.location_on,
-                color: AppColors.white,
-                size: 18,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return SvgPicture.asset(
+      'assets/images/parcel_header.svg',
+      width: 118,
+      height: 94,
     );
   }
 }
