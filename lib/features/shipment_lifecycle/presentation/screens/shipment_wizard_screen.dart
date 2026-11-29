@@ -15,12 +15,14 @@ import '../widgets/wizard_chrome.dart';
 /// approved designs: 1 بيانات المستلم، 2 تفاصيل الشحنة،
 /// 3 الاستلام والموعد، 4 المراجعة.
 class ShipmentWizardScreen extends StatelessWidget {
-  const ShipmentWizardScreen({super.key});
+  const ShipmentWizardScreen({super.key, this.initialStep = 0});
+
+  final int initialStep;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ShipmentWizardCubit(),
+      create: (_) => ShipmentWizardCubit(initialStep: initialStep),
       child: const _WizardView(),
     );
   }
