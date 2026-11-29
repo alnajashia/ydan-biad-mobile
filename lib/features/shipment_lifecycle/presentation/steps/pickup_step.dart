@@ -62,7 +62,8 @@ class PickupStep extends StatelessWidget {
         AppTextField(
           label: 'الشخص الموجود عند الاستلام',
           controller: personController,
-          hint: 'مثال: محمد عبدالله عبدالمطلب',
+          hint: 'محمد عبدالله عبدالمعين',
+          prefixIcon: Icons.person_outline,
           validator: AppValidators.fullName,
           textInputAction: TextInputAction.next,
         ),
@@ -71,6 +72,7 @@ class PickupStep extends StatelessWidget {
           label: 'العنوان بالتفصيل',
           controller: addressController,
           hint: 'مثال: سوق العاصمة',
+          prefixIcon: Icons.location_on_outlined,
           validator: (v) =>
               AppValidators.required(v, field: 'العنوان بالتفصيل'),
           textInputAction: TextInputAction.next,

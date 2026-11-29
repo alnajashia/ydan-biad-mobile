@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/parcel.dart';
@@ -40,8 +41,14 @@ class _WizardViewState extends State<_WizardView> {
   static const _stepLabels = [
     'بيانات المستلم',
     'تفاصيل الشحنة',
-    'الاستلام والموعد',
+    'المستلم والمرسل',
     'المراجعة',
+  ];
+  static const _stepSubtitles = [
+    'أدخل بيانات المستلم لإرسال الشحنة',
+    'أدخل تفاصيل الشحنة والطرود',
+    'أدخل بيانات المرسل وموعد الاستلام',
+    'راجع بيانات طلبك قبل التأكيد',
   ];
   static const _stepNumbers = [1, 2, 3, 4];
 
@@ -239,14 +246,8 @@ class _WizardViewState extends State<_WizardView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('طلب شحنة جديدة'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _back,
-        ),
-      ),
       body: SafeArea(
         child: BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
           builder: (context, state) {
@@ -261,6 +262,38 @@ class _WizardViewState extends State<_WizardView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: _back,
+                    ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'طلب شحنة جديدة',
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              _stepSubtitles[state.step],
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const _HeaderArt(),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
                   StepProgressIndicator(
                     steps: _stepLabels,
                     numbers: _stepNumbers,
@@ -330,6 +363,59 @@ class _WizardViewState extends State<_WizardView> {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Decorative header element from the reference design: a parcel on
+/// a light-orange tile with the location pin badge — drawn with flat
+/// brand colors, no image assets.
+class _HeaderArt extends StatelessWidget {
+  const _HeaderArt();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 104,
+      height: 84,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PositionedDirectional(
+            bottom: 0,
+            end: 8,
+            child: Container(
+              width: 84,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: AppRadius.borderLg,
+              ),
+              child: const Icon(
+                Icons.inventory_2,
+                color: AppColors.primary,
+                size: 38,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: 0,
+            start: 6,
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.location_on,
+                color: AppColors.white,
+                size: 18,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

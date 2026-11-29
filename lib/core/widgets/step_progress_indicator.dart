@@ -4,8 +4,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 /// Horizontal stepper from the approved design («طلب شحنة جديدة»):
-/// numbered circles joined by a line, the current step filled orange,
-/// completed steps filled turquoise, labels under each circle.
+/// numbered circles joined by a line; completed and current steps
+/// are filled orange (white check / number), upcoming steps are
+/// light grey — the reference design's progress language.
 class StepProgressIndicator extends StatelessWidget {
   const StepProgressIndicator({
     super.key,
@@ -37,7 +38,7 @@ class StepProgressIndicator extends StatelessWidget {
                 child: Container(
                   height: 2,
                   color: i <= currentStep
-                      ? AppColors.secondary
+                      ? AppColors.primary
                       : theme.colorScheme.outlineVariant,
                 ),
               ),
@@ -79,14 +80,14 @@ class _StepNode extends StatelessWidget {
         AppColors.primary,
       ),
       _StepState.done => (
-        AppColors.secondary,
+        AppColors.primary,
         AppColors.white,
-        AppColors.secondary,
+        AppColors.primary,
       ),
       _StepState.upcoming => (
-        theme.colorScheme.surface,
+        theme.colorScheme.surfaceContainerLow,
         theme.colorScheme.onSurfaceVariant,
-        theme.colorScheme.outline,
+        theme.colorScheme.surfaceContainerLow,
       ),
     };
     return SizedBox(
@@ -117,7 +118,9 @@ class _StepNode extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: state == _StepState.upcoming
+              color: state == _StepState.current
+                  ? AppColors.primary
+                  : state == _StepState.upcoming
                   ? theme.colorScheme.onSurfaceVariant
                   : theme.colorScheme.onSurface,
               fontWeight: state == _StepState.current
