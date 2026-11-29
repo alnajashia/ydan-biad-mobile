@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ydan_biad/features/shipment_lifecycle/domain/entities/shipment_draft.dart';
+import 'package:ydan_biad/features/shipment_lifecycle/domain/entities/shipment_outcome.dart';
 import 'package:ydan_biad/features/shipment_lifecycle/presentation/cubit/shipment_wizard_cubit.dart';
 
 void main() {
@@ -35,6 +36,15 @@ void main() {
       final changed = draft.copyWith(itemCount: 3);
       expect(changed.itemCount, 3);
       expect(changed.recipientName, draft.recipientName);
+    });
+  });
+
+  group('ShipmentOutcome', () {
+    test('labels match the designs', () {
+      const outcome = ShipmentOutcome();
+      expect(outcome.trackingLabel, '#12525');
+      expect(outcome.weightLabel, '6.80 كجم');
+      expect(outcome.priceLabel, '4,500 ريال');
     });
   });
 
