@@ -19,6 +19,17 @@ void main() {
       expect(draft.governorate, 'تعز');
     });
 
+    test('copyWith stores the picked coordinates', () {
+      const draft = ShipmentDraft();
+      expect(draft.pickupLatitude, isNull);
+      final changed = draft.copyWith(
+        pickupLatitude: 13.5782,
+        pickupLongitude: 44.0216,
+      );
+      expect(changed.pickupLatitude, 13.5782);
+      expect(changed.pickupLongitude, 44.0216);
+    });
+
     test('copyWith changes one field only', () {
       const draft = ShipmentDraft();
       final changed = draft.copyWith(itemCount: 3);

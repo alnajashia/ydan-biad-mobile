@@ -104,9 +104,18 @@ class TimeSlotChip extends StatelessWidget {
 /// the outlined turquoise «تحديد الموقع على الخريطة» button.
 /// Real map picking plugs in here once a maps SDK is configured.
 class MapPlaceholder extends StatelessWidget {
-  const MapPlaceholder({super.key, required this.onPickLocation});
+  const MapPlaceholder({
+    super.key,
+    required this.onPickLocation,
+    this.latitude,
+    this.longitude,
+  });
 
   final VoidCallback onPickLocation;
+
+  /// The stored coordinates, once the user has picked a location.
+  final double? latitude;
+  final double? longitude;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +129,37 @@ class MapPlaceholder extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             const Icon(Icons.location_on, color: AppColors.primary, size: 44),
+            if (latitude != null && longitude != null)
+              Positioned(
+                top: AppSpacing.md,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: AppRadius.borderSm,
+                  ),
+                  child: Text(
+                    '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
             Positioned(
               bottom: AppSpacing.lg,
               child: OutlinedButton.icon(
                 onPressed: onPickLocation,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('تحديد الموقع على الخريطة'),
+                label: Text(
+                  latitude == null
+                      ? 'تحديد الموقع على الخريطة'
+                      : 'تغيير الموقع على الخريطة',
+                ),
                 style: OutlinedButton.styleFrom(
                   backgroundColor: AppColors.white,
                   minimumSize: const Size(0, 44),

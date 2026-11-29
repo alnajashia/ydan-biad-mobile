@@ -74,7 +74,11 @@ class PickupStep extends StatelessWidget {
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: AppSpacing.lg),
-        MapPlaceholder(onPickLocation: onPickLocation),
+        MapPlaceholder(
+          onPickLocation: onPickLocation,
+          latitude: draft.pickupLatitude,
+          longitude: draft.pickupLongitude,
+        ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
           label: 'التاريخ المطلوب للاستلام',
