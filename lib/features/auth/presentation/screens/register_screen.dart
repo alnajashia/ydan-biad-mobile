@@ -6,7 +6,10 @@ import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../presentation/design_system_preview_page.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../shipment_lifecycle/presentation/screens/shipment_delivered_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/shipment_wizard_screen.dart';
+import '../../../shipment_lifecycle/presentation/screens/verify_receipt_screen.dart';
 import '../cubit/register_cubit.dart';
 import '../cubit/register_state.dart';
 import '../widgets/gender_selector.dart';
@@ -175,6 +178,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                               ),
                               child: const Text('طلب شحنة جديدة'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const VerifyReceiptScreen(),
+                                ),
+                              ),
+                              child: const Text('تأكيد الاستلام'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const ShipmentDeliveredScreen(),
+                                ),
+                              ),
+                              child: const Text('تسليم الشحنة'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const NotificationsScreen(),
+                                ),
+                              ),
+                              child: const Text('الإشعارات'),
                             ),
                           ],
                         ),
