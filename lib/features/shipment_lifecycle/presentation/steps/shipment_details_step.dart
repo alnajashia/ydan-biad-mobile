@@ -208,9 +208,9 @@ class _ParcelAccordion extends StatelessWidget {
   }
 }
 
-/// بيانات طرد واحد: النوع (قائمة أفقية قابلة للتمرير بكل الأنواع،
-/// و«أخرى» آخرها دائماً)، الوصف، عدد العناصر، قابل للكسر /
-/// مواد كيميائية.
+/// بيانات طرد واحد: النوع (بلاطات الطرد المحفوظة + بلاطة «أخرى»
+/// التي تفتح قائمة الأنواع المتبقية)، الوصف، عدد العناصر،
+/// قابل للكسر / مواد كيميائية.
 class ParcelCard extends StatefulWidget {
   const ParcelCard({super.key, required this.parcel, required this.onChanged});
 
@@ -238,36 +238,54 @@ class _ParcelCardState extends State<ParcelCard> {
 
   Parcel get _parcel => widget.parcel;
 
+  /// Opens the list of the types not already shown as tiles in
+  /// this parcel; picking one selects it, and the wizard adds
+  /// its tile beside this parcel's tiles (before «أخرى»).
+  Future<void> _openRemainingTypes() async {
+    final picked = await showModalBottomSheet<ParcelType>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _RemainingTypesSheet(
+        types: [
+          for (final t in ParcelType.values)
+            if (t != ParcelType.other && !_parcel.tileTypes.contains(t)) t,
+        ],
+        current: _parcel.type,
+      ),
+    );
+    if (picked != null) {
+      widget.onChanged(_parcel.copyWith(type: picked));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tiles = [..._parcel.tileTypes, ParcelType.other];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('نوع الطرد', style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.md),
-        // Every type in one horizontally scrolling row — scroll to
-        // reach «أخرى» at the end; nothing is swapped or hidden
-        // behind a sheet.
-        SizedBox(
-          height: 76,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: ParcelType.values.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (context, i) {
-              final type = ParcelType.values[i];
-              return SizedBox(
-                width: 76,
+        Row(
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.sm),
+              Expanded(
                 child: ParcelTypeTile(
-                  type: type,
-                  selected: _parcel.type == type,
-                  onTap: () => widget.onChanged(_parcel.copyWith(type: type)),
+                  type: tiles[i],
+                  selected: _parcel.type == tiles[i],
+                  onTap: () {
+                    if (tiles[i] == ParcelType.other) {
+                      _openRemainingTypes();
+                    } else {
+                      widget.onChanged(_parcel.copyWith(type: tiles[i]));
+                    }
+                  },
                 ),
-              );
-            },
-          ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
@@ -297,6 +315,53 @@ class _ParcelCardState extends State<ParcelCard> {
           onChanged: (v) => widget.onChanged(_parcel.copyWith(hasChemicals: v)),
         ),
       ],
+    );
+  }
+}
+
+/// قائمة الأنواع المتبقية — تظهر عند الضغط على بلاطة «أخرى»،
+/// وفيها فقط الأنواع غير المعروضة بلاطاتٍ في هذا الطرد.
+class _RemainingTypesSheet extends StatelessWidget {
+  const _RemainingTypesSheet({required this.types, required this.current});
+
+  final List<ParcelType> types;
+  final ParcelType current;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          AppSpacing.md,
+          AppSpacing.page,
+          AppSpacing.xxl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('أنواع الطرود الأخرى', style: theme.textTheme.titleLarge),
+            const SizedBox(height: AppSpacing.lg),
+            GridView.count(
+              crossAxisCount: 4,
+              shrinkWrap: true,
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: AppSpacing.md,
+              childAspectRatio: 0.82,
+              children: [
+                for (final type in types)
+                  ParcelTypeTile(
+                    type: type,
+                    selected: type == current,
+                    onTap: () => Navigator.of(context).pop(type),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

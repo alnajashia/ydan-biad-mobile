@@ -77,4 +77,53 @@ void main() {
       expect(cubit.state.step, 0);
     });
   });
+  group('ParcelType strip memory', () {
+    test('advanceStrip moves the chosen type to the end', () {
+      final strip = ParcelType.advanceStrip(
+        ParcelType.mainTypes,
+        ParcelType.clothes,
+      );
+      expect(strip, [
+        ParcelType.documents,
+        ParcelType.parcel,
+        ParcelType.electronics,
+        ParcelType.clothes,
+      ]);
+      // Choosing an already-remembered type only re-orders it.
+      final reordered = ParcelType.advanceStrip(strip, ParcelType.documents);
+      expect(reordered, [
+        ParcelType.parcel,
+        ParcelType.electronics,
+        ParcelType.clothes,
+        ParcelType.documents,
+      ]);
+    });
+
+    test('advanceStrip ignores «أخرى» itself', () {
+      expect(
+        ParcelType.advanceStrip(ParcelType.mainTypes, ParcelType.other),
+        ParcelType.mainTypes,
+      );
+    });
+
+    test('a new parcel starts with the last three remembered types', () {
+      expect(
+        ParcelType.tilesForNewParcel([
+          ParcelType.documents,
+          ParcelType.parcel,
+          ParcelType.electronics,
+          ParcelType.clothes,
+        ]),
+        [ParcelType.parcel, ParcelType.electronics, ParcelType.clothes],
+      );
+      expect(ParcelType.tilesForNewParcel(const []), ParcelType.mainTypes);
+    });
+
+    test('Parcel copyWith carries tileTypes', () {
+      const p = Parcel(id: 7);
+      final q = p.copyWith(tileTypes: const [ParcelType.books]);
+      expect(q.tileTypes, [ParcelType.books]);
+      expect(q.id, 7);
+    });
+  });
 }
