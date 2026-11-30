@@ -21,6 +21,31 @@ enum ParcelType {
 
   /// The types always visible as tiles in a parcel card.
   static const mainTypes = [documents, parcel, electronics];
+
+  /// The remembered type strip after [chosen] was picked: the
+  /// chosen type moves to the end (most recent), the rest keep
+  /// their order. «أخرى» itself never enters the strip — it is
+  /// the button that opens the full list, not a choice.
+  static List<ParcelType> advanceStrip(
+    List<ParcelType> strip,
+    ParcelType chosen,
+  ) {
+    if (chosen == ParcelType.other) return List.of(strip);
+    return [
+      for (final t in strip)
+        if (t != chosen) t,
+      chosen,
+    ];
+  }
+
+  /// The tiles a NEW parcel starts with: the last three types of
+  /// the remembered strip — the two most recent before it plus
+  /// the very last type the user chose, however long ago that
+  /// was. Falls back to [mainTypes] when nothing is remembered.
+  static List<ParcelType> tilesForNewParcel(List<ParcelType> strip) {
+    if (strip.isEmpty) return List.of(mainTypes);
+    return strip.length <= 3 ? List.of(strip) : strip.sublist(strip.length - 3);
+  }
 }
 
 /// طرد واحد داخل الشحنة. A shipment holds a list of these; the «+»
@@ -33,11 +58,18 @@ class Parcel extends Equatable {
     this.itemCount = 1,
     this.isFragile = true,
     this.hasChemicals = false,
+    this.tileTypes = ParcelType.mainTypes,
   });
 
   /// Stable identity for widget keys — never reused within a draft.
   final int id;
   final ParcelType type;
+
+  /// The type tiles shown in this parcel's card, before the
+  /// trailing «أخرى» tile. Starts as the remembered strip's last
+  /// three; a type picked from the «أخرى» list is appended here
+  /// so it stays visible beside them in this parcel.
+  final List<ParcelType> tileTypes;
   final String description;
   final int itemCount;
   final bool isFragile;
@@ -49,6 +81,7 @@ class Parcel extends Equatable {
     int? itemCount,
     bool? isFragile,
     bool? hasChemicals,
+    List<ParcelType>? tileTypes,
   }) {
     return Parcel(
       id: id,
@@ -57,6 +90,7 @@ class Parcel extends Equatable {
       itemCount: itemCount ?? this.itemCount,
       isFragile: isFragile ?? this.isFragile,
       hasChemicals: hasChemicals ?? this.hasChemicals,
+      tileTypes: tileTypes ?? this.tileTypes,
     );
   }
 
@@ -68,5 +102,6 @@ class Parcel extends Equatable {
     itemCount,
     isFragile,
     hasChemicals,
+    tileTypes,
   ];
 }

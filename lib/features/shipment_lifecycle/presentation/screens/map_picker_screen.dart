@@ -46,32 +46,39 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
       appBar: AppBar(title: const Text('تحديد الموقع على الخريطة')),
       body: Stack(
         children: [
-          FlutterMap(
-            options: MapOptions(
-              initialCenter: _selected,
-              initialZoom: 14,
-              onTap: (tapPosition, point) => setState(() => _selected = point),
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'ydan_biad',
+          // Maps are LTR surfaces: inside the app's RTL directionality
+          // flutter_map offsets its tile layer and leaves part of the
+          // screen white, so the map is pinned to LTR here.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: FlutterMap(
+              options: MapOptions(
+                initialCenter: _selected,
+                initialZoom: 14,
+                onTap: (tapPosition, point) =>
+                    setState(() => _selected = point),
               ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: _selected,
-                    width: 44,
-                    height: 44,
-                    child: const Icon(
-                      Icons.location_on,
-                      color: AppColors.primary,
-                      size: 44,
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'ydan_biad',
+                ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _selected,
+                      width: 44,
+                      height: 44,
+                      child: const Icon(
+                        Icons.location_on,
+                        color: AppColors.primary,
+                        size: 44,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
           PositionedDirectional(
             start: AppSpacing.page,

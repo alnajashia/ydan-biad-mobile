@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/parcel.dart';
+import '../../data/type_strip_store.dart';
 import '../cubit/shipment_wizard_cubit.dart';
 import '../cubit/shipment_wizard_state.dart';
 import '../steps/pickup_step.dart';
@@ -57,6 +58,11 @@ class _WizardViewState extends State<_WizardView> {
   final _step1Form = GlobalKey<FormState>();
   final _step3Form = GlobalKey<FormState>();
 
+  /// The remembered parcel-type strip (persisted across
+  /// sessions): a new parcel's tiles are its last three types.
+  final _typeStripStore = TypeStripStore();
+  List<ParcelType> _typeStrip = List.of(ParcelType.mainTypes);
+
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _altPhone = TextEditingController();
@@ -76,6 +82,29 @@ class _WizardViewState extends State<_WizardView> {
       cubit.updateDraft(draft.copyWith(pickupDate: DateTime(2026, 8, 11)));
     }
     _date.text = _formatDate(DateTime(2026, 8, 11));
+    _loadTypeStrip();
+  }
+
+  Future<void> _loadTypeStrip() async {
+    final strip = await _typeStripStore.load();
+    if (!mounted) return;
+    setState(() => _typeStrip = strip);
+    // A pristine first parcel also starts from the remembered
+    // strip — the last type chosen may be from a much earlier order.
+    final draft = _cubit.state.draft;
+    if (draft.parcels.length == 1 &&
+        draft.parcels.single.type == ParcelType.documents &&
+        draft.parcels.single.description.isEmpty) {
+      _cubit.updateDraft(
+        draft.copyWith(
+          parcels: [
+            draft.parcels.single.copyWith(
+              tileTypes: ParcelType.tilesForNewParcel(strip),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   @override
@@ -188,7 +217,10 @@ class _WizardViewState extends State<_WizardView> {
       _cubit.state.draft.copyWith(
         parcels: [
           ...parcels,
-          Parcel(id: nextId),
+          Parcel(
+            id: nextId,
+            tileTypes: ParcelType.tilesForNewParcel(_typeStrip),
+          ),
         ],
       ),
     );
@@ -196,6 +228,16 @@ class _WizardViewState extends State<_WizardView> {
 
   void _updateParcel(int index, Parcel parcel) {
     final parcels = [..._cubit.state.draft.parcels];
+    final previous = parcels[index];
+    if (parcel.type != previous.type) {
+      // Remember the choice: it leads the tiles of the next
+      // parcel the user creates, however long from now.
+      _typeStrip = ParcelType.advanceStrip(_typeStrip, parcel.type);
+      _typeStripStore.save(_typeStrip);
+      if (!parcel.tileTypes.contains(parcel.type)) {
+        parcel = parcel.copyWith(tileTypes: [...parcel.tileTypes, parcel.type]);
+      }
+    }
     parcels[index] = parcel;
     _cubit.updateDraft(_cubit.state.draft.copyWith(parcels: parcels));
   }

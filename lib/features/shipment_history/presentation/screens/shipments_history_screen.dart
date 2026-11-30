@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
+
+/// حالة الشحنة كما تظهر في سجل الشحنات.
+enum ShipmentStatus {
+  inTransit('في الطريق'),
+  atBranch('في الفرع'),
+  delivered('مسلمة');
+
+  const ShipmentStatus(this.label);
+  final String label;
+}
+
+/// شحنة واحدة في السجل (بيانات عينة من التصميم حتى يُبنى API للشحنات).
+class HistoryShipment {
+  const HistoryShipment({
+    required this.id,
+    required this.route,
+    required this.weightKg,
+    required this.parcels,
+    required this.status,
+    this.phone = '',
+  });
+
+  final String id;
+  final String route;
+  final double weightKg;
+  final int parcels;
+  final ShipmentStatus status;
+  final String phone;
+}
+
+const List<HistoryShipment> _sampleShipments = [
+  HistoryShipment(
+    id: '1250',
+    route: 'فرع تعز - فرع المدينة',
+    weightKg: 8,
+    parcels: 3,
+    status: ShipmentStatus.inTransit,
+    phone: '771234567',
+  ),
+  HistoryShipment(
+    id: '1250',
+    route: 'فرع صنعاء - فرع تعز المدينة',
+    weightKg: 8,
+    parcels: 3,
+    status: ShipmentStatus.inTransit,
+    phone: '773456781',
+  ),
+  HistoryShipment(
+    id: '1244',
+    route: 'فرع عدن - فرع تعز',
+    weightKg: 5.5,
+    parcels: 2,
+    status: ShipmentStatus.atBranch,
+  ),
+  HistoryShipment(
+    id: '1239',
+    route: 'فرع صنعاء - فرع إب',
+    weightKg: 12,
+    parcels: 5,
+    status: ShipmentStatus.atBranch,
+  ),
+  HistoryShipment(
+    id: '1231',
+    route: 'فرع تعز - فرع صنعاء',
+    weightKg: 3,
+    parcels: 1,
+    status: ShipmentStatus.atBranch,
+  ),
+  HistoryShipment(
+    id: '1220',
+    route: 'فرع الحديدة - فرع تعز',
+    weightKg: 7.25,
+    parcels: 4,
+    status: ShipmentStatus.delivered,
+  ),
+  HistoryShipment(
+    id: '1215',
+    route: 'فرع تعز - فرع عدن',
+    weightKg: 2,
+    parcels: 1,
+    status: ShipmentStatus.delivered,
+  ),
+  HistoryShipment(
+    id: '1209',
+    route: 'فرع مأرب - فرع صنعاء',
+    weightKg: 9,
+    parcels: 6,
+    status: ShipmentStatus.delivered,
+  ),
+  HistoryShipment(
+    id: '1198',
+    route: 'فرع تعز - فرع ذمار',
+    weightKg: 4.5,
+    parcels: 2,
+    status: ShipmentStatus.delivered,
+  ),
+];
+
+/// شاشة «سجل الشحنات» (تصميمها المعتمد): بحث برقم الطلب أو الهاتف،
+/// تبويبات حالة بعدّادات، وبطاقات شحنات بنجمة مفضلة. البيانات عينة
+/// من التصميم حتى يوجد API للشحنات في الباك إند.
+class ShipmentsHistoryScreen extends StatefulWidget {
+  const ShipmentsHistoryScreen({super.key});
+
+  @override
+  State<ShipmentsHistoryScreen> createState() => _ShipmentsHistoryScreenState();
+}
+
+class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
+  String _query = '';
+  ShipmentStatus? _filter;
+  final Set<int> _favorites = {1};
+
+  List<HistoryShipment> get _visible => _sampleShipments
+      .where(
+        (s) =>
+            (_filter == null || s.status == _filter) &&
+            (_query.isEmpty ||
+                s.id.contains(_query) ||
+                s.phone.contains(_query)),
+      )
+      .toList();
+
+  int _count(ShipmentStatus? status) => status == null
+      ? _sampleShipments.length
+      : _sampleShipments.where((s) => s.status == status).length;
+
+  void _onNavTap(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      case 1:
+        break;
+      case 2:
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const ShipmentTrackingScreen()),
+        );
+      default:
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('شاشة الحساب لم تُبنَ بعد')),
+          );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('سجل الشحنات')),
+      bottomNavigationBar: AppBottomNav(currentIndex: 1, onTap: _onNavTap),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.lg,
+                AppSpacing.page,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: const InputDecoration(
+                        hintText: 'ابحث برقم الطلب أو الهاتف...',
+                      ),
+                      keyboardType: TextInputType.phone,
+                      onChanged: (v) => setState(() => _query = v.trim()),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: AppRadius.borderMd,
+                    ),
+                    child: const Icon(Icons.search, color: AppColors.white),
+                  ),
+                ],
+              ),
+            ),
+            // Status filter tabs with counts
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Row(
+                children: [
+                  for (final status in <ShipmentStatus?>[
+                    null,
+                    ...ShipmentStatus.values,
+                  ])
+                    Expanded(
+                      child: _FilterTab(
+                        label: '${status?.label ?? 'الكل'} (${_count(status)})',
+                        selected: _filter == status,
+                        onTap: () => setState(() => _filter = status),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: _visible.isEmpty
+                  ? Center(
+                      child: Text(
+                        'لا توجد شحنات مطابقة',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.page,
+                        AppSpacing.lg,
+                        AppSpacing.page,
+                        AppSpacing.xxl,
+                      ),
+                      itemCount: _visible.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, i) {
+                        final shipment = _visible[i];
+                        final sampleIndex = _sampleShipments.indexOf(shipment);
+                        return _ShipmentCard(
+                          shipment: shipment,
+                          isFavorite: _favorites.contains(sampleIndex),
+                          onToggleFavorite: () => setState(() {
+                            if (!_favorites.remove(sampleIndex)) {
+                              _favorites.add(sampleIndex);
+                            }
+                          }),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterTab extends StatelessWidget {
+  const _FilterTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? AppColors.primary : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: selected
+                ? AppColors.primary
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShipmentCard extends StatelessWidget {
+  const _ShipmentCard({
+    required this.shipment,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+  });
+
+  final HistoryShipment shipment;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  '#${shipment.id}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: 0.14),
+                    borderRadius: AppRadius.borderPill,
+                  ),
+                  child: Text(
+                    shipment.status.label,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(shipment.route, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${shipment.weightKg} كجم  ·  ${shipment.parcels} طرود',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    isFavorite ? Icons.star : Icons.star_border,
+                    color: isFavorite
+                        ? AppColors.primary
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                  tooltip: 'المفضلة',
+                  onPressed: onToggleFavorite,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
