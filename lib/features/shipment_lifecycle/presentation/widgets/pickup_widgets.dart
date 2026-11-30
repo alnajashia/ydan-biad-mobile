@@ -104,9 +104,18 @@ class TimeSlotChip extends StatelessWidget {
 /// orange pin and the «+ تحديد الموقع على الخريطة» caption inside it;
 /// the whole box is the tap target that opens the map picker.
 class MapPlaceholder extends StatelessWidget {
-  const MapPlaceholder({super.key, required this.onPickLocation});
+  const MapPlaceholder({
+    super.key,
+    required this.onPickLocation,
+    this.latitude,
+    this.longitude,
+  });
 
   final VoidCallback onPickLocation;
+
+  /// The stored coordinates, once the user has picked a location.
+  final double? latitude;
+  final double? longitude;
 
   @override
   Widget build(BuildContext context) {
@@ -132,11 +141,33 @@ class MapPlaceholder extends StatelessWidget {
                   const Icon(Icons.add, size: 18),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    'تحديد الموقع على الخريطة',
+                    latitude == null
+                        ? 'تحديد الموقع على الخريطة'
+                        : 'تغيير الموقع على الخريطة',
                     style: theme.textTheme.titleSmall,
                   ),
                 ],
               ),
+              if (latitude != null && longitude != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: AppRadius.borderSm,
+                  ),
+                  child: Text(
+                    '${latitude!.toStringAsFixed(5)}, '
+                    '${longitude!.toStringAsFixed(5)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -37,6 +37,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   # SVG assets (header illustration)
   flutter_svg: ^2.2.0
+  # Interactive map picker (OpenStreetMap)
+  flutter_map: ^8.2.1
+  latlong2: ^0.9.1
 
   # Networking — Laravel REST API client
   dio: ^5.9.0
