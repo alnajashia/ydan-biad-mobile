@@ -97,7 +97,7 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      height: 56,
+      height: 48,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: AppRadius.borderMd,
@@ -142,9 +142,9 @@ class _StepButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.borderSm,
           child: SizedBox(
-            width: 36,
-            height: 36,
-            child: Icon(icon, color: AppColors.white, size: 20),
+            width: 32,
+            height: 32,
+            child: Icon(icon, color: AppColors.white, size: 18),
           ),
         ),
       ),

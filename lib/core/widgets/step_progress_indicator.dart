@@ -35,7 +35,7 @@ class StepProgressIndicator extends StatelessWidget {
           if (i > 0)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: 17),
+                padding: const EdgeInsets.only(top: 15),
                 child: i <= currentStep
                     ? Container(height: 3, color: AppColors.secondary)
                     : i == currentStep + 1
@@ -114,8 +114,8 @@ class _StepNode extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
               color: bg,
               shape: BoxShape.circle,
@@ -123,7 +123,7 @@ class _StepNode extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: state == _StepState.done
-                ? Icon(Icons.check, size: 18, color: fg)
+                ? Icon(Icons.check, size: 16, color: fg)
                 : Text(
                     '$index',
                     style: theme.textTheme.labelMedium?.copyWith(color: fg),

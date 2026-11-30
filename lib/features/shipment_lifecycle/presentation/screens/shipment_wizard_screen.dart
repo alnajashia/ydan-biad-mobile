@@ -285,7 +285,6 @@ class _WizardViewState extends State<_WizardView> {
                               _stepSubtitles[state.step],
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
-                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -379,8 +378,8 @@ class _HeaderArt extends StatelessWidget {
   Widget build(BuildContext context) {
     return SvgPicture.asset(
       'assets/images/parcel_header.svg',
-      width: 100,
-      height: 80,
+      width: 84,
+      height: 67,
     );
   }
 }
