@@ -42,7 +42,7 @@ class ParcelTypeTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadius.borderMd,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected
               ? AppColors.primaryLight
@@ -57,7 +57,7 @@ class ParcelTypeTile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, color: color, size: 24),
+            Icon(_icon, color: color, size: 22),
             const SizedBox(height: AppSpacing.sm),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -97,7 +97,7 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      height: 48,
+      height: 44,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: AppRadius.borderMd,
@@ -142,8 +142,8 @@ class _StepButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.borderSm,
           child: SizedBox(
-            width: 32,
-            height: 32,
+            width: 30,
+            height: 30,
             child: Icon(icon, color: AppColors.white, size: 18),
           ),
         ),

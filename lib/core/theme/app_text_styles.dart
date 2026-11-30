@@ -23,20 +23,20 @@ abstract final class AppTextStyles {
     );
 
     return TextTheme(
-      displayLarge: s(28, FontWeight.w800, height: 1.3),
-      displayMedium: s(25, FontWeight.w800, height: 1.35),
-      headlineLarge: s(21, FontWeight.w800),
-      headlineMedium: s(19, FontWeight.w700),
-      headlineSmall: s(18, FontWeight.w700),
-      titleLarge: s(16, FontWeight.w700),
-      titleMedium: s(15, FontWeight.w700),
-      titleSmall: s(13, FontWeight.w700),
-      bodyLarge: s(14, FontWeight.w400, height: 1.55),
-      bodyMedium: s(13, FontWeight.w400, height: 1.55, color: secondary),
-      bodySmall: s(11, FontWeight.w400, height: 1.5, color: secondary),
-      labelLarge: s(14, FontWeight.w700, height: 1.2),
-      labelMedium: s(12, FontWeight.w700, height: 1.2),
-      labelSmall: s(11, FontWeight.w700, height: 1.2, color: secondary),
+      displayLarge: s(26, FontWeight.w800, height: 1.3),
+      displayMedium: s(23, FontWeight.w800, height: 1.35),
+      headlineLarge: s(19, FontWeight.w800),
+      headlineMedium: s(17, FontWeight.w700),
+      headlineSmall: s(16, FontWeight.w700),
+      titleLarge: s(15, FontWeight.w700),
+      titleMedium: s(14, FontWeight.w700),
+      titleSmall: s(12, FontWeight.w700),
+      bodyLarge: s(13, FontWeight.w400, height: 1.5),
+      bodyMedium: s(12, FontWeight.w400, height: 1.5, color: secondary),
+      bodySmall: s(10, FontWeight.w400, height: 1.45, color: secondary),
+      labelLarge: s(13, FontWeight.w700, height: 1.2),
+      labelMedium: s(11, FontWeight.w700, height: 1.2),
+      labelSmall: s(10, FontWeight.w700, height: 1.2, color: secondary),
     );
   }
 }

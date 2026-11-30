@@ -378,8 +378,8 @@ class _HeaderArt extends StatelessWidget {
   Widget build(BuildContext context) {
     return SvgPicture.asset(
       'assets/images/parcel_header.svg',
-      width: 84,
-      height: 67,
+      width: 76,
+      height: 61,
     );
   }
 }
