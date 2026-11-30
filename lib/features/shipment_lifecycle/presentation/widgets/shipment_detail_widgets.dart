@@ -57,11 +57,18 @@ class ParcelTypeTile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, color: color, size: 26),
+            Icon(_icon, color: color, size: 24),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              type.label,
-              style: theme.textTheme.labelMedium?.copyWith(color: color),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  type.label,
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(color: color),
+                ),
+              ),
             ),
           ],
         ),

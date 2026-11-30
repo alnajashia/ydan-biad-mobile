@@ -109,7 +109,7 @@ class _StepNode extends StatelessWidget {
       ),
     };
     return SizedBox(
-      width: 76,
+      width: 70,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -130,20 +130,22 @@ class _StepNode extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: state == _StepState.current
-                  ? AppColors.primary
-                  : state == _StepState.done
-                  ? AppColors.secondary
-                  : theme.colorScheme.onSurfaceVariant,
-              fontWeight: state == _StepState.current
-                  ? FontWeight.w800
-                  : FontWeight.w700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: state == _StepState.current
+                    ? AppColors.primary
+                    : state == _StepState.done
+                    ? AppColors.secondary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: state == _StepState.current
+                    ? FontWeight.w800
+                    : FontWeight.w700,
+              ),
             ),
           ),
         ],
