@@ -108,14 +108,17 @@ class MapPlaceholder extends StatelessWidget {
     super.key,
     required this.onPickLocation,
     this.latitude,
-    this.longitude,
+    this.areaName,
   });
 
   final VoidCallback onPickLocation;
 
-  /// The stored coordinates, once the user has picked a location.
+  /// Set once the user has picked a location.
   final double? latitude;
-  final double? longitude;
+
+  /// The picked location's area name — what the user actually
+  /// needs to see; raw coordinates are never displayed.
+  final String? areaName;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +151,7 @@ class MapPlaceholder extends StatelessWidget {
                   ),
                 ],
               ),
-              if (latitude != null && longitude != null) ...[
+              if (latitude != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -159,12 +162,24 @@ class MapPlaceholder extends StatelessWidget {
                     color: AppColors.white,
                     borderRadius: AppRadius.borderSm,
                   ),
-                  child: Text(
-                    '${latitude!.toStringAsFixed(5)}, '
-                    '${longitude!.toStringAsFixed(5)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.place_outlined,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          areaName ?? 'تم تحديد الموقع',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

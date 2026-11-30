@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -6,19 +7,31 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 
+/// What the map picker returns: the chosen point and the picked
+/// location's area name (reverse-geocoded), because the user
+/// needs to know WHERE the place is — not its raw coordinates.
+class MapPickResult {
+  const MapPickResult({required this.point, this.areaName});
+
+  final LatLng point;
+  final String? areaName;
+}
+
 /// Full-screen map picker (OpenStreetMap via flutter_map — no API
-/// key needed). Tap the map (or drag the pin) to choose the pickup
-/// location; confirming pops with the selected [LatLng], whose
-/// latitude/longitude the wizard stores on the ShipmentDraft.
+/// key needed). Tap the map to choose the pickup location; the
+/// bottom card names the area (from OpenStreetMap's reverse
+/// geocoder) and confirming pops with a [MapPickResult].
 class MapPickerScreen extends StatefulWidget {
   const MapPickerScreen({
     super.key,
     this.initialLatitude,
     this.initialLongitude,
+    this.initialAreaName,
   });
 
   final double? initialLatitude;
   final double? initialLongitude;
+  final String? initialAreaName;
 
   /// Taiz — the default branch's city — used until the user picks.
   static const defaultCenter = LatLng(13.5782, 44.0216);
@@ -28,7 +41,11 @@ class MapPickerScreen extends StatefulWidget {
 }
 
 class _MapPickerScreenState extends State<MapPickerScreen> {
+  final _dio = Dio();
   late LatLng _selected;
+  String? _areaName;
+  bool _resolving = false;
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -37,6 +54,84 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
         (widget.initialLatitude != null && widget.initialLongitude != null)
         ? LatLng(widget.initialLatitude!, widget.initialLongitude!)
         : MapPickerScreen.defaultCenter;
+    _areaName = widget.initialAreaName;
+    if (_areaName == null) _resolveArea(_selected);
+  }
+
+  @override
+  void dispose() {
+    _dio.close();
+    super.dispose();
+  }
+
+  /// Reverse-geocodes [point] via Nominatim and keeps the area
+  /// name (neighbourhood/district + city) for display.
+  Future<void> _resolveArea(LatLng point) async {
+    final id = ++_requestId;
+    setState(() {
+      _resolving = true;
+      _areaName = null;
+    });
+    String? name;
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        'https://nominatim.openstreetmap.org/reverse',
+        queryParameters: {
+          'format': 'jsonv2',
+          'lat': point.latitude,
+          'lon': point.longitude,
+          'accept-language': 'ar',
+          'zoom': 16,
+        },
+        options: Options(
+          headers: {'User-Agent': 'ydan_biad/1.0 (hand-in-hand delivery app)'},
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      name = _areaNameFrom(response.data);
+    } catch (_) {
+      name = null; // Offline or service error — the pick still works.
+    }
+    if (!mounted || id != _requestId) return;
+    setState(() {
+      _resolving = false;
+      _areaName = name;
+    });
+  }
+
+  String? _areaNameFrom(Map<String, dynamic>? data) {
+    if (data == null) return null;
+    final address = data['address'];
+    if (address is Map<String, dynamic>) {
+      String? pick(List<String> keys) {
+        for (final k in keys) {
+          final v = address[k];
+          if (v is String && v.isNotEmpty) return v;
+        }
+        return null;
+      }
+
+      final area = pick([
+        'neighbourhood',
+        'suburb',
+        'quarter',
+        'village',
+        'road',
+      ]);
+      final city = pick(['city', 'town', 'county', 'state_district', 'state']);
+      final parts = <String>[?area, if (city != null && city != area) city];
+      if (parts.isNotEmpty) return parts.join('، ');
+    }
+    final display = data['display_name'];
+    if (display is String && display.isNotEmpty) {
+      return display.split('،').take(2).join('،').trim();
+    }
+    return null;
+  }
+
+  void _onTap(LatLng point) {
+    setState(() => _selected = point);
+    _resolveArea(point);
   }
 
   @override
@@ -55,8 +150,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
               options: MapOptions(
                 initialCenter: _selected,
                 initialZoom: 14,
-                onTap: (tapPosition, point) =>
-                    setState(() => _selected = point),
+                onTap: (tapPosition, point) => _onTap(point),
               ),
               children: [
                 TileLayer(
@@ -91,19 +185,48 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'خط العرض: ${_selected.latitude.toStringAsFixed(6)}',
-                      style: theme.textTheme.bodyLarge,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'المنطقة المحددة',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ],
                     ),
-                    Text(
-                      'خط الطول: ${_selected.longitude.toStringAsFixed(6)}',
-                      style: theme.textTheme.bodyLarge,
-                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (_resolving)
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'جارٍ تحديد المنطقة...',
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        _areaName ?? 'تعذر جلب اسم المنطقة — تحقق من الاتصال',
+                        style: theme.textTheme.bodyLarge,
+                      ),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(
                       label: 'تأكيد الموقع',
                       icon: Icons.check,
-                      onPressed: () => Navigator.of(context).pop(_selected),
+                      onPressed: () => Navigator.of(context).pop(
+                        MapPickResult(point: _selected, areaName: _areaName),
+                      ),
                     ),
                   ],
                 ),

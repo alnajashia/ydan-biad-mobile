@@ -44,6 +44,7 @@ class ShipmentDraft extends Equatable {
     this.pickupAddress = '',
     this.pickupLatitude,
     this.pickupLongitude,
+    this.pickupAreaName,
     this.pickupDate,
     this.pickupSlot = PickupTimeSlot.afternoon,
     this.pickupNote = '',
@@ -64,6 +65,10 @@ class ShipmentDraft extends Equatable {
   final String pickupAddress;
   final double? pickupLatitude;
   final double? pickupLongitude;
+
+  /// The picked location's area name (reverse-geocoded), shown
+  /// to the user instead of raw coordinates.
+  final String? pickupAreaName;
   final DateTime? pickupDate;
   final PickupTimeSlot pickupSlot;
   final String pickupNote;
@@ -89,6 +94,7 @@ class ShipmentDraft extends Equatable {
     String? pickupAddress,
     double? pickupLatitude,
     double? pickupLongitude,
+    String? pickupAreaName,
     DateTime? pickupDate,
     PickupTimeSlot? pickupSlot,
     String? pickupNote,
@@ -104,6 +110,7 @@ class ShipmentDraft extends Equatable {
       pickupAddress: pickupAddress ?? this.pickupAddress,
       pickupLatitude: pickupLatitude ?? this.pickupLatitude,
       pickupLongitude: pickupLongitude ?? this.pickupLongitude,
+      pickupAreaName: pickupAreaName ?? this.pickupAreaName,
       pickupDate: pickupDate ?? this.pickupDate,
       pickupSlot: pickupSlot ?? this.pickupSlot,
       pickupNote: pickupNote ?? this.pickupNote,
@@ -122,6 +129,7 @@ class ShipmentDraft extends Equatable {
     pickupAddress,
     pickupLatitude,
     pickupLongitude,
+    pickupAreaName,
     pickupDate,
     pickupSlot,
     pickupNote,

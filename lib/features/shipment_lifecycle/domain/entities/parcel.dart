@@ -22,26 +22,27 @@ enum ParcelType {
   /// The types always visible as tiles in a parcel card.
   static const mainTypes = [documents, parcel, electronics];
 
-  /// The remembered type strip after [chosen] was picked: the
-  /// chosen type moves to the end (most recent), the rest keep
-  /// their order. «أخرى» itself never enters the strip — it is
-  /// the button that opens the full list, not a choice.
-  static List<ParcelType> advanceStrip(
-    List<ParcelType> strip,
+  /// The tile set after [chosen] was picked from the «أخرى» list:
+  /// the new type REPLACES the first tile — the row always stays
+  /// exactly three tiles plus «أخرى», so tiles never shrink to
+  /// squeeze in more. A type already tiled (or «أخرى» itself)
+  /// changes nothing.
+  static List<ParcelType> applyChoiceToTiles(
+    List<ParcelType> tiles,
     ParcelType chosen,
   ) {
-    if (chosen == ParcelType.other) return List.of(strip);
-    return [
-      for (final t in strip)
-        if (t != chosen) t,
-      chosen,
-    ];
+    if (chosen == ParcelType.other || tiles.contains(chosen)) {
+      return List.of(tiles);
+    }
+    if (tiles.isEmpty) return [chosen];
+    return [chosen, ...tiles.skip(1)];
   }
 
-  /// The tiles a NEW parcel starts with: the last three types of
-  /// the remembered strip — the two most recent before it plus
-  /// the very last type the user chose, however long ago that
-  /// was. Falls back to [mainTypes] when nothing is remembered.
+  /// The tiles a NEW parcel starts with: the remembered tile set
+  /// itself — the same three tiles the user's last parcel shows,
+  /// including the last type they ever chose, however long ago
+  /// that was. Falls back to [mainTypes] when nothing is
+  /// remembered; an older longer strip is trimmed to its last 3.
   static List<ParcelType> tilesForNewParcel(List<ParcelType> strip) {
     if (strip.isEmpty) return List.of(mainTypes);
     return strip.length <= 3 ? List.of(strip) : strip.sublist(strip.length - 3);
@@ -66,8 +67,10 @@ class Parcel extends Equatable {
   final ParcelType type;
 
   /// The type tiles shown in this parcel's card, before the
-  /// trailing «أخرى» tile. Starts as the remembered strip's last
-  /// three; a type picked from the «أخرى» list is appended here
+  /// trailing «أخرى» tile. Always exactly three: a type picked
+  /// from the «أخرى» list replaces the first tile (see
+  /// [ParcelType.applyChoiceToTiles]); a new parcel starts from
+  /// the remembered set
   /// so it stays visible beside them in this parcel.
   final List<ParcelType> tileTypes;
   final String description;

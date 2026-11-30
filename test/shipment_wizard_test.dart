@@ -77,44 +77,47 @@ void main() {
       expect(cubit.state.step, 0);
     });
   });
-  group('ParcelType strip memory', () {
-    test('advanceStrip moves the chosen type to the end', () {
-      final strip = ParcelType.advanceStrip(
+  group('ParcelType tile memory', () {
+    test('a type picked from «أخرى» REPLACES the first tile', () {
+      final tiles = ParcelType.applyChoiceToTiles(
         ParcelType.mainTypes,
         ParcelType.clothes,
       );
-      expect(strip, [
-        ParcelType.documents,
+      // Still exactly three tiles — the new type took the first
+      // tile's place; nothing was appended, nothing shrank.
+      expect(tiles, [
+        ParcelType.clothes,
         ParcelType.parcel,
         ParcelType.electronics,
-        ParcelType.clothes,
       ]);
-      // Choosing an already-remembered type only re-orders it.
-      final reordered = ParcelType.advanceStrip(strip, ParcelType.documents);
-      expect(reordered, [
+      // A second outside pick replaces the first tile again.
+      final again = ParcelType.applyChoiceToTiles(tiles, ParcelType.books);
+      expect(again, [
+        ParcelType.books,
         ParcelType.parcel,
         ParcelType.electronics,
-        ParcelType.clothes,
-        ParcelType.documents,
       ]);
     });
 
-    test('advanceStrip ignores «أخرى» itself', () {
+    test('picking an already-tiled type keeps the tiles unchanged', () {
       expect(
-        ParcelType.advanceStrip(ParcelType.mainTypes, ParcelType.other),
+        ParcelType.applyChoiceToTiles(ParcelType.mainTypes, ParcelType.parcel),
+        ParcelType.mainTypes,
+      );
+      expect(
+        ParcelType.applyChoiceToTiles(ParcelType.mainTypes, ParcelType.other),
         ParcelType.mainTypes,
       );
     });
 
-    test('a new parcel starts with the last three remembered types', () {
+    test('a new parcel starts with the remembered tile set', () {
       expect(
-        ParcelType.tilesForNewParcel([
-          ParcelType.documents,
+        ParcelType.tilesForNewParcel(const [
+          ParcelType.clothes,
           ParcelType.parcel,
           ParcelType.electronics,
-          ParcelType.clothes,
         ]),
-        [ParcelType.parcel, ParcelType.electronics, ParcelType.clothes],
+        [ParcelType.clothes, ParcelType.parcel, ParcelType.electronics],
       );
       expect(ParcelType.tilesForNewParcel(const []), ParcelType.mainTypes);
     });

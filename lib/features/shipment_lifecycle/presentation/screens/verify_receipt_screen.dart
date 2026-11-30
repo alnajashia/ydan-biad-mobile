@@ -28,6 +28,9 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
   final _formKey = GlobalKey<FormState>();
   final _code = TextEditingController();
 
+  /// The code is hidden by default; the eye toggles visibility.
+  bool _obscure = true;
+
   @override
   void dispose() {
     _code.dispose();
@@ -70,8 +73,19 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
                 AppTextField(
                   label: 'ادخل رمز التحقق القادم من العميل',
                   controller: _code,
+                  hint: '••••••',
                   keyboardType: TextInputType.number,
+                  obscureText: _obscure,
                   prefixIcon: Icons.lock_outline,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscure
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                    tooltip: _obscure ? 'إظهار الرمز' : 'إخفاء الرمز',
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (v) {
                     final required = AppValidators.required(
