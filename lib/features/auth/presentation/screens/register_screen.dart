@@ -8,6 +8,8 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../presentation/design_system_preview_page.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../shipment_history/presentation/screens/shipments_history_screen.dart';
+import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/shipment_delivered_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/shipment_wizard_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/verify_receipt_screen.dart';
@@ -217,6 +219,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                               ),
                               child: const Text('الإشعارات'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const ShipmentsHistoryScreen(),
+                                ),
+                              ),
+                              child: const Text('سجل الشحنات'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const ShipmentTrackingScreen(),
+                                ),
+                              ),
+                              child: const Text('تتبع الشحنة'),
                             ),
                           ],
                         ),

@@ -12,7 +12,7 @@
 /// flutter build apk --dart-define=API_BASE_URL=https://api.example.com/api
 /// ```
 abstract final class AppConfig {
-  static const String appName = 'يداً بيد';
+  static const String appName = 'يد بيد';
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
