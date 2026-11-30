@@ -2,10 +2,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/entities/parcel.dart';
 
-/// Persists the remembered parcel-type strip (see
-/// [ParcelType.advanceStrip]) so a new parcel — even in a later
-/// session — starts with the last types the user chose, however
-/// long ago that was.
+/// Persists the remembered parcel-type tile set (see
+/// [ParcelType.applyChoiceToTiles]) so a new parcel — even in a
+/// later session — starts with the same three tiles the user's
+/// last parcel showed, however long ago that was.
 class TypeStripStore {
   static const _key = 'parcel_type_strip';
 

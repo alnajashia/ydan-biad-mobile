@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
@@ -230,13 +229,17 @@ class _WizardViewState extends State<_WizardView> {
     final parcels = [..._cubit.state.draft.parcels];
     final previous = parcels[index];
     if (parcel.type != previous.type) {
-      // Remember the choice: it leads the tiles of the next
-      // parcel the user creates, however long from now.
-      _typeStrip = ParcelType.advanceStrip(_typeStrip, parcel.type);
+      // A type picked from «أخرى» REPLACES the first tile — the
+      // row stays three tiles + «أخرى», never more — and the new
+      // set is remembered: the next parcel the user creates,
+      // however long from now, starts with these same tiles.
+      final tiles = ParcelType.applyChoiceToTiles(
+        parcel.tileTypes,
+        parcel.type,
+      );
+      parcel = parcel.copyWith(tileTypes: tiles);
+      _typeStrip = tiles;
       _typeStripStore.save(_typeStrip);
-      if (!parcel.tileTypes.contains(parcel.type)) {
-        parcel = parcel.copyWith(tileTypes: [...parcel.tileTypes, parcel.type]);
-      }
     }
     parcels[index] = parcel;
     _cubit.updateDraft(_cubit.state.draft.copyWith(parcels: parcels));
@@ -280,19 +283,21 @@ class _WizardViewState extends State<_WizardView> {
 
   Future<void> _pickLocation() async {
     final draft = _cubit.state.draft;
-    final picked = await Navigator.of(context).push<LatLng>(
+    final picked = await Navigator.of(context).push<MapPickResult>(
       MaterialPageRoute(
         builder: (_) => MapPickerScreen(
           initialLatitude: draft.pickupLatitude,
           initialLongitude: draft.pickupLongitude,
+          initialAreaName: draft.pickupAreaName,
         ),
       ),
     );
     if (picked == null || !mounted) return;
     _cubit.updateDraft(
       _cubit.state.draft.copyWith(
-        pickupLatitude: picked.latitude,
-        pickupLongitude: picked.longitude,
+        pickupLatitude: picked.point.latitude,
+        pickupLongitude: picked.point.longitude,
+        pickupAreaName: picked.areaName,
       ),
     );
     ScaffoldMessenger.of(context)

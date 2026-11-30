@@ -81,7 +81,7 @@ class PickupStep extends StatelessWidget {
         MapPlaceholder(
           onPickLocation: onPickLocation,
           latitude: draft.pickupLatitude,
-          longitude: draft.pickupLongitude,
+          areaName: draft.pickupAreaName,
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
