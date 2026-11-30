@@ -17,9 +17,9 @@ abstract final class AppColors {
   static const Color onSecondary = Color(0xFFFFFFFF);
 
   // Light surfaces & text
-  static const Color background = Color(0xFFFAFAFA);
+  static const Color background = Color(0xFFF7F7FB);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF3F4F6);
+  static const Color surfaceMuted = Color(0xFFEFF0F5);
   static const Color textPrimary = Color(0xFF191A1C);
   static const Color textSecondary = Color(0xFF6B7280);
   static const Color textHint = Color(0xFF9CA3AF);

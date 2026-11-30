@@ -100,73 +100,45 @@ class TimeSlotChip extends StatelessWidget {
   }
 }
 
-/// Map area (step 3): a map-toned placeholder with the orange pin and
-/// the outlined turquoise «تحديد الموقع على الخريطة» button.
-/// Real map picking plugs in here once a maps SDK is configured.
+/// Map area (step 3), per the design: a map-toned box with the big
+/// orange pin and the «+ تحديد الموقع على الخريطة» caption inside it;
+/// the whole box is the tap target that opens the map picker.
 class MapPlaceholder extends StatelessWidget {
-  const MapPlaceholder({
-    super.key,
-    required this.onPickLocation,
-    this.latitude,
-    this.longitude,
-  });
+  const MapPlaceholder({super.key, required this.onPickLocation});
 
   final VoidCallback onPickLocation;
 
-  /// The stored coordinates, once the user has picked a location.
-  final double? latitude;
-  final double? longitude;
-
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: AppRadius.borderMd,
-      child: Container(
-        height: 170,
-        width: double.infinity,
-        color: const Color(0xFFEDE8DC),
-        child: Stack(
+    final theme = Theme.of(context);
+    return Material(
+      color: const Color(0xFFEDE8DC),
+      borderRadius: AppRadius.borderLg,
+      child: InkWell(
+        onTap: onPickLocation,
+        borderRadius: AppRadius.borderLg,
+        child: Container(
+          height: 150,
+          width: double.infinity,
           alignment: Alignment.center,
-          children: [
-            const Icon(Icons.location_on, color: AppColors.primary, size: 44),
-            if (latitude != null && longitude != null)
-              Positioned(
-                top: AppSpacing.md,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.location_on, color: AppColors.primary, size: 46),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 18),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'تحديد الموقع على الخريطة',
+                    style: theme.textTheme.titleSmall,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: AppRadius.borderSm,
-                  ),
-                  child: Text(
-                    '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
+                ],
               ),
-            Positioned(
-              bottom: AppSpacing.lg,
-              child: OutlinedButton.icon(
-                onPressed: onPickLocation,
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(
-                  latitude == null
-                      ? 'تحديد الموقع على الخريطة'
-                      : 'تغيير الموقع على الخريطة',
-                ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.white,
-                  minimumSize: const Size(0, 44),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

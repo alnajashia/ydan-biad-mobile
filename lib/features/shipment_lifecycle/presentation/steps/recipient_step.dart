@@ -43,6 +43,8 @@ class RecipientStep extends StatelessWidget {
         AppTextField(
           label: 'الاسم الكامل',
           controller: nameController,
+          hint: 'محمد عبدالله عبدالمعين',
+          prefixIcon: Icons.person_outline,
           validator: AppValidators.fullName,
           textInputAction: TextInputAction.next,
         ),
@@ -50,9 +52,9 @@ class RecipientStep extends StatelessWidget {
         AppTextField(
           label: 'رقم الهاتف',
           controller: phoneController,
-          hint: '7XX XXX XXX',
+          hint: 'مثال: 05xxxxxxxx',
           keyboardType: TextInputType.phone,
-          prefixIcon: Icons.phone_in_talk_outlined,
+          prefixIcon: Icons.phone_outlined,
           validator: AppValidators.yemeniPhone,
           textInputAction: TextInputAction.next,
         ),
@@ -60,9 +62,9 @@ class RecipientStep extends StatelessWidget {
         AppTextField(
           label: 'رقم آخر',
           controller: altPhoneController,
-          hint: '7XX XXX XXX',
+          hint: 'رقم آخر (اختياري)',
           keyboardType: TextInputType.phone,
-          prefixIcon: Icons.phone_in_talk_outlined,
+          prefixIcon: Icons.phone_outlined,
           validator: (v) => (v == null || v.trim().isEmpty)
               ? null
               : AppValidators.yemeniPhone(v),
@@ -72,6 +74,9 @@ class RecipientStep extends StatelessWidget {
         Text('فرع الاستلام', style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.location_on_outlined),
+          ),
           initialValue: draft.pickupBranch,
           items: branches
               .map((b) => DropdownMenuItem(value: b, child: Text(b)))

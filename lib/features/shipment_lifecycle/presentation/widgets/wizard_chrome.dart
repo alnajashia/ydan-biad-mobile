@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 
@@ -21,8 +22,15 @@ class WizardSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 26),
-        const SizedBox(width: AppSpacing.sm),
+        Container(
+          padding: const EdgeInsets.all(9),
+          decoration: const BoxDecoration(
+            color: AppColors.primaryLight,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 17, color: AppColors.primary),
+        ),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
@@ -56,13 +64,18 @@ class WizardNavButtons extends StatelessWidget {
         Expanded(
           child: AppButton(
             label: nextLabel,
+            icon: Icons.arrow_back,
             onPressed: onNext,
             isLoading: isLoading,
           ),
         ),
         const SizedBox(width: AppSpacing.lg),
         Expanded(
-          child: AppButton.secondary(label: 'رجوع', onPressed: onBack),
+          child: AppButton.secondary(
+            label: 'رجوع',
+            icon: Icons.arrow_forward,
+            onPressed: onBack,
+          ),
         ),
       ],
     );

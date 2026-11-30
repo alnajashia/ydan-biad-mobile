@@ -45,7 +45,7 @@ abstract final class AppTheme {
 
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: AppRadius.borderMd,
+          borderRadius: AppRadius.borderLg,
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -79,7 +79,7 @@ abstract final class AppTheme {
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -93,7 +93,7 @@ abstract final class AppTheme {
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
           side: const BorderSide(color: AppColors.secondary, width: 1.5),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
           textStyle: textTheme.labelLarge?.copyWith(
             color: AppColors.secondaryDark,
           ),
@@ -116,7 +116,7 @@ abstract final class AppTheme {
           backgroundColor: AppColors.secondary,
           foregroundColor: AppColors.onSecondary,
           minimumSize: const Size.fromHeight(56),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -141,8 +141,8 @@ abstract final class AppTheme {
         errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.error),
         prefixIconColor: p.textSecondary,
         suffixIconColor: p.textSecondary,
-        border: border(p.borderStrong),
-        enabledBorder: border(p.borderStrong),
+        border: border(p.border, 1.2),
+        enabledBorder: border(p.border, 1.2),
         focusedBorder: border(AppColors.primary, 1.5),
         errorBorder: border(AppColors.error),
         focusedErrorBorder: border(AppColors.error, 1.5),
@@ -152,12 +152,10 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: p.surface,
         surfaceTintColor: AppColors.transparent,
-        elevation: 0,
+        elevation: 6,
+        shadowColor: const Color(0x1A7A4A21),
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderXl,
-          side: BorderSide(color: p.divider),
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
       ),
 
       dialogTheme: DialogThemeData(

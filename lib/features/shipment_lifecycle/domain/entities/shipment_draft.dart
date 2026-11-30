@@ -1,16 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-/// نوع الطرد — the design's tiles repeat «مستندات»; the middle tiles
-/// below are the sensible categories substituted for the duplicates.
-enum ParcelType {
-  documents('مستندات'),
-  parcel('طرد عام'),
-  electronics('إلكترونيات'),
-  other('أخرى');
+import 'parcel.dart';
 
-  const ParcelType(this.label);
-  final String label;
-}
+export 'parcel.dart' show ParcelType, Parcel;
 
 /// كيف يُستلم الطرد من المرسل (الخطوة 3).
 enum PickupMethod {
@@ -35,22 +27,20 @@ enum PickupTimeSlot {
 }
 
 /// كل ما يجمعه معالج «طلب شحنة جديدة» عبر خطواته الأربع.
+/// Text fields start EMPTY — the designs' sample names are hints
+/// (placeholders), never prefilled values.
 /// There is no shipments API in the ydan-biad backend yet — this draft
 /// is the feature's complete local model, ready to serialize when the
 /// endpoint exists.
 class ShipmentDraft extends Equatable {
   const ShipmentDraft({
-    this.recipientName = 'محمد عبدالله عبدالمطلب',
+    this.recipientName = '',
     this.recipientPhone = '',
     this.recipientAltPhone = '',
     this.pickupBranch = 'فرع تعز - المدينة',
-    this.parcelType = ParcelType.documents,
-    this.parcelDescription = '',
-    this.itemCount = 1,
-    this.isFragile = true,
-    this.hasChemicals = false,
+    this.parcels = const [Parcel(id: 1)],
     this.pickupMethod = PickupMethod.anotherAddress,
-    this.pickupPerson = 'محمد عبدالله عبدالمطلب',
+    this.pickupPerson = '',
     this.pickupAddress = '',
     this.pickupLatitude,
     this.pickupLongitude,
@@ -65,12 +55,8 @@ class ShipmentDraft extends Equatable {
   final String recipientAltPhone;
   final String pickupBranch;
 
-  // Step 2 — shipment details
-  final ParcelType parcelType;
-  final String parcelDescription;
-  final int itemCount;
-  final bool isFragile;
-  final bool hasChemicals;
+  // Step 2 — one or more parcels
+  final List<Parcel> parcels;
 
   // Step 3 — pickup & appointment
   final PickupMethod pickupMethod;
@@ -81,6 +67,10 @@ class ShipmentDraft extends Equatable {
   final DateTime? pickupDate;
   final PickupTimeSlot pickupSlot;
   final String pickupNote;
+
+  int get totalParcels => parcels.length;
+
+  int get totalItems => parcels.fold(0, (sum, p) => sum + p.itemCount);
 
   /// Governorate shown on the review step, derived from the branch.
   String get governorate {
@@ -93,11 +83,7 @@ class ShipmentDraft extends Equatable {
     String? recipientPhone,
     String? recipientAltPhone,
     String? pickupBranch,
-    ParcelType? parcelType,
-    String? parcelDescription,
-    int? itemCount,
-    bool? isFragile,
-    bool? hasChemicals,
+    List<Parcel>? parcels,
     PickupMethod? pickupMethod,
     String? pickupPerson,
     String? pickupAddress,
@@ -112,11 +98,7 @@ class ShipmentDraft extends Equatable {
       recipientPhone: recipientPhone ?? this.recipientPhone,
       recipientAltPhone: recipientAltPhone ?? this.recipientAltPhone,
       pickupBranch: pickupBranch ?? this.pickupBranch,
-      parcelType: parcelType ?? this.parcelType,
-      parcelDescription: parcelDescription ?? this.parcelDescription,
-      itemCount: itemCount ?? this.itemCount,
-      isFragile: isFragile ?? this.isFragile,
-      hasChemicals: hasChemicals ?? this.hasChemicals,
+      parcels: parcels ?? this.parcels,
       pickupMethod: pickupMethod ?? this.pickupMethod,
       pickupPerson: pickupPerson ?? this.pickupPerson,
       pickupAddress: pickupAddress ?? this.pickupAddress,
@@ -134,11 +116,7 @@ class ShipmentDraft extends Equatable {
     recipientPhone,
     recipientAltPhone,
     pickupBranch,
-    parcelType,
-    parcelDescription,
-    itemCount,
-    isFragile,
-    hasChemicals,
+    parcels,
     pickupMethod,
     pickupPerson,
     pickupAddress,

@@ -7,12 +7,24 @@ void main() {
   group('ShipmentDraft', () {
     test('defaults match the designs', () {
       const draft = ShipmentDraft();
-      expect(draft.parcelType, ParcelType.documents);
-      expect(draft.itemCount, 1);
-      expect(draft.isFragile, isTrue);
-      expect(draft.hasChemicals, isFalse);
+      expect(draft.recipientName, isEmpty); // placeholder, not a value
+      expect(draft.parcels, hasLength(1));
+      expect(draft.parcels.single.type, ParcelType.documents);
+      expect(draft.parcels.single.itemCount, 1);
+      expect(draft.parcels.single.isFragile, isTrue);
+      expect(draft.parcels.single.hasChemicals, isFalse);
+      expect(draft.totalParcels, 1);
       expect(draft.pickupMethod, PickupMethod.anotherAddress);
       expect(draft.pickupSlot, PickupTimeSlot.afternoon);
+    });
+
+    test('a shipment can hold several parcels', () {
+      const draft = ShipmentDraft();
+      final two = draft.copyWith(
+        parcels: [...draft.parcels, const Parcel(id: 2, itemCount: 4)],
+      );
+      expect(two.totalParcels, 2);
+      expect(two.totalItems, 5);
     });
 
     test('governorate derives from the branch name', () {
@@ -33,8 +45,8 @@ void main() {
 
     test('copyWith changes one field only', () {
       const draft = ShipmentDraft();
-      final changed = draft.copyWith(itemCount: 3);
-      expect(changed.itemCount, 3);
+      final changed = draft.copyWith(pickupNote: 'اتصل قبل الوصول');
+      expect(changed.pickupNote, 'اتصل قبل الوصول');
       expect(changed.recipientName, draft.recipientName);
     });
   });

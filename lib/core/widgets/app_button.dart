@@ -18,7 +18,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = true,
-    this.height = 56,
+    this.height = 44,
   });
 
   const AppButton.secondary({
@@ -28,7 +28,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = true,
-    this.height = 56,
+    this.height = 44,
   }) : variant = AppButtonVariant.secondary;
 
   const AppButton.turquoise({
@@ -38,7 +38,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = true,
-    this.height = 56,
+    this.height = 44,
   }) : variant = AppButtonVariant.turquoise;
 
   final String label;

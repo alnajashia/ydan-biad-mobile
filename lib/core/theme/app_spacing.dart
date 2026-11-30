@@ -15,13 +15,13 @@ abstract final class AppSpacing {
   static const double giant = 48;
 
   /// Standard horizontal page padding (matches the approved design).
-  static const double page = xl;
+  static const double page = lg;
 
   static const EdgeInsets pagePadding = EdgeInsets.symmetric(horizontal: page);
-  static const EdgeInsets cardPadding = EdgeInsets.all(xl);
+  static const EdgeInsets cardPadding = EdgeInsets.all(lg);
   static const EdgeInsets fieldContentPadding = EdgeInsets.symmetric(
     horizontal: lg,
-    vertical: 18,
+    vertical: 10,
   );
 }
 

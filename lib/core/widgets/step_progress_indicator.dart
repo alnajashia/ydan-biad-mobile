@@ -4,8 +4,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 /// Horizontal stepper from the approved design («طلب شحنة جديدة»):
-/// numbered circles joined by a line, the current step filled orange,
-/// completed steps filled turquoise, labels under each circle.
+/// numbered circles joined by a line: completed steps are filled
+/// turquoise with a white check, the current step is filled orange,
+/// upcoming steps are light grey, and the segment right after the
+/// current step is half orange — the designs' progress language.
 class StepProgressIndicator extends StatelessWidget {
   const StepProgressIndicator({
     super.key,
@@ -33,13 +35,30 @@ class StepProgressIndicator extends StatelessWidget {
           if (i > 0)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: 17),
-                child: Container(
-                  height: 2,
-                  color: i <= currentStep
-                      ? AppColors.secondary
-                      : theme.colorScheme.outlineVariant,
-                ),
+                padding: const EdgeInsets.only(top: 14),
+                child: i <= currentStep
+                    ? Container(height: 3, color: AppColors.secondary)
+                    : i == currentStep + 1
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 3,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              height: 3,
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(
+                        height: 3,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
               ),
             ),
           _StepNode(
@@ -84,19 +103,19 @@ class _StepNode extends StatelessWidget {
         AppColors.secondary,
       ),
       _StepState.upcoming => (
-        theme.colorScheme.surface,
+        theme.colorScheme.surfaceContainerLow,
         theme.colorScheme.onSurfaceVariant,
-        theme.colorScheme.outline,
+        theme.colorScheme.surfaceContainerLow,
       ),
     };
     return SizedBox(
-      width: 76,
+      width: 70,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             decoration: BoxDecoration(
               color: bg,
               shape: BoxShape.circle,
@@ -104,25 +123,29 @@ class _StepNode extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: state == _StepState.done
-                ? Icon(Icons.check, size: 18, color: fg)
+                ? Icon(Icons.check, size: 16, color: fg)
                 : Text(
                     '$index',
                     style: theme.textTheme.labelMedium?.copyWith(color: fg),
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: state == _StepState.upcoming
-                  ? theme.colorScheme.onSurfaceVariant
-                  : theme.colorScheme.onSurface,
-              fontWeight: state == _StepState.current
-                  ? FontWeight.w800
-                  : FontWeight.w700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: state == _StepState.current
+                    ? AppColors.primary
+                    : state == _StepState.done
+                    ? AppColors.secondary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: state == _StepState.current
+                    ? FontWeight.w800
+                    : FontWeight.w700,
+              ),
             ),
           ),
         ],

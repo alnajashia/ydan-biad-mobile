@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../domain/entities/shipment_draft.dart';
+import '../../domain/entities/parcel.dart';
 
 /// Selectable parcel-type tile (step 2): light orange fill + orange
 /// icon/label when selected, muted grey otherwise.
@@ -22,6 +22,13 @@ class ParcelTypeTile extends StatelessWidget {
     ParcelType.documents => Icons.description_outlined,
     ParcelType.parcel => Icons.inventory_2_outlined,
     ParcelType.electronics => Icons.devices_outlined,
+    ParcelType.clothes => Icons.checkroom_outlined,
+    ParcelType.food => Icons.restaurant_outlined,
+    ParcelType.medicine => Icons.medication_outlined,
+    ParcelType.books => Icons.menu_book_outlined,
+    ParcelType.cosmetics => Icons.spa_outlined,
+    ParcelType.toys => Icons.toys_outlined,
+    ParcelType.furniture => Icons.chair_outlined,
     ParcelType.other => Icons.more_horiz,
   };
 
@@ -35,7 +42,7 @@ class ParcelTypeTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadius.borderMd,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected
               ? AppColors.primaryLight
@@ -50,11 +57,18 @@ class ParcelTypeTile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, color: color, size: 26),
+            Icon(_icon, color: color, size: 22),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              type.label,
-              style: theme.textTheme.labelMedium?.copyWith(color: color),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  type.label,
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(color: color),
+                ),
+              ),
             ),
           ],
         ),
@@ -83,7 +97,7 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      height: 56,
+      height: 44,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: AppRadius.borderMd,
@@ -128,9 +142,9 @@ class _StepButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.borderSm,
           child: SizedBox(
-            width: 36,
-            height: 36,
-            child: Icon(icon, color: AppColors.white, size: 20),
+            width: 30,
+            height: 30,
+            child: Icon(icon, color: AppColors.white, size: 18),
           ),
         ),
       ),
