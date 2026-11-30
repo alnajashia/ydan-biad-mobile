@@ -4,9 +4,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 /// Horizontal stepper from the approved design («طلب شحنة جديدة»):
-/// numbered circles joined by a line; completed and current steps
-/// are filled orange (white check / number), upcoming steps are
-/// light grey — the reference design's progress language.
+/// numbered circles joined by a line: completed steps are filled
+/// turquoise with a white check, the current step is filled orange,
+/// upcoming steps are light grey, and the segment right after the
+/// current step is half orange — the designs' progress language.
 class StepProgressIndicator extends StatelessWidget {
   const StepProgressIndicator({
     super.key,
@@ -35,12 +36,29 @@ class StepProgressIndicator extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: 17),
-                child: Container(
-                  height: 2,
-                  color: i <= currentStep
-                      ? AppColors.primary
-                      : theme.colorScheme.outlineVariant,
-                ),
+                child: i <= currentStep
+                    ? Container(height: 3, color: AppColors.secondary)
+                    : i == currentStep + 1
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 3,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              height: 3,
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(
+                        height: 3,
+                        color: theme.colorScheme.outlineVariant,
+                      ),
               ),
             ),
           _StepNode(
@@ -80,9 +98,9 @@ class _StepNode extends StatelessWidget {
         AppColors.primary,
       ),
       _StepState.done => (
-        AppColors.primary,
+        AppColors.secondary,
         AppColors.white,
-        AppColors.primary,
+        AppColors.secondary,
       ),
       _StepState.upcoming => (
         theme.colorScheme.surfaceContainerLow,
@@ -120,9 +138,9 @@ class _StepNode extends StatelessWidget {
             style: theme.textTheme.labelSmall?.copyWith(
               color: state == _StepState.current
                   ? AppColors.primary
-                  : state == _StepState.upcoming
-                  ? theme.colorScheme.onSurfaceVariant
-                  : theme.colorScheme.onSurface,
+                  : state == _StepState.done
+                  ? AppColors.secondary
+                  : theme.colorScheme.onSurfaceVariant,
               fontWeight: state == _StepState.current
                   ? FontWeight.w800
                   : FontWeight.w700,

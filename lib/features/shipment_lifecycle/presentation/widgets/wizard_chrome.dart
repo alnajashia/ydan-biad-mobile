@@ -64,7 +64,7 @@ class WizardNavButtons extends StatelessWidget {
         Expanded(
           child: AppButton(
             label: nextLabel,
-            icon: Icons.arrow_forward,
+            icon: Icons.arrow_back,
             onPressed: onNext,
             isLoading: isLoading,
           ),
@@ -73,7 +73,7 @@ class WizardNavButtons extends StatelessWidget {
         Expanded(
           child: AppButton.secondary(
             label: 'رجوع',
-            icon: Icons.arrow_back,
+            icon: Icons.arrow_forward,
             onPressed: onBack,
           ),
         ),

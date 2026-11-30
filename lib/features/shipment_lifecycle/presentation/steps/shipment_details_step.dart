@@ -35,15 +35,26 @@ class ShipmentDetailsStep extends StatelessWidget {
         WizardSectionHeader(
           icon: Icons.inventory_2_outlined,
           title: 'تفاصيل الشحنة',
-          trailing: IconButton.filled(
-            icon: const Icon(Icons.add),
-            tooltip: 'إضافة طرد جديد',
-            onPressed: onAddParcel,
+          trailing: Tooltip(
+            message: 'إضافة طرد جديد',
+            child: InkWell(
+              onTap: onAddParcel,
+              borderRadius: AppRadius.borderMd,
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.textPrimary,
+                  borderRadius: AppRadius.borderMd,
+                ),
+                child: const Icon(Icons.add, color: AppColors.white),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
         for (var i = 0; i < parcels.length; i++) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.lg),
+          if (i > 0) const Divider(height: AppSpacing.xxl),
           ParcelCard(
             key: ValueKey(parcels[i].id),
             parcel: parcels[i],
@@ -68,13 +79,24 @@ class ShipmentDetailsStep extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
-              'لمعرفة قائمة الأسعار',
-              style: TextStyle(
-                color: AppColors.primary,
-                decoration: TextDecoration.underline,
-                decorationColor: AppColors.primary,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                const Text(
+                  'لمعرفة قائمة الأسعار',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.primary,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -142,15 +164,10 @@ class _ParcelCardState extends State<ParcelCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tiles = [...ParcelType.mainTypes, _fourthTileType];
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: AppRadius.borderLg,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.canRemove) ...[
           Row(
             children: [
               Expanded(
@@ -159,68 +176,65 @@ class _ParcelCardState extends State<ParcelCard> {
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              if (widget.canRemove)
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: 'حذف الطرد',
-                  onPressed: widget.onRemove,
-                ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: 'حذف الطرد',
+                onPressed: widget.onRemove,
+              ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text('نوع الطرد', style: theme.textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              for (var i = 0; i < tiles.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ParcelTypeTile(
-                    type: tiles[i],
-                    selected: _parcel.type == tiles[i],
-                    onTap: () {
-                      if (tiles[i] == ParcelType.other) {
-                        _openAllTypes();
-                      } else {
-                        widget.onChanged(_parcel.copyWith(type: tiles[i]));
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AppTextField(
-            label: 'وصف محتوى الطرد',
-            controller: _description,
-            hint: 'مثال: 2 أجهزة لابتوب',
-            onChanged: (v) =>
-                widget.onChanged(_parcel.copyWith(description: v)),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text('عدد العناصر', style: theme.textTheme.titleSmall),
           const SizedBox(height: AppSpacing.sm),
-          QuantityStepper(
-            value: _parcel.itemCount,
-            onChanged: (v) => widget.onChanged(_parcel.copyWith(itemCount: v)),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text('قابل للكسر', style: theme.textTheme.bodyLarge),
-            value: _parcel.isFragile,
-            onChanged: (v) => widget.onChanged(_parcel.copyWith(isFragile: v)),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text('مواد كيميائية', style: theme.textTheme.bodyLarge),
-            value: _parcel.hasChemicals,
-            onChanged: (v) =>
-                widget.onChanged(_parcel.copyWith(hasChemicals: v)),
-          ),
         ],
-      ),
+        Text('نوع الطرد', style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: ParcelTypeTile(
+                  type: tiles[i],
+                  selected: _parcel.type == tiles[i],
+                  onTap: () {
+                    if (tiles[i] == ParcelType.other) {
+                      _openAllTypes();
+                    } else {
+                      widget.onChanged(_parcel.copyWith(type: tiles[i]));
+                    }
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AppTextField(
+          label: 'وصف محتوى الطرد',
+          controller: _description,
+          hint: 'مثال: 2 أجهزة لابتوب',
+          onChanged: (v) => widget.onChanged(_parcel.copyWith(description: v)),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text('عدد العناصر', style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.sm),
+        QuantityStepper(
+          value: _parcel.itemCount,
+          onChanged: (v) => widget.onChanged(_parcel.copyWith(itemCount: v)),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text('قابل للكسر', style: theme.textTheme.bodyLarge),
+          value: _parcel.isFragile,
+          onChanged: (v) => widget.onChanged(_parcel.copyWith(isFragile: v)),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text('مواد كيميائية', style: theme.textTheme.bodyLarge),
+          value: _parcel.hasChemicals,
+          onChanged: (v) => widget.onChanged(_parcel.copyWith(hasChemicals: v)),
+        ),
+      ],
     );
   }
 }
