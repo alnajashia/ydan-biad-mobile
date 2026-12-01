@@ -1,0 +1,102 @@
+import '../../../../core/errors/failure.dart';
+import '../../../../core/errors/failure_mapper.dart';
+import '../../../../core/utils/result.dart';
+import '../../domain/entities/app_user.dart';
+import '../../domain/entities/registration_data.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../datasources/auth_local_data_source.dart';
+import '../datasources/auth_remote_data_source.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  const AuthRepositoryImpl(this._remote, this._local);
+
+  final AuthRemoteDataSource _remote;
+  final AuthLocalDataSource _local;
+
+  @override
+  Future<Result<AppUser>> login({
+    required String phone,
+    required String password,
+  }) async {
+    try {
+      final session = await _remote.login(phone: phone, password: password);
+      await _local.saveSession(session);
+      final user = _local.cachedUser;
+      if (user == null) {
+        return const ResultFailure(ServerFailure('Malformed login response'));
+      }
+      return Success(user);
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<AppUser>> register(RegistrationData data) async {
+    try {
+      final user = await _remote.register(data);
+      // No session is created: the account starts suspended and
+      // the flow continues to the waiting screen.
+      return Success(user);
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    try {
+      if (await _local.hasSession) {
+        try {
+          await _remote.logout();
+        } catch (_) {
+          // Best effort: a dead network must not trap the user
+          // in a session they asked to end.
+        }
+      }
+    } finally {
+      await _local.clearSession();
+      await _local.setGuest(false);
+    }
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<AppUser?>> restoreSession() async {
+    bool hasSession;
+    try {
+      hasSession = await _local.hasSession;
+    } catch (_) {
+      // Secure storage unavailable (e.g. keystore failure): treat
+      // as signed out rather than trapping the app on a splash.
+      hasSession = false;
+    }
+    if (!hasSession) return const Success(null);
+    final cached = _local.cachedUser;
+    try {
+      final fresh = await _remote.currentUser();
+      await _local.saveUser(fresh);
+      return Success(fresh);
+    } catch (_) {
+      // Offline or expired beyond refresh: fall back to the
+      // cached user so the app still opens into the shell; the
+      // refresh interceptor handles token renewal on real calls.
+      return Success(cached);
+    }
+  }
+
+  @override
+  Future<Result<void>> enterGuestMode() async {
+    await _local.setGuest(true);
+    return const Success(null);
+  }
+
+  @override
+  Future<bool> get isGuest async => _local.isGuest;
+
+  @override
+  Future<Result<void>> exitGuestMode() async {
+    await _local.setGuest(false);
+    return const Success(null);
+  }
+}

@@ -10,4 +10,5 @@ abstract final class StorageKeys {
   static const String localeCode = 'settings.locale_code';
   static const String onboardingDone = 'app.onboarding_done';
   static const String cachedUser = 'cache.current_user';
+  static const String guestMode = 'auth.guest_mode';
 }

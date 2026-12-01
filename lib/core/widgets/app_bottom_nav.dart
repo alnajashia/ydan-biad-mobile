@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../extensions/context_extensions.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
@@ -16,16 +17,22 @@ class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const List<(IconData, String)> items = [
-    (Icons.home_outlined, 'الرئيسية'),
-    (Icons.inventory_2_outlined, 'شحناتي'),
-    (Icons.gps_fixed, 'تتبع'),
-    (Icons.person_outline, 'حسابي'),
+  static const List<IconData> icons = [
+    Icons.home_outlined,
+    Icons.inventory_2_outlined,
+    Icons.gps_fixed,
+    Icons.person_outline,
   ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final labels = [
+      context.l10n.navHome,
+      context.l10n.navShipments,
+      context.l10n.navTracking,
+      context.l10n.navAccount,
+    ];
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -43,7 +50,7 @@ class AppBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: Row(
             children: [
-              for (var i = 0; i < items.length; i++)
+              for (var i = 0; i < icons.length; i++)
                 Expanded(
                   child: InkWell(
                     onTap: () => onTap(i),
@@ -51,7 +58,7 @@ class AppBottomNav extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          items[i].$1,
+                          icons[i],
                           size: 24,
                           color: i == currentIndex
                               ? AppColors.primary
@@ -59,7 +66,7 @@ class AppBottomNav extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          items[i].$2,
+                          labels[i],
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: i == currentIndex
                                 ? AppColors.primary

@@ -1,24 +1,42 @@
-/// Form validators returning Arabic messages, matching the backend
-/// rules of ydan-biad (phone is the identity; Yemeni numbers are
-/// 9 digits starting with 7 after normalizing +967 / leading 0).
+/// Form validators matching the backend rules of ydan-biad
+/// (phone is the identity; Yemeni numbers are 9 digits starting
+/// with 7 after normalizing +967 / leading 0). Messages follow
+/// [locale] — Arabic by default; the app sets it from the locale
+/// feature so validation speaks the UI's language.
 abstract final class AppValidators {
-  static String? required(String? value, {String field = 'هذا الحقل'}) {
-    if (value == null || value.trim().isEmpty) return '$field مطلوب';
+  static String locale = 'ar';
+  static String _t(String ar, String en) => locale == 'en' ? en : ar;
+
+  static String? required(String? value, {String? field}) {
+    final f = field ?? _t('هذا الحقل', 'This field');
+    if (value == null || value.trim().isEmpty) {
+      return _t('$f مطلوب', '$f is required');
+    }
     return null;
   }
 
   static String? fullName(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'أدخل الاسم الكامل';
-    if (v.length < 3) return 'الاسم قصير جداً';
-    if (v.length > 255) return 'الاسم أطول من الحد المسموح (255 حرفاً)';
+    if (v.isEmpty) return _t('أدخل الاسم الكامل', 'Enter the full name');
+    if (v.length < 3) return _t('الاسم قصير جداً', 'The name is too short');
+    if (v.length > 255) {
+      return _t(
+        'الاسم أطول من الحد المسموح (255 حرفاً)',
+        'The name exceeds the allowed limit (255 characters)',
+      );
+    }
     return null;
   }
 
   static String? identityNumber(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'أدخل رقم الهوية';
-    if (v.length > 100) return 'رقم الهوية أطول من الحد المسموح (100 حرف)';
+    if (v.isEmpty) return _t('أدخل رقم الهوية', 'Enter the ID number');
+    if (v.length > 100) {
+      return _t(
+        'رقم الهوية أطول من الحد المسموح (100 حرف)',
+        'The ID number exceeds the allowed limit (100 characters)',
+      );
+    }
     return null;
   }
 
@@ -28,12 +46,22 @@ abstract final class AppValidators {
     required String? fileName,
     required int? sizeBytes,
   }) {
-    if (fileName == null || sizeBytes == null) return 'صورة الهوية مطلوبة';
+    if (fileName == null || sizeBytes == null) {
+      return _t('صورة الهوية مطلوبة', 'The ID photo is required');
+    }
     final ext = fileName.split('.').last.toLowerCase();
     if (!{'png', 'jpg', 'jpeg', 'webp'}.contains(ext)) {
-      return 'صيغة الصورة غير مدعومة (png أو jpg أو webp فقط)';
+      return _t(
+        'صيغة الصورة غير مدعومة (png أو jpg أو webp فقط)',
+        'Unsupported image format (png, jpg or webp only)',
+      );
     }
-    if (sizeBytes > 5120 * 1024) return 'حجم الصورة أكبر من 5 ميجابايت';
+    if (sizeBytes > 5120 * 1024) {
+      return _t(
+        'حجم الصورة أكبر من 5 ميجابايت',
+        'The image is larger than 5 MB',
+      );
+    }
     return null;
   }
 
@@ -49,37 +77,66 @@ abstract final class AppValidators {
   }
 
   static String? yemeniPhone(String? value) {
-    if (value == null || value.trim().isEmpty) return 'أدخل رقم الهاتف';
+    if (value == null || value.trim().isEmpty) {
+      return _t('أدخل رقم الهاتف', 'Enter the phone number');
+    }
     if (normalizeYemeniPhone(value) == null) {
-      return 'رقم هاتف يمني غير صحيح (9 أرقام تبدأ بـ 7)';
+      return _t(
+        'رقم هاتف يمني غير صحيح (9 أرقام تبدأ بـ 7)',
+        'Invalid Yemeni phone number (9 digits starting with 7)',
+      );
     }
     return null;
   }
 
   static String? password(String? value) {
-    if (value == null || value.isEmpty) return 'أدخل كلمة المرور';
-    if (value.length < 8) return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+    if (value == null || value.isEmpty) {
+      return _t('أدخل كلمة المرور', 'Enter the password');
+    }
+    if (value.length < 8) {
+      return _t(
+        'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
+        'The password must be at least 8 characters',
+      );
+    }
     return null;
   }
 
   static String? confirmPassword(String? value, String original) {
-    if (value == null || value.isEmpty) return 'أكّد كلمة المرور';
-    if (value != original) return 'كلمتا المرور غير متطابقتين';
+    if (value == null || value.isEmpty) {
+      return _t('أكّد كلمة المرور', 'Confirm the password');
+    }
+    if (value != original) {
+      return _t('كلمتا المرور غير متطابقتين', 'The passwords do not match');
+    }
     return null;
   }
 
   static String? otp(String? value, {int length = 6}) {
     if (value == null || value.trim().length != length) {
-      return 'أدخل رمز التحقق المكوّن من $length أرقام';
+      return _t(
+        'أدخل رمز التحقق المكوّن من $length أرقام',
+        'Enter the $length-digit verification code',
+      );
     }
-    if (!RegExp(r'^\d+$').hasMatch(value.trim())) return 'الرمز أرقام فقط';
+    if (!RegExp(r'^\d+$').hasMatch(value.trim())) {
+      return _t('الرمز أرقام فقط', 'The code must be digits only');
+    }
     return null;
   }
 
-  static String? positiveNumber(String? value, {String field = 'القيمة'}) {
-    if (value == null || value.trim().isEmpty) return '$field مطلوبة';
+  static String? positiveNumber(String? value, {String? field}) {
+    final f = field ?? _t('القيمة', 'The value');
+    if (value == null || value.trim().isEmpty) {
+      return _t('$f مطلوبة', '$f is required');
+    }
     final n = num.tryParse(value.trim());
-    if (n == null || n <= 0) return '$field يجب أن تكون رقماً أكبر من صفر';
+    if (n == null || n <= 0) {
+      return _t(
+        '$f يجب أن تكون رقماً أكبر من صفر',
+        '$f must be a number greater than zero',
+      );
+    }
     return null;
   }
 }
