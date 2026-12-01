@@ -1,14 +1,26 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mjr_prjct/features/auth/presentation/screens/register/address_screen.dart';
-import 'package:mjr_prjct/features/auth/presentation/widgets/form_button.dart';
 
+import '../../../../../core/constants/app_enums.dart';
+import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_spacing.dart';
+import '../../cubit/register_cubit.dart';
+import '../../widgets/auth_card.dart';
 import '../../widgets/build_dropdown.dart';
 import '../../widgets/build_image_field.dart';
 import '../../widgets/build_input.dart';
+import '../../widgets/form_button.dart';
+import 'address_screen.dart';
 
+/// Registration step 3 (Ahmed's screen): identity type, number,
+/// expiry date and both identity photos (camera, as he designed
+/// it). The expiry picker spans 2000–2100: the backend rule is
+/// `required + date` with no future-date constraint (verified
+/// against `RegisterRequest`), and an expiry date is naturally
+/// in the future.
 class VerifyIdScreen extends StatefulWidget {
   const VerifyIdScreen({super.key});
 
@@ -17,14 +29,18 @@ class VerifyIdScreen extends StatefulWidget {
 }
 
 class _VerifyIdScreenState extends State<VerifyIdScreen> {
-  String? _idType;
-  final _idNumberController = TextEditingController();
-  final _dateController = TextEditingController();
+  IdentityType? _idType;
+  late final _idNumber = TextEditingController(
+    text: context.read<RegisterCubit>().state.data.identityNumber,
+  );
+  late final _date = TextEditingController(
+    text: context.read<RegisterCubit>().state.data.identityExpiryDate ?? '',
+  );
 
-  String? _frontImage;
-  String? _backImage;
-  File? _frontImageFile;
-  File? _backImageFile;
+  String? _frontName;
+  String? _backName;
+  File? _frontFile;
+  File? _backFile;
 
   String? _idTypeError;
   String? _idNumberError;
@@ -33,57 +49,70 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
   String? _backError;
 
   @override
+  void initState() {
+    super.initState();
+    final data = context.read<RegisterCubit>().state.data;
+    _idType = data.identityType;
+    if (data.identityFrontImagePath != null) {
+      _frontFile = File(data.identityFrontImagePath!);
+      _frontName = data.identityFrontImagePath!.split('/').last;
+    }
+    if (data.identityBackImagePath != null) {
+      _backFile = File(data.identityBackImagePath!);
+      _backName = data.identityBackImagePath!.split('/').last;
+    }
+  }
+
+  @override
   void dispose() {
-    _idNumberController.dispose();
-    _dateController.dispose();
+    _idNumber.dispose();
+    _date.dispose();
     super.dispose();
   }
 
-  // 1. Date picker: tap the date field, choose a date.
-  // The field is readOnly, so the keyboard never opens.
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      initialDate: DateTime.now().add(const Duration(days: 365)),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
     );
     if (picked == null) return;
     setState(() {
-      _dateController.text =
+      _date.text =
           '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
       _dateError = null;
     });
   }
 
-  // 2. Camera only: no gallery, only ImageSource.camera.
   Future<void> _pickImage(bool isFront) async {
     final photo = await ImagePicker().pickImage(source: ImageSource.camera);
-    if (photo == null) return; // User closed the camera
+    if (photo == null) return;
     setState(() {
       if (isFront) {
-        _frontImageFile = File(photo.path);
-        _frontImage = photo.name;
+        _frontFile = File(photo.path);
+        _frontName = photo.name;
         _frontError = null;
       } else {
-        _backImageFile = File(photo.path);
-        _backImage = photo.name;
+        _backFile = File(photo.path);
+        _backName = photo.name;
         _backError = null;
       }
     });
   }
 
   bool _validate() {
+    final l10n = context.l10n;
     setState(() {
-      _idTypeError = _idType == null ? 'اختر نوع الهوية' : null;
-      _idNumberError = _idNumberController.text.trim().isEmpty
-          ? 'رقم الهوية مطلوب'
+      _idTypeError = _idType == null ? l10n.identityTypeRequired : null;
+      _idNumberError = _idNumber.text.trim().isEmpty
+          ? l10n.identityNumberRequired
           : null;
-      _dateError = _dateController.text.trim().isEmpty
-          ? 'تاريخ الانشاء مطلوب'
+      _dateError = _date.text.trim().isEmpty
+          ? l10n.identityExpiryRequired
           : null;
-      _frontError = _frontImage == null ? 'صورة البطاقة الأمامية مطلوبة' : null;
-      _backError = _backImage == null ? 'صورة البطاقة الخلفية مطلوبة' : null;
+      _frontError = _frontFile == null ? l10n.identityFrontRequired : null;
+      _backError = _backFile == null ? l10n.identityBackRequired : null;
     });
     return _idTypeError == null &&
         _idNumberError == null &&
@@ -94,112 +123,86 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
 
   void _next() {
     if (!_validate()) return;
-    print('ID type: $_idType');
-    print('ID number: ${_idNumberController.text}');
-    print('Date: ${_dateController.text}');
-    print('Front: ${_frontImageFile?.path}');
-    print('Back: ${_backImageFile?.path}');
-
-    Navigator.push(context, MaterialPageRoute(builder: (_) => AddressScreen()));
+    final cubit = context.read<RegisterCubit>();
+    cubit.update(
+      cubit.state.data.copyWith(
+        identityType: _idType,
+        identityNumber: _idNumber.text.trim(),
+        identityExpiryDate: _date.text.trim(),
+        identityFrontImagePath: _frontFile!.path,
+        identityBackImagePath: _backFile!.path,
+      ),
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            BlocProvider.value(value: cubit, child: const AddressScreen()),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final textStyles = theme.textTheme;
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        body: Center(
-          child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.shadow.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'التحقق من الهوية',
-                      textAlign: TextAlign.center,
-                      style: textStyles.headlineSmall,
-                    ),
-
-                    const SizedBox(height: 24),
-                    BuildDropdown(
-                      label: 'نوع الهوية',
-                      items: const ['بطاقة شخصية', 'جواز سفر'],
-                      value: _idType,
-                      errorText: _idTypeError,
-                      onChanged: (value) {
-                        setState(() {
-                          _idType = value;
-                          _idTypeError = null;
-                        });
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-                    BuildInput(
-                      label: 'رقم الهوية',
-                      controller: _idNumberController,
-                      keyboardType: TextInputType.number,
-                      errorText: _idNumberError,
-                      onChanged: (_) {
-                        if (_idNumberError != null) {
-                          setState(() => _idNumberError = null);
-                        }
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-                    BuildInput(
-                      label: 'تاريخ الإنتهاء',
-                      controller: _dateController,
-                      readOnly: true,
-                      onTap: _pickDate,
-                      suffixIcon: const Icon(Icons.calendar_today),
-                      errorText: _dateError,
-                    ),
-
-                    const SizedBox(height: 16),
-                    BuildImageField(
-                      label: 'صورة البطاقة الأمامية',
-                      fileName: _frontImage,
-                      errorText: _frontError,
-                      onTap: () => _pickImage(true),
-                    ),
-
-                    const SizedBox(height: 16),
-                    BuildImageField(
-                      label: 'صورة البطاقة الخلفية',
-                      fileName: _backImage,
-                      errorText: _backError,
-                      onTap: () => _pickImage(false),
-                    ),
-
-                    const SizedBox(height: 24),
-                    FormButton(buttonName: 'التالي', functionName: _next),
-                  ],
-                ),
-              ),
-            ),
-          ),
+    final l10n = context.l10n;
+    final typeLabels = {
+      IdentityType.nationalId: l10n.identityNationalId,
+      IdentityType.passport: l10n.identityPassport,
+    };
+    return AuthCard(
+      title: l10n.identityTitle,
+      children: [
+        BuildDropdown(
+          label: l10n.identityTypeLabel,
+          hintText: l10n.choosePlaceholder,
+          items: typeLabels.values.toList(),
+          value: _idType == null ? null : typeLabels[_idType],
+          errorText: _idTypeError,
+          onChanged: (value) => setState(() {
+            _idType = typeLabels.entries
+                .where((e) => e.value == value)
+                .firstOrNull
+                ?.key;
+            _idTypeError = null;
+          }),
         ),
-      ),
+        const SizedBox(height: AppSpacing.md),
+        BuildInput(
+          label: l10n.identityNumberLabel,
+          controller: _idNumber,
+          keyboardType: TextInputType.number,
+          errorText: _idNumberError,
+          onChanged: (_) {
+            if (_idNumberError != null) {
+              setState(() => _idNumberError = null);
+            }
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BuildInput(
+          label: l10n.identityExpiryLabel,
+          controller: _date,
+          readOnly: true,
+          onTap: _pickDate,
+          suffixIcon: const Icon(Icons.calendar_today),
+          errorText: _dateError,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BuildImageField(
+          label: l10n.identityFrontLabel,
+          fileName: _frontName,
+          errorText: _frontError,
+          onTap: () => _pickImage(true),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BuildImageField(
+          label: l10n.identityBackLabel,
+          fileName: _backName,
+          errorText: _backError,
+          onTap: () => _pickImage(false),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        FormButton(buttonName: l10n.next, functionName: _next),
+      ],
     );
   }
 }

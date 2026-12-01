@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+
+/// Tappable image-picker row (identity photos), restyled to the
+/// app theme.
 class BuildImageField extends StatelessWidget {
   const BuildImageField({
     super.key,
@@ -16,39 +22,53 @@ class BuildImageField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasError = errorText != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14)),
-        const SizedBox(height: 6),
+        Text(label, style: context.textTheme.bodyMedium),
+        const SizedBox(height: AppSpacing.sm),
         InkWell(
           onTap: onTap,
+          borderRadius: AppRadius.borderMd,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.black),
-              borderRadius: BorderRadius.circular(8),
+              color: context.colors.surface,
+              border: Border.all(
+                color: hasError ? AppColors.error : context.theme.dividerColor,
+              ),
+              borderRadius: AppRadius.borderMd,
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     fileName ?? '',
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(fontSize: 14),
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: fileName == null ? AppColors.textHint : null,
+                    ),
                   ),
                 ),
-                const Icon(Icons.image_outlined, color: Colors.grey),
+                const Icon(
+                  Icons.photo_camera_outlined,
+                  color: AppColors.textHint,
+                ),
               ],
             ),
           ),
         ),
-        if (errorText != null) ...[
-          const SizedBox(height: 4),
+        if (hasError) ...[
+          const SizedBox(height: AppSpacing.xs),
           Text(
             errorText!,
-            style: const TextStyle(color: Colors.red, fontSize: 12),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: AppColors.error,
+            ),
           ),
         ],
       ],

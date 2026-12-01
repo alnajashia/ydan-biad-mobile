@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:mjr_prjct/features/auth/presentation/screens/register/verify_success_screen.dart';
-import 'package:mjr_prjct/features/auth/presentation/widgets/build_input.dart';
-import 'package:mjr_prjct/features/auth/presentation/widgets/form_button.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_spacing.dart';
+import '../../cubit/register_cubit.dart';
+import '../../widgets/auth_card.dart';
+import '../../widgets/build_input.dart';
+import '../../widgets/form_button.dart';
+import 'verify_success_screen.dart';
+
+/// Registration step 2 (Ahmed's screen): the phone verification
+/// code. NOTE: the backend has no OTP endpoint yet, so — exactly
+/// like the rest of his design — the code is accepted locally
+/// for now; when the backend grows an OTP endpoint this screen
+/// is the only place that changes.
 class VerifyScreen extends StatefulWidget {
   const VerifyScreen({super.key});
 
@@ -11,90 +22,49 @@ class VerifyScreen extends StatefulWidget {
 }
 
 class _VerifyScreenState extends State<VerifyScreen> {
-  final TextEditingController _codeController = TextEditingController();
+  final _code = TextEditingController();
   String? _codeError;
 
   @override
   void dispose() {
-    _codeController.dispose();
+    _code.dispose();
     super.dispose();
   }
 
-  bool _validate() {
-    setState(() {
-      _codeError = _codeController.text.trim().isEmpty
-          ? 'الرجاء إدخال كود التحقق'
-          : null;
-    });
-    return _codeError == null;
-  }
-
   void _confirmCode() {
-    if (!_validate()) return;
-    String code = _codeController.text.trim();
-    print('Verification Code: $code');
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: ((context) => VerifySuccessScreen())),
+    if (_code.text.trim().isEmpty) {
+      setState(() => _codeError = context.l10n.codeRequired);
+      return;
+    }
+    final cubit = context.read<RegisterCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: const VerifySuccessScreen(),
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: Center(
-          child: Container(
-            width: double.infinity,
-            height: 318,
-            margin: const EdgeInsets.symmetric(horizontal: 15),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).colorScheme.shadow
-                      .withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  spreadRadius: 2,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // عنوان الصفحة
-                Text(
-                  'التحقق',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-
-                const SizedBox(height: 32),
-                BuildInput(
-                  label: 'أدخل الكود المرسل للرقم',
-                  controller: _codeController,
-                  errorText: _codeError,
-                  onChanged: (_) {
-                    if (_codeError != null) {
-                      setState(() => _codeError = null);
-                    }
-                  },
-                ),
-
-                const SizedBox(height: 30),
-                FormButton(buttonName: 'تأكيد', functionName: _confirmCode),
-              ],
-            ),
-          ),
+    final l10n = context.l10n;
+    return AuthCard(
+      title: l10n.verifyTitle,
+      children: [
+        BuildInput(
+          label: l10n.verifyCodeLabel,
+          controller: _code,
+          keyboardType: TextInputType.number,
+          errorText: _codeError,
+          onChanged: (_) {
+            if (_codeError != null) setState(() => _codeError = null);
+          },
         ),
-      ),
+        const SizedBox(height: AppSpacing.xl),
+        FormButton(buttonName: l10n.confirm, functionName: _confirmCode),
+      ],
     );
   }
 }

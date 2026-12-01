@@ -1,70 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:mjr_prjct/features/auth/presentation/screens/register/verify_id_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-// import 'login_screen.dart';
+import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_spacing.dart';
+import '../../cubit/register_cubit.dart';
+import '../../widgets/form_button.dart';
+import 'verify_id_screen.dart';
 
+/// Registration step 2b (Ahmed's screen): the phone number was
+/// confirmed; «التالي» continues to identity verification.
 class VerifySuccessScreen extends StatelessWidget {
   const VerifySuccessScreen({super.key});
 
-  void goTo() {}
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final textStyles = theme.textTheme;
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
+    final l10n = context.l10n;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Center(
+                child: Container(
                   width: 130,
                   height: 130,
-                  decoration: BoxDecoration(
-                    color: colors.onPrimaryContainer,
+                  decoration: const BoxDecoration(
+                    color: AppColors.success,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.check, size: 75, color: Colors.white),
                 ),
-
-                const SizedBox(height: 24),
-                Text(
-                  'تم تأكيد رقمك بنجاح',
-                  textAlign: TextAlign.center,
-                  style: textStyles.headlineSmall,
-                ),
-
-                const SizedBox(height: 32),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => VerifyIdScreen()),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B00),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                l10n.verifySuccessTitle,
+                textAlign: TextAlign.center,
+                style: context.textTheme.headlineSmall,
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              FormButton(
+                buttonName: l10n.next,
+                functionName: () {
+                  final cubit = context.read<RegisterCubit>();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => BlocProvider.value(
+                        value: cubit,
+                        child: const VerifyIdScreen(),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'التالي',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),

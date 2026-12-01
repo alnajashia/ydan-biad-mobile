@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_button.dart';
+
+/// Ahmed's primary form button — now the app's shared [AppButton]
+/// (brand color, phone-sized height, loading state).
 class FormButton extends StatelessWidget {
-  final String buttonName;
-  final VoidCallback functionName;
   const FormButton({
     super.key,
     required this.buttonName,
     required this.functionName,
+    this.isLoading = false,
   });
 
+  final String buttonName;
+  final VoidCallback functionName;
+  final bool isLoading;
+
   @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(onPressed: functionName, child: Text(buttonName));
-  }
+  Widget build(BuildContext context) => AppButton(
+    label: buttonName,
+    onPressed: functionName,
+    isLoading: isLoading,
+  );
 }

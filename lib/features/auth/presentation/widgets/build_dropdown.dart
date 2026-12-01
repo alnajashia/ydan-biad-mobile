@@ -1,6 +1,10 @@
-// lib/features/auth/presentation/widgets/build_dropdown.dart
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+
+/// Ahmed's dropdown field, restyled to match [BuildInput].
 class BuildDropdown extends StatelessWidget {
   const BuildDropdown({
     super.key,
@@ -21,43 +25,50 @@ class BuildDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasError = errorText != null;
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: AppRadius.borderMd,
+          borderSide: BorderSide(color: color, width: width),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14)),
-
-        const SizedBox(height: 6),
+        Text(label, style: context.textTheme.bodyMedium),
+        const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
-          value: value,
-          icon: Padding(
-            padding: const EdgeInsets.only(left: 15.0),
-            child: const Icon(Icons.keyboard_arrow_down),
-          ),
-          hint: Text(hintText ?? 'اختر...'),
+          initialValue: value,
+          icon: const Icon(Icons.keyboard_arrow_down),
+          hint: Text(hintText ?? ''),
           items: items
               .map((item) => DropdownMenuItem(value: item, child: Text(item)))
               .toList(),
           onChanged: onChanged,
           decoration: InputDecoration(
+            filled: true,
+            fillColor: context.colors.surface,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.black),
+            enabledBorder: border(
+              hasError ? AppColors.error : context.theme.dividerColor,
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFFF6B00), width: 2),
+            focusedBorder: border(
+              hasError ? AppColors.error : AppColors.primary,
+              2,
             ),
+            errorBorder: border(AppColors.error),
+            focusedErrorBorder: border(AppColors.error, 2),
           ),
         ),
-        if (errorText != null) ...[
-          const SizedBox(height: 4),
+        if (hasError) ...[
+          const SizedBox(height: AppSpacing.xs),
           Text(
             errorText!,
-            style: const TextStyle(color: Colors.red, fontSize: 12),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: AppColors.error,
+            ),
           ),
         ],
       ],
