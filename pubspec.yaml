@@ -1,5 +1,5 @@
 name: ydan_biad
-description: "يداً بيد — تطبيق الشحن والطلبات (واجهة موبايل لباك إند Laravel)."
+description: "يد بيد — تطبيق الشحن والطلبات (واجهة موبايل لباك إند Laravel)."
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -54,8 +54,13 @@ dependencies:
   equatable: ^2.0.7
   # State management
   flutter_bloc: ^8.1.6
+  # Identity photos in the registration flow (camera)
+  image_picker: ^1.1.2
+  # Locale-aware date/number formatting (used with gen-l10n)
+  intl: ^0.20.2
 
 dev_dependencies:
+  flutter_secure_storage_platform_interface: ^1.1.2
   flutter_test:
     sdk: flutter
 
@@ -71,6 +76,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
