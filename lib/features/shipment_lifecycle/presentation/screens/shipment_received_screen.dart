@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/shipment_outcome.dart';
@@ -21,10 +22,10 @@ class ShipmentReceivedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return OutcomeScaffold(
-      title: 'استلام الشحنة',
+      title: context.l10n.receivedScreenTitle,
       outcome: outcome,
-      headline: 'تم استلام الشحنة بنجاح',
-      subtitle: 'تم استلام ${outcome.parcelsCount} طرود من العميل',
+      headline: context.l10n.receivedTitle,
+      subtitle: context.l10n.receivedHeadline(outcome.parcelsCount),
       onFinish: () => Navigator.of(context).popUntil((r) => r.isFirst),
       children: [
         OutcomeSummaryCard(outcome: outcome),
@@ -57,7 +58,7 @@ class ShipmentReceivedScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'رمز تأكيد التسليم للفرع',
+                          context.l10n.branchCode,
                           style: theme.textTheme.titleSmall,
                         ),
                         Text(
@@ -80,7 +81,7 @@ class ShipmentReceivedScreen extends StatelessWidget {
                         ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()
                           ..showSnackBar(
-                            const SnackBar(content: Text('تم نسخ الرمز')),
+                            SnackBar(content: Text(context.l10n.codeCopied)),
                           );
                       }
                     },
@@ -89,15 +90,14 @@ class ShipmentReceivedScreen extends StatelessWidget {
               ),
               const Divider(height: AppSpacing.xl),
               Text(
-                'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة للفرع للتأكيد '
-                'انك قمت بتسليم الشحنة',
+                context.l10n.giveCodeToBranch,
                 style: theme.textTheme.bodySmall,
               ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        Text('حالة الطلب', style: theme.textTheme.titleMedium),
+        Text(context.l10n.orderStatus, style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.md),
         Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -107,7 +107,7 @@ class ShipmentReceivedScreen extends StatelessWidget {
             border: Border.all(color: AppColors.secondary),
           ),
           child: Text(
-            'تم الاستلام من العميل',
+            context.l10n.receivedFromCustomer,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               color: AppColors.secondaryDark,

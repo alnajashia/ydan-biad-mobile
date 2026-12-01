@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../labels.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/shipment_draft.dart';
@@ -40,7 +43,10 @@ class PickupMethodOption extends StatelessWidget {
           children: [
             _RadioDot(selected: selected),
             const SizedBox(width: AppSpacing.sm),
-            Text(method.label, style: theme.textTheme.bodyLarge),
+            Text(
+              method.labelFor(context.l10n),
+              style: theme.textTheme.bodyLarge,
+            ),
           ],
         ),
       ),
@@ -86,7 +92,7 @@ class TimeSlotChip extends StatelessWidget {
           children: [
             _RadioDot(selected: selected),
             Text(
-              slot.label,
+              slot.labelFor(context.l10n),
               style: theme.textTheme.titleSmall?.copyWith(
                 color: selected
                     ? AppColors.secondaryDark
@@ -145,8 +151,8 @@ class MapPlaceholder extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     latitude == null
-                        ? 'تحديد الموقع على الخريطة'
-                        : 'تغيير الموقع على الخريطة',
+                        ? context.l10n.mapPick
+                        : context.l10n.mapChange,
                     style: theme.textTheme.titleSmall,
                   ),
                 ],
@@ -173,7 +179,7 @@ class MapPlaceholder extends StatelessWidget {
                       const SizedBox(width: AppSpacing.xs),
                       Flexible(
                         child: Text(
-                          areaName ?? 'تم تحديد الموقع',
+                          areaName ?? context.l10n.mapPicked,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: AppColors.textPrimary,
                           ),

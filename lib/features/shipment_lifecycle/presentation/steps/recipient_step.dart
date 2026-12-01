@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -35,13 +36,13 @@ class RecipientStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const WizardSectionHeader(
+        WizardSectionHeader(
           icon: Icons.person_outline,
-          title: 'بيانات المستلم',
+          title: context.l10n.wizStep1,
         ),
         const SizedBox(height: AppSpacing.xxl),
         AppTextField(
-          label: 'الاسم الكامل',
+          label: context.l10n.fullNameLabel,
           controller: nameController,
           hint: 'محمد عبدالله عبدالمعين',
           prefixIcon: Icons.person_outline,
@@ -50,9 +51,9 @@ class RecipientStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'رقم الهاتف',
+          label: context.l10n.phoneLabel,
           controller: phoneController,
-          hint: 'مثال: 05xxxxxxxx',
+          hint: context.l10n.examplePhone,
           keyboardType: TextInputType.phone,
           prefixIcon: Icons.phone_outlined,
           validator: AppValidators.yemeniPhone,
@@ -60,9 +61,9 @@ class RecipientStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'رقم آخر',
+          label: context.l10n.altPhone,
           controller: altPhoneController,
-          hint: 'رقم آخر (اختياري)',
+          hint: context.l10n.altPhoneOptional,
           keyboardType: TextInputType.phone,
           prefixIcon: Icons.phone_outlined,
           validator: (v) => (v == null || v.trim().isEmpty)
@@ -71,7 +72,7 @@ class RecipientStep extends StatelessWidget {
           textInputAction: TextInputAction.done,
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('فرع الاستلام', style: theme.textTheme.titleSmall),
+        Text(context.l10n.pickupBranch, style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
           decoration: const InputDecoration(

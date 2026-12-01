@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/app_validators.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/register_cubit.dart';
+import '../widgets/auth_card.dart';
+import '../widgets/build_input.dart';
+import '../widgets/form_button.dart';
+import 'register/customer_register.dart';
+
+/// The login screen — built in the same card style as Ahmed's
+/// registration screens: phone + password (with the eye toggle),
+/// a link into the registration flow, and «المتابعة كضيف» (skip)
+/// which opens the shell in guest mode.
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _phone = TextEditingController();
+  final _password = TextEditingController();
+  bool _showPassword = false;
+  String? _phoneError;
+  String? _passwordError;
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _login() {
+    final l10n = context.l10n;
+    setState(() {
+      _phoneError = _phone.text.trim().isEmpty
+          ? l10n.phoneRequired
+          : (AppValidators.normalizeYemeniPhone(_phone.text) == null
+                ? l10n.invalidPhone
+                : null);
+      _passwordError = _password.text.isEmpty ? l10n.passwordRequired : null;
+    });
+    if (_phoneError != null || _passwordError != null) return;
+    context.read<AuthCubit>().login(
+      phone: _phone.text.trim(),
+      password: _password.text,
+    );
+  }
+
+  void _openRegister() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider(
+          create: (_) => sl<RegisterCubit>(),
+          child: const RegisterScreen(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocBuilder<AuthCubit, AuthState>(
+      builder: (context, state) {
+        final unauthenticated = state is AuthUnauthenticated
+            ? state
+            : const AuthUnauthenticated();
+        return AuthCard(
+          title: l10n.loginTitle,
+          children: [
+            Center(
+              child: SvgPicture.asset(
+                'assets/images/logo_mark.svg',
+                width: 120,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.loginWelcome,
+              textAlign: TextAlign.center,
+              style: context.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            BuildInput(
+              label: l10n.phoneLabel,
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              errorText: _phoneError ?? unauthenticated.errorFor('phone'),
+              onChanged: (_) {
+                if (_phoneError != null) setState(() => _phoneError = null);
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+            BuildInput(
+              label: l10n.passwordLabel,
+              controller: _password,
+              obscureText: !_showPassword,
+              errorText: _passwordError ?? unauthenticated.errorFor('password'),
+              onChanged: (_) {
+                if (_passwordError != null) {
+                  setState(() => _passwordError = null);
+                }
+              },
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _showPassword ? Icons.visibility : Icons.visibility_off,
+                ),
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+              ),
+            ),
+            if (unauthenticated.error != null &&
+                unauthenticated.fieldErrors.isEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                unauthenticated.error!,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: AppColors.error,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            FormButton(
+              buttonName: l10n.loginButton,
+              functionName: unauthenticated.submitting ? () {} : _login,
+              isLoading: unauthenticated.submitting,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(l10n.noAccount, style: context.textTheme.bodyMedium),
+                TextButton(
+                  onPressed: _openRegister,
+                  child: Text(l10n.createAccount),
+                ),
+              ],
+            ),
+            const Divider(),
+            TextButton(
+              onPressed: () => context.read<AuthCubit>().enterGuest(),
+              child: Text(l10n.continueAsGuest),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

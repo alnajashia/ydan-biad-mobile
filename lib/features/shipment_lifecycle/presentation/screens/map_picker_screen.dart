@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -138,7 +139,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('تحديد الموقع على الخريطة')),
+      appBar: AppBar(title: Text(context.l10n.mapPick)),
       body: Stack(
         children: [
           // Maps are LTR surfaces: inside the app's RTL directionality
@@ -194,7 +195,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'المنطقة المحددة',
+                          context.l10n.mapSelectedArea,
                           style: theme.textTheme.titleSmall,
                         ),
                       ],
@@ -210,19 +211,19 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            'جارٍ تحديد المنطقة...',
+                            context.l10n.mapLocating,
                             style: theme.textTheme.bodyLarge,
                           ),
                         ],
                       )
                     else
                       Text(
-                        _areaName ?? 'تعذر جلب اسم المنطقة — تحقق من الاتصال',
+                        _areaName ?? context.l10n.mapAreaFailed,
                         style: theme.textTheme.bodyLarge,
                       ),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(
-                      label: 'تأكيد الموقع',
+                      label: context.l10n.mapConfirm,
                       icon: Icons.check,
                       onPressed: () => Navigator.of(context).pop(
                         MapPickResult(point: _selected, areaName: _areaName),

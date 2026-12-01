@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
@@ -38,13 +39,13 @@ class PickupStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const WizardSectionHeader(
+        WizardSectionHeader(
           icon: Icons.local_shipping_outlined,
-          title: 'استلام الطرد من المرسل',
+          title: context.l10n.pickupFromSender,
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله',
+          context.l10n.pickupTransportNote,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: AppColors.secondaryDark,
           ),
@@ -57,10 +58,10 @@ class PickupStep extends StatelessWidget {
             onTap: () => onDraftChanged(draft.copyWith(pickupMethod: method)),
           ),
         const SizedBox(height: AppSpacing.xl),
-        Text('بيانات الاستلام', style: theme.textTheme.titleMedium),
+        Text(context.l10n.pickupSection, style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'الشخص الموجود عند الاستلام',
+          label: context.l10n.pickupPerson,
           controller: personController,
           hint: 'محمد عبدالله عبدالمعين',
           prefixIcon: Icons.person_outline,
@@ -69,12 +70,12 @@ class PickupStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'العنوان بالتفصيل',
+          label: context.l10n.pickupAddress,
           controller: addressController,
-          hint: 'مثال: سوق العاصمة',
+          hint: context.l10n.pickupAddressHint,
           prefixIcon: Icons.location_on_outlined,
           validator: (v) =>
-              AppValidators.required(v, field: 'العنوان بالتفصيل'),
+              AppValidators.required(v, field: context.l10n.pickupAddress),
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -85,14 +86,14 @@ class PickupStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'التاريخ المطلوب للاستلام',
+          label: context.l10n.pickupDate,
           controller: dateController,
           readOnly: true,
           onTap: onPickDate,
           suffixIcon: const Icon(Icons.calendar_month_outlined),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('الفترة الزمنية المناسبة', style: theme.textTheme.titleSmall),
+        Text(context.l10n.pickupSlot, style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
@@ -112,9 +113,9 @@ class PickupStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'إضافة (اختياري)',
+          label: context.l10n.addOptional,
           controller: noteController,
-          hint: 'مثال: 2 أجهزة لابتوب',
+          hint: context.l10n.parcelDescHint,
         ),
       ],
     );

@@ -1,0 +1,168 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ydan_biad/core/errors/failure.dart';
+import 'package:ydan_biad/core/utils/result.dart';
+import 'package:ydan_biad/features/auth/domain/entities/app_user.dart';
+import 'package:ydan_biad/features/auth/domain/entities/registration_data.dart';
+import 'package:ydan_biad/features/auth/domain/repositories/auth_repository.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/enter_guest_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/exit_guest_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/login_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/register_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/restore_session_usecase.dart';
+import 'package:ydan_biad/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:ydan_biad/features/auth/presentation/cubit/register_cubit.dart';
+
+class FakeAuthRepository implements AuthRepository {
+  AppUser? sessionUser;
+  Failure? loginFailure;
+  Failure? registerFailure;
+  bool guest = false;
+  RegistrationData? lastRegistration;
+
+  @override
+  Future<Result<AppUser>> login({
+    required String phone,
+    required String password,
+  }) async {
+    if (loginFailure != null) return ResultFailure(loginFailure!);
+    sessionUser = const AppUser(id: 1, fullName: 'أحمد', phone: '771234567');
+    return Success(sessionUser!);
+  }
+
+  @override
+  Future<Result<AppUser>> register(RegistrationData data) async {
+    lastRegistration = data;
+    if (registerFailure != null) return ResultFailure(registerFailure!);
+    return const Success(AppUser(id: 2, fullName: 'جديد', phone: '770000000'));
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    sessionUser = null;
+    guest = false;
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<AppUser?>> restoreSession() async {
+    return Success(sessionUser);
+  }
+
+  @override
+  Future<Result<void>> enterGuestMode() async {
+    guest = true;
+    return const Success(null);
+  }
+
+  @override
+  Future<bool> get isGuest async => guest;
+
+  @override
+  Future<Result<void>> exitGuestMode() async {
+    guest = false;
+    return const Success(null);
+  }
+}
+
+AuthCubit makeAuthCubit(FakeAuthRepository repo) => AuthCubit(
+  RestoreSessionUseCase(repo),
+  LoginUseCase(repo),
+  LogoutUseCase(repo),
+  EnterGuestUseCase(repo),
+  ExitGuestUseCase(repo),
+);
+
+void main() {
+  group('AuthCubit', () {
+    test('appStarted without a session lands on unauthenticated', () async {
+      final cubit = makeAuthCubit(FakeAuthRepository());
+      await cubit.appStarted();
+      expect(cubit.state, isA<AuthUnauthenticated>());
+      await cubit.close();
+    });
+
+    test('appStarted restores a saved session', () async {
+      final repo = FakeAuthRepository()
+        ..sessionUser = const AppUser(id: 7, fullName: 'سارة', phone: '7');
+      final cubit = makeAuthCubit(repo);
+      await cubit.appStarted();
+      final state = cubit.state;
+      expect(state, isA<AuthAuthenticated>());
+      expect((state as AuthAuthenticated).user.fullName, 'سارة');
+      await cubit.close();
+    });
+
+    test('login success authenticates; failure keeps field errors', () async {
+      final repo = FakeAuthRepository();
+      final cubit = makeAuthCubit(repo);
+      await cubit.login(phone: '771234567', password: 'secret123');
+      expect(cubit.state, isA<AuthAuthenticated>());
+
+      repo.loginFailure = const Failure(
+        'invalid',
+        fieldErrors: {
+          'phone': ['رقم الهاتف غير مسجل'],
+        },
+      );
+      await cubit.login(phone: '771234567', password: 'wrong');
+      final state = cubit.state;
+      expect(state, isA<AuthUnauthenticated>());
+      expect(
+        (state as AuthUnauthenticated).errorFor('phone'),
+        'رقم الهاتف غير مسجل',
+      );
+      await cubit.close();
+    });
+
+    test('guest mode enters and exits to login', () async {
+      final repo = FakeAuthRepository();
+      final cubit = makeAuthCubit(repo);
+      await cubit.enterGuest();
+      expect(cubit.state, isA<AuthGuest>());
+      await cubit.exitGuestToLogin();
+      expect(cubit.state, isA<AuthUnauthenticated>());
+      expect(await repo.isGuest, isFalse);
+      await cubit.close();
+    });
+
+    test('logout returns to unauthenticated', () async {
+      final repo = FakeAuthRepository();
+      final cubit = makeAuthCubit(repo);
+      await cubit.login(phone: '771234567', password: 'secret123');
+      await cubit.logout();
+      expect(cubit.state, isA<AuthUnauthenticated>());
+      await cubit.close();
+    });
+  });
+
+  group('RegisterCubit', () {
+    test('submit sends the accumulated data and succeeds', () async {
+      final repo = FakeAuthRepository();
+      final cubit = RegisterCubit(RegisterUseCase(repo));
+      cubit.update(
+        cubit.state.data.copyWith(fullName: 'محمد', phone: '771234567'),
+      );
+      await cubit.submit();
+      expect(cubit.state.submission, RegisterSubmission.success);
+      expect(cubit.state.createdUser?.id, 2);
+      expect(repo.lastRegistration?.fullName, 'محمد');
+      await cubit.close();
+    });
+
+    test('submit failure exposes the server field errors', () async {
+      final repo = FakeAuthRepository()
+        ..registerFailure = const Failure(
+          'invalid',
+          fieldErrors: {
+            'identity_number': ['رقم الهوية مستخدم'],
+          },
+        );
+      final cubit = RegisterCubit(RegisterUseCase(repo));
+      await cubit.submit();
+      expect(cubit.state.submission, RegisterSubmission.failure);
+      expect(cubit.state.fieldErrors['identity_number'], ['رقم الهوية مستخدم']);
+      await cubit.close();
+    });
+  });
+}

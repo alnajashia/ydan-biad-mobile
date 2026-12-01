@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
@@ -13,6 +16,12 @@ enum ShipmentStatus {
 
   const ShipmentStatus(this.label);
   final String label;
+
+  String labelFor(AppLocalizations l10n) => switch (this) {
+    ShipmentStatus.inTransit => l10n.statusOnTheWay,
+    ShipmentStatus.atBranch => l10n.homeStatAtBranch,
+    ShipmentStatus.delivered => l10n.histDelivered,
+  };
 }
 
 /// شحنة واحدة في السجل (بيانات عينة من التصميم حتى يُبنى API للشحنات).
@@ -106,7 +115,11 @@ const List<HistoryShipment> _sampleShipments = [
 /// تبويبات حالة بعدّادات، وبطاقات شحنات بنجمة مفضلة. البيانات عينة
 /// من التصميم حتى يوجد API للشحنات في الباك إند.
 class ShipmentsHistoryScreen extends StatefulWidget {
-  const ShipmentsHistoryScreen({super.key});
+  const ShipmentsHistoryScreen({super.key, this.onNavTap});
+
+  /// See ShipmentTrackingScreen.onNavTap — the app shell passes
+  /// this when the screen is one of its tabs.
+  final ValueChanged<int>? onNavTap;
 
   @override
   State<ShipmentsHistoryScreen> createState() => _ShipmentsHistoryScreenState();
@@ -132,6 +145,11 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
       : _sampleShipments.where((s) => s.status == status).length;
 
   void _onNavTap(int index) {
+    final external = widget.onNavTap;
+    if (external != null) {
+      external(index);
+      return;
+    }
     switch (index) {
       case 0:
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -142,11 +160,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
           MaterialPageRoute(builder: (_) => const ShipmentTrackingScreen()),
         );
       default:
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('شاشة الحساب لم تُبنَ بعد')),
-          );
+        Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 
@@ -154,8 +168,10 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('سجل الشحنات')),
-      bottomNavigationBar: AppBottomNav(currentIndex: 1, onTap: _onNavTap),
+      appBar: AppBar(title: Text(context.l10n.histTitle)),
+      bottomNavigationBar: widget.onNavTap == null
+          ? AppBottomNav(currentIndex: 1, onTap: _onNavTap)
+          : null,
       body: SafeArea(
         child: Column(
           children: [
@@ -170,8 +186,8 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                 children: [
                   Expanded(
                     child: TextField(
-                      decoration: const InputDecoration(
-                        hintText: 'ابحث برقم الطلب أو الهاتف...',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.histSearch,
                       ),
                       keyboardType: TextInputType.phone,
                       onChanged: (v) => setState(() => _query = v.trim()),
@@ -201,7 +217,8 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                   ])
                     Expanded(
                       child: _FilterTab(
-                        label: '${status?.label ?? 'الكل'} (${_count(status)})',
+                        label:
+                            '${status?.labelFor(context.l10n) ?? context.l10n.histAll} (${_count(status)})',
                         selected: _filter == status,
                         onTap: () => setState(() => _filter = status),
                       ),
@@ -214,7 +231,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
               child: _visible.isEmpty
                   ? Center(
                       child: Text(
-                        'لا توجد شحنات مطابقة',
+                        context.l10n.histEmpty,
                         style: theme.textTheme.bodyMedium,
                       ),
                     )
@@ -330,7 +347,7 @@ class _ShipmentCard extends StatelessWidget {
                     borderRadius: AppRadius.borderPill,
                   ),
                   child: Text(
-                    shipment.status.label,
+                    shipment.status.labelFor(context.l10n),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: AppColors.secondary,
                     ),
@@ -348,7 +365,7 @@ class _ShipmentCard extends StatelessWidget {
                       Text(shipment.route, style: theme.textTheme.titleSmall),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '${shipment.weightKg} كجم  ·  ${shipment.parcels} طرود',
+                        '${context.l10n.weightKg('${shipment.weightKg}')}  ·  ${context.l10n.parcelsCountLabel(shipment.parcels)}',
                         style: theme.textTheme.bodyMedium,
                       ),
                     ],
@@ -361,7 +378,7 @@ class _ShipmentCard extends StatelessWidget {
                         ? AppColors.primary
                         : theme.colorScheme.onSurfaceVariant,
                   ),
-                  tooltip: 'المفضلة',
+                  tooltip: context.l10n.histFavorites,
                   onPressed: onToggleFavorite,
                 ),
               ],

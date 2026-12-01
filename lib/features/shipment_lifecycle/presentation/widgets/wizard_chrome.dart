@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
 
 /// Card section header used by every wizard step:
@@ -64,7 +65,9 @@ class WizardNavButtons extends StatelessWidget {
         Expanded(
           child: AppButton(
             label: nextLabel,
-            icon: Icons.arrow_back,
+            // arrow_forward flips with text direction: it points
+            // left (forward) in RTL and right in LTR.
+            icon: Icons.arrow_forward,
             onPressed: onNext,
             isLoading: isLoading,
           ),
@@ -72,8 +75,8 @@ class WizardNavButtons extends StatelessWidget {
         const SizedBox(width: AppSpacing.lg),
         Expanded(
           child: AppButton.secondary(
-            label: 'رجوع',
-            icon: Icons.arrow_forward,
+            label: context.l10n.back,
+            icon: Icons.arrow_back,
             onPressed: onBack,
           ),
         ),

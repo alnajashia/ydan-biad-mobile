@@ -1,0 +1,692 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Yadan Biad';
+
+  @override
+  String get loginTitle => 'Log in';
+
+  @override
+  String get loginWelcome => 'Welcome back';
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get loginButton => 'Log in';
+
+  @override
+  String get noAccount => 'Don\'t have an account?';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get continueAsGuest => 'Continue as guest';
+
+  @override
+  String get phoneRequired => 'Phone number is required';
+
+  @override
+  String get passwordRequired => 'Password is required';
+
+  @override
+  String get passwordTooShort =>
+      'Password is too short — at least 8 characters';
+
+  @override
+  String get invalidPhone => 'Invalid Yemeni phone number';
+
+  @override
+  String get registerTitle => 'Create account';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get nameRequired => 'Name is required';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderRequired => 'Select gender';
+
+  @override
+  String get agreeTermsPrefix => 'I agree to the';
+
+  @override
+  String get termsWord => 'Terms & Conditions';
+
+  @override
+  String get termsRequired => 'You must agree to the terms';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get verifyTitle => 'Verification';
+
+  @override
+  String get verifyCodeLabel => 'Verification code';
+
+  @override
+  String get codeRequired => 'Please enter the verification code';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get verifySuccessTitle => 'Your number was verified successfully';
+
+  @override
+  String get identityTitle => 'Identity verification';
+
+  @override
+  String get identityTypeLabel => 'ID type';
+
+  @override
+  String get identityNationalId => 'National ID';
+
+  @override
+  String get identityPassport => 'Passport';
+
+  @override
+  String get identityTypeRequired => 'Select ID type';
+
+  @override
+  String get identityNumberLabel => 'ID number';
+
+  @override
+  String get identityNumberRequired => 'ID number is required';
+
+  @override
+  String get identityExpiryLabel => 'Expiry date';
+
+  @override
+  String get identityExpiryRequired => 'Expiry date is required';
+
+  @override
+  String get identityFrontLabel => 'Front side photo';
+
+  @override
+  String get identityBackLabel => 'Back side photo';
+
+  @override
+  String get identityFrontRequired => 'Front photo is required';
+
+  @override
+  String get identityBackRequired => 'Back photo is required';
+
+  @override
+  String get addressTitle => 'Address';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get districtLabel => 'District';
+
+  @override
+  String get choosePlaceholder => 'Choose...';
+
+  @override
+  String get chooseCityFirst => 'Choose a city first';
+
+  @override
+  String get cityRequired => 'Select the city';
+
+  @override
+  String get districtRequired => 'Select the district';
+
+  @override
+  String get addressLineLabel => 'Current residence address';
+
+  @override
+  String get addressLineRequired => 'Current address is required';
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get waitingTitle => 'Your account is under review';
+
+  @override
+  String get waitingBody =>
+      'Your account will be confirmed by an admin, and you will be able to log in as soon as it is activated.';
+
+  @override
+  String get waitingAction => 'Back to login';
+
+  @override
+  String get submitting => 'Sending...';
+
+  @override
+  String get onb1Title => 'Your shipments, safe and fast';
+
+  @override
+  String get onb1Body =>
+      'Send and receive parcels between all Yemeni governorates, easily, from one place.';
+
+  @override
+  String get onb2Title => 'Track your shipment live';
+
+  @override
+  String get onb2Body =>
+      'Know where your shipment is and when it arrives, from pickup to delivery.';
+
+  @override
+  String get onb3Title => 'Pay and receive with confidence';
+
+  @override
+  String get onb3Body =>
+      'Verification codes protect your shipment until it reaches its owner.';
+
+  @override
+  String get onbStart => 'Get started';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navShipments => 'My shipments';
+
+  @override
+  String get navTracking => 'Tracking';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get homeHeroTitle => 'Your shipments, safe and fast';
+
+  @override
+  String get homeHeroBody => 'Send and receive easily between all governorates';
+
+  @override
+  String get homeCreateShipment => 'New shipment';
+
+  @override
+  String get homeStatShipping => 'Shipping';
+
+  @override
+  String get homeStatAtBranch => 'At branch';
+
+  @override
+  String get homeStatDelivered => 'Delivered';
+
+  @override
+  String get homePrices => 'Shipping prices';
+
+  @override
+  String get homeLatest => 'Latest shipments';
+
+  @override
+  String get homeGuestGreeting => 'Welcome to Yadan Biad';
+
+  @override
+  String get pricesDialogBody =>
+      'The price from 1 kg to 2 kg is 200, from Sanaa to Taiz.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get guestCreateShipmentBlocked => 'Log in first to create a shipment';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get accountSettings => 'Account settings';
+
+  @override
+  String get personalInfo => 'Personal information';
+
+  @override
+  String get savedAddresses => 'Saved addresses';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageArabic => 'Arabic';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get guestName => 'Guest';
+
+  @override
+  String get guestHint => 'Browsing as a guest — log in to use all features';
+
+  @override
+  String get statusLabel => 'Account status';
+
+  @override
+  String get savedAddressesEmpty => 'No saved addresses yet';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusSuspended => 'Suspended';
+
+  @override
+  String get statusInactive => 'Inactive';
+
+  @override
+  String get genderLabel => 'Gender';
+
+  @override
+  String get shipmentWord => 'Shipment';
+
+  @override
+  String get statusOnTheWay => 'On the way';
+
+  @override
+  String get wizTitle => 'New shipment request';
+
+  @override
+  String get wizStep1 => 'Recipient details';
+
+  @override
+  String get wizStep2 => 'Shipment details';
+
+  @override
+  String get wizStep3 => 'Pickup & time';
+
+  @override
+  String get wizStep4 => 'Review';
+
+  @override
+  String get wizSub1 => 'Enter the recipient\'s details to send the shipment';
+
+  @override
+  String get wizSub2 => 'Enter the shipment details and contents';
+
+  @override
+  String get wizSub3 => 'Enter the pickup details and time';
+
+  @override
+  String get wizSub4 => 'Review the shipment details and confirm the order';
+
+  @override
+  String get wizConfirm => 'Confirm order';
+
+  @override
+  String get wizPricesTitle => 'Price list';
+
+  @override
+  String get wizConfirmed => 'Order confirmed';
+
+  @override
+  String get wizConfirmedBody =>
+      'The shipment request was completed locally. There is no shipments API in the backend yet, so nothing is sent to a server until it is built.';
+
+  @override
+  String get wizSavedLocation => 'Location saved';
+
+  @override
+  String get altPhone => 'Another number';
+
+  @override
+  String get altPhoneOptional => 'Another number (optional)';
+
+  @override
+  String get pickupBranch => 'Pickup branch';
+
+  @override
+  String get examplePhone => 'e.g. 05xxxxxxxx';
+
+  @override
+  String get otherParcelTypes => 'Other parcel types';
+
+  @override
+  String get addParcel => 'Add a new parcel';
+
+  @override
+  String get pricesPrefix => 'Prices:';
+
+  @override
+  String get seePriceList => 'See the price list';
+
+  @override
+  String get removeParcel => 'Remove parcel';
+
+  @override
+  String get itemsCount => 'Items count';
+
+  @override
+  String get fragile => 'Fragile';
+
+  @override
+  String get chemicals => 'Chemical materials';
+
+  @override
+  String get parcelDescription => 'Parcel contents description';
+
+  @override
+  String get parcelDescHint => 'e.g. 2 laptops';
+
+  @override
+  String get ptDocuments => 'Documents';
+
+  @override
+  String get ptParcel => 'General parcel';
+
+  @override
+  String get ptElectronics => 'Electronics';
+
+  @override
+  String get ptClothes => 'Clothes';
+
+  @override
+  String get ptFood => 'Food';
+
+  @override
+  String get ptMedicine => 'Medicine';
+
+  @override
+  String get ptBooks => 'Books';
+
+  @override
+  String get ptCosmetics => 'Beauty & care';
+
+  @override
+  String get ptToys => 'Toys';
+
+  @override
+  String get ptFurniture => 'Furniture';
+
+  @override
+  String get ptOther => 'Other';
+
+  @override
+  String get pickupSection => 'Pickup details';
+
+  @override
+  String get pickupPerson => 'Person present at pickup';
+
+  @override
+  String get pickupAddress => 'Detailed address';
+
+  @override
+  String get pickupAddressHint => 'e.g. Capital market';
+
+  @override
+  String get addOptional => 'Add (optional)';
+
+  @override
+  String get pickupDate => 'Requested pickup date';
+
+  @override
+  String get pickupSlot => 'Suitable time slot';
+
+  @override
+  String get pickupTransportNote =>
+      'A vehicle will be sent to the address you enter';
+
+  @override
+  String get pmFromAddress => 'From the address';
+
+  @override
+  String get pmRegistered => 'From my saved address';
+
+  @override
+  String get pmBranch => 'Drop off at the branch';
+
+  @override
+  String get pmBranchDesc => 'I will drop the parcel at the branch';
+
+  @override
+  String get pmRegisteredDesc => 'Use my saved address';
+
+  @override
+  String get slotMorning => '8 AM - 12 PM';
+
+  @override
+  String get slotAfternoon => '2 PM - 4 PM';
+
+  @override
+  String get mapPick => 'Pick the location on the map';
+
+  @override
+  String get mapChange => 'Change the location on the map';
+
+  @override
+  String get mapPicked => 'Location picked';
+
+  @override
+  String get mapSelectedArea => 'Selected area';
+
+  @override
+  String get mapConfirm => 'Confirm location';
+
+  @override
+  String get mapLocating => 'Locating the area...';
+
+  @override
+  String get mapAreaFailed =>
+      'Couldn\'t fetch the area name — check your connection';
+
+  @override
+  String get revRecipient => 'Recipient';
+
+  @override
+  String get revPhone => 'Phone';
+
+  @override
+  String get revParcels => 'Parcels';
+
+  @override
+  String get revGovernorate => 'Governorate';
+
+  @override
+  String get revDeliveryAddress => 'Delivery address';
+
+  @override
+  String get revPickupType => 'Pickup type';
+
+  @override
+  String get revAppointment => 'Appointment';
+
+  @override
+  String get revResponsibility =>
+      'You are responsible for the correctness of all the data you entered before confirming the order.';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get finalPrice => 'Final price';
+
+  @override
+  String get totalWeight => 'Total weight';
+
+  @override
+  String get receivedTitle => 'Shipment received successfully';
+
+  @override
+  String get receivedFromCustomer => 'Received from the customer';
+
+  @override
+  String get branchCode => 'Branch delivery confirmation code';
+
+  @override
+  String get giveCodeToBranch =>
+      'Give this code to the branch employee when you hand over the shipment, to confirm the delivery';
+
+  @override
+  String get codeCopied => 'Code copied';
+
+  @override
+  String get orderStatus => 'Order status';
+
+  @override
+  String get deliveredTitle => 'Your shipment was delivered successfully';
+
+  @override
+  String get verifyReceiptTitle => 'Confirm receipt';
+
+  @override
+  String get verifyEnterCode => 'Enter the verification code from the customer';
+
+  @override
+  String get verifyCodeShort => 'The verification code is too short';
+
+  @override
+  String get showCode => 'Show code';
+
+  @override
+  String get hideCode => 'Hide code';
+
+  @override
+  String get trackStatus => 'Shipment status';
+
+  @override
+  String get trackSender => 'Sender';
+
+  @override
+  String get trackParcelsCount => 'Parcels count';
+
+  @override
+  String get trackExpected => 'Expected delivery: tomorrow, 02:00 PM';
+
+  @override
+  String get evCreated => 'Order created';
+
+  @override
+  String get evArrivedSanaa => 'Arrived at Sanaa branch (main)';
+
+  @override
+  String get evDeparted => 'Departed towards (Taiz)';
+
+  @override
+  String get evReadyTaiz => 'Ready for pickup at Taiz branch';
+
+  @override
+  String get evCourier => 'Received by the courier';
+
+  @override
+  String get evToDestination => 'To the destination';
+
+  @override
+  String get histTitle => 'Shipments history';
+
+  @override
+  String get histSearch => 'Search by order number or phone...';
+
+  @override
+  String get histAll => 'All';
+
+  @override
+  String get histFavorites => 'Favorites';
+
+  @override
+  String get histEmpty => 'No matching shipments';
+
+  @override
+  String get histDelivered => 'Delivered';
+
+  @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifSearch => 'Search notifications...';
+
+  @override
+  String get notifEmpty => 'No matching notifications';
+
+  @override
+  String get pmAnotherAddress => 'Another address';
+
+  @override
+  String get pickupFromSender => 'Pickup from the sender';
+
+  @override
+  String get parcelType => 'Parcel type';
+
+  @override
+  String get reviewOrder => 'Review the order';
+
+  @override
+  String get receivedScreenTitle => 'Shipment receipt';
+
+  @override
+  String get deliveredScreenTitle => 'Shipment delivery';
+
+  @override
+  String get soonLabel => 'Soon';
+
+  @override
+  String parcelNumber(int n) {
+    return 'Parcel $n';
+  }
+
+  @override
+  String trackingTitle(String id) {
+    return 'Tracking #$id';
+  }
+
+  @override
+  String priceRial(String amount) {
+    return '$amount YER';
+  }
+
+  @override
+  String weightKg(String w) {
+    return '$w kg';
+  }
+
+  @override
+  String receivedHeadline(int n) {
+    return 'Received $n parcels from the customer';
+  }
+
+  @override
+  String deliveredHeadline(int n) {
+    return 'Delivered $n parcels to the courier';
+  }
+
+  @override
+  String parcelsCountLabel(int n) {
+    return '$n parcels';
+  }
+}

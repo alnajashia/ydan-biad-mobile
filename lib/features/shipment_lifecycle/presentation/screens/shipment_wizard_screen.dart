@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/extensions/context_extensions.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
@@ -40,17 +43,17 @@ class _WizardView extends StatefulWidget {
 }
 
 class _WizardViewState extends State<_WizardView> {
-  static const _stepLabels = [
-    'بيانات المستلم',
-    'تفاصيل الشحنة',
-    'الاستلام والموعد',
-    'المراجعة',
+  List<String> get _stepLabels => [
+    context.l10n.wizStep1,
+    context.l10n.wizStep2,
+    context.l10n.wizStep3,
+    context.l10n.wizStep4,
   ];
-  static const _stepSubtitles = [
-    'أدخل بيانات المستلم لإرسال الشحنة',
-    'أدخل تفاصيل ومحتوى الشحنة لإرسالها',
-    'أدخل تفاصيل الاستلام والموعد لإرسال الشحنة',
-    'مراجعة تفاصيل الشحنة وتأكيد الطلب',
+  List<String> get _stepSubtitles => [
+    context.l10n.wizSub1,
+    context.l10n.wizSub2,
+    context.l10n.wizSub3,
+    context.l10n.wizSub4,
   ];
   static const _stepNumbers = [1, 2, 3, 4];
 
@@ -80,8 +83,19 @@ class _WizardViewState extends State<_WizardView> {
     if (draft.pickupDate == null) {
       cubit.updateDraft(draft.copyWith(pickupDate: DateTime(2026, 8, 11)));
     }
-    _date.text = _formatDate(DateTime(2026, 8, 11));
     _loadTypeStrip();
+  }
+
+  bool _dateLabelSet = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_dateLabelSet) {
+      _dateLabelSet = true;
+      final draft = context.read<ShipmentWizardCubit>().state.draft;
+      _date.text = _formatDate(draft.pickupDate ?? DateTime(2026, 8, 11));
+    }
   }
 
   Future<void> _loadTypeStrip() async {
@@ -122,32 +136,9 @@ class _WizardViewState extends State<_WizardView> {
     super.dispose();
   }
 
-  static const _weekdays = [
-    'الاثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-  static const _months = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-
-  String _formatDate(DateTime d) =>
-      '${_weekdays[d.weekday - 1]}، ${d.day} ${_months[d.month - 1]} ${d.year}';
+  String _formatDate(DateTime d) => DateFormat.yMMMMEEEEd(
+    Localizations.localeOf(context).languageCode,
+  ).format(d);
 
   ShipmentWizardCubit get _cubit => context.read<ShipmentWizardCubit>();
 
@@ -189,15 +180,12 @@ class _WizardViewState extends State<_WizardView> {
       context: context,
       builder: (_) => AlertDialog(
         icon: const Icon(Icons.check_circle_outline, size: 40),
-        title: const Text('تم تأكيد الطلب'),
-        content: const Text(
-          'طلب الشحنة اكتمل محلياً. لا توجد واجهة شحنات في الباك إند بعد، '
-          'فلا يُرسل الطلب إلى خادم حتى تُبنى.',
-        ),
+        title: Text(context.l10n.wizConfirmed),
+        content: Text(context.l10n.wizConfirmedBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('حسناً'),
+            child: Text(context.l10n.ok),
           ),
         ],
       ),
@@ -269,12 +257,12 @@ class _WizardViewState extends State<_WizardView> {
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('قائمة الأسعار'),
-        content: const Text('السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز.'),
+        title: Text(context.l10n.wizPricesTitle),
+        content: Text(context.l10n.pricesDialogBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('حسناً'),
+            child: Text(context.l10n.ok),
           ),
         ],
       ),
@@ -302,7 +290,7 @@ class _WizardViewState extends State<_WizardView> {
     );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('تم حفظ الموقع')));
+      ..showSnackBar(SnackBar(content: Text(context.l10n.wizSavedLocation)));
   }
 
   @override
@@ -338,7 +326,7 @@ class _WizardViewState extends State<_WizardView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'طلب شحنة جديدة',
+                              context.l10n.wizTitle,
                               style: theme.textTheme.headlineSmall,
                             ),
                             const SizedBox(height: AppSpacing.xs),
@@ -410,8 +398,8 @@ class _WizardViewState extends State<_WizardView> {
                           const SizedBox(height: AppSpacing.xxl),
                           WizardNavButtons(
                             nextLabel: state.isReviewStep
-                                ? 'تأكيد الطلب'
-                                : 'التالي',
+                                ? context.l10n.wizConfirm
+                                : context.l10n.next,
                             onNext: state.isReviewStep ? _confirm : _next,
                             onBack: _back,
                           ),

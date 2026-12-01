@@ -24,6 +24,11 @@ class ShipmentOutcome extends Equatable {
 
   String get weightLabel => '${totalWeightKg.toStringAsFixed(2)} كجم';
 
+  /// The formatted numbers without units, so the UI can attach
+  /// its own localized unit (كجم / kg, ريال / YER).
+  String get weightValue => totalWeightKg.toStringAsFixed(2);
+  String get priceValue => _grouped(finalPriceRial);
+
   String get priceLabel => '${_grouped(finalPriceRial)} ريال';
 
   static String _grouped(int value) {

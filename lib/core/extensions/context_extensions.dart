@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Shortcuts so feature code reads `context.colors.primary`,
 /// `context.textTheme.titleLarge`, `context.isDark` …
 extension ContextX on BuildContext {
@@ -7,6 +9,10 @@ extension ContextX on BuildContext {
   ColorScheme get colors => Theme.of(this).colorScheme;
   TextTheme get textTheme => Theme.of(this).textTheme;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// The generated localizations for the active locale:
+  /// `context.l10n.loginTitle`.
+  AppLocalizations get l10n => AppLocalizations.of(this);
   Size get screenSize => MediaQuery.sizeOf(this);
   double get screenWidth => MediaQuery.sizeOf(this).width;
   double get screenHeight => MediaQuery.sizeOf(this).height;

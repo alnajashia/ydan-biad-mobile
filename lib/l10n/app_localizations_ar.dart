@@ -1,0 +1,690 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'يد بيد';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginWelcome => 'مرحباً بعودتك';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get loginButton => 'تسجيل الدخول';
+
+  @override
+  String get noAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get continueAsGuest => 'المتابعة كضيف';
+
+  @override
+  String get phoneRequired => 'الرقم مطلوب';
+
+  @override
+  String get passwordRequired => 'كلمة المرور مطلوبة';
+
+  @override
+  String get passwordTooShort => 'كلمة المرور قصيرة — ٨ أحرف على الأقل';
+
+  @override
+  String get invalidPhone => 'رقم هاتف يمني غير صحيح';
+
+  @override
+  String get registerTitle => 'إنشاء حساب';
+
+  @override
+  String get fullNameLabel => 'الاسم الكامل';
+
+  @override
+  String get nameRequired => 'الاسم مطلوب';
+
+  @override
+  String get genderMale => 'ذكر';
+
+  @override
+  String get genderFemale => 'أنثى';
+
+  @override
+  String get genderRequired => 'اختر الجنس';
+
+  @override
+  String get agreeTermsPrefix => 'الموافقة على';
+
+  @override
+  String get termsWord => 'الشروط والأحكام';
+
+  @override
+  String get termsRequired => 'يجب الموافقة على الشروط';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get verifyTitle => 'التحقق';
+
+  @override
+  String get verifyCodeLabel => 'رمز التحقق';
+
+  @override
+  String get codeRequired => 'الرجاء إدخال كود التحقق';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get verifySuccessTitle => 'تم تأكيد رقمك بنجاح';
+
+  @override
+  String get identityTitle => 'التحقق من الهوية';
+
+  @override
+  String get identityTypeLabel => 'نوع الهوية';
+
+  @override
+  String get identityNationalId => 'بطاقة شخصية';
+
+  @override
+  String get identityPassport => 'جواز سفر';
+
+  @override
+  String get identityTypeRequired => 'اختر نوع الهوية';
+
+  @override
+  String get identityNumberLabel => 'رقم الهوية';
+
+  @override
+  String get identityNumberRequired => 'رقم الهوية مطلوب';
+
+  @override
+  String get identityExpiryLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get identityExpiryRequired => 'تاريخ الانتهاء مطلوب';
+
+  @override
+  String get identityFrontLabel => 'صورة البطاقة الأمامية';
+
+  @override
+  String get identityBackLabel => 'صورة البطاقة الخلفية';
+
+  @override
+  String get identityFrontRequired => 'صورة البطاقة الأمامية مطلوبة';
+
+  @override
+  String get identityBackRequired => 'صورة البطاقة الخلفية مطلوبة';
+
+  @override
+  String get addressTitle => 'العنوان';
+
+  @override
+  String get cityLabel => 'المدينة';
+
+  @override
+  String get districtLabel => 'المديرية';
+
+  @override
+  String get choosePlaceholder => 'اختر...';
+
+  @override
+  String get chooseCityFirst => 'اختر مدينة أولًا';
+
+  @override
+  String get cityRequired => 'اختر المدينة';
+
+  @override
+  String get districtRequired => 'اختر المديرية';
+
+  @override
+  String get addressLineLabel => 'عنوان الإقامة الحالي';
+
+  @override
+  String get addressLineRequired => 'عنوان الإقامة الحالي مطلوب';
+
+  @override
+  String get createAccountButton => 'إنشاء الحساب';
+
+  @override
+  String get waitingTitle => 'حسابك قيد المراجعة';
+
+  @override
+  String get waitingBody =>
+      'سيتم تأكيد حسابك من قبل مدير النظام، وستتمكن من تسجيل الدخول فور تفعيله.';
+
+  @override
+  String get waitingAction => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get submitting => 'جارٍ الإرسال...';
+
+  @override
+  String get onb1Title => 'شحناتك بأمان وسرعة';
+
+  @override
+  String get onb1Body =>
+      'أرسل واستلم الطرود بين جميع المحافظات اليمنية بسهولة ومن مكان واحد.';
+
+  @override
+  String get onb2Title => 'تتبّع شحنتك لحظة بلحظة';
+
+  @override
+  String get onb2Body =>
+      'اعرف أين شحنتك الآن ومتى تصل، من الاستلام حتى التسليم.';
+
+  @override
+  String get onb3Title => 'ادفع واستلم بثقة';
+
+  @override
+  String get onb3Body =>
+      'رموز تحقق وأكواد استلام تحمي شحنتك حتى تصل إلى يد صاحبها.';
+
+  @override
+  String get onbStart => 'ابدأ الآن';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navShipments => 'شحناتي';
+
+  @override
+  String get navTracking => 'تتبع';
+
+  @override
+  String get navAccount => 'حسابي';
+
+  @override
+  String get homeHeroTitle => 'شحناتك بأمان وسرعة';
+
+  @override
+  String get homeHeroBody => 'أرسل واستلم بسهولة بين جميع المحافظات';
+
+  @override
+  String get homeCreateShipment => 'إنشاء شحنة جديدة';
+
+  @override
+  String get homeStatShipping => 'قيد الشحن';
+
+  @override
+  String get homeStatAtBranch => 'في الفرع';
+
+  @override
+  String get homeStatDelivered => 'تم التسليم';
+
+  @override
+  String get homePrices => 'أسعار الشحن';
+
+  @override
+  String get homeLatest => 'أحدث الشحنات';
+
+  @override
+  String get homeGuestGreeting => 'مرحباً بك في يد بيد';
+
+  @override
+  String get pricesDialogBody =>
+      'السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز.';
+
+  @override
+  String get ok => 'حسناً';
+
+  @override
+  String get guestCreateShipmentBlocked => 'سجّل الدخول أولاً لإنشاء شحنة';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get accountSettings => 'إعدادات الحساب';
+
+  @override
+  String get personalInfo => 'المعلومات الشخصية';
+
+  @override
+  String get savedAddresses => 'العناوين المحفوظة';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'الإنجليزية';
+
+  @override
+  String get appearance => 'المظهر';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get guestName => 'زائر';
+
+  @override
+  String get guestHint => 'تصفح كضيف — سجّل الدخول للاستفادة من كل المزايا';
+
+  @override
+  String get statusLabel => 'حالة الحساب';
+
+  @override
+  String get savedAddressesEmpty => 'لا توجد عناوين محفوظة بعد';
+
+  @override
+  String get statusActive => 'مفعّل';
+
+  @override
+  String get statusSuspended => 'موقوف';
+
+  @override
+  String get statusInactive => 'غير مفعّل';
+
+  @override
+  String get genderLabel => 'الجنس';
+
+  @override
+  String get shipmentWord => 'شحنة';
+
+  @override
+  String get statusOnTheWay => 'في الطريق';
+
+  @override
+  String get wizTitle => 'طلب شحنة جديدة';
+
+  @override
+  String get wizStep1 => 'بيانات المستلم';
+
+  @override
+  String get wizStep2 => 'تفاصيل الشحنة';
+
+  @override
+  String get wizStep3 => 'الاستلام والموعد';
+
+  @override
+  String get wizStep4 => 'المراجعة';
+
+  @override
+  String get wizSub1 => 'أدخل بيانات المستلم لإرسال الشحنة';
+
+  @override
+  String get wizSub2 => 'أدخل تفاصيل ومحتوى الشحنة لإرسالها';
+
+  @override
+  String get wizSub3 => 'أدخل تفاصيل الاستلام والموعد لإرسال الشحنة';
+
+  @override
+  String get wizSub4 => 'مراجعة تفاصيل الشحنة وتأكيد الطلب';
+
+  @override
+  String get wizConfirm => 'تأكيد الطلب';
+
+  @override
+  String get wizPricesTitle => 'قائمة الأسعار';
+
+  @override
+  String get wizConfirmed => 'تم تأكيد الطلب';
+
+  @override
+  String get wizConfirmedBody =>
+      'طلب الشحنة اكتمل محلياً. لا توجد واجهة شحنات في الباك إند بعد، فلا يُرسل الطلب إلى خادم حتى تُبنى.';
+
+  @override
+  String get wizSavedLocation => 'تم حفظ الموقع';
+
+  @override
+  String get altPhone => 'رقم آخر';
+
+  @override
+  String get altPhoneOptional => 'رقم آخر (اختياري)';
+
+  @override
+  String get pickupBranch => 'فرع الاستلام';
+
+  @override
+  String get examplePhone => 'مثال: 05xxxxxxxx';
+
+  @override
+  String get otherParcelTypes => 'أنواع الطرود الأخرى';
+
+  @override
+  String get addParcel => 'إضافة طرد جديد';
+
+  @override
+  String get pricesPrefix => 'الأسعار:';
+
+  @override
+  String get seePriceList => 'لمعرفة قائمة الأسعار';
+
+  @override
+  String get removeParcel => 'حذف الطرد';
+
+  @override
+  String get itemsCount => 'عدد العناصر';
+
+  @override
+  String get fragile => 'قابل للكسر';
+
+  @override
+  String get chemicals => 'مواد كيميائية';
+
+  @override
+  String get parcelDescription => 'وصف محتوى الطرد';
+
+  @override
+  String get parcelDescHint => 'مثال: 2 أجهزة لابتوب';
+
+  @override
+  String get ptDocuments => 'مستندات';
+
+  @override
+  String get ptParcel => 'طرد عام';
+
+  @override
+  String get ptElectronics => 'إلكترونيات';
+
+  @override
+  String get ptClothes => 'ملابس';
+
+  @override
+  String get ptFood => 'أغذية';
+
+  @override
+  String get ptMedicine => 'أدوية';
+
+  @override
+  String get ptBooks => 'كتب';
+
+  @override
+  String get ptCosmetics => 'عناية وتجميل';
+
+  @override
+  String get ptToys => 'ألعاب';
+
+  @override
+  String get ptFurniture => 'أثاث';
+
+  @override
+  String get ptOther => 'أخرى';
+
+  @override
+  String get pickupSection => 'بيانات الاستلام';
+
+  @override
+  String get pickupPerson => 'الشخص الموجود عند الاستلام';
+
+  @override
+  String get pickupAddress => 'العنوان بالتفصيل';
+
+  @override
+  String get pickupAddressHint => 'مثال: سوق العاصمة';
+
+  @override
+  String get addOptional => 'إضافة (اختياري)';
+
+  @override
+  String get pickupDate => 'التاريخ المطلوب للاستلام';
+
+  @override
+  String get pickupSlot => 'الفترة الزمنية المناسبة';
+
+  @override
+  String get pickupTransportNote =>
+      'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله';
+
+  @override
+  String get pmFromAddress => 'من العنوان';
+
+  @override
+  String get pmRegistered => 'من عنواني المسجل';
+
+  @override
+  String get pmBranch => 'التسليم للفرع';
+
+  @override
+  String get pmBranchDesc => 'سأسلم الطرد للفرع';
+
+  @override
+  String get pmRegisteredDesc => 'استخدام عنواني المسجل';
+
+  @override
+  String get slotMorning => '8 ص - 12 م';
+
+  @override
+  String get slotAfternoon => '2 م - 4 م';
+
+  @override
+  String get mapPick => 'تحديد الموقع على الخريطة';
+
+  @override
+  String get mapChange => 'تغيير الموقع على الخريطة';
+
+  @override
+  String get mapPicked => 'تم تحديد الموقع';
+
+  @override
+  String get mapSelectedArea => 'المنطقة المحددة';
+
+  @override
+  String get mapConfirm => 'تأكيد الموقع';
+
+  @override
+  String get mapLocating => 'جارٍ تحديد المنطقة...';
+
+  @override
+  String get mapAreaFailed => 'تعذر جلب اسم المنطقة — تحقق من الاتصال';
+
+  @override
+  String get revRecipient => 'المستلم';
+
+  @override
+  String get revPhone => 'الجوال';
+
+  @override
+  String get revParcels => 'الطرود';
+
+  @override
+  String get revGovernorate => 'المحافظة';
+
+  @override
+  String get revDeliveryAddress => 'عنوان التسليم';
+
+  @override
+  String get revPickupType => 'نوع الاستلام';
+
+  @override
+  String get revAppointment => 'الموعد';
+
+  @override
+  String get revResponsibility =>
+      'أنت مسؤول عن صحة جميع البيانات التي أدخلتها قبل تأكيد الطلب.';
+
+  @override
+  String get finish => 'إنهاء';
+
+  @override
+  String get finalPrice => 'السعر النهائي';
+
+  @override
+  String get totalWeight => 'الوزن الإجمالي';
+
+  @override
+  String get receivedTitle => 'تم استلام الشحنة بنجاح';
+
+  @override
+  String get receivedFromCustomer => 'تم الاستلام من العميل';
+
+  @override
+  String get branchCode => 'رمز تأكيد التسليم للفرع';
+
+  @override
+  String get giveCodeToBranch =>
+      'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة للفرع للتأكيد انك قمت بتسليم الشحنة';
+
+  @override
+  String get codeCopied => 'تم نسخ الرمز';
+
+  @override
+  String get orderStatus => 'حالة الطلب';
+
+  @override
+  String get deliveredTitle => 'تم تسليم شحنتك بنجاح';
+
+  @override
+  String get verifyReceiptTitle => 'تأكيد الاستلام';
+
+  @override
+  String get verifyEnterCode => 'ادخل رمز التحقق القادم من العميل';
+
+  @override
+  String get verifyCodeShort => 'رمز التحقق قصير جداً';
+
+  @override
+  String get showCode => 'إظهار الرمز';
+
+  @override
+  String get hideCode => 'إخفاء الرمز';
+
+  @override
+  String get trackStatus => 'حالة الشحنة';
+
+  @override
+  String get trackSender => 'المرسل';
+
+  @override
+  String get trackParcelsCount => 'عدد الطرود';
+
+  @override
+  String get trackExpected => 'الوقت المتوقع للتسليم: غداً، 02:00 م';
+
+  @override
+  String get evCreated => 'تم إنشاء الطلب';
+
+  @override
+  String get evArrivedSanaa => 'وصلت إلى فرع صنعاء (الرئيسي)';
+
+  @override
+  String get evDeparted => 'غادرت باتجاه (تعز)';
+
+  @override
+  String get evReadyTaiz => 'جاهزة للاستلام في فرع تعز';
+
+  @override
+  String get evCourier => 'استلمها الموصّل (المندوب)';
+
+  @override
+  String get evToDestination => 'إلى الوجهة';
+
+  @override
+  String get histTitle => 'سجل الشحنات';
+
+  @override
+  String get histSearch => 'ابحث برقم الطلب أو الهاتف...';
+
+  @override
+  String get histAll => 'الكل';
+
+  @override
+  String get histFavorites => 'المفضلة';
+
+  @override
+  String get histEmpty => 'لا توجد شحنات مطابقة';
+
+  @override
+  String get histDelivered => 'مسلمة';
+
+  @override
+  String get notifTitle => 'الإشعارات';
+
+  @override
+  String get notifSearch => 'ابحث في الإشعارات...';
+
+  @override
+  String get notifEmpty => 'لا توجد إشعارات مطابقة';
+
+  @override
+  String get pmAnotherAddress => 'عنوان آخر';
+
+  @override
+  String get pickupFromSender => 'استلام الطرد من المرسل';
+
+  @override
+  String get parcelType => 'نوع الطرد';
+
+  @override
+  String get reviewOrder => 'مراجعة الطلب';
+
+  @override
+  String get receivedScreenTitle => 'استلام الشحنة';
+
+  @override
+  String get deliveredScreenTitle => 'تسليم الشحنة';
+
+  @override
+  String get soonLabel => 'قريباً';
+
+  @override
+  String parcelNumber(int n) {
+    return 'الطرد $n';
+  }
+
+  @override
+  String trackingTitle(String id) {
+    return 'تتبع #$id';
+  }
+
+  @override
+  String priceRial(String amount) {
+    return '$amount ريال';
+  }
+
+  @override
+  String weightKg(String w) {
+    return '$w كجم';
+  }
+
+  @override
+  String receivedHeadline(int n) {
+    return 'تم استلام $n طرود من العميل';
+  }
+
+  @override
+  String deliveredHeadline(int n) {
+    return 'تم تسليم $n طرود للموصل';
+  }
+
+  @override
+  String parcelsCountLabel(int n) {
+    return '$n طرود';
+  }
+}

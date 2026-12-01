@@ -1,7 +1,9 @@
-// lib/features/auth/presentation/widgets/gender_option.dart
 import 'package:flutter/material.dart';
-import 'package:mjr_prjct/core/theme/app_colors.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
+/// One gender choice (radio-style checkbox + label), in the
+/// brand color when selected.
 class GenderOption extends StatelessWidget {
   const GenderOption({
     super.key,
@@ -18,6 +20,7 @@ class GenderOption extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -27,7 +30,7 @@ class GenderOption extends StatelessWidget {
             onChanged: (_) => onTap(),
           ),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 15)),
+          Text(label, style: Theme.of(context).textTheme.bodyLarge),
         ],
       ),
     );

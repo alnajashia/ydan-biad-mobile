@@ -1,42 +1,135 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'core/config/app_config.dart';
+import 'core/constants/storage_keys.dart';
 import 'core/di/injection.dart';
+import 'core/storage/cache_helper.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/app_validators.dart';
+import 'features/auth/domain/repositories/auth_repository.dart';
+import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/home/presentation/screens/main_shell_screen.dart';
+import 'features/locale/presentation/cubit/locale_cubit.dart';
+import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/theme/presentation/cubit/theme_cubit.dart';
-import 'features/auth/presentation/screens/register_screen.dart';
+import 'l10n/app_localizations.dart';
 
-/// Root widget. Arabic (RTL) is the default locale, matching the
-/// product design; English is available as a secondary locale.
-/// The theme is the single brand theme from `core/theme`; the theme
-/// feature only switches its mode (system / light / dark).
+/// Root widget. Arabic (RTL) is the default locale; English is a
+/// full alternative (the locale feature switches and persists
+/// it). The theme is the single brand theme from `core/theme`;
+/// the theme feature only switches its mode.
 class YdanBiadApp extends StatelessWidget {
   const YdanBiadApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<ThemeCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<ThemeCubit>()..load()),
+        BlocProvider(create: (_) => sl<LocaleCubit>()..load()),
+        BlocProvider(create: (_) => sl<AuthCubit>()),
+      ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
-          return MaterialApp(
-            title: AppConfig.appName,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: themeMode,
-            locale: const Locale('ar'),
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: const RegisterScreen(),
+          return BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) {
+              AppValidators.locale = locale.languageCode;
+              return MaterialApp(
+                title: AppConfig.appName,
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: themeMode,
+                locale: locale,
+                supportedLocales: const [Locale('ar'), Locale('en')],
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                home: const RootGate(),
+              );
+            },
           );
         },
+      ),
+    );
+  }
+}
+
+/// Decides the first screen, in Ahmed's order:
+/// onboarding (first launch only) → login (with register and
+/// guest-skip) → the shell (signed-in or guest). A saved session
+/// skips login; a remembered guest choice reopens as guest.
+class RootGate extends StatefulWidget {
+  const RootGate({super.key});
+
+  @override
+  State<RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<RootGate> {
+  bool? _onboardingDone;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    final cache = sl<CacheHelper>();
+    final done = cache.getBool(StorageKeys.onboardingDone) ?? false;
+    final auth = context.read<AuthCubit>();
+    await auth.appStarted();
+    if (auth.state is AuthUnauthenticated &&
+        await sl<AuthRepository>().isGuest) {
+      await auth.restoreGuest();
+    }
+    if (mounted) setState(() => _onboardingDone = done);
+  }
+
+  Future<void> _finishOnboarding() async {
+    await sl<CacheHelper>().setBool(StorageKeys.onboardingDone, true);
+    if (mounted) setState(() => _onboardingDone = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_onboardingDone == null) return const _Splash();
+    if (!_onboardingDone!) {
+      return OnboardingScreen(onFinished: _finishOnboarding);
+    }
+    return BlocBuilder<AuthCubit, AuthState>(
+      builder: (context, state) => switch (state) {
+        AuthUnknown() => const _Splash(),
+        AuthAuthenticated() || AuthGuest() => const MainShellScreen(),
+        AuthUnauthenticated() => const LoginScreen(),
+      },
+    );
+  }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset('assets/images/logo_mark.svg', width: 150),
+            const SizedBox(height: 24),
+            const CircularProgressIndicator(),
+          ],
+        ),
       ),
     );
   }

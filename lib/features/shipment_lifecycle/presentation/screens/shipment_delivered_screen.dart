@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+
 import '../../domain/entities/shipment_outcome.dart';
 import '../widgets/outcome_widgets.dart';
 
@@ -16,10 +18,10 @@ class ShipmentDeliveredScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutcomeScaffold(
-      title: 'تسليم الشحنة',
+      title: context.l10n.deliveredScreenTitle,
       outcome: outcome,
-      headline: 'تم تسليم شحنتك بنجاح',
-      subtitle: 'تم تسليم ${outcome.parcelsCount} طرود للموصل',
+      headline: context.l10n.deliveredTitle,
+      subtitle: context.l10n.deliveredHeadline(outcome.parcelsCount),
       onFinish: () => Navigator.of(context).popUntil((r) => r.isFirst),
       children: [OutcomeSummaryCard(outcome: outcome)],
     );

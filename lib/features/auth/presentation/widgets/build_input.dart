@@ -1,7 +1,13 @@
-// lib/features/auth/presentation/widgets/build_input.dart
 import 'package:flutter/material.dart';
-import 'package:mjr_prjct/core/theme/app_colors.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+
+/// Ahmed's form field, restyled to the app theme: label above,
+/// theme border that turns brand-orange on focus and red on
+/// error, and the error message under the field. Works in light
+/// and dark mode (all colors come from the theme).
 class BuildInput extends StatelessWidget {
   const BuildInput({
     super.key,
@@ -14,6 +20,7 @@ class BuildInput extends StatelessWidget {
     this.onChanged,
     this.readOnly = false,
     this.onTap,
+    this.hint,
   });
 
   final String label;
@@ -25,15 +32,21 @@ class BuildInput extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool readOnly;
   final VoidCallback? onTap;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
+    final hasError = errorText != null;
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: AppRadius.borderMd,
+          borderSide: BorderSide(color: color, width: width),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14)),
-
-        const SizedBox(height: 5),
+        Text(label, style: context.textTheme.bodyMedium),
+        const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
           obscureText: obscureText,
@@ -41,37 +54,33 @@ class BuildInput extends StatelessWidget {
           onChanged: onChanged,
           readOnly: readOnly,
           onTap: onTap,
-          textAlign: TextAlign.right,
           decoration: InputDecoration(
+            hintText: hint,
             suffixIcon: suffixIcon,
+            filled: true,
+            fillColor: context.colors.surface,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: AppColors.black),
+            enabledBorder: border(
+              hasError ? AppColors.error : context.theme.dividerColor,
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+            focusedBorder: border(
+              hasError ? AppColors.error : AppColors.primary,
+              2,
             ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.error),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
-            ),
+            errorBorder: border(AppColors.error),
+            focusedErrorBorder: border(AppColors.error, 2),
           ),
         ),
-        const SizedBox(height: 1),
-        // Error message, above the input
-        if (errorText != null) ...[
+        if (hasError) ...[
+          const SizedBox(height: AppSpacing.xs),
           Text(
             errorText!,
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            style: context.textTheme.bodySmall?.copyWith(
+              color: AppColors.error,
+            ),
           ),
         ],
       ],
