@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -50,7 +51,7 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('تأكيد الاستلام')),
+      appBar: AppBar(title: Text(context.l10n.verifyReceiptTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -65,13 +66,13 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'رمز التحقق',
+                  context.l10n.verifyCodeLabel,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium,
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
                 AppTextField(
-                  label: 'ادخل رمز التحقق القادم من العميل',
+                  label: context.l10n.verifyEnterCode,
                   controller: _code,
                   hint: '••••••',
                   keyboardType: TextInputType.number,
@@ -83,24 +84,26 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                     ),
-                    tooltip: _obscure ? 'إظهار الرمز' : 'إخفاء الرمز',
+                    tooltip: _obscure
+                        ? context.l10n.showCode
+                        : context.l10n.hideCode,
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (v) {
                     final required = AppValidators.required(
                       v,
-                      field: 'رمز التحقق',
+                      field: context.l10n.verifyCodeLabel,
                     );
                     if (required != null) return required;
                     if (v!.trim().length < 4) {
-                      return 'رمز التحقق قصير جداً';
+                      return context.l10n.verifyCodeShort;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                AppButton(label: 'تأكيد', onPressed: _confirm),
+                AppButton(label: context.l10n.confirm, onPressed: _confirm),
               ],
             ),
           ),

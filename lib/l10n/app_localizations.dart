@@ -1,0 +1,1448 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In ar, this message translates to:
+  /// **'يد بيد'**
+  String get appName;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginTitle;
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً بعودتك'**
+  String get loginWelcome;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get phoneLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get passwordLabel;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginButton;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك حساب؟'**
+  String get noAccount;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get createAccount;
+
+  /// No description provided for @skip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي'**
+  String get skip;
+
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة كضيف'**
+  String get continueAsGuest;
+
+  /// No description provided for @phoneRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم مطلوب'**
+  String get phoneRequired;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور مطلوبة'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور قصيرة — ٨ أحرف على الأقل'**
+  String get passwordTooShort;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم هاتف يمني غير صحيح'**
+  String get invalidPhone;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get registerTitle;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get fullNameLabel;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم مطلوب'**
+  String get nameRequired;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get genderFemale;
+
+  /// No description provided for @genderRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الجنس'**
+  String get genderRequired;
+
+  /// No description provided for @agreeTermsPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافقة على'**
+  String get agreeTermsPrefix;
+
+  /// No description provided for @termsWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get termsWord;
+
+  /// No description provided for @termsRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب الموافقة على الشروط'**
+  String get termsRequired;
+
+  /// No description provided for @next.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get back;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحقق'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get verifyCodeLabel;
+
+  /// No description provided for @codeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء إدخال كود التحقق'**
+  String get codeRequired;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirm;
+
+  /// No description provided for @verifySuccessTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد رقمك بنجاح'**
+  String get verifySuccessTitle;
+
+  /// No description provided for @identityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحقق من الهوية'**
+  String get identityTitle;
+
+  /// No description provided for @identityTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الهوية'**
+  String get identityTypeLabel;
+
+  /// No description provided for @identityNationalId.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة شخصية'**
+  String get identityNationalId;
+
+  /// No description provided for @identityPassport.
+  ///
+  /// In ar, this message translates to:
+  /// **'جواز سفر'**
+  String get identityPassport;
+
+  /// No description provided for @identityTypeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع الهوية'**
+  String get identityTypeRequired;
+
+  /// No description provided for @identityNumberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهوية'**
+  String get identityNumberLabel;
+
+  /// No description provided for @identityNumberRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهوية مطلوب'**
+  String get identityNumberRequired;
+
+  /// No description provided for @identityExpiryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الانتهاء'**
+  String get identityExpiryLabel;
+
+  /// No description provided for @identityExpiryRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الانتهاء مطلوب'**
+  String get identityExpiryRequired;
+
+  /// No description provided for @identityFrontLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة البطاقة الأمامية'**
+  String get identityFrontLabel;
+
+  /// No description provided for @identityBackLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة البطاقة الخلفية'**
+  String get identityBackLabel;
+
+  /// No description provided for @identityFrontRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة البطاقة الأمامية مطلوبة'**
+  String get identityFrontRequired;
+
+  /// No description provided for @identityBackRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة البطاقة الخلفية مطلوبة'**
+  String get identityBackRequired;
+
+  /// No description provided for @addressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get addressTitle;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get cityLabel;
+
+  /// No description provided for @districtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المديرية'**
+  String get districtLabel;
+
+  /// No description provided for @choosePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر...'**
+  String get choosePlaceholder;
+
+  /// No description provided for @chooseCityFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مدينة أولًا'**
+  String get chooseCityFirst;
+
+  /// No description provided for @cityRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المدينة'**
+  String get cityRequired;
+
+  /// No description provided for @districtRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المديرية'**
+  String get districtRequired;
+
+  /// No description provided for @addressLineLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الإقامة الحالي'**
+  String get addressLineLabel;
+
+  /// No description provided for @addressLineRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الإقامة الحالي مطلوب'**
+  String get addressLineRequired;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب'**
+  String get createAccountButton;
+
+  /// No description provided for @waitingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك قيد المراجعة'**
+  String get waitingTitle;
+
+  /// No description provided for @waitingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تأكيد حسابك من قبل مدير النظام، وستتمكن من تسجيل الدخول فور تفعيله.'**
+  String get waitingBody;
+
+  /// No description provided for @waitingAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى تسجيل الدخول'**
+  String get waitingAction;
+
+  /// No description provided for @submitting.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال...'**
+  String get submitting;
+
+  /// No description provided for @onb1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحناتك بأمان وسرعة'**
+  String get onb1Title;
+
+  /// No description provided for @onb1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل واستلم الطرود بين جميع المحافظات اليمنية بسهولة ومن مكان واحد.'**
+  String get onb1Body;
+
+  /// No description provided for @onb2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع شحنتك لحظة بلحظة'**
+  String get onb2Title;
+
+  /// No description provided for @onb2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرف أين شحنتك الآن ومتى تصل، من الاستلام حتى التسليم.'**
+  String get onb2Body;
+
+  /// No description provided for @onb3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع واستلم بثقة'**
+  String get onb3Title;
+
+  /// No description provided for @onb3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'رموز تحقق وأكواد استلام تحمي شحنتك حتى تصل إلى يد صاحبها.'**
+  String get onb3Body;
+
+  /// No description provided for @onbStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الآن'**
+  String get onbStart;
+
+  /// No description provided for @navHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// No description provided for @navShipments.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحناتي'**
+  String get navShipments;
+
+  /// No description provided for @navTracking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع'**
+  String get navTracking;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get navAccount;
+
+  /// No description provided for @homeHeroTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحناتك بأمان وسرعة'**
+  String get homeHeroTitle;
+
+  /// No description provided for @homeHeroBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل واستلم بسهولة بين جميع المحافظات'**
+  String get homeHeroBody;
+
+  /// No description provided for @homeCreateShipment.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء شحنة جديدة'**
+  String get homeCreateShipment;
+
+  /// No description provided for @homeStatShipping.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الشحن'**
+  String get homeStatShipping;
+
+  /// No description provided for @homeStatAtBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الفرع'**
+  String get homeStatAtBranch;
+
+  /// No description provided for @homeStatDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get homeStatDelivered;
+
+  /// No description provided for @homePrices.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الشحن'**
+  String get homePrices;
+
+  /// No description provided for @homeLatest.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث الشحنات'**
+  String get homeLatest;
+
+  /// No description provided for @homeGuestGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً بك في يد بيد'**
+  String get homeGuestGreeting;
+
+  /// No description provided for @pricesDialogBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز.'**
+  String get pricesDialogBody;
+
+  /// No description provided for @ok.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسناً'**
+  String get ok;
+
+  /// No description provided for @guestCreateShipmentBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول أولاً لإنشاء شحنة'**
+  String get guestCreateShipmentBlocked;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get profileTitle;
+
+  /// No description provided for @accountSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الحساب'**
+  String get accountSettings;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات الشخصية'**
+  String get personalInfo;
+
+  /// No description provided for @savedAddresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين المحفوظة'**
+  String get savedAddresses;
+
+  /// No description provided for @language.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get language;
+
+  /// No description provided for @languageArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجليزية'**
+  String get languageEnglish;
+
+  /// No description provided for @appearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get appearance;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام'**
+  String get themeSystem;
+
+  /// No description provided for @logout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logout;
+
+  /// No description provided for @guestName.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائر'**
+  String get guestName;
+
+  /// No description provided for @guestHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح كضيف — سجّل الدخول للاستفادة من كل المزايا'**
+  String get guestHint;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الحساب'**
+  String get statusLabel;
+
+  /// No description provided for @savedAddressesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عناوين محفوظة بعد'**
+  String get savedAddressesEmpty;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get statusActive;
+
+  /// No description provided for @statusSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get statusSuspended;
+
+  /// No description provided for @statusInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مفعّل'**
+  String get statusInactive;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس'**
+  String get genderLabel;
+
+  /// No description provided for @shipmentWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحنة'**
+  String get shipmentWord;
+
+  /// No description provided for @statusOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get statusOnTheWay;
+
+  /// No description provided for @wizTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب شحنة جديدة'**
+  String get wizTitle;
+
+  /// No description provided for @wizStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المستلم'**
+  String get wizStep1;
+
+  /// No description provided for @wizStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الشحنة'**
+  String get wizStep2;
+
+  /// No description provided for @wizStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام والموعد'**
+  String get wizStep3;
+
+  /// No description provided for @wizStep4.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get wizStep4;
+
+  /// No description provided for @wizSub1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بيانات المستلم لإرسال الشحنة'**
+  String get wizSub1;
+
+  /// No description provided for @wizSub2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل تفاصيل ومحتوى الشحنة لإرسالها'**
+  String get wizSub2;
+
+  /// No description provided for @wizSub3.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل تفاصيل الاستلام والموعد لإرسال الشحنة'**
+  String get wizSub3;
+
+  /// No description provided for @wizSub4.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة تفاصيل الشحنة وتأكيد الطلب'**
+  String get wizSub4;
+
+  /// No description provided for @wizConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلب'**
+  String get wizConfirm;
+
+  /// No description provided for @wizPricesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الأسعار'**
+  String get wizPricesTitle;
+
+  /// No description provided for @wizConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الطلب'**
+  String get wizConfirmed;
+
+  /// No description provided for @wizConfirmedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب الشحنة اكتمل محلياً. لا توجد واجهة شحنات في الباك إند بعد، فلا يُرسل الطلب إلى خادم حتى تُبنى.'**
+  String get wizConfirmedBody;
+
+  /// No description provided for @wizSavedLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الموقع'**
+  String get wizSavedLocation;
+
+  /// No description provided for @altPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم آخر'**
+  String get altPhone;
+
+  /// No description provided for @altPhoneOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم آخر (اختياري)'**
+  String get altPhoneOptional;
+
+  /// No description provided for @pickupBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرع الاستلام'**
+  String get pickupBranch;
+
+  /// No description provided for @examplePhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 05xxxxxxxx'**
+  String get examplePhone;
+
+  /// No description provided for @otherParcelTypes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع الطرود الأخرى'**
+  String get otherParcelTypes;
+
+  /// No description provided for @addParcel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طرد جديد'**
+  String get addParcel;
+
+  /// No description provided for @pricesPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار:'**
+  String get pricesPrefix;
+
+  /// No description provided for @seePriceList.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمعرفة قائمة الأسعار'**
+  String get seePriceList;
+
+  /// No description provided for @removeParcel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الطرد'**
+  String get removeParcel;
+
+  /// No description provided for @itemsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد العناصر'**
+  String get itemsCount;
+
+  /// No description provided for @fragile.
+  ///
+  /// In ar, this message translates to:
+  /// **'قابل للكسر'**
+  String get fragile;
+
+  /// No description provided for @chemicals.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواد كيميائية'**
+  String get chemicals;
+
+  /// No description provided for @parcelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف محتوى الطرد'**
+  String get parcelDescription;
+
+  /// No description provided for @parcelDescHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 2 أجهزة لابتوب'**
+  String get parcelDescHint;
+
+  /// No description provided for @ptDocuments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستندات'**
+  String get ptDocuments;
+
+  /// No description provided for @ptParcel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرد عام'**
+  String get ptParcel;
+
+  /// No description provided for @ptElectronics.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلكترونيات'**
+  String get ptElectronics;
+
+  /// No description provided for @ptClothes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملابس'**
+  String get ptClothes;
+
+  /// No description provided for @ptFood.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغذية'**
+  String get ptFood;
+
+  /// No description provided for @ptMedicine.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية'**
+  String get ptMedicine;
+
+  /// No description provided for @ptBooks.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتب'**
+  String get ptBooks;
+
+  /// No description provided for @ptCosmetics.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناية وتجميل'**
+  String get ptCosmetics;
+
+  /// No description provided for @ptToys.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألعاب'**
+  String get ptToys;
+
+  /// No description provided for @ptFurniture.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثاث'**
+  String get ptFurniture;
+
+  /// No description provided for @ptOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get ptOther;
+
+  /// No description provided for @pickupSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الاستلام'**
+  String get pickupSection;
+
+  /// No description provided for @pickupPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشخص الموجود عند الاستلام'**
+  String get pickupPerson;
+
+  /// No description provided for @pickupAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان بالتفصيل'**
+  String get pickupAddress;
+
+  /// No description provided for @pickupAddressHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: سوق العاصمة'**
+  String get pickupAddressHint;
+
+  /// No description provided for @addOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة (اختياري)'**
+  String get addOptional;
+
+  /// No description provided for @pickupDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ المطلوب للاستلام'**
+  String get pickupDate;
+
+  /// No description provided for @pickupSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة الزمنية المناسبة'**
+  String get pickupSlot;
+
+  /// No description provided for @pickupTransportNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله'**
+  String get pickupTransportNote;
+
+  /// No description provided for @pmFromAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'من العنوان'**
+  String get pmFromAddress;
+
+  /// No description provided for @pmRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'من عنواني المسجل'**
+  String get pmRegistered;
+
+  /// No description provided for @pmBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم للفرع'**
+  String get pmBranch;
+
+  /// No description provided for @pmBranchDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سأسلم الطرد للفرع'**
+  String get pmBranchDesc;
+
+  /// No description provided for @pmRegisteredDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام عنواني المسجل'**
+  String get pmRegisteredDesc;
+
+  /// No description provided for @slotMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 ص - 12 م'**
+  String get slotMorning;
+
+  /// No description provided for @slotAfternoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'2 م - 4 م'**
+  String get slotAfternoon;
+
+  /// No description provided for @mapPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الموقع على الخريطة'**
+  String get mapPick;
+
+  /// No description provided for @mapChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الموقع على الخريطة'**
+  String get mapChange;
+
+  /// No description provided for @mapPicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get mapPicked;
+
+  /// No description provided for @mapSelectedArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة المحددة'**
+  String get mapSelectedArea;
+
+  /// No description provided for @mapConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الموقع'**
+  String get mapConfirm;
+
+  /// No description provided for @mapLocating.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد المنطقة...'**
+  String get mapLocating;
+
+  /// No description provided for @mapAreaFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر جلب اسم المنطقة — تحقق من الاتصال'**
+  String get mapAreaFailed;
+
+  /// No description provided for @revRecipient.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم'**
+  String get revRecipient;
+
+  /// No description provided for @revPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجوال'**
+  String get revPhone;
+
+  /// No description provided for @revParcels.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرود'**
+  String get revParcels;
+
+  /// No description provided for @revGovernorate.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحافظة'**
+  String get revGovernorate;
+
+  /// No description provided for @revDeliveryAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التسليم'**
+  String get revDeliveryAddress;
+
+  /// No description provided for @revPickupType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الاستلام'**
+  String get revPickupType;
+
+  /// No description provided for @revAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد'**
+  String get revAppointment;
+
+  /// No description provided for @revResponsibility.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت مسؤول عن صحة جميع البيانات التي أدخلتها قبل تأكيد الطلب.'**
+  String get revResponsibility;
+
+  /// No description provided for @finish.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء'**
+  String get finish;
+
+  /// No description provided for @finalPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر النهائي'**
+  String get finalPrice;
+
+  /// No description provided for @totalWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن الإجمالي'**
+  String get totalWeight;
+
+  /// No description provided for @receivedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام الشحنة بنجاح'**
+  String get receivedTitle;
+
+  /// No description provided for @receivedFromCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاستلام من العميل'**
+  String get receivedFromCustomer;
+
+  /// No description provided for @branchCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز تأكيد التسليم للفرع'**
+  String get branchCode;
+
+  /// No description provided for @giveCodeToBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة للفرع للتأكيد انك قمت بتسليم الشحنة'**
+  String get giveCodeToBranch;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ الرمز'**
+  String get codeCopied;
+
+  /// No description provided for @orderStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الطلب'**
+  String get orderStatus;
+
+  /// No description provided for @deliveredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسليم شحنتك بنجاح'**
+  String get deliveredTitle;
+
+  /// No description provided for @verifyReceiptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الاستلام'**
+  String get verifyReceiptTitle;
+
+  /// No description provided for @verifyEnterCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل رمز التحقق القادم من العميل'**
+  String get verifyEnterCode;
+
+  /// No description provided for @verifyCodeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق قصير جداً'**
+  String get verifyCodeShort;
+
+  /// No description provided for @showCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار الرمز'**
+  String get showCode;
+
+  /// No description provided for @hideCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الرمز'**
+  String get hideCode;
+
+  /// No description provided for @trackStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الشحنة'**
+  String get trackStatus;
+
+  /// No description provided for @trackSender.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرسل'**
+  String get trackSender;
+
+  /// No description provided for @trackParcelsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطرود'**
+  String get trackParcelsCount;
+
+  /// No description provided for @trackExpected.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت المتوقع للتسليم: غداً، 02:00 م'**
+  String get trackExpected;
+
+  /// No description provided for @evCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الطلب'**
+  String get evCreated;
+
+  /// No description provided for @evArrivedSanaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى فرع صنعاء (الرئيسي)'**
+  String get evArrivedSanaa;
+
+  /// No description provided for @evDeparted.
+  ///
+  /// In ar, this message translates to:
+  /// **'غادرت باتجاه (تعز)'**
+  String get evDeparted;
+
+  /// No description provided for @evReadyTaiz.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة للاستلام في فرع تعز'**
+  String get evReadyTaiz;
+
+  /// No description provided for @evCourier.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمها الموصّل (المندوب)'**
+  String get evCourier;
+
+  /// No description provided for @evToDestination.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الوجهة'**
+  String get evToDestination;
+
+  /// No description provided for @histTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الشحنات'**
+  String get histTitle;
+
+  /// No description provided for @histSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برقم الطلب أو الهاتف...'**
+  String get histSearch;
+
+  /// No description provided for @histAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get histAll;
+
+  /// No description provided for @histFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get histFavorites;
+
+  /// No description provided for @histEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شحنات مطابقة'**
+  String get histEmpty;
+
+  /// No description provided for @histDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسلمة'**
+  String get histDelivered;
+
+  /// No description provided for @notifTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notifTitle;
+
+  /// No description provided for @notifSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الإشعارات...'**
+  String get notifSearch;
+
+  /// No description provided for @notifEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إشعارات مطابقة'**
+  String get notifEmpty;
+
+  /// No description provided for @pmAnotherAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان آخر'**
+  String get pmAnotherAddress;
+
+  /// No description provided for @pickupFromSender.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام الطرد من المرسل'**
+  String get pickupFromSender;
+
+  /// No description provided for @parcelType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الطرد'**
+  String get parcelType;
+
+  /// No description provided for @reviewOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الطلب'**
+  String get reviewOrder;
+
+  /// No description provided for @receivedScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام الشحنة'**
+  String get receivedScreenTitle;
+
+  /// No description provided for @deliveredScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسليم الشحنة'**
+  String get deliveredScreenTitle;
+
+  /// No description provided for @soonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً'**
+  String get soonLabel;
+
+  /// No description provided for @parcelNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرد {n}'**
+  String parcelNumber(int n);
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع #{id}'**
+  String trackingTitle(String id);
+
+  /// No description provided for @priceRial.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} ريال'**
+  String priceRial(String amount);
+
+  /// No description provided for @weightKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'{w} كجم'**
+  String weightKg(String w);
+
+  /// No description provided for @receivedHeadline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استلام {n} طرود من العميل'**
+  String receivedHeadline(int n);
+
+  /// No description provided for @deliveredHeadline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسليم {n} طرود للموصل'**
+  String deliveredHeadline(int n);
+
+  /// No description provided for @parcelsCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} طرود'**
+  String parcelsCountLabel(int n);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

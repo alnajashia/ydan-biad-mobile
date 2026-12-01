@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -40,9 +41,15 @@ class OutcomeSummaryCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _Row(label: 'الوزن الإجمالي', value: outcome.weightLabel),
+          _Row(
+            label: context.l10n.totalWeight,
+            value: context.l10n.weightKg(outcome.weightValue),
+          ),
           const SizedBox(height: AppSpacing.md),
-          _Row(label: 'السعر النهائي', value: outcome.priceLabel),
+          _Row(
+            label: context.l10n.finalPrice,
+            value: context.l10n.priceRial(outcome.priceValue),
+          ),
         ],
       ),
     );
@@ -125,7 +132,7 @@ class OutcomeScaffold extends StatelessWidget {
               const SizedBox(height: AppSpacing.xxl),
               ...children,
               const SizedBox(height: AppSpacing.xxl),
-              AppButton(label: 'إنهاء', onPressed: onFinish),
+              AppButton(label: context.l10n.finish, onPressed: onFinish),
             ],
           ),
         ),

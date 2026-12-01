@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../labels.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -54,9 +57,9 @@ class _ShipmentDetailsStepState extends State<ShipmentDetailsStep> {
       children: [
         WizardSectionHeader(
           icon: Icons.inventory_2_outlined,
-          title: 'تفاصيل الشحنة',
+          title: context.l10n.wizStep2,
           trailing: Tooltip(
-            message: 'إضافة طرد جديد',
+            message: context.l10n.addParcel,
             child: InkWell(
               onTap: widget.onAddParcel,
               borderRadius: AppRadius.borderMd,
@@ -88,11 +91,8 @@ class _ShipmentDetailsStepState extends State<ShipmentDetailsStep> {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        Text('الأسعار:', style: theme.textTheme.titleSmall),
-        Text(
-          'السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز',
-          style: theme.textTheme.bodyMedium,
-        ),
+        Text(context.l10n.pricesPrefix, style: theme.textTheme.titleSmall),
+        Text(context.l10n.pricesDialogBody, style: theme.textTheme.bodyMedium),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -111,8 +111,8 @@ class _ShipmentDetailsStepState extends State<ShipmentDetailsStep> {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                const Text(
-                  'لمعرفة قائمة الأسعار',
+                Text(
+                  context.l10n.seePriceList,
                   style: TextStyle(
                     color: AppColors.primary,
                     decoration: TextDecoration.underline,
@@ -173,15 +173,18 @@ class _ParcelAccordion extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'الطرد ${index + 1}',
+                      context.l10n.parcelNumber(index + 1),
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  Text(parcel.type.label, style: theme.textTheme.bodyMedium),
+                  Text(
+                    parcel.type.labelFor(context.l10n),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   if (canRemove)
                     IconButton(
                       icon: const Icon(Icons.delete_outline, size: 20),
-                      tooltip: 'حذف الطرد',
+                      tooltip: context.l10n.removeParcel,
                       visualDensity: VisualDensity.compact,
                       onPressed: onRemove,
                     ),
@@ -265,7 +268,7 @@ class _ParcelCardState extends State<ParcelCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('نوع الطرد', style: theme.textTheme.titleSmall),
+        Text(context.l10n.parcelType, style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.md),
         Row(
           children: [
@@ -289,13 +292,13 @@ class _ParcelCardState extends State<ParcelCard> {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
-          label: 'وصف محتوى الطرد',
+          label: context.l10n.parcelDescription,
           controller: _description,
-          hint: 'مثال: 2 أجهزة لابتوب',
+          hint: context.l10n.parcelDescHint,
           onChanged: (v) => widget.onChanged(_parcel.copyWith(description: v)),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('عدد العناصر', style: theme.textTheme.titleSmall),
+        Text(context.l10n.itemsCount, style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         QuantityStepper(
           value: _parcel.itemCount,
@@ -304,13 +307,13 @@ class _ParcelCardState extends State<ParcelCard> {
         const SizedBox(height: AppSpacing.sm),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text('قابل للكسر', style: theme.textTheme.bodyLarge),
+          title: Text(context.l10n.fragile, style: theme.textTheme.bodyLarge),
           value: _parcel.isFragile,
           onChanged: (v) => widget.onChanged(_parcel.copyWith(isFragile: v)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text('مواد كيميائية', style: theme.textTheme.bodyLarge),
+          title: Text(context.l10n.chemicals, style: theme.textTheme.bodyLarge),
           value: _parcel.hasChemicals,
           onChanged: (v) => widget.onChanged(_parcel.copyWith(hasChemicals: v)),
         ),
@@ -342,7 +345,10 @@ class _RemainingTypesSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('أنواع الطرود الأخرى', style: theme.textTheme.titleLarge),
+            Text(
+              context.l10n.otherParcelTypes,
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: AppSpacing.lg),
             GridView.count(
               crossAxisCount: 4,

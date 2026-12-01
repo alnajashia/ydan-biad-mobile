@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
@@ -8,9 +10,19 @@ import '../../../shipment_history/presentation/screens/shipments_history_screen.
 /// شاشة «تتبع» — حالة شحنة واحدة بخط زمني (تصميمه المعتمد).
 /// البيانات المعروضة عينة من التصميم (#1028) حتى يُربط تتبع حقيقي.
 class ShipmentTrackingScreen extends StatelessWidget {
-  const ShipmentTrackingScreen({super.key});
+  const ShipmentTrackingScreen({super.key, this.onNavTap});
+
+  /// When the screen lives inside the app shell, the shell owns
+  /// navigation and the bottom bar; standalone use keeps the
+  /// legacy cross-navigation below.
+  final ValueChanged<int>? onNavTap;
 
   void _onNavTap(BuildContext context, int index) {
+    final external = onNavTap;
+    if (external != null) {
+      external(index);
+      return;
+    }
     switch (index) {
       case 0:
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -21,11 +33,7 @@ class ShipmentTrackingScreen extends StatelessWidget {
       case 2:
         break;
       default:
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('شاشة الحساب لم تُبنَ بعد')),
-          );
+        Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 
@@ -33,11 +41,10 @@ class ShipmentTrackingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('تتبع #1028')),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: 2,
-        onTap: (i) => _onNavTap(context, i),
-      ),
+      appBar: AppBar(title: Text(context.l10n.trackingTitle('1028'))),
+      bottomNavigationBar: onNavTap == null
+          ? AppBottomNav(currentIndex: 2, onTap: (i) => _onNavTap(context, i))
+          : null,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -81,7 +88,7 @@ class ShipmentTrackingScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: AppSpacing.xs),
                               Text(
-                                'في الطريق',
+                                context.l10n.statusOnTheWay,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: AppColors.primary,
                                 ),
@@ -91,7 +98,7 @@ class ShipmentTrackingScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'إلى الوجهة',
+                          context.l10n.evToDestination,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: AppColors.primary,
                           ),
@@ -109,7 +116,7 @@ class ShipmentTrackingScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'الوقت المتوقع للتسليم: غداً، 02:00 م',
+                      context.l10n.trackExpected,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
@@ -117,56 +124,68 @@ class ShipmentTrackingScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               // Sender / recipient / parcels / weight
-              const Row(
+              Row(
                 children: [
                   Expanded(
-                    child: _InfoCard(label: 'المرسل', value: 'أحمد محمد'),
+                    child: _InfoCard(
+                      label: context.l10n.trackSender,
+                      value: 'أحمد محمد',
+                    ),
                   ),
-                  SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
-                    child: _InfoCard(label: 'المستلم', value: 'محمد عبدالله'),
+                    child: _InfoCard(
+                      label: context.l10n.revRecipient,
+                      value: 'محمد عبدالله',
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              const Row(
+              Row(
                 children: [
                   Expanded(
-                    child: _InfoCard(label: 'عدد الطرود', value: '3 طرود'),
+                    child: _InfoCard(
+                      label: context.l10n.trackParcelsCount,
+                      value: context.l10n.parcelsCountLabel(3),
+                    ),
                   ),
-                  SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
-                    child: _InfoCard(label: 'الوزن الإجمالي', value: '8.5 كجم'),
+                    child: _InfoCard(
+                      label: context.l10n.totalWeight,
+                      value: context.l10n.weightKg('8.5'),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              Text('حالة الشحنة', style: theme.textTheme.titleLarge),
+              Text(context.l10n.trackStatus, style: theme.textTheme.titleLarge),
               const SizedBox(height: AppSpacing.lg),
-              const _TimelineEvent(
-                title: 'تم إنشاء الطلب',
+              _TimelineEvent(
+                title: context.l10n.evCreated,
                 date: '20 سبتمبر، 09:00 ص',
                 state: _EventState.done,
                 isFirst: true,
               ),
-              const _TimelineEvent(
-                title: 'استلمها الموصّل (المندوب)',
+              _TimelineEvent(
+                title: context.l10n.evCourier,
                 date: '20 سبتمبر، 10:30 ص',
                 state: _EventState.done,
               ),
-              const _TimelineEvent(
-                title: 'وصلت إلى فرع صنعاء (الرئيسي)',
+              _TimelineEvent(
+                title: context.l10n.evArrivedSanaa,
                 date: '20 سبتمبر، 12:15 م',
                 state: _EventState.done,
               ),
-              const _TimelineEvent(
-                title: 'غادرت باتجاه (تعز)',
+              _TimelineEvent(
+                title: context.l10n.evDeparted,
                 date: 'اليوم، 08:00 ص',
                 state: _EventState.current,
               ),
-              const _TimelineEvent(
-                title: 'جاهزة للاستلام في فرع تعز',
-                date: 'قريباً',
+              _TimelineEvent(
+                title: context.l10n.evReadyTaiz,
+                date: context.l10n.soonLabel,
                 state: _EventState.pending,
                 isLast: true,
               ),

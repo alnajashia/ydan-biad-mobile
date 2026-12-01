@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/shipment_draft.dart';
+import '../labels.dart';
 import '../widgets/pickup_widgets.dart';
 import '../widgets/wizard_chrome.dart';
 
@@ -19,24 +21,33 @@ class ReviewStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const WizardSectionHeader(
+        WizardSectionHeader(
           icon: Icons.assignment_outlined,
-          title: 'مراجعة الطلب',
+          title: context.l10n.reviewOrder,
         ),
         const Divider(height: AppSpacing.xxl),
-        ReviewRow(label: 'المستلم', value: draft.recipientName),
-        ReviewRow(label: 'الجوال', value: draft.recipientPhone),
-        ReviewRow(label: 'المحافظة', value: draft.governorate),
-        ReviewRow(label: 'عنوان التسليم', value: draft.pickupAddress),
-        ReviewRow(label: 'الطرود', value: '${draft.totalParcels}'),
-        ReviewRow(label: 'نوع الاستلام', value: draft.pickupMethod.reviewLabel),
+        ReviewRow(label: context.l10n.revRecipient, value: draft.recipientName),
+        ReviewRow(label: context.l10n.revPhone, value: draft.recipientPhone),
+        ReviewRow(label: context.l10n.revGovernorate, value: draft.governorate),
         ReviewRow(
-          label: 'الموعد',
-          value: '$dateLabel\n${draft.pickupSlot.label}',
+          label: context.l10n.revDeliveryAddress,
+          value: draft.pickupAddress,
+        ),
+        ReviewRow(
+          label: context.l10n.revParcels,
+          value: '${draft.totalParcels}',
+        ),
+        ReviewRow(
+          label: context.l10n.revPickupType,
+          value: draft.pickupMethod.reviewLabelFor(context.l10n),
+        ),
+        ReviewRow(
+          label: context.l10n.revAppointment,
+          value: '$dateLabel\n${draft.pickupSlot.labelFor(context.l10n)}',
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'أنت مسؤول عن صحة جميع البيانات التي أدخلتها قبل تأكيد الطلب.',
+          context.l10n.revResponsibility,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.primary),
         ),

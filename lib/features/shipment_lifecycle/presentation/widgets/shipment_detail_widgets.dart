@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+import '../labels.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/parcel.dart';
@@ -64,7 +67,7 @@ class ParcelTypeTile extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  type.label,
+                  type.labelFor(context.l10n),
                   maxLines: 1,
                   style: theme.textTheme.labelMedium?.copyWith(color: color),
                 ),
