@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -34,7 +36,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الإشعارات')),
+      appBar: AppBar(title: Text(context.l10n.notifTitle)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -48,7 +50,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               TextField(
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  hintText: 'ابحث في الإشعارات...',
+                  hintText: context.l10n.notifSearch,
                   suffixIcon: const Icon(Icons.filter_list),
                   prefixIcon: Padding(
                     padding: const EdgeInsets.all(4),
@@ -65,7 +67,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               const SizedBox(height: AppSpacing.xl),
               Expanded(
                 child: _visible.isEmpty
-                    ? const AppEmptyView(message: 'لا توجد إشعارات مطابقة')
+                    ? AppEmptyView(message: context.l10n.notifEmpty)
                     : ListView.separated(
                         itemCount: _visible.length,
                         separatorBuilder: (context, index) =>
