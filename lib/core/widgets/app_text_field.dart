@@ -3,9 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_spacing.dart';
 
-/// Label-above-field text input, exactly like the approved design:
-/// bold label over a white, radius-12 field with a soft border that
-/// turns orange on focus. Validation errors render under the field.
+/// Label-above-field text input with bold readable label over a clean
+/// rounded field that highlights in brand orange on focus.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -69,9 +68,10 @@ class AppTextField extends StatelessWidget {
           onChanged: onChanged,
           onTap: onTap,
           autofocus: autofocus,
+          style: theme.textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 22),
             suffixIcon: suffixIcon,
             counterText: '',
           ),

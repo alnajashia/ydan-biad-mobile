@@ -7,9 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 
 /// First-launch onboarding (shown once, until [onFinished]):
-/// three pages in the app's brand style — what the app does,
-/// live tracking, and safe hand-over — with skip and next.
-/// Finishing (or skipping) hands over to the login flow.
+/// three pages in the app's brand style with skip and next.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onFinished});
 
@@ -43,9 +41,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final pages = <(Widget, String, String)>[
       (
-        SvgPicture.asset('assets/images/parcel_header.svg', height: 170),
+        SvgPicture.asset('assets/images/parcel_header.svg', height: 180),
         l10n.onb1Title,
         l10n.onb1Body,
       ),
@@ -80,16 +79,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemCount: pages.length,
                 onPageChanged: (i) => setState(() => _page = i),
                 itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.all(AppSpacing.page),
+                  padding: const EdgeInsets.all(AppSpacing.xxl),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       pages[i].$1,
-                      const SizedBox(height: AppSpacing.xxl),
+                      const SizedBox(height: AppSpacing.xxxl),
                       Text(
                         pages[i].$2,
                         textAlign: TextAlign.center,
-                        style: context.textTheme.headlineSmall,
+                        style: context.textTheme.headlineMedium,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
@@ -113,10 +112,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     margin: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xs,
                     ),
-                    width: i == _page ? 24 : 8,
+                    width: i == _page ? 28 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _page ? AppColors.primary : AppColors.border,
+                      color: i == _page
+                          ? AppColors.primary
+                          : theme.colorScheme.outline,
                       borderRadius: AppRadius.borderPill,
                     ),
                   ),
@@ -145,13 +146,13 @@ class _OnbIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 150,
-      height: 150,
+      width: 156,
+      height: 156,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.14),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 72, color: color),
+      child: Icon(icon, size: 74, color: color),
     );
   }
 }

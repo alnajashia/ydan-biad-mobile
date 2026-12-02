@@ -5,8 +5,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 /// The app's main bottom navigation (الرئيسية / شحناتي / تتبع /
-/// حسابي), as in the approved designs. [currentIndex] highlights
-/// the active tab in brand orange.
+/// حسابي), with filled active icons, crisp typography, and subtle
+/// elevation inspired by modern fintech/delivery navigation bars.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -24,6 +24,13 @@ class AppBottomNav extends StatelessWidget {
     Icons.person_outline,
   ];
 
+  static const List<IconData> activeIcons = [
+    Icons.home_rounded,
+    Icons.inventory_2_rounded,
+    Icons.gps_fixed,
+    Icons.person_rounded,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -36,44 +43,59 @@ class AppBottomNav extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant, width: 1),
+        ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 12,
-            offset: Offset(0, -2),
+            color: Color(0x0D111827),
+            blurRadius: 14,
+            offset: Offset(0, -3),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.xs,
+          ),
           child: Row(
             children: [
               for (var i = 0; i < icons.length; i++)
                 Expanded(
                   child: InkWell(
                     onTap: () => onTap(i),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          icons[i],
-                          size: 24,
-                          color: i == currentIndex
-                              ? AppColors.primary
-                              : theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          labels[i],
-                          style: theme.textTheme.labelMedium?.copyWith(
+                    borderRadius: AppRadius.borderMd,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            i == currentIndex ? activeIcons[i] : icons[i],
+                            size: 25,
                             color: i == currentIndex
                                 ? AppColors.primary
                                 : theme.colorScheme.onSurfaceVariant,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            labels[i],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: i == currentIndex
+                                  ? FontWeight.w800
+                                  : FontWeight.w400,
+                              color: i == currentIndex
+                                  ? AppColors.primary
+                                  : theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

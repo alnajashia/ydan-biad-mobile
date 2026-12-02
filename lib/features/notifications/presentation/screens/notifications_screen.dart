@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../domain/entities/app_notification.dart';
 
-/// «الإشعارات» — searchable notification list, as in the design:
-/// search field with the orange search button and filter icon, and
-/// cards with a light-orange circular icon.
+/// «الإشعارات» — searchable notification list with clean elevated cards
+/// and brightness-aware icon badges.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({
     super.key,
@@ -35,6 +33,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.notifTitle)),
       body: SafeArea(
@@ -48,18 +47,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           child: Column(
             children: [
               TextField(
+                style: theme.textTheme.bodyLarge,
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
                   hintText: context.l10n.notifSearch,
                   suffixIcon: const Icon(Icons.filter_list),
                   prefixIcon: Padding(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(6),
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: AppRadius.borderSm,
                       ),
-                      child: const Icon(Icons.search, color: AppColors.white),
+                      child: const Icon(
+                        Icons.search,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ),
@@ -71,7 +75,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     : ListView.separated(
                         itemCount: _visible.length,
                         separatorBuilder: (context, index) =>
-                            const SizedBox(height: AppSpacing.lg),
+                            const SizedBox(height: AppSpacing.md),
                         itemBuilder: (context, i) =>
                             _NotificationCard(notification: _visible[i]),
                       ),
@@ -99,14 +103,18 @@ class _NotificationCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: const BoxDecoration(
-                color: AppColors.primaryLight,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.primaryTint(theme.brightness),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.move_to_inbox, color: AppColors.primary),
+              child: const Icon(
+                Icons.move_to_inbox_outlined,
+                color: AppColors.primary,
+                size: 22,
+              ),
             ),
-            const SizedBox(width: AppSpacing.lg),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

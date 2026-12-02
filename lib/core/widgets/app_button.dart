@@ -5,9 +5,9 @@ import '../theme/app_spacing.dart';
 
 enum AppButtonVariant { primary, secondary, turquoise, text }
 
-/// The app's button, matching the approved design:
-/// [primary] solid orange («التالي»), [secondary] turquoise outline
-/// («رجوع»), [turquoise] solid turquoise, [text] plain text action.
+/// The app's primary/secondary button:
+/// [primary] solid brand orange, [secondary] teal outline,
+/// [turquoise] solid teal, [text] plain text action.
 /// Shows a spinner and disables itself while [isLoading].
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -18,7 +18,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = true,
-    this.height = 44,
+    this.height = 52,
   });
 
   const AppButton.secondary({
@@ -28,7 +28,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = true,
-    this.height = 44,
+    this.height = 52,
   }) : variant = AppButtonVariant.secondary;
 
   const AppButton.turquoise({
@@ -38,7 +38,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expanded = true,
-    this.height = 44,
+    this.height = 52,
   }) : variant = AppButtonVariant.turquoise;
 
   final String label;
@@ -71,7 +71,13 @@ class AppButton extends StatelessWidget {
                 Icon(icon, size: 20),
                 const SizedBox(width: AppSpacing.sm),
               ],
-              Text(label),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           );
 

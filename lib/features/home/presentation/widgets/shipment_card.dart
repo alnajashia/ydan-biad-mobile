@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'shipment_status.dart';
 
-/// One recent-shipment row on the home screen (Ahmed's card).
+/// One recent-shipment row on the home screen.
 class ShipmentCard extends StatelessWidget {
   const ShipmentCard({
     super.key,
@@ -19,15 +20,32 @@ class ShipmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: context.colors.surface,
-        borderRadius: AppRadius.borderMd,
+        borderRadius: AppRadius.borderLg,
         border: Border.all(color: context.theme.dividerColor),
+        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Row(
         children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.secondaryTint(theme.brightness),
+              borderRadius: AppRadius.borderMd,
+            ),
+            child: const Icon(
+              Icons.local_shipping_outlined,
+              color: AppColors.secondary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,6 +64,7 @@ class ShipmentCard extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           ShipmentStatus(status: status),
         ],
       ),
