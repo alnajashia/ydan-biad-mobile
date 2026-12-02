@@ -47,7 +47,7 @@ class PickupStep extends StatelessWidget {
         Text(
           context.l10n.pickupTransportNote,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.secondaryDark,
+            color: theme.brightness == Brightness.dark ? AppColors.secondaryLight : AppColors.secondaryDark,
           ),
         ),
         const SizedBox(height: AppSpacing.md),

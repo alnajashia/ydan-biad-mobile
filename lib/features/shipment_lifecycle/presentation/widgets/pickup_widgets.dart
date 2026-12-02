@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-import '../labels.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/shipment_draft.dart';
+import '../labels.dart';
 
-/// Radio option for the pickup method (step 3). The selected option
-/// sits in a turquoise-tinted rounded container, as in the design.
+/// Radio option for the pickup method (step 3) with brightness-aware teal tint.
 class PickupMethodOption extends StatelessWidget {
   const PickupMethodOption({
     super.key,
@@ -33,19 +31,23 @@ class PickupMethodOption extends StatelessWidget {
           vertical: AppSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: selected ? AppColors.secondaryLight : null,
+          color: selected ? AppColors.secondaryTint(theme.brightness) : null,
           borderRadius: AppRadius.borderMd,
           border: selected
-              ? Border.all(color: AppColors.secondary, width: 1.2)
+              ? Border.all(color: AppColors.secondary, width: 1.5)
               : null,
         ),
         child: Row(
           children: [
             _RadioDot(selected: selected),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              method.labelFor(context.l10n),
-              style: theme.textTheme.bodyLarge,
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                method.labelFor(context.l10n),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
             ),
           ],
         ),
@@ -54,8 +56,7 @@ class PickupMethodOption extends StatelessWidget {
   }
 }
 
-/// Selectable time-slot chip (step 3): turquoise tint when selected,
-/// muted grey otherwise.
+/// Selectable time-slot chip (step 3): brightness-aware teal tint when selected.
 class TimeSlotChip extends StatelessWidget {
   const TimeSlotChip({
     super.key,
@@ -71,32 +72,44 @@ class TimeSlotChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: AppRadius.borderMd,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.sm,
+        ),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.secondaryLight
+              ? AppColors.secondaryTint(theme.brightness)
               : theme.colorScheme.surfaceContainerLow,
           borderRadius: AppRadius.borderMd,
           border: Border.all(
             color: selected
                 ? AppColors.secondary
                 : theme.colorScheme.outlineVariant,
+            width: selected ? 1.5 : 1,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _RadioDot(selected: selected),
-            Text(
-              slot.labelFor(context.l10n),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: selected
-                    ? AppColors.secondaryDark
-                    : theme.colorScheme.onSurfaceVariant,
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                slot.labelFor(context.l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: selected
+                      ? (isDark
+                            ? AppColors.secondaryLight
+                            : AppColors.secondaryDark)
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -106,9 +119,7 @@ class TimeSlotChip extends StatelessWidget {
   }
 }
 
-/// Map area (step 3), per the design: a map-toned box with the big
-/// orange pin and the «+ تحديد الموقع على الخريطة» caption inside it;
-/// the whole box is the tap target that opens the map picker.
+/// Map area (step 3) that adapts cleanly to both Light and Dark themes.
 class MapPlaceholder extends StatelessWidget {
   const MapPlaceholder({
     super.key,
@@ -118,26 +129,26 @@ class MapPlaceholder extends StatelessWidget {
   });
 
   final VoidCallback onPickLocation;
-
-  /// Set once the user has picked a location.
   final double? latitude;
-
-  /// The picked location's area name — what the user actually
-  /// needs to see; raw coordinates are never displayed.
   final String? areaName;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Material(
-      color: const Color(0xFFEDE8DC),
+      color: isDark ? AppColors.surfaceMutedDark : const Color(0xFFEDF2F7),
       borderRadius: AppRadius.borderLg,
       child: InkWell(
         onTap: onPickLocation,
         borderRadius: AppRadius.borderLg,
         child: Container(
-          height: 150,
+          height: 156,
           width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.borderLg,
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
           alignment: Alignment.center,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -147,7 +158,7 @@ class MapPlaceholder extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.add, size: 18),
+                  Icon(Icons.add, size: 18, color: theme.colorScheme.onSurface),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     latitude == null
@@ -165,8 +176,9 @@ class MapPlaceholder extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: theme.colorScheme.surface,
                     borderRadius: AppRadius.borderSm,
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -181,7 +193,7 @@ class MapPlaceholder extends StatelessWidget {
                         child: Text(
                           areaName ?? context.l10n.mapPicked,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textPrimary,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -213,10 +225,10 @@ class ReviewRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 110,
-            child: Text(label, style: theme.textTheme.titleMedium),
+            width: 120,
+            child: Text(label, style: theme.textTheme.titleSmall),
           ),
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               value.isEmpty ? '—' : value,
@@ -229,8 +241,7 @@ class ReviewRow extends StatelessWidget {
   }
 }
 
-/// Radio indicator drawn manually (avoids the deprecated
-/// Radio groupValue API on current Flutter).
+/// Radio indicator drawn manually.
 class _RadioDot extends StatelessWidget {
   const _RadioDot({required this.selected});
   final bool selected;
@@ -244,7 +255,7 @@ class _RadioDot extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(
           color: selected
-              ? AppColors.secondaryDark
+              ? AppColors.secondary
               : Theme.of(context).colorScheme.outline,
           width: 2,
         ),
@@ -256,7 +267,7 @@ class _RadioDot extends StatelessWidget {
                 height: 11,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.secondaryDark,
+                  color: AppColors.secondary,
                 ),
               ),
             )

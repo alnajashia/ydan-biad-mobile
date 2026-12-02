@@ -7,9 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/shipment_outcome.dart';
 import '../widgets/outcome_widgets.dart';
 
-/// «استلام الشحنة» — success screen after the verification code:
-/// summary, the branch confirmation code to hand to the branch
-/// employee, and the order status box.
+/// «استلام الشحنة» — success screen after the verification code.
 class ShipmentReceivedScreen extends StatelessWidget {
   const ShipmentReceivedScreen({
     super.key,
@@ -21,6 +19,10 @@ class ShipmentReceivedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final secondaryFg = isDark
+        ? AppColors.secondaryLight
+        : AppColors.secondaryDark;
     return OutcomeScaffold(
       title: context.l10n.receivedScreenTitle,
       outcome: outcome,
@@ -33,7 +35,8 @@ class ShipmentReceivedScreen extends StatelessWidget {
         Container(
           padding: AppSpacing.cardPadding,
           decoration: BoxDecoration(
-            borderRadius: AppRadius.borderMd,
+            color: theme.colorScheme.surface,
+            borderRadius: AppRadius.borderLg,
             border: Border.all(color: theme.colorScheme.outlineVariant),
           ),
           child: Column(
@@ -43,14 +46,11 @@ class ShipmentReceivedScreen extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: const BoxDecoration(
-                      color: AppColors.secondaryLight,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondaryTint(theme.brightness),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.key_outlined,
-                      color: AppColors.secondaryDark,
-                    ),
+                    child: Icon(Icons.key_outlined, color: secondaryFg),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -102,16 +102,14 @@ class ShipmentReceivedScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.secondaryLight,
-            borderRadius: AppRadius.borderMd,
+            color: AppColors.secondaryTint(theme.brightness),
+            borderRadius: AppRadius.borderLg,
             border: Border.all(color: AppColors.secondary),
           ),
           child: Text(
             context.l10n.receivedFromCustomer,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: AppColors.secondaryDark,
-            ),
+            style: theme.textTheme.titleMedium?.copyWith(color: secondaryFg),
           ),
         ),
       ],

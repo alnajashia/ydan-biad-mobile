@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../l10n/app_localizations.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 
 /// حالة الشحنة كما تظهر في سجل الشحنات.
@@ -111,14 +110,11 @@ const List<HistoryShipment> _sampleShipments = [
   ),
 ];
 
-/// شاشة «سجل الشحنات» (تصميمها المعتمد): بحث برقم الطلب أو الهاتف،
-/// تبويبات حالة بعدّادات، وبطاقات شحنات بنجمة مفضلة. البيانات عينة
-/// من التصميم حتى يوجد API للشحنات في الباك إند.
+/// شاشة «سجل الشحنات»: بحث برقم الطلب أو الهاتف، تبويبات حالة بعدّادات،
+/// وبطاقات شحنات بنجمة مفضلة.
 class ShipmentsHistoryScreen extends StatefulWidget {
   const ShipmentsHistoryScreen({super.key, this.onNavTap});
 
-  /// See ShipmentTrackingScreen.onNavTap — the app shell passes
-  /// this when the screen is one of its tabs.
   final ValueChanged<int>? onNavTap;
 
   @override
@@ -178,7 +174,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.page,
-                AppSpacing.lg,
+                AppSpacing.md,
                 AppSpacing.page,
                 AppSpacing.sm,
               ),
@@ -186,6 +182,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                 children: [
                   Expanded(
                     child: TextField(
+                      style: theme.textTheme.bodyLarge,
                       decoration: InputDecoration(
                         hintText: context.l10n.histSearch,
                       ),
@@ -195,11 +192,11 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 52,
+                    height: 52,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: AppRadius.borderMd,
+                      borderRadius: AppRadius.borderLg,
                     ),
                     child: const Icon(Icons.search, color: AppColors.white),
                   ),
@@ -232,7 +229,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                   ? Center(
                       child: Text(
                         context.l10n.histEmpty,
-                        style: theme.textTheme.bodyMedium,
+                        style: theme.textTheme.bodyLarge,
                       ),
                     )
                   : ListView.separated(
@@ -284,23 +281,30 @@ class _FilterTab extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.md,
+          horizontal: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
               color: selected ? AppColors.primary : Colors.transparent,
-              width: 2,
+              width: 2.5,
             ),
           ),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: selected
-                ? AppColors.primary
-                : theme.colorScheme.onSurfaceVariant,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+              color: selected
+                  ? AppColors.primary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),
@@ -322,6 +326,22 @@ class _ShipmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final brightness = theme.brightness;
+    final isDark = brightness == Brightness.dark;
+    final (badgeBg, badgeFg) = switch (shipment.status) {
+      ShipmentStatus.inTransit => (
+        AppColors.infoTint(brightness),
+        isDark ? AppColors.infoLight : AppColors.info,
+      ),
+      ShipmentStatus.atBranch => (
+        AppColors.warningTint(brightness),
+        isDark ? AppColors.warningLight : AppColors.warning,
+      ),
+      ShipmentStatus.delivered => (
+        AppColors.successTint(brightness),
+        isDark ? AppColors.successLight : AppColors.success,
+      ),
+    };
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -330,26 +350,21 @@ class _ShipmentCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  '#${shipment.id}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+                Text('#${shipment.id}', style: theme.textTheme.titleLarge),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.secondary.withValues(alpha: 0.14),
+                    color: badgeBg,
                     borderRadius: AppRadius.borderPill,
                   ),
                   child: Text(
                     shipment.status.labelFor(context.l10n),
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.secondary,
+                      color: badgeFg,
                     ),
                   ),
                 ),
@@ -373,10 +388,11 @@ class _ShipmentCard extends StatelessWidget {
                 ),
                 IconButton(
                   icon: Icon(
-                    isFavorite ? Icons.star : Icons.star_border,
+                    isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
                     color: isFavorite
                         ? AppColors.primary
                         : theme.colorScheme.onSurfaceVariant,
+                    size: 26,
                   ),
                   tooltip: context.l10n.histFavorites,
                   onPressed: onToggleFavorite,

@@ -67,7 +67,7 @@ class _ShipmentDetailsStepState extends State<ShipmentDetailsStep> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.textPrimary,
+                  color: theme.colorScheme.primary,
                   borderRadius: AppRadius.borderMd,
                 ),
                 child: const Icon(Icons.add, color: AppColors.white),

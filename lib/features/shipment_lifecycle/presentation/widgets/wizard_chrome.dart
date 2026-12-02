@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
 
-/// Card section header used by every wizard step:
-/// an icon and a bold title («بيانات المستلم», «تفاصيل الشحنة»…).
+/// Card section header used by every wizard step.
 class WizardSectionHeader extends StatelessWidget {
   const WizardSectionHeader({
     super.key,
@@ -21,29 +20,27 @@ class WizardSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(9),
-          decoration: const BoxDecoration(
-            color: AppColors.primaryLight,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint(theme.brightness),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 17, color: AppColors.primary),
+          child: Icon(icon, size: 20, color: AppColors.primary),
         ),
         const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
+        Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
         if (trailing != null) trailing!,
       ],
     );
   }
 }
 
-/// The wizard's navigation row, as in every design screen:
-/// solid orange primary («التالي» / «تأكيد الطلب») and the
-/// turquoise-outlined «رجوع».
+/// The wizard's navigation row: solid brand orange primary («التالي» /
+/// «تأكيد الطلب») and teal-outlined «رجوع».
 class WizardNavButtons extends StatelessWidget {
   const WizardNavButtons({
     super.key,
@@ -65,14 +62,12 @@ class WizardNavButtons extends StatelessWidget {
         Expanded(
           child: AppButton(
             label: nextLabel,
-            // arrow_forward flips with text direction: it points
-            // left (forward) in RTL and right in LTR.
             icon: Icons.arrow_forward,
             onPressed: onNext,
             isLoading: isLoading,
           ),
         ),
-        const SizedBox(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: AppButton.secondary(
             label: context.l10n.back,
