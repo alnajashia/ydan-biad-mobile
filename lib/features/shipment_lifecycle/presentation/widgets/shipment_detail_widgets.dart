@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-import '../labels.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/parcel.dart';
+import '../labels.dart';
 
-/// Selectable parcel-type tile (step 2): light orange fill + orange
-/// icon/label when selected, muted grey otherwise.
+/// Selectable parcel-type tile (step 2): brightness-aware orange tint
+/// + orange icon/label when selected, subtle muted surface otherwise.
 class ParcelTypeTile extends StatelessWidget {
   const ParcelTypeTile({
     super.key,
@@ -48,22 +47,23 @@ class ParcelTypeTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.primaryLight
+              ? AppColors.primaryTint(theme.brightness)
               : theme.colorScheme.surfaceContainerLow,
           borderRadius: AppRadius.borderMd,
           border: Border.all(
             color: selected
                 ? AppColors.primary
                 : theme.colorScheme.outlineVariant,
+            width: selected ? 1.5 : 1,
           ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, color: color, size: 22),
+            Icon(_icon, color: color, size: 24),
             const SizedBox(height: AppSpacing.sm),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -80,8 +80,8 @@ class ParcelTypeTile extends StatelessWidget {
   }
 }
 
-/// «عدد العناصر» counter (step 2): dark square − / + buttons around
-/// the current count, inside one bordered field.
+/// «عدد العناصر» counter (step 2): high-contrast − / + buttons around
+/// the current count, adapting cleanly to both Light and Dark themes.
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     super.key,
@@ -100,11 +100,11 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      height: 44,
+      height: 50,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: AppRadius.borderMd,
-        border: Border.all(color: AppColors.borderStrong),
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: theme.colorScheme.outline, width: 1.2),
       ),
       child: Row(
         children: [
@@ -136,18 +136,28 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final enabled = onTap != null;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Material(
-        color: AppColors.textPrimary,
+        color: enabled
+            ? theme.colorScheme.inverseSurface
+            : theme.colorScheme.surfaceContainerLow,
         borderRadius: AppRadius.borderSm,
         child: InkWell(
           onTap: onTap,
           borderRadius: AppRadius.borderSm,
           child: SizedBox(
-            width: 30,
-            height: 30,
-            child: Icon(icon, color: AppColors.white, size: 18),
+            width: 34,
+            height: 34,
+            child: Icon(
+              icon,
+              color: enabled
+                  ? theme.colorScheme.onInverseSurface
+                  : theme.colorScheme.onSurfaceVariant,
+              size: 20,
+            ),
           ),
         ),
       ),

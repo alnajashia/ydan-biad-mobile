@@ -14,18 +14,18 @@ abstract final class AppSpacing {
   static const double huge = 40;
   static const double giant = 48;
 
-  /// Standard horizontal page padding (matches the approved design).
+  /// Standard horizontal page padding.
   static const double page = lg;
 
   static const EdgeInsets pagePadding = EdgeInsets.symmetric(horizontal: page);
   static const EdgeInsets cardPadding = EdgeInsets.all(lg);
   static const EdgeInsets fieldContentPadding = EdgeInsets.symmetric(
     horizontal: lg,
-    vertical: 10,
+    vertical: 14,
   );
 }
 
-/// Corner-radius tokens (fields 12, buttons 12, cards 20, sheets 24).
+/// Corner-radius tokens (fields 14-16, buttons 16, cards 16-20, sheets 24).
 abstract final class AppRadius {
   static const double xs = 6;
   static const double sm = 8;
@@ -54,10 +54,14 @@ abstract final class AppDurations {
 
 abstract final class AppShadows {
   static const List<BoxShadow> card = [
-    BoxShadow(color: Color(0x0A000000), blurRadius: 16, offset: Offset(0, 4)),
+    BoxShadow(color: Color(0x0A111827), blurRadius: 14, offset: Offset(0, 4)),
+    BoxShadow(color: Color(0x05111827), blurRadius: 4, offset: Offset(0, 1)),
   ];
   static const List<BoxShadow> raised = [
-    BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8)),
+    BoxShadow(color: Color(0x14111827), blurRadius: 24, offset: Offset(0, 8)),
+  ];
+  static const List<BoxShadow> brand = [
+    BoxShadow(color: Color(0x33F05A1A), blurRadius: 20, offset: Offset(0, 8)),
   ];
   static const List<BoxShadow> none = [];
 }

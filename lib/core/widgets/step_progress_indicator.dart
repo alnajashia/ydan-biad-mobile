@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Horizontal stepper from the approved design («طلب شحنة جديدة»):
-/// numbered circles joined by a line: completed steps are filled
-/// turquoise with a white check, the current step is filled orange,
-/// upcoming steps are light grey, and the segment right after the
-/// current step is half orange — the designs' progress language.
+/// Horizontal stepper for the shipment wizard:
+/// completed steps are filled teal with a white check, the current step
+/// is filled brand orange, and upcoming steps are subtle muted surface.
 class StepProgressIndicator extends StatelessWidget {
   const StepProgressIndicator({
     super.key,
@@ -18,8 +16,7 @@ class StepProgressIndicator extends StatelessWidget {
 
   final List<String> steps;
 
-  /// Explicit numbers to show inside the circles, when the design's
-  /// numbering is not positional. Defaults to 1..n.
+  /// Explicit numbers to show inside the circles. Defaults to 1..n.
   final List<int>? numbers;
 
   /// Zero-based index of the active step.
@@ -35,7 +32,7 @@ class StepProgressIndicator extends StatelessWidget {
           if (i > 0)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: 14),
+                padding: const EdgeInsets.only(top: 16),
                 child: i <= currentStep
                     ? Container(height: 3, color: AppColors.secondary)
                     : i == currentStep + 1
@@ -105,17 +102,17 @@ class _StepNode extends StatelessWidget {
       _StepState.upcoming => (
         theme.colorScheme.surfaceContainerLow,
         theme.colorScheme.onSurfaceVariant,
-        theme.colorScheme.surfaceContainerLow,
+        theme.colorScheme.outline,
       ),
     };
     return SizedBox(
-      width: 70,
+      width: 78,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               color: bg,
               shape: BoxShape.circle,
@@ -123,7 +120,7 @@ class _StepNode extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: state == _StepState.done
-                ? Icon(Icons.check, size: 16, color: fg)
+                ? Icon(Icons.check, size: 18, color: fg)
                 : Text(
                     '$index',
                     style: theme.textTheme.labelMedium?.copyWith(color: fg),

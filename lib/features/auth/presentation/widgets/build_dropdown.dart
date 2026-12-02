@@ -4,7 +4,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-/// Ahmed's dropdown field, restyled to match [BuildInput].
+/// Auth dropdown field styled to match [BuildInput].
 class BuildDropdown extends StatelessWidget {
   const BuildDropdown({
     super.key,
@@ -26,40 +26,48 @@ class BuildDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasError = errorText != null;
-    OutlineInputBorder border(Color color, [double width = 1]) =>
+    OutlineInputBorder border(Color color, [double width = 1.2]) =>
         OutlineInputBorder(
-          borderRadius: AppRadius.borderMd,
+          borderRadius: AppRadius.borderLg,
           borderSide: BorderSide(color: color, width: width),
         );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: context.textTheme.bodyMedium),
+        Text(label, style: context.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
           initialValue: value,
+          style: context.textTheme.bodyLarge,
           icon: const Icon(Icons.keyboard_arrow_down),
-          hint: Text(hintText ?? ''),
+          hint: Text(
+            hintText ?? '',
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textHint,
+            ),
+          ),
           items: items
-              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+              .map(
+                (item) => DropdownMenuItem(
+                  value: item,
+                  child: Text(item, style: context.textTheme.bodyLarge),
+                ),
+              )
               .toList(),
           onChanged: onChanged,
           decoration: InputDecoration(
             filled: true,
             fillColor: context.colors.surface,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.md,
-            ),
+            contentPadding: AppSpacing.fieldContentPadding,
             enabledBorder: border(
-              hasError ? AppColors.error : context.theme.dividerColor,
+              hasError ? AppColors.error : context.colors.outline,
             ),
             focusedBorder: border(
               hasError ? AppColors.error : AppColors.primary,
-              2,
+              1.6,
             ),
             errorBorder: border(AppColors.error),
-            focusedErrorBorder: border(AppColors.error, 2),
+            focusedErrorBorder: border(AppColors.error, 1.6),
           ),
         ),
         if (hasError) ...[

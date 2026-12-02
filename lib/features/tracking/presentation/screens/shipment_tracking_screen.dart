@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../shipment_history/presentation/screens/shipments_history_screen.dart';
 
-/// شاشة «تتبع» — حالة شحنة واحدة بخط زمني (تصميمه المعتمد).
+/// شاشة «تتبع» — حالة شحنة واحدة بخط زمني.
 /// البيانات المعروضة عينة من التصميم (#1028) حتى يُربط تتبع حقيقي.
 class ShipmentTrackingScreen extends StatelessWidget {
   const ShipmentTrackingScreen({super.key, this.onNavTap});
 
-  /// When the screen lives inside the app shell, the shell owns
-  /// navigation and the bottom bar; standalone use keeps the
-  /// legacy cross-navigation below.
   final ValueChanged<int>? onNavTap;
 
   void _onNavTap(BuildContext context, int index) {
@@ -40,6 +36,7 @@ class ShipmentTrackingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.trackingTitle('1028'))),
       bottomNavigationBar: onNavTap == null
@@ -56,23 +53,27 @@ class ShipmentTrackingScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Route status card
+              // High-contrast Route Status Card (crisp white text on rich brand gradient)
               Container(
                 width: double.infinity,
-                padding: AppSpacing.cardPadding,
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: AppRadius.borderLg,
+                  gradient: AppColors.heroGradient,
+                  borderRadius: AppRadius.borderXl,
+                  boxShadow: isDark ? AppShadows.none : AppShadows.brand,
                 ),
                 child: Column(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.md,
-                            vertical: AppSpacing.xs,
+                            vertical: 6,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.white,
@@ -82,47 +83,67 @@ class ShipmentTrackingScreen extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(
-                                Icons.flight_takeoff,
+                                Icons.local_shipping_outlined,
                                 size: 16,
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                               ),
                               const SizedBox(width: AppSpacing.xs),
                               Text(
                                 context.l10n.statusOnTheWay,
                                 style: theme.textTheme.labelMedium?.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryDark,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           context.l10n.evToDestination,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.white.withValues(alpha: 0.92),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.lg),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('صنعاء', style: theme.textTheme.headlineMedium),
-                        const SizedBox(width: AppSpacing.xxl),
-                        Text('تعز', style: theme.textTheme.headlineMedium),
+                        Text(
+                          'صنعاء',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            color: AppColors.white,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            color: AppColors.white.withValues(alpha: 0.9),
+                            size: 24,
+                          ),
+                        ),
+                        Text(
+                          'تعز',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            color: AppColors.white,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       context.l10n.trackExpected,
-                      style: theme.textTheme.bodyMedium,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.white.withValues(alpha: 0.88),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
               // Sender / recipient / parcels / weight
               Row(
                 children: [
@@ -159,8 +180,11 @@ class ShipmentTrackingScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(context.l10n.trackStatus, style: theme.textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.xxl),
+              Text(
+                context.l10n.trackStatus,
+                style: theme.textTheme.headlineSmall,
+              ),
               const SizedBox(height: AppSpacing.lg),
               _TimelineEvent(
                 title: context.l10n.evCreated,
@@ -212,7 +236,7 @@ class _InfoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: theme.textTheme.bodyMedium),
+            Text(label, style: theme.textTheme.bodySmall),
             const SizedBox(height: AppSpacing.xs),
             Text(value, style: theme.textTheme.titleMedium),
           ],
@@ -224,8 +248,8 @@ class _InfoCard extends StatelessWidget {
 
 enum _EventState { done, current, pending }
 
-/// One event on the tracking timeline: a dot on a vertical line,
-/// turquoise when done, orange for the current step, grey pending.
+/// One event on the tracking timeline: teal when done, brand orange
+/// with subtle halo for the current step, muted grey when pending.
 class _TimelineEvent extends StatelessWidget {
   const _TimelineEvent({
     required this.title,
@@ -247,7 +271,7 @@ class _TimelineEvent extends StatelessWidget {
     final dotColor = switch (state) {
       _EventState.done => AppColors.secondary,
       _EventState.current => AppColors.primary,
-      _EventState.pending => theme.colorScheme.outlineVariant,
+      _EventState.pending => theme.colorScheme.outline,
     };
     final titleColor = switch (state) {
       _EventState.done => AppColors.secondary,
@@ -258,26 +282,40 @@ class _TimelineEvent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Column(
-            children: [
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: state == _EventState.done
-                        ? AppColors.secondary.withValues(alpha: 0.4)
-                        : theme.colorScheme.outlineVariant,
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                const SizedBox(height: 3),
+                Container(
+                  width: state == _EventState.current ? 18 : 14,
+                  height: state == _EventState.current ? 18 : 14,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                    boxShadow: state == _EventState.current
+                        ? [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.30),
+                              blurRadius: 8,
+                              spreadRadius: 2,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
-            ],
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2.5,
+                      margin: const EdgeInsets.symmetric(vertical: 2),
+                      color: state == _EventState.done
+                          ? AppColors.secondary.withValues(alpha: 0.45)
+                          : theme.colorScheme.outlineVariant,
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -288,11 +326,11 @@ class _TimelineEvent extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       color: titleColor,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(date, style: theme.textTheme.bodySmall),
                 ],
               ),

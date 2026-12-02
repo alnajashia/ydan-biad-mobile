@@ -5,9 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/domain/entities/app_user.dart';
 
-/// Read-only view of the signed-in user's data (from the
-/// backend's UserResource) — editing endpoints are a backend
-/// decision for later.
+/// Read-only view of the signed-in user's data inside a clean surface card.
 class PersonalInfoScreen extends StatelessWidget {
   const PersonalInfoScreen({super.key, required this.user});
 
@@ -46,24 +44,46 @@ class PersonalInfoScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.personalInfo)),
       body: SafeArea(
-        child: ListView.separated(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.page),
-          itemCount: rows.length,
-          separatorBuilder: (_, _) => const Divider(),
-          itemBuilder: (context, i) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    rows[i].$1,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: context.colors.onSurfaceVariant,
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < rows.length; i++) ...[
+                    if (i > 0) const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              rows[i].$1,
+                              style: context.textTheme.bodyMedium?.copyWith(
+                                color: context.colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Flexible(
+                            child: Text(
+                              rows[i].$2,
+                              textAlign: TextAlign.end,
+                              style: context.textTheme.titleSmall,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-                Text(rows[i].$2, style: context.textTheme.bodyLarge),
-              ],
+                  ],
+                ],
+              ),
             ),
           ),
         ),

@@ -5,27 +5,29 @@ import 'app_spacing.dart';
 import 'app_text_styles.dart';
 
 /// The single source of truth for the app's look — light and dark.
-/// Brand: orange primary, turquoise secondary, Almarai everywhere,
-/// flat colours only (no gradients).
+/// Brand: vibrant orange primary, refined teal secondary, crisp Almarai
+/// typography, and clean elevated surfaces.
 abstract final class AppTheme {
   static ThemeData get light => _build(_Palette.light);
   static ThemeData get dark => _build(_Palette.dark);
 
   static ThemeData _build(_Palette p) {
+    final isDark = p.brightness == Brightness.dark;
     final scheme = ColorScheme(
       brightness: p.brightness,
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
-      primaryContainer: AppColors.primaryLight,
-      onPrimaryContainer: AppColors.primaryDark,
+      primaryContainer: AppColors.primaryTint(p.brightness),
+      onPrimaryContainer: isDark ? AppColors.primaryLight : AppColors.primaryDark,
       secondary: AppColors.secondary,
       onSecondary: AppColors.onSecondary,
-      secondaryContainer: AppColors.secondaryLight,
-      onSecondaryContainer: AppColors.secondaryDark,
+      secondaryContainer: AppColors.secondaryTint(p.brightness),
+      onSecondaryContainer:
+          isDark ? AppColors.secondaryLight : AppColors.secondaryDark,
       error: AppColors.error,
       onError: AppColors.white,
-      errorContainer: AppColors.errorLight,
-      onErrorContainer: AppColors.error,
+      errorContainer: AppColors.errorTint(p.brightness),
+      onErrorContainer: isDark ? AppColors.errorLight : AppColors.error,
       surface: p.surface,
       onSurface: p.textPrimary,
       onSurfaceVariant: p.textSecondary,
@@ -43,7 +45,7 @@ abstract final class AppTheme {
 
     final textTheme = AppTextStyles.build(p.textPrimary, p.textSecondary);
 
-    OutlineInputBorder border(Color color, [double width = 1]) =>
+    OutlineInputBorder border(Color color, [double width = 1.2]) =>
         OutlineInputBorder(
           borderRadius: AppRadius.borderLg,
           borderSide: BorderSide(color: color, width: width),
@@ -69,7 +71,7 @@ abstract final class AppTheme {
         iconTheme: IconThemeData(color: p.textPrimary, size: 24),
       ),
 
-      // Primary CTA — solid orange, like «التالي» in the design.
+      // Primary CTA — solid brand orange with crisp white label.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -77,26 +79,30 @@ abstract final class AppTheme {
           disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.45),
           disabledForegroundColor: AppColors.onPrimary,
           elevation: 0,
-          minimumSize: const Size.fromHeight(56),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xxl,
+            vertical: AppSpacing.md,
+          ),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
           textStyle: textTheme.labelLarge,
         ),
       ),
 
-      // Secondary action — turquoise outline, transparent fill («رجوع»).
+      // Secondary action — refined teal outline with high-contrast label.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.secondaryDark,
+          foregroundColor: isDark ? AppColors.secondaryLight : AppColors.secondaryDark,
           disabledForegroundColor: AppColors.secondary.withValues(alpha: 0.5),
           elevation: 0,
-          minimumSize: const Size.fromHeight(56),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xxl,
+            vertical: AppSpacing.md,
+          ),
           side: const BorderSide(color: AppColors.secondary, width: 1.5),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
-          textStyle: textTheme.labelLarge?.copyWith(
-            color: AppColors.secondaryDark,
-          ),
+          textStyle: textTheme.labelLarge,
         ),
       ),
 
@@ -104,10 +110,10 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
-          textStyle: textTheme.labelMedium?.copyWith(color: AppColors.primary),
+          textStyle: textTheme.titleSmall?.copyWith(color: AppColors.primary),
         ),
       ),
 
@@ -115,7 +121,11 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.secondary,
           foregroundColor: AppColors.onSecondary,
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xxl,
+            vertical: AppSpacing.md,
+          ),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
           textStyle: textTheme.labelLarge,
         ),
@@ -124,7 +134,7 @@ abstract final class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        elevation: 2,
+        elevation: 3,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
       ),
 
@@ -141,27 +151,30 @@ abstract final class AppTheme {
         errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.error),
         prefixIconColor: p.textSecondary,
         suffixIconColor: p.textSecondary,
-        border: border(p.border, 1.2),
-        enabledBorder: border(p.border, 1.2),
-        focusedBorder: border(AppColors.primary, 1.5),
+        border: border(p.border),
+        enabledBorder: border(p.border),
+        focusedBorder: border(AppColors.primary, 1.6),
         errorBorder: border(AppColors.error),
-        focusedErrorBorder: border(AppColors.error, 1.5),
+        focusedErrorBorder: border(AppColors.error, 1.6),
         disabledBorder: border(p.divider),
       ),
 
       cardTheme: CardThemeData(
         color: p.surface,
         surfaceTintColor: AppColors.transparent,
-        elevation: 6,
-        shadowColor: const Color(0x1A7A4A21),
+        elevation: isDark ? 0 : 1.5,
+        shadowColor: const Color(0x14111827),
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXxl),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.borderXl,
+          side: BorderSide(color: p.divider, width: 1),
+        ),
       ),
 
       dialogTheme: DialogThemeData(
         backgroundColor: p.surface,
         surfaceTintColor: AppColors.transparent,
-        elevation: 0,
+        elevation: 8,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXl),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyLarge,
@@ -183,13 +196,13 @@ abstract final class AppTheme {
         backgroundColor: p.textPrimary,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: p.surface),
         behavior: SnackBarBehavior.floating,
-        elevation: 0,
+        elevation: 2,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
       ),
 
       chipTheme: ChipThemeData(
         backgroundColor: p.surfaceMuted,
-        selectedColor: AppColors.primaryLight,
+        selectedColor: AppColors.primaryTint(p.brightness),
         checkmarkColor: AppColors.primary,
         labelStyle: textTheme.labelMedium,
         side: BorderSide(color: p.border),
@@ -203,7 +216,7 @@ abstract final class AppTheme {
               : AppColors.transparent,
         ),
         checkColor: const WidgetStatePropertyAll(AppColors.white),
-        side: BorderSide(color: p.border, width: 1.5),
+        side: BorderSide(color: p.borderStrong, width: 1.5),
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXs),
       ),
 
@@ -229,10 +242,10 @@ abstract final class AppTheme {
         trackOutlineColor: WidgetStatePropertyAll(p.border),
       ),
 
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.primary,
-        linearTrackColor: AppColors.primaryLight,
-        circularTrackColor: AppColors.primaryLight,
+        linearTrackColor: AppColors.primaryTint(p.brightness),
+        circularTrackColor: AppColors.primaryTint(p.brightness),
       ),
 
       dividerTheme: DividerThemeData(color: p.divider, thickness: 1, space: 1),
@@ -249,10 +262,10 @@ abstract final class AppTheme {
 
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.surface,
-        indicatorColor: AppColors.primaryLight,
+        indicatorColor: AppColors.primaryTint(p.brightness),
         elevation: 0,
-        height: 68,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelSmall),
+        height: 72,
+        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
@@ -278,9 +291,9 @@ abstract final class AppTheme {
           filled: true,
           fillColor: p.surface,
           contentPadding: AppSpacing.fieldContentPadding,
-          border: border(p.borderStrong),
-          enabledBorder: border(p.borderStrong),
-          focusedBorder: border(AppColors.primary, 1.5),
+          border: border(p.border),
+          enabledBorder: border(p.border),
+          focusedBorder: border(AppColors.primary, 1.6),
         ),
         menuStyle: MenuStyle(
           backgroundColor: WidgetStatePropertyAll(p.surface),

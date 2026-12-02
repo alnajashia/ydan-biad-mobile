@@ -4,10 +4,8 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-/// Ahmed's form field, restyled to the app theme: label above,
-/// theme border that turns brand-orange on focus and red on
-/// error, and the error message under the field. Works in light
-/// and dark mode (all colors come from the theme).
+/// Auth form field: bold readable label above, rounded field with
+/// brand-orange focus border and crisp error message below.
 class BuildInput extends StatelessWidget {
   const BuildInput({
     super.key,
@@ -37,15 +35,15 @@ class BuildInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasError = errorText != null;
-    OutlineInputBorder border(Color color, [double width = 1]) =>
+    OutlineInputBorder border(Color color, [double width = 1.2]) =>
         OutlineInputBorder(
-          borderRadius: AppRadius.borderMd,
+          borderRadius: AppRadius.borderLg,
           borderSide: BorderSide(color: color, width: width),
         );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: context.textTheme.bodyMedium),
+        Text(label, style: context.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
@@ -54,24 +52,22 @@ class BuildInput extends StatelessWidget {
           onChanged: onChanged,
           readOnly: readOnly,
           onTap: onTap,
+          style: context.textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: hint,
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: context.colors.surface,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.md,
-            ),
+            contentPadding: AppSpacing.fieldContentPadding,
             enabledBorder: border(
-              hasError ? AppColors.error : context.theme.dividerColor,
+              hasError ? AppColors.error : context.colors.outline,
             ),
             focusedBorder: border(
               hasError ? AppColors.error : AppColors.primary,
-              2,
+              1.6,
             ),
             errorBorder: border(AppColors.error),
-            focusedErrorBorder: border(AppColors.error, 2),
+            focusedErrorBorder: border(AppColors.error, 1.6),
           ),
         ),
         if (hasError) ...[

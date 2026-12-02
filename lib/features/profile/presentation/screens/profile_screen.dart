@@ -12,24 +12,27 @@ import '../widgets/setting_row.dart';
 import 'personal_info_screen.dart';
 import 'saved_addresses_screen.dart';
 
-/// The account tab — Ahmed's profile screen, completed: the
-/// header shows the real user (or the guest state), and the rows
-/// now work — personal info, saved addresses, language
-/// (العربية/English) and appearance (system/light/dark) — plus
-/// a working logout.
+/// The account tab — user/guest header, settings cards, language
+/// and appearance pickers, and logout/login CTA.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
         final user = authState is AuthAuthenticated ? authState.user : null;
         final isGuest = authState is AuthGuest;
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.page),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              AppSpacing.lg,
+              AppSpacing.page,
+              AppSpacing.xxl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -38,14 +41,14 @@ class ProfileScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: context.textTheme.headlineSmall,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.xl),
                 Center(
                   child: CircleAvatar(
                     radius: 48,
-                    backgroundColor: AppColors.primaryLight,
+                    backgroundColor: AppColors.primaryTint(theme.brightness),
                     child: Text(
                       user?.initial ?? l10n.guestName.characters.first,
-                      style: context.textTheme.displaySmall?.copyWith(
+                      style: context.textTheme.displayMedium?.copyWith(
                         color: AppColors.primary,
                       ),
                     ),
@@ -55,7 +58,7 @@ class ProfileScreen extends StatelessWidget {
                 Text(
                   user?.fullName ?? l10n.guestName,
                   textAlign: TextAlign.center,
-                  style: context.textTheme.titleLarge,
+                  style: context.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -65,10 +68,10 @@ class ProfileScreen extends StatelessWidget {
                     color: context.colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xxl),
                 Text(
                   l10n.accountSettings,
-                  style: context.textTheme.titleMedium,
+                  style: context.textTheme.titleLarge,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(

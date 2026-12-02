@@ -4,8 +4,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-/// Tappable image-picker row (identity photos), restyled to the
-/// app theme.
+/// Tappable image-picker row for identity verification photos.
 class BuildImageField extends StatelessWidget {
   const BuildImageField({
     super.key,
@@ -26,37 +25,39 @@ class BuildImageField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: context.textTheme.bodyMedium),
+        Text(label, style: context.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.borderMd,
+          borderRadius: AppRadius.borderLg,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.md,
-            ),
+            padding: AppSpacing.fieldContentPadding,
             decoration: BoxDecoration(
               color: context.colors.surface,
               border: Border.all(
-                color: hasError ? AppColors.error : context.theme.dividerColor,
+                color: hasError ? AppColors.error : context.colors.outline,
+                width: 1.2,
               ),
-              borderRadius: AppRadius.borderMd,
+              borderRadius: AppRadius.borderLg,
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     fileName ?? '',
-                    style: context.textTheme.bodyMedium?.copyWith(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodyLarge?.copyWith(
                       color: fileName == null ? AppColors.textHint : null,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.photo_camera_outlined,
-                  color: AppColors.textHint,
+                  color: fileName == null
+                      ? context.colors.onSurfaceVariant
+                      : AppColors.primary,
                 ),
               ],
             ),
