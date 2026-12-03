@@ -1232,41 +1232,65 @@ abstract class AppLocalizations {
   /// **'عدد الطرود'**
   String get trackParcelsCount;
 
-  /// No description provided for @trackExpected.
+  /// No description provided for @trackingTabTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الوقت المتوقع للتسليم: غداً، 02:00 م'**
-  String get trackExpected;
+  /// **'تتبع الشحنات'**
+  String get trackingTabTitle;
 
-  /// No description provided for @evCreated.
+  /// No description provided for @trackingEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'تم إنشاء الطلب'**
-  String get evCreated;
+  /// **'لا يوجد أي شحنات تتبعها حالياً'**
+  String get trackingEmpty;
 
-  /// No description provided for @evArrivedSanaa.
+  /// No description provided for @trackShipmentAction.
   ///
   /// In ar, this message translates to:
-  /// **'وصلت إلى فرع صنعاء (الرئيسي)'**
-  String get evArrivedSanaa;
+  /// **'تتبع الشحنة'**
+  String get trackShipmentAction;
 
-  /// No description provided for @evDeparted.
+  /// No description provided for @untrackShipmentAction.
   ///
   /// In ar, this message translates to:
-  /// **'غادرت باتجاه (تعز)'**
-  String get evDeparted;
+  /// **'إلغاء التتبع'**
+  String get untrackShipmentAction;
 
-  /// No description provided for @evReadyTaiz.
+  /// No description provided for @trackingLoadError.
   ///
   /// In ar, this message translates to:
-  /// **'جاهزة للاستلام في فرع تعز'**
-  String get evReadyTaiz;
+  /// **'تعذّر تحميل الشحنات. تحقق من اتصالك وحاول مرة أخرى'**
+  String get trackingLoadError;
 
-  /// No description provided for @evCourier.
+  /// No description provided for @retryAction.
   ///
   /// In ar, this message translates to:
-  /// **'استلمها الموصّل (المندوب)'**
-  String get evCourier;
+  /// **'إعادة المحاولة'**
+  String get retryAction;
+
+  /// No description provided for @trackingSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم التتبع (مثال: YB-XXXXXX)'**
+  String get trackingSearchHint;
+
+  /// No description provided for @trackingNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على شحنة برقم التتبع \"{code}\"'**
+  String trackingNotFound(String code);
+
+  /// No description provided for @trackingNoEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أحداث تتبع بعد'**
+  String get trackingNoEvents;
+
+  /// No description provided for @trackExpectedDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم المتوقع: {date}'**
+  String trackExpectedDelivery(String date);
 
   /// No description provided for @evToDestination.
   ///
@@ -1363,12 +1387,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسليم الشحنة'**
   String get deliveredScreenTitle;
-
-  /// No description provided for @soonLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'قريباً'**
-  String get soonLabel;
 
   /// No description provided for @parcelNumber.
   ///

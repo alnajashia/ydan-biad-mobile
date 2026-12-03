@@ -585,22 +585,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackParcelsCount => 'عدد الطرود';
 
   @override
-  String get trackExpected => 'الوقت المتوقع للتسليم: غداً، 02:00 م';
+  String get trackingTabTitle => 'تتبع الشحنات';
 
   @override
-  String get evCreated => 'تم إنشاء الطلب';
+  String get trackingEmpty => 'لا يوجد أي شحنات تتبعها حالياً';
 
   @override
-  String get evArrivedSanaa => 'وصلت إلى فرع صنعاء (الرئيسي)';
+  String get trackShipmentAction => 'تتبع الشحنة';
 
   @override
-  String get evDeparted => 'غادرت باتجاه (تعز)';
+  String get untrackShipmentAction => 'إلغاء التتبع';
 
   @override
-  String get evReadyTaiz => 'جاهزة للاستلام في فرع تعز';
+  String get trackingLoadError =>
+      'تعذّر تحميل الشحنات. تحقق من اتصالك وحاول مرة أخرى';
 
   @override
-  String get evCourier => 'استلمها الموصّل (المندوب)';
+  String get retryAction => 'إعادة المحاولة';
+
+  @override
+  String get trackingSearchHint => 'أدخل رقم التتبع (مثال: YB-XXXXXX)';
+
+  @override
+  String trackingNotFound(String code) {
+    return 'لم يتم العثور على شحنة برقم التتبع \"$code\"';
+  }
+
+  @override
+  String get trackingNoEvents => 'لا توجد أحداث تتبع بعد';
+
+  @override
+  String trackExpectedDelivery(String date) {
+    return 'التسليم المتوقع: $date';
+  }
 
   @override
   String get evToDestination => 'إلى الوجهة';
@@ -649,9 +666,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deliveredScreenTitle => 'تسليم الشحنة';
-
-  @override
-  String get soonLabel => 'قريباً';
 
   @override
   String parcelNumber(int n) {
