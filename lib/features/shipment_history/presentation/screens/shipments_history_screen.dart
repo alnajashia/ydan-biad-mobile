@@ -1,117 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 
-/// حالة الشحنة كما تظهر في سجل الشحنات.
 enum ShipmentStatus {
-  inTransit('في الطريق'),
-  atBranch('في الفرع'),
-  delivered('مسلمة');
+  inTransit('in_transit'),
+  atBranch('at_branch'),
+  delivered('delivered');
 
-  const ShipmentStatus(this.label);
-  final String label;
+  const ShipmentStatus(this.apiValue);
+  final String apiValue;
 
   String labelFor(AppLocalizations l10n) => switch (this) {
     ShipmentStatus.inTransit => l10n.statusOnTheWay,
     ShipmentStatus.atBranch => l10n.homeStatAtBranch,
     ShipmentStatus.delivered => l10n.histDelivered,
   };
+
+  static ShipmentStatus fromApi(String value) => switch (value) {
+    'in_transit' => ShipmentStatus.inTransit,
+    'at_branch' => ShipmentStatus.atBranch,
+    'delivered' => ShipmentStatus.delivered,
+    _ => ShipmentStatus.inTransit,
+  };
 }
 
-/// شحنة واحدة في السجل (بيانات عينة من التصميم حتى يُبنى API للشحنات).
 class HistoryShipment {
   const HistoryShipment({
+    required this.dbId,
     required this.id,
     required this.route,
     required this.weightKg,
     required this.parcels,
     required this.status,
     this.phone = '',
+    this.isFavorite = false,
   });
 
+  final int dbId;
   final String id;
   final String route;
   final double weightKg;
   final int parcels;
   final ShipmentStatus status;
   final String phone;
+  final bool isFavorite;
+
+  HistoryShipment copyWith({bool? isFavorite}) => HistoryShipment(
+    dbId: dbId,
+    id: id,
+    route: route,
+    weightKg: weightKg,
+    parcels: parcels,
+    status: status,
+    phone: phone,
+    isFavorite: isFavorite ?? this.isFavorite,
+  );
 }
 
-const List<HistoryShipment> _sampleShipments = [
-  HistoryShipment(
-    id: '1250',
-    route: 'فرع تعز - فرع المدينة',
-    weightKg: 8,
-    parcels: 3,
-    status: ShipmentStatus.inTransit,
-    phone: '771234567',
-  ),
-  HistoryShipment(
-    id: '1250',
-    route: 'فرع صنعاء - فرع تعز المدينة',
-    weightKg: 8,
-    parcels: 3,
-    status: ShipmentStatus.inTransit,
-    phone: '773456781',
-  ),
-  HistoryShipment(
-    id: '1244',
-    route: 'فرع عدن - فرع تعز',
-    weightKg: 5.5,
-    parcels: 2,
-    status: ShipmentStatus.atBranch,
-  ),
-  HistoryShipment(
-    id: '1239',
-    route: 'فرع صنعاء - فرع إب',
-    weightKg: 12,
-    parcels: 5,
-    status: ShipmentStatus.atBranch,
-  ),
-  HistoryShipment(
-    id: '1231',
-    route: 'فرع تعز - فرع صنعاء',
-    weightKg: 3,
-    parcels: 1,
-    status: ShipmentStatus.atBranch,
-  ),
-  HistoryShipment(
-    id: '1220',
-    route: 'فرع الحديدة - فرع تعز',
-    weightKg: 7.25,
-    parcels: 4,
-    status: ShipmentStatus.delivered,
-  ),
-  HistoryShipment(
-    id: '1215',
-    route: 'فرع تعز - فرع عدن',
-    weightKg: 2,
-    parcels: 1,
-    status: ShipmentStatus.delivered,
-  ),
-  HistoryShipment(
-    id: '1209',
-    route: 'فرع مأرب - فرع صنعاء',
-    weightKg: 9,
-    parcels: 6,
-    status: ShipmentStatus.delivered,
-  ),
-  HistoryShipment(
-    id: '1198',
-    route: 'فرع تعز - فرع ذمار',
-    weightKg: 4.5,
-    parcels: 2,
-    status: ShipmentStatus.delivered,
-  ),
-];
-
-/// شاشة «سجل الشحنات»: بحث برقم الطلب أو الهاتف، تبويبات حالة بعدّادات،
-/// وبطاقات شحنات بنجمة مفضلة.
 class ShipmentsHistoryScreen extends StatefulWidget {
   const ShipmentsHistoryScreen({super.key, this.onNavTap});
 
@@ -124,21 +78,79 @@ class ShipmentsHistoryScreen extends StatefulWidget {
 class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   String _query = '';
   ShipmentStatus? _filter;
-  final Set<int> _favorites = {1};
+  bool _loading = false;
+  List<HistoryShipment> _items = const [];
+  Map<String, int> _counts = const {};
 
-  List<HistoryShipment> get _visible => _sampleShipments
-      .where(
-        (s) =>
-            (_filter == null || s.status == _filter) &&
-            (_query.isEmpty ||
-                s.id.contains(_query) ||
-                s.phone.contains(_query)),
-      )
-      .toList();
+  @override
+  void initState() {
+    super.initState();
+    _fetch();
+  }
+
+  Future<void> _fetch() async {
+    if (!mounted) return;
+    final authState = context.read<AuthCubit>().state;
+    if (authState is! AuthAuthenticated ||
+        !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      final page = await sl<CustomerApiService>().getShipments(
+        status: _filter?.apiValue,
+        query: _query,
+      );
+      if (!mounted) return;
+      setState(() {
+        _counts = page.counts;
+        _items = page.shipments
+            .map(
+              (s) => HistoryShipment(
+                dbId: s.id,
+                id: s.trackingNumber,
+                route: s.routeLabel,
+                weightKg: s.totalWeight,
+                parcels: s.parcelsCount,
+                status: ShipmentStatus.fromApi(s.status),
+                phone: s.recipientPhone,
+                isFavorite: s.isFavorite,
+              ),
+            )
+            .toList();
+      });
+    } catch (_) {
+      // Keep existing list on transient error.
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   int _count(ShipmentStatus? status) => status == null
-      ? _sampleShipments.length
-      : _sampleShipments.where((s) => s.status == status).length;
+      ? (_counts['all'] ?? _items.length)
+      : (_counts[status.apiValue] ??
+            _items.where((s) => s.status == status).length);
+
+  Future<void> _toggleFavorite(int index) async {
+    final item = _items[index];
+    final optimistic = !item.isFavorite;
+    setState(() {
+      final copy = [..._items];
+      copy[index] = item.copyWith(isFavorite: optimistic);
+      _items = copy;
+    });
+    try {
+      await sl<CustomerApiService>().toggleFavorite(item.dbId);
+    } catch (_) {
+      // Revert if server call fails.
+      if (!mounted) return;
+      setState(() {
+        final copy = [..._items];
+        copy[index] = item;
+        _items = copy;
+      });
+    }
+  }
 
   void _onNavTap(int index) {
     final external = widget.onNavTap;
@@ -186,24 +198,30 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                       decoration: InputDecoration(
                         hintText: context.l10n.histSearch,
                       ),
-                      keyboardType: TextInputType.phone,
-                      onChanged: (v) => setState(() => _query = v.trim()),
+                      onSubmitted: (v) {
+                        _query = v.trim();
+                        _fetch();
+                      },
+                      onChanged: (v) => _query = v.trim(),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: AppRadius.borderLg,
+                  InkWell(
+                    onTap: _fetch,
+                    borderRadius: AppRadius.borderLg,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: AppRadius.borderLg,
+                      ),
+                      child: const Icon(Icons.search, color: AppColors.white),
                     ),
-                    child: const Icon(Icons.search, color: AppColors.white),
                   ),
                 ],
               ),
             ),
-            // Status filter tabs with counts
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
               child: Row(
@@ -217,7 +235,10 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                         label:
                             '${status?.labelFor(context.l10n) ?? context.l10n.histAll} (${_count(status)})',
                         selected: _filter == status,
-                        onTap: () => setState(() => _filter = status),
+                        onTap: () {
+                          setState(() => _filter = status);
+                          _fetch();
+                        },
                       ),
                     ),
                 ],
@@ -225,36 +246,50 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
             ),
             const Divider(height: 1),
             Expanded(
-              child: _visible.isEmpty
-                  ? Center(
-                      child: Text(
-                        context.l10n.histEmpty,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.page,
-                        AppSpacing.lg,
-                        AppSpacing.page,
-                        AppSpacing.xxl,
-                      ),
-                      itemCount: _visible.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: AppSpacing.md),
-                      itemBuilder: (context, i) {
-                        final shipment = _visible[i];
-                        final sampleIndex = _sampleShipments.indexOf(shipment);
-                        return _ShipmentCard(
-                          shipment: shipment,
-                          isFavorite: _favorites.contains(sampleIndex),
-                          onToggleFavorite: () => setState(() {
-                            if (!_favorites.remove(sampleIndex)) {
-                              _favorites.add(sampleIndex);
-                            }
-                          }),
-                        );
-                      },
+              child: _loading && _items.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : RefreshIndicator(
+                      onRefresh: _fetch,
+                      child: _items.isEmpty
+                          ? ListView(
+                              children: [
+                                SizedBox(
+                                  height: 260,
+                                  child: Center(
+                                    child: Text(
+                                      context.l10n.histEmpty,
+                                      style: theme.textTheme.bodyLarge,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.page,
+                                AppSpacing.lg,
+                                AppSpacing.page,
+                                AppSpacing.xxl,
+                              ),
+                              itemCount: _items.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: AppSpacing.md),
+                              itemBuilder: (context, i) {
+                                final shipment = _items[i];
+                                return _ShipmentCard(
+                                  shipment: shipment,
+                                  isFavorite: shipment.isFavorite,
+                                  onToggleFavorite: () => _toggleFavorite(i),
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ShipmentTrackingScreen(
+                                        initialTrackingNumber: shipment.id,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                     ),
             ),
           ],
@@ -317,11 +352,13 @@ class _ShipmentCard extends StatelessWidget {
     required this.shipment,
     required this.isFavorite,
     required this.onToggleFavorite,
+    required this.onTap,
   });
 
   final HistoryShipment shipment;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -343,63 +380,69 @@ class _ShipmentCard extends StatelessWidget {
       ),
     };
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('#${shipment.id}', style: theme.textTheme.titleLarge),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: AppRadius.borderPill,
-                  ),
-                  child: Text(
-                    shipment.status.labelFor(context.l10n),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: badgeFg,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.borderXl,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(shipment.id, style: theme.textTheme.titleLarge),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: AppRadius.borderPill,
+                    ),
+                    child: Text(
+                      shipment.status.labelFor(context.l10n),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: badgeFg,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(shipment.route, style: theme.textTheme.titleSmall),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        '${context.l10n.weightKg('${shipment.weightKg}')}  ·  ${context.l10n.parcelsCountLabel(shipment.parcels)}',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(shipment.route, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          '${context.l10n.weightKg('${shipment.weightKg}')}  ·  ${context.l10n.parcelsCountLabel(shipment.parcels)}',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  icon: Icon(
-                    isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: isFavorite
-                        ? AppColors.primary
-                        : theme.colorScheme.onSurfaceVariant,
-                    size: 26,
+                  IconButton(
+                    icon: Icon(
+                      isFavorite
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: isFavorite
+                          ? AppColors.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                      size: 26,
+                    ),
+                    tooltip: context.l10n.histFavorites,
+                    onPressed: onToggleFavorite,
                   ),
-                  tooltip: context.l10n.histFavorites,
-                  onPressed: onToggleFavorite,
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

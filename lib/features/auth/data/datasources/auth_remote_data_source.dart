@@ -11,9 +11,7 @@ import '../../domain/entities/app_user.dart';
 import '../../domain/entities/registration_data.dart';
 import '../models/user_model.dart';
 
-/// Talks to the Laravel auth endpoints through the core
-/// [ApiClient]. Throws typed `AppException`s (the client already
-/// maps Dio errors); the repository turns them into Failures.
+/// Talks to the Laravel auth endpoints through the core [ApiClient].
 class AuthRemoteDataSource {
   const AuthRemoteDataSource(this._client);
   final ApiClient _client;
@@ -34,12 +32,9 @@ class AuthRemoteDataSource {
     return AuthSession.fromJson(_asMap(response));
   }
 
-  /// POST /register → multipart with both identity images;
-  /// 201 `{user, message}` and NO tokens (accounts start
-  /// suspended). Only contract fields are sent — the address
-  /// step's values are not in `RegisterRequest` yet.
+  /// POST /register → multipart with identity images + optional customer address.
   Future<AppUser> register(RegistrationData data) async {
-    final form = FormData.fromMap({
+    final payload = <String, dynamic>{
       UserKeys.fullName: data.fullName.trim(),
       UserKeys.phone:
           AppValidators.normalizeYemeniPhone(data.phone) ?? data.phone.trim(),
@@ -55,11 +50,21 @@ class AuthRemoteDataSource {
       UserKeys.identityBackImage: await MultipartFile.fromFile(
         data.identityBackImagePath!,
       ),
-    });
+    };
+    if (data.city.trim().isNotEmpty) {
+      payload[CustomerKeys.city] = data.city.trim();
+    }
+    if (data.district.trim().isNotEmpty) {
+      payload[CustomerKeys.district] = data.district.trim();
+    }
+    if (data.addressLine.trim().isNotEmpty) {
+      payload[CustomerKeys.currentAddress] = data.addressLine.trim();
+    }
+
     final response = await _client.post(
       ApiEndpoints.register,
       public: true,
-      data: form,
+      data: FormData.fromMap(payload),
     );
     final map = _asMap(response);
     final user = map[AuthKeys.user];
@@ -76,8 +81,7 @@ class AuthRemoteDataSource {
     await _client.post(ApiEndpoints.logout);
   }
 
-  /// GET /user → `UserResource` (`{data: {...}}` or the bare
-  /// resource, depending on the responder — both are accepted).
+  /// GET /user → `UserResource`.
   Future<AppUser> currentUser() async {
     final response = await _client.get(ApiEndpoints.currentUser);
     final map = _asMap(response);

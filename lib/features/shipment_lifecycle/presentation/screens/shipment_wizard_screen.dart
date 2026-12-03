@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/customer_api_service.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
@@ -173,26 +175,50 @@ class _WizardViewState extends State<_WizardView> {
     }
   }
 
+  bool _submitting = false;
+
   Future<void> _confirm() async {
+    if (_submitting) return;
     _syncTextFields();
-    _cubit.confirm();
-    await showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        icon: const Icon(Icons.check_circle_outline, size: 40),
-        title: Text(context.l10n.wizConfirmed),
-        content: Text(context.l10n.wizConfirmedBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.ok),
+    setState(() => _submitting = true);
+    String? trackingNumber;
+    try {
+      if (sl.isRegistered<CustomerApiService>()) {
+        final created = await sl<CustomerApiService>().createShipment(
+          _cubit.state.draft,
+        );
+        trackingNumber = created.trackingNumber;
+      }
+      _cubit.confirm();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (_) => AlertDialog(
+          icon: const Icon(Icons.check_circle_outline, size: 40),
+          title: Text(context.l10n.wizConfirmed),
+          content: Text(
+            trackingNumber != null
+                ? '${context.l10n.wizConfirmedBody}\nرقم التتبع: $trackingNumber'
+                : context.l10n.wizConfirmedBody,
           ),
-        ],
-      ),
-    );
-    if (mounted) {
-      _cubit.reset();
-      Navigator.of(context).pop();
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(context.l10n.ok),
+            ),
+          ],
+        ),
+      );
+      if (mounted) {
+        _cubit.reset();
+        Navigator.of(context).pop(true);
+      }
+    } catch (e) {
+      if (mounted) {
+        context.showSnackBar('تعذر إرسال الطلب للخادم، تأكد من الاتصال وحاول مجدداً.');
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -402,6 +428,7 @@ class _WizardViewState extends State<_WizardView> {
                                 : context.l10n.next,
                             onNext: state.isReviewStep ? _confirm : _next,
                             onBack: _back,
+                            isLoading: _submitting,
                           ),
                         ],
                       ),
