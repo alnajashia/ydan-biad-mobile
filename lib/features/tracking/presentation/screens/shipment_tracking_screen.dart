@@ -1,20 +1,106 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shipment_history/presentation/screens/shipments_history_screen.dart';
 
-/// شاشة «تتبع» — حالة شحنة واحدة بخط زمني.
-/// البيانات المعروضة عينة من التصميم (#1028) حتى يُربط تتبع حقيقي.
-class ShipmentTrackingScreen extends StatelessWidget {
-  const ShipmentTrackingScreen({super.key, this.onNavTap});
+/// شاشة «تتبع» — مرتبطة بمسار `GET /api/customer/shipments/track/{trackingNumber}`
+/// مع شريط بحث برقم التتبع وتحميل تلقائي لآخر شحنة للعميل.
+class ShipmentTrackingScreen extends StatefulWidget {
+  const ShipmentTrackingScreen({
+    super.key,
+    this.onNavTap,
+    this.initialTrackingNumber,
+  });
 
   final ValueChanged<int>? onNavTap;
+  final String? initialTrackingNumber;
+
+  @override
+  State<ShipmentTrackingScreen> createState() => _ShipmentTrackingScreenState();
+}
+
+class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
+  final _searchCtrl = TextEditingController();
+  RemoteShipment? _shipment;
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialTrackingNumber != null) {
+      _searchCtrl.text = widget.initialTrackingNumber!;
+      _track(widget.initialTrackingNumber!);
+    } else {
+      _loadLatest();
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadLatest() async {
+    if (!mounted) return;
+    final authState = context.read<AuthCubit>().state;
+    if (authState is! AuthAuthenticated ||
+        !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final page = await sl<CustomerApiService>().getShipments();
+      if (page.shipments.isNotEmpty) {
+        final full = await sl<CustomerApiService>().trackShipment(
+          page.shipments.first.trackingNumber,
+        );
+        if (mounted) {
+          setState(() {
+            _shipment = full;
+            _searchCtrl.text = full.trackingNumber;
+          });
+        }
+      }
+    } catch (_) {
+      // Keep default sample view if offline.
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _track(String trackingNumber) async {
+    final code = trackingNumber.trim();
+    if (code.isEmpty || !sl.isRegistered<CustomerApiService>()) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final found = await sl<CustomerApiService>().trackShipment(code);
+      if (mounted) setState(() => _shipment = found);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'لم يتم العثور على شحنة برقم التتبع "$code"');
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   void _onNavTap(BuildContext context, int index) {
-    final external = onNavTap;
+    final external = widget.onNavTap;
     if (external != null) {
       external(index);
       return;
@@ -37,23 +123,76 @@ class ShipmentTrackingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final s = _shipment;
+    final trackingId = s?.trackingNumber ?? '1028';
+    final fromCity = s?.senderBranchName ?? 'صنعاء';
+    final toCity = s?.receiverBranchName ?? s?.pickupBranchName ?? 'تعز';
+
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.trackingTitle('1028'))),
-      bottomNavigationBar: onNavTap == null
+      appBar: AppBar(title: Text(context.l10n.trackingTitle(trackingId))),
+      bottomNavigationBar: widget.onNavTap == null
           ? AppBottomNav(currentIndex: 2, onTap: (i) => _onNavTap(context, i))
           : null,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.page,
-            AppSpacing.lg,
+            AppSpacing.md,
             AppSpacing.page,
             AppSpacing.xxl,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // High-contrast Route Status Card (crisp white text on rich brand gradient)
+              // Search by tracking number
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchCtrl,
+                      style: theme.textTheme.bodyLarge,
+                      decoration: const InputDecoration(
+                        hintText: 'أدخل رقم التتبع (مثال: YB-XXXXXX)',
+                      ),
+                      onSubmitted: _track,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  InkWell(
+                    onTap: () => _track(_searchCtrl.text),
+                    borderRadius: AppRadius.borderLg,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: AppRadius.borderLg,
+                      ),
+                      child: _loading
+                          ? const Padding(
+                              padding: EdgeInsets.all(14),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.white,
+                              ),
+                            )
+                          : const Icon(Icons.search, color: AppColors.white),
+                    ),
+                  ),
+                ],
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  _error!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.error,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.lg),
+
+              // High-contrast Route Status Card
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.xl),
@@ -89,7 +228,7 @@ class ShipmentTrackingScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: AppSpacing.xs),
                               Text(
-                                context.l10n.statusOnTheWay,
+                                s?.status ?? context.l10n.statusOnTheWay,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: AppColors.primaryDark,
                                 ),
@@ -109,15 +248,18 @@ class ShipmentTrackingScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          'صنعاء',
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            color: AppColors.white,
+                        Flexible(
+                          child: Text(
+                            fromCity,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: AppColors.white,
+                            ),
                           ),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
+                            horizontal: AppSpacing.md,
                           ),
                           child: Icon(
                             Icons.arrow_forward_rounded,
@@ -125,10 +267,13 @@ class ShipmentTrackingScreen extends StatelessWidget {
                             size: 24,
                           ),
                         ),
-                        Text(
-                          'تعز',
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            color: AppColors.white,
+                        Flexible(
+                          child: Text(
+                            toCity,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: AppColors.white,
+                            ),
                           ),
                         ),
                       ],
@@ -144,20 +289,19 @@ class ShipmentTrackingScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              // Sender / recipient / parcels / weight
               Row(
                 children: [
                   Expanded(
                     child: _InfoCard(
                       label: context.l10n.trackSender,
-                      value: 'أحمد محمد',
+                      value: s?.pickupPerson ?? 'أحمد محمد',
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _InfoCard(
                       label: context.l10n.revRecipient,
-                      value: 'محمد عبدالله',
+                      value: s?.recipientName ?? 'محمد عبدالله',
                     ),
                   ),
                 ],
@@ -168,14 +312,18 @@ class ShipmentTrackingScreen extends StatelessWidget {
                   Expanded(
                     child: _InfoCard(
                       label: context.l10n.trackParcelsCount,
-                      value: context.l10n.parcelsCountLabel(3),
+                      value: context.l10n.parcelsCountLabel(
+                        s?.parcelsCount ?? 3,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _InfoCard(
                       label: context.l10n.totalWeight,
-                      value: context.l10n.weightKg('8.5'),
+                      value: context.l10n.weightKg(
+                        '${s?.totalWeight ?? 8.5}',
+                      ),
                     ),
                   ),
                 ],
@@ -186,33 +334,46 @@ class ShipmentTrackingScreen extends StatelessWidget {
                 style: theme.textTheme.headlineSmall,
               ),
               const SizedBox(height: AppSpacing.lg),
-              _TimelineEvent(
-                title: context.l10n.evCreated,
-                date: '20 سبتمبر، 09:00 ص',
-                state: _EventState.done,
-                isFirst: true,
-              ),
-              _TimelineEvent(
-                title: context.l10n.evCourier,
-                date: '20 سبتمبر، 10:30 ص',
-                state: _EventState.done,
-              ),
-              _TimelineEvent(
-                title: context.l10n.evArrivedSanaa,
-                date: '20 سبتمبر، 12:15 م',
-                state: _EventState.done,
-              ),
-              _TimelineEvent(
-                title: context.l10n.evDeparted,
-                date: 'اليوم، 08:00 ص',
-                state: _EventState.current,
-              ),
-              _TimelineEvent(
-                title: context.l10n.evReadyTaiz,
-                date: context.l10n.soonLabel,
-                state: _EventState.pending,
-                isLast: true,
-              ),
+              if (s != null && s.trackingEvents.isNotEmpty)
+                for (var i = 0; i < s.trackingEvents.length; i++)
+                  _TimelineEvent(
+                    title: s.trackingEvents[i].title,
+                    date: s.trackingEvents[i].occurredAt,
+                    state: i == s.trackingEvents.length - 1
+                        ? _EventState.current
+                        : _EventState.done,
+                    isFirst: i == 0,
+                    isLast: i == s.trackingEvents.length - 1,
+                  )
+              else ...[
+                _TimelineEvent(
+                  title: context.l10n.evCreated,
+                  date: '20 سبتمبر، 09:00 ص',
+                  state: _EventState.done,
+                  isFirst: true,
+                ),
+                _TimelineEvent(
+                  title: context.l10n.evCourier,
+                  date: '20 سبتمبر، 10:30 ص',
+                  state: _EventState.done,
+                ),
+                _TimelineEvent(
+                  title: context.l10n.evArrivedSanaa,
+                  date: '20 سبتمبر، 12:15 م',
+                  state: _EventState.done,
+                ),
+                _TimelineEvent(
+                  title: context.l10n.evDeparted,
+                  date: 'اليوم، 08:00 ص',
+                  state: _EventState.current,
+                ),
+                _TimelineEvent(
+                  title: context.l10n.evReadyTaiz,
+                  date: context.l10n.soonLabel,
+                  state: _EventState.pending,
+                  isLast: true,
+                ),
+              ],
             ],
           ),
         ),
@@ -248,8 +409,6 @@ class _InfoCard extends StatelessWidget {
 
 enum _EventState { done, current, pending }
 
-/// One event on the tracking timeline: teal when done, brand orange
-/// with subtle halo for the current step, muted grey when pending.
 class _TimelineEvent extends StatelessWidget {
   const _TimelineEvent({
     required this.title,

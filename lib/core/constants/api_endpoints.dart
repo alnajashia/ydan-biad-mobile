@@ -1,19 +1,20 @@
-/// Laravel (ydan-biad) API endpoints — verified against the backend
-/// repo `alnajashia/ydan-biad` (routes/api.php, main @ 04db890).
+/// Laravel (ydan-biad-backend) API endpoints — 1:1 with `routes/api.php`.
 /// Paths only, without the base URL (which already ends in `/api`).
 abstract final class ApiEndpoints {
-  // Public (throttled: register 10/min, login & refresh 5/min)
+  // Public auth (throttled: register 10/min, login & refresh 5/min)
   static const String register = '/register';
   static const String login = '/login';
   static const String refresh = '/auth/refresh';
 
+  // Public customer reference data
+  static const String refCities = '/customer/reference/cities';
+  static const String refBranches = '/customer/reference/branches';
+  static const String refPrices = '/customer/reference/prices';
+  static const String refParcelTypes = '/customer/reference/parcel-types';
+
   // Authenticated (Sanctum)
   static const String logout = '/logout';
   static const String logoutAll = '/logout-all';
-
-  /// Current user as a UserResource (`{"data": {...}}`).
-  /// NOTE: `/me` also exists in the backend routes but its controller
-  /// method is missing on backend main — prefer this endpoint.
   static const String currentUser = '/user';
   static const String me = '/me';
 
@@ -23,7 +24,34 @@ abstract final class ApiEndpoints {
   static String activateUser(Object id) => '/users/$id/activate';
   static String suspendUser(Object id) => '/users/$id/suspend';
 
-  // Customers (account.active)
+  // Customers CRUD
   static const String customers = '/customers';
   static String customerById(Object id) => '/customers/$id';
+
+  // Customer mobile app feature endpoints
+  static const String customerDashboard = '/customer/dashboard';
+  static const String customerProfile = '/customer/profile';
+  static const String customerSendOtp = '/customer/phone/send-otp';
+  static const String customerVerifyOtp = '/customer/phone/verify-otp';
+
+  // Saved addresses
+  static const String customerAddresses = '/customer/addresses';
+  static String customerAddressById(Object id) => '/customer/addresses/$id';
+
+  // Shipments lifecycle
+  static const String customerShipments = '/customer/shipments';
+  static String customerShipmentById(Object id) => '/customer/shipments/$id';
+  static String trackShipment(String trackingNumber) =>
+      '/customer/shipments/track/$trackingNumber';
+  static String toggleFavoriteShipment(Object id) =>
+      '/customer/shipments/$id/favorite';
+  static String verifyShipmentReceipt(Object id) =>
+      '/customer/shipments/$id/verify-receipt';
+
+  // Notifications
+  static const String customerNotifications = '/customer/notifications';
+  static String markNotificationRead(Object id) =>
+      '/customer/notifications/$id/read';
+  static const String markAllNotificationsRead =
+      '/customer/notifications/read-all';
 }

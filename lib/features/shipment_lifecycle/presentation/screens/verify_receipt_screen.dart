@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -9,10 +11,8 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/shipment_outcome.dart';
 import 'shipment_received_screen.dart';
 
-/// «تأكيد الاستلام» — the courier enters the verification code that
-/// came from the customer; a valid code opens the received-success
-/// screen. (No verification endpoint exists in the backend yet, so
-/// any well-formed code is accepted locally.)
+/// «تأكيد الاستلام» — يتحقق من رمز الاستلام عبر
+/// `POST /api/customer/shipments/{id}/verify-receipt`.
 class VerifyReceiptScreen extends StatefulWidget {
   const VerifyReceiptScreen({
     super.key,
@@ -28,9 +28,8 @@ class VerifyReceiptScreen extends StatefulWidget {
 class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
   final _formKey = GlobalKey<FormState>();
   final _code = TextEditingController();
-
-  /// The code is hidden by default; the eye toggles visibility.
   bool _obscure = true;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -38,13 +37,30 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
     super.dispose();
   }
 
-  void _confirm() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ShipmentReceivedScreen(outcome: widget.outcome),
-      ),
-    );
+  Future<void> _confirm() async {
+    if (!(_formKey.currentState?.validate() ?? false) || _submitting) return;
+    setState(() => _submitting = true);
+    try {
+      var resultOutcome = widget.outcome;
+      if (sl.isRegistered<CustomerApiService>()) {
+        resultOutcome = await sl<CustomerApiService>().verifyReceipt(
+          shipmentId: widget.outcome.shipmentId,
+          code: _code.text.trim(),
+        );
+      }
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ShipmentReceivedScreen(outcome: resultOutcome),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        context.showSnackBar('رمز التحقق غير صحيح أو منتهي الصلاحية.');
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -103,7 +119,11 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                AppButton(label: context.l10n.confirm, onPressed: _confirm),
+                AppButton(
+                  label: context.l10n.confirm,
+                  onPressed: _confirm,
+                  isLoading: _submitting,
+                ),
               ],
             ),
           ),
