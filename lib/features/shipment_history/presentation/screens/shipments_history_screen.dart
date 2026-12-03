@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../tracking/data/pinned_tracking_store.dart';
 import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 
 enum ShipmentStatus {
@@ -82,10 +83,38 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   List<HistoryShipment> _items = const [];
   Map<String, int> _counts = const {};
 
+  late final PinnedTrackingStore _pinStore = sl
+      .isRegistered<PinnedTrackingStore>()
+      ? sl<PinnedTrackingStore>()
+      : PinnedTrackingStore();
+
   @override
   void initState() {
     super.initState();
+    _pinStore.pins.addListener(_onPinsChanged);
+    _pinStore.load();
     _fetch();
+  }
+
+  @override
+  void dispose() {
+    _pinStore.pins.removeListener(_onPinsChanged);
+    super.dispose();
+  }
+
+  void _onPinsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// «تتبع الشحنة» — pins the shipment into the tracking tab (or
+  /// removes it when already pinned). Pins persist in pin order via
+  /// [PinnedTrackingStore].
+  Future<void> _togglePin(HistoryShipment item) async {
+    if (_pinStore.isPinned(item.id)) {
+      await _pinStore.unpin(item.id);
+    } else {
+      await _pinStore.pin(item.id);
+    }
   }
 
   Future<void> _fetch() async {
@@ -279,6 +308,8 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                                 return _ShipmentCard(
                                   shipment: shipment,
                                   isFavorite: shipment.isFavorite,
+                                  isPinned: _pinStore.isPinned(shipment.id),
+                                  onTogglePin: () => _togglePin(shipment),
                                   onToggleFavorite: () => _toggleFavorite(i),
                                   onTap: () => Navigator.of(context).push(
                                     MaterialPageRoute(
@@ -351,12 +382,16 @@ class _ShipmentCard extends StatelessWidget {
   const _ShipmentCard({
     required this.shipment,
     required this.isFavorite,
+    required this.isPinned,
+    required this.onTogglePin,
     required this.onToggleFavorite,
     required this.onTap,
   });
 
   final HistoryShipment shipment;
   final bool isFavorite;
+  final bool isPinned;
+  final VoidCallback onTogglePin;
   final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
 
@@ -425,6 +460,19 @@ class _ShipmentCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                      color: isPinned
+                          ? AppColors.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                      size: 24,
+                    ),
+                    tooltip: isPinned
+                        ? context.l10n.untrackShipmentAction
+                        : context.l10n.trackShipmentAction,
+                    onPressed: onTogglePin,
                   ),
                   IconButton(
                     icon: Icon(
