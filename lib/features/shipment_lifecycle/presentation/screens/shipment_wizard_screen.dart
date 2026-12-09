@@ -1,28 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
+import '../../../../core/services/reference_models.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
-import '../../domain/entities/parcel.dart';
+import '../../domain/entities/shipment_draft.dart';
 import '../../data/type_strip_store.dart';
 import '../cubit/shipment_wizard_cubit.dart';
 import '../cubit/shipment_wizard_state.dart';
 import '../steps/pickup_step.dart';
+import '../steps/recipient_lookup_step.dart';
 import '../steps/recipient_step.dart';
 import '../steps/review_step.dart';
 import '../steps/shipment_details_step.dart';
 import 'map_picker_screen.dart';
+import 'prices_screen.dart';
 import '../widgets/wizard_chrome.dart';
 
 /// «طلب شحنة جديدة» — the shipment lifecycle wizard built from the
-/// approved designs: 1 بيانات المستلم، 2 تفاصيل الشحنة،
-/// 3 الاستلام والموعد، 4 المراجعة.
+/// approved designs: 0 رقم المستلم (بحث/تخطي) → 1 بيانات المستلم،
+/// 2 تفاصيل الشحنة، 3 الاستلام والموعد، 4 المراجعة.
+///
+/// Reference data (branches, parcel types, available dates) comes
+/// from the live API; the pickup code is shown prominently after
+/// confirmation (read back from the creation notification, the
+/// only place the backend exposes it).
 class ShipmentWizardScreen extends StatelessWidget {
   const ShipmentWizardScreen({super.key, this.initialStep = 0});
 
@@ -75,6 +86,31 @@ class _WizardViewState extends State<_WizardView> {
   final _note = TextEditingController();
   final _date = TextEditingController();
 
+  // Recipient lookup (step 0a): search first, then the manual form.
+  bool _lookupDone = false;
+  bool _searchingRecipient = false;
+  bool _recipientNotFound = false;
+
+  // Live reference data.
+  List<ReferenceBranch> _branches = const [];
+  bool _branchesLoading = true;
+  String? _branchesError;
+  List<ParcelTypeRef> _catalogTypes = const [];
+  bool _catalogLoading = true;
+  String? _catalogError;
+
+  // Available pickup dates for the chosen branch.
+  List<AvailableDate> _availableDates = const [];
+  bool _datesLoading = false;
+  String? _datesError;
+
+  /// The customer's registered address (saved-address pickup).
+  String? _registeredAddress;
+
+  /// The typed pickup address, kept while the registered address
+  /// temporarily fills the field.
+  String _typedAddress = '';
+
   @override
   void initState() {
     super.initState();
@@ -83,9 +119,14 @@ class _WizardViewState extends State<_WizardView> {
     _pickupPerson.text = draft.pickupPerson;
     final cubit = context.read<ShipmentWizardCubit>();
     if (draft.pickupDate == null) {
-      cubit.updateDraft(draft.copyWith(pickupDate: DateTime(2026, 8, 11)));
+      cubit.updateDraft(
+        draft.copyWith(pickupDate: DateTime.now().add(const Duration(days: 1))),
+      );
     }
     _loadTypeStrip();
+    _loadBranches();
+    _loadCatalog();
+    _loadProfile();
   }
 
   bool _dateLabelSet = false;
@@ -95,8 +136,10 @@ class _WizardViewState extends State<_WizardView> {
     super.didChangeDependencies();
     if (!_dateLabelSet) {
       _dateLabelSet = true;
-      final draft = context.read<ShipmentWizardCubit>().state.draft;
-      _date.text = _formatDate(draft.pickupDate ?? DateTime(2026, 8, 11));
+      final draft = _cubit.state.draft;
+      _date.text = _formatDate(
+        draft.pickupDate ?? DateTime.now().add(const Duration(days: 1)),
+      );
     }
   }
 
@@ -121,6 +164,139 @@ class _WizardViewState extends State<_WizardView> {
       );
     }
   }
+
+  CustomerApiService? get _api =>
+      sl.isRegistered<CustomerApiService>() ? sl<CustomerApiService>() : null;
+
+  Future<void> _loadBranches() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _branchesLoading = false;
+        _branchesError = context.l10n.branchesLoadError;
+      });
+      return;
+    }
+    try {
+      final branches = await api.getBranches();
+      if (!mounted) return;
+      setState(() {
+        _branches = branches;
+        _branchesLoading = false;
+        _branchesError = null;
+      });
+      _syncBranchId();
+    } catch (_) {
+      if (!mounted) return;
+      final cached = await api.getCachedBranches();
+      if (!mounted) return;
+      setState(() {
+        _branches = cached;
+        _branchesLoading = false;
+        if (cached.isEmpty) _branchesError = context.l10n.branchesLoadError;
+      });
+      _syncBranchId();
+    }
+  }
+
+  /// Resolves the draft's branch name to its live id (and loads
+  /// its available dates) once the branches arrive.
+  void _syncBranchId() {
+    final draft = _cubit.state.draft;
+    final match = _branches
+        .where((b) => b.name == draft.pickupBranch)
+        .firstOrNull;
+    if (match != null && draft.pickupBranchId != match.id) {
+      _cubit.updateDraft(draft.copyWith(pickupBranchId: match.id));
+      _loadAvailableDates(match.id);
+    }
+  }
+
+  Future<void> _loadCatalog() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _catalogLoading = false;
+        _catalogError = context.l10n.parcelTypesLoadError;
+      });
+      return;
+    }
+    try {
+      final types = await api.getParcelTypes();
+      if (!mounted) return;
+      setState(() {
+        _catalogTypes = types;
+        _catalogLoading = false;
+        _catalogError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      final cached = await api.getCachedParcelTypes();
+      if (!mounted) return;
+      setState(() {
+        _catalogTypes = cached;
+        _catalogLoading = false;
+        if (cached.isEmpty) {
+          _catalogError = context.l10n.parcelTypesLoadError;
+        }
+      });
+    }
+  }
+
+  Future<void> _loadProfile() async {
+    final api = _api;
+    if (api == null) return;
+    try {
+      final profile = await api.getProfile();
+      if (!mounted) return;
+      setState(() => _registeredAddress = profile.currentAddress);
+    } catch (_) {
+      // The registered address is only a convenience for the
+      // saved-address pickup method; the wizard works without it.
+    }
+  }
+
+  Future<void> _loadAvailableDates(int branchId) async {
+    final api = _api;
+    if (api == null) return;
+    setState(() {
+      _datesLoading = true;
+      _datesError = null;
+    });
+    try {
+      final dates = await api.getAvailableDates(branchId);
+      if (!mounted) return;
+      setState(() {
+        _availableDates = dates;
+        _datesLoading = false;
+      });
+      _snapDateToAvailable();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _availableDates = const [];
+        _datesLoading = false;
+        _datesError = context.l10n.availableDatesError;
+      });
+    }
+  }
+
+  /// Keeps the chosen pickup date on an open day: when the
+  /// available dates arrive and the current date is not among
+  /// them, move it to the first open date.
+  void _snapDateToAvailable() {
+    if (_availableDates.isEmpty) return;
+    final draft = _cubit.state.draft;
+    final current = draft.pickupDate;
+    final isOpen = current != null &&
+        _availableDates.any((d) => d.asDateTime == _dayOnly(current));
+    if (isOpen) return;
+    final first = _availableDates.first.asDateTime;
+    _cubit.updateDraft(draft.copyWith(pickupDate: first));
+    _date.text = _formatDate(first);
+  }
+
+  static DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   @override
   void dispose() {
@@ -169,9 +345,96 @@ class _WizardViewState extends State<_WizardView> {
   void _back() {
     _syncTextFields();
     if (_cubit.state.step == 0) {
-      Navigator.of(context).pop();
+      if (_lookupDone) {
+        setState(() => _lookupDone = false);
+      } else {
+        Navigator.of(context).pop();
+      }
     } else {
       _cubit.back();
+    }
+  }
+
+  Future<void> _searchRecipient() async {
+    final api = _api;
+    final phone = _phone.text.trim();
+    if (phone.isEmpty || api == null) return;
+    setState(() {
+      _searchingRecipient = true;
+      _recipientNotFound = false;
+    });
+    try {
+      final found = await api.searchRecipient(phone);
+      if (!mounted) return;
+      setState(() => _searchingRecipient = false);
+      if (found == null) {
+        setState(() {
+          _recipientNotFound = true;
+          _lookupDone = true;
+        });
+        return;
+      }
+      final autofill = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(dialogContext.l10n.recipientAutofillTitle),
+          content: Text(
+            '${dialogContext.l10n.recipientAutofillBody}\n'
+            '${found.name} — ${found.phone}'
+            '${found.city != null ? '\n${found.city}' : ''}'
+            '${found.district != null ? ' — ${found.district}' : ''}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(dialogContext.l10n.recipientAutofillNo),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(dialogContext.l10n.recipientAutofillYes),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (autofill == true) {
+        setState(() {
+          _name.text = found.name;
+          _phone.text = found.phone;
+          _recipientNotFound = false;
+          _lookupDone = true;
+        });
+      } else {
+        setState(() {
+          _recipientNotFound = false;
+          _lookupDone = true;
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _searchingRecipient = false);
+      context.showSnackBar(context.l10n.loadErrorRetry);
+    }
+  }
+
+  void _skipLookup() {
+    setState(() {
+      _recipientNotFound = false;
+      _lookupDone = true;
+    });
+  }
+
+  Future<bool> _requestParcelType(String name, String? description) async {
+    final api = _api;
+    if (api == null) return false;
+    try {
+      await api.requestParcelType(
+        requestedName: name,
+        description: description,
+      );
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -182,29 +445,85 @@ class _WizardViewState extends State<_WizardView> {
     _syncTextFields();
     setState(() => _submitting = true);
     String? trackingNumber;
+    String? pickupCode;
+    String? failureMessage;
     try {
-      if (sl.isRegistered<CustomerApiService>()) {
-        final created = await sl<CustomerApiService>().createShipment(
-          _cubit.state.draft,
-        );
+      final api = _api;
+      if (api != null) {
+        final created = await api.createShipment(_cubit.state.draft);
         trackingNumber = created.trackingNumber;
+        // The pickup OTP lives in the creation notification only.
+        pickupCode = await api.fetchPickupCode(trackingNumber);
       }
       _cubit.confirm();
       if (!mounted) return;
       await showDialog<void>(
         context: context,
-        builder: (_) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           icon: const Icon(Icons.check_circle_outline, size: 40),
-          title: Text(context.l10n.wizConfirmed),
-          content: Text(
-            trackingNumber != null
-                ? '${context.l10n.wizConfirmedBody}\nرقم التتبع: $trackingNumber'
-                : context.l10n.wizConfirmedBody,
+          title: Text(dialogContext.l10n.wizConfirmed),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                trackingNumber != null
+                    ? '${dialogContext.l10n.wizConfirmedBody}\nرقم التتبع: $trackingNumber'
+                    : dialogContext.l10n.wizConfirmedBody,
+              ),
+              if (pickupCode != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  dialogContext.l10n.pickupOtpTitle,
+                  textAlign: TextAlign.center,
+                  style: dialogContext.textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SelectableText(
+                  pickupCode,
+                  textAlign: TextAlign.center,
+                  style: dialogContext.textTheme.displaySmall?.copyWith(
+                    color: AppColors.primary,
+                    letterSpacing: 6,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  dialogContext.l10n.pickupOtpHint,
+                  textAlign: TextAlign.center,
+                  style: dialogContext.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: pickupCode!),
+                    );
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(
+                          content: Text(dialogContext.l10n.codeCopied),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.copy_outlined),
+                  label: Text(dialogContext.l10n.copyCode),
+                ),
+              ] else if (trackingNumber != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  dialogContext.l10n.pickupOtpNotAvailable,
+                  textAlign: TextAlign.center,
+                  style: dialogContext.textTheme.bodyMedium,
+                ),
+              ],
+            ],
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(context.l10n.ok),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(dialogContext.l10n.ok),
             ),
           ],
         ),
@@ -214,8 +533,23 @@ class _WizardViewState extends State<_WizardView> {
         Navigator.of(context).pop(true);
       }
     } catch (e) {
+      failureMessage = mapExceptionToFailure(e).message;
       if (mounted) {
-        context.showSnackBar('تعذر إرسال الطلب للخادم، تأكد من الاتصال وحاول مجدداً.');
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(dialogContext.l10n.wizTitle),
+            content: Text(
+              failureMessage ?? dialogContext.l10n.createShipmentFailed,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(dialogContext.l10n.ok),
+              ),
+            ],
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -266,12 +600,29 @@ class _WizardViewState extends State<_WizardView> {
   }
 
   Future<void> _pickDate() async {
-    final current = _cubit.state.draft.pickupDate ?? DateTime(2026, 8, 11);
+    final now = DateTime.now();
+    final today = _dayOnly(now);
+    final current = _cubit.state.draft.pickupDate ?? today;
+    final availableDays = _availableDates
+        .map((d) => _dayOnly(d.asDateTime))
+        .toSet();
+    final initial = availableDays.isEmpty
+        ? current
+        : availableDays.contains(_dayOnly(current))
+            ? current
+            : availableDays.reduce(
+                (a, b) => a.isBefore(b) ? a : b,
+              );
+    // showDatePicker asserts initialDate >= firstDate.
+    final safeInitial = initial.isBefore(today) ? today : initial;
     final picked = await showDatePicker(
       context: context,
-      initialDate: current,
-      firstDate: DateTime(2025),
-      lastDate: DateTime(2030),
+      initialDate: safeInitial,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 60)),
+      selectableDayPredicate: availableDays.isEmpty
+          ? null
+          : (day) => availableDays.contains(_dayOnly(day)),
     );
     if (picked != null) {
       _cubit.updateDraft(_cubit.state.draft.copyWith(pickupDate: picked));
@@ -280,18 +631,8 @@ class _WizardViewState extends State<_WizardView> {
   }
 
   void _showPrices() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(context.l10n.wizPricesTitle),
-        content: Text(context.l10n.pricesDialogBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.ok),
-          ),
-        ],
-      ),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const PricesScreen()),
     );
   }
 
@@ -319,6 +660,33 @@ class _WizardViewState extends State<_WizardView> {
       ..showSnackBar(SnackBar(content: Text(context.l10n.wizSavedLocation)));
   }
 
+  void _onBranchChanged(ReferenceBranch branch) {
+    _cubit.updateDraft(
+      _cubit.state.draft.copyWith(
+        pickupBranch: branch.name,
+        pickupBranchId: branch.id,
+      ),
+    );
+    _loadAvailableDates(branch.id);
+  }
+
+  void _onDraftChanged(ShipmentDraft draft) {
+    final previous = _cubit.state.draft;
+    _cubit.updateDraft(draft);
+    // Switching to the registered address fills the address field
+    // from the profile; switching away restores the typed address.
+    if (draft.pickupMethod == PickupMethod.savedAddress &&
+        previous.pickupMethod != PickupMethod.savedAddress) {
+      _typedAddress = _address.text;
+      if (_registeredAddress != null) {
+        _address.text = _registeredAddress!;
+      }
+    } else if (draft.pickupMethod != PickupMethod.savedAddress &&
+        previous.pickupMethod == PickupMethod.savedAddress) {
+      _address.text = _typedAddress;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -327,6 +695,7 @@ class _WizardViewState extends State<_WizardView> {
         child: BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
           builder: (context, state) {
             final draft = state.draft;
+            final isLookupPhase = state.step == 0 && !_lookupDone;
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.page,
@@ -382,6 +751,13 @@ class _WizardViewState extends State<_WizardView> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           switch (state.step) {
+                            0 when isLookupPhase => RecipientLookupStep(
+                              phoneController: _phone,
+                              searching: _searchingRecipient,
+                              notFound: _recipientNotFound,
+                              onSearch: _searchRecipient,
+                              onSkip: _skipLookup,
+                            ),
                             0 => Form(
                               key: _step1Form,
                               child: RecipientStep(
@@ -389,9 +765,11 @@ class _WizardViewState extends State<_WizardView> {
                                 nameController: _name,
                                 phoneController: _phone,
                                 altPhoneController: _altPhone,
-                                onBranchChanged: (b) => _cubit.updateDraft(
-                                  draft.copyWith(pickupBranch: b),
-                                ),
+                                onBranchChanged: _onBranchChanged,
+                                branches: _branches,
+                                branchesLoading: _branchesLoading,
+                                branchesError: _branchesError,
+                                onRetryBranches: _loadBranches,
                               ),
                             ),
                             1 => ShipmentDetailsStep(
@@ -400,6 +778,11 @@ class _WizardViewState extends State<_WizardView> {
                               onParcelChanged: _updateParcel,
                               onRemoveParcel: _removeParcel,
                               onShowPrices: _showPrices,
+                              catalogTypes: _catalogTypes,
+                              catalogLoading: _catalogLoading,
+                              catalogError: _catalogError,
+                              onRetryCatalog: _loadCatalog,
+                              onRequestType: _requestParcelType,
                             ),
                             2 => Form(
                               key: _step3Form,
@@ -409,27 +792,41 @@ class _WizardViewState extends State<_WizardView> {
                                 addressController: _address,
                                 noteController: _note,
                                 dateController: _date,
-                                onDraftChanged: _cubit.updateDraft,
+                                onDraftChanged: _onDraftChanged,
                                 onPickDate: _pickDate,
                                 onPickLocation: _pickLocation,
+                                availableDates: _availableDates,
+                                datesLoading: _datesLoading,
+                                datesError: _datesError,
+                                onRetryDates: draft.pickupBranchId == null
+                                    ? null
+                                    : () => _loadAvailableDates(
+                                        draft.pickupBranchId!,
+                                      ),
+                                registeredAddress: _registeredAddress,
                               ),
                             ),
                             _ => ReviewStep(
                               draft: draft,
                               dateLabel: _formatDate(
-                                draft.pickupDate ?? DateTime(2026, 8, 11),
+                                draft.pickupDate ??
+                                    DateTime.now().add(
+                                      const Duration(days: 1),
+                                    ),
                               ),
                             ),
                           },
-                          const SizedBox(height: AppSpacing.xxl),
-                          WizardNavButtons(
-                            nextLabel: state.isReviewStep
-                                ? context.l10n.wizConfirm
-                                : context.l10n.next,
-                            onNext: state.isReviewStep ? _confirm : _next,
-                            onBack: _back,
-                            isLoading: _submitting,
-                          ),
+                          if (!isLookupPhase) ...[
+                            const SizedBox(height: AppSpacing.xxl),
+                            WizardNavButtons(
+                              nextLabel: state.isReviewStep
+                                  ? context.l10n.wizConfirm
+                                  : context.l10n.next,
+                              onNext: state.isReviewStep ? _confirm : _next,
+                              onBack: _back,
+                              isLoading: _submitting,
+                            ),
+                          ],
                         ],
                       ),
                     ),
