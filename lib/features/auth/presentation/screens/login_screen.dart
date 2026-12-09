@@ -8,11 +8,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../cubit/auth_cubit.dart';
+import '../cubit/phone_verification_cubit.dart';
 import '../cubit/register_cubit.dart';
 import '../widgets/auth_card.dart';
 import '../widgets/build_input.dart';
 import '../widgets/form_button.dart';
 import 'register/customer_register.dart';
+import 'register/terms_screen.dart';
 
 /// The login screen — built in the same card style as Ahmed's
 /// registration screens: phone + password (with the eye toggle),
@@ -59,8 +61,11 @@ class _LoginScreenState extends State<LoginScreen> {
   void _openRegister() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => BlocProvider(
-          create: (_) => sl<RegisterCubit>(),
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<RegisterCubit>()),
+            BlocProvider(create: (_) => sl<PhoneVerificationCubit>()),
+          ],
           child: const RegisterScreen(),
         ),
       ),
@@ -145,6 +150,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Text(l10n.createAccount),
                 ),
               ],
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const TermsScreen()),
+              ),
+              child: Text(l10n.termsWord),
             ),
             const Divider(),
             TextButton(

@@ -2,6 +2,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/phone_verification.dart';
 import '../../domain/entities/registration_data.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_local_data_source.dart';
@@ -38,6 +39,29 @@ class AuthRepositoryImpl implements AuthRepository {
       // No session is created: the account starts suspended and
       // the flow continues to the waiting screen.
       return Success(user);
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<PhoneCodeSent>> sendPhoneCode(String phone) async {
+    try {
+      return Success(await _remote.sendPhoneCode(phone));
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<PhoneVerificationToken>> verifyPhoneCode({
+    required String phone,
+    required String code,
+  }) async {
+    try {
+      return Success(
+        await _remote.verifyPhoneCode(phone: phone, code: code),
+      );
     } catch (e) {
       return ResultFailure(mapExceptionToFailure(e));
     }

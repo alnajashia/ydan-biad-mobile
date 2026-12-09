@@ -16,8 +16,9 @@ import '../../widgets/form_button.dart';
 import 'address_screen.dart';
 
 /// Registration step 3 (Ahmed's screen): identity type, number,
-/// expiry date and both identity photos (camera, as he designed
-/// it). The expiry picker spans 2000–2100: the backend rule is
+/// expiry date and both identity photos — camera or gallery via
+/// image_picker (already a dependency; no new packages added).
+/// The expiry picker spans 2000–2100: the backend rule is
 /// `required + date` with no future-date constraint (verified
 /// against `RegisterRequest`), and an expiry date is naturally
 /// in the future.
@@ -86,7 +87,29 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
   }
 
   Future<void> _pickImage(bool isFront) async {
-    final photo = await ImagePicker().pickImage(source: ImageSource.camera);
+    final source = await showDialog<ImageSource>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.photoSourceTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: Text(context.l10n.photoCamera),
+              onTap: () => Navigator.of(context).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(context.l10n.photoGallery),
+              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    final photo = await ImagePicker().pickImage(source: source);
     if (photo == null) return;
     setState(() {
       if (isFront) {

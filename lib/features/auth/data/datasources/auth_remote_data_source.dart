@@ -8,6 +8,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/auth_session.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/phone_verification.dart';
 import '../../domain/entities/registration_data.dart';
 import '../models/user_model.dart';
 
@@ -32,7 +33,42 @@ class AuthRemoteDataSource {
     return AuthSession.fromJson(_asMap(response));
   }
 
-  /// POST /register → multipart with identity images + optional customer address.
+  /// POST /auth/phone/send-code → `{retry_after_seconds,
+  /// expires_in_seconds}`. The code itself is never returned.
+  Future<PhoneCodeSent> sendPhoneCode(String phone) async {
+    final response = await _client.post(
+      ApiEndpoints.sendPhoneCode,
+      public: true,
+      data: {
+        UserKeys.phone: AppValidators.normalizeYemeniPhone(phone) ?? phone,
+      },
+    );
+    return PhoneCodeSent.fromJson(_asMap(response));
+  }
+
+  /// POST /auth/phone/verify → `{verification_token,
+  /// expires_in_seconds}`. Wrong/expired/locked codes surface as
+  /// [ValidationException] with the backend's 422 message.
+  Future<PhoneVerificationToken> verifyPhoneCode({
+    required String phone,
+    required String code,
+  }) async {
+    final response = await _client.post(
+      ApiEndpoints.verifyPhoneCode,
+      public: true,
+      data: {
+        UserKeys.phone: AppValidators.normalizeYemeniPhone(phone) ?? phone,
+        'code': code.trim(),
+      },
+    );
+    return PhoneVerificationToken.fromJson(_asMap(response));
+  }
+
+  /// POST /register → multipart with identity images + the
+  /// phone-verification token + the normalized address
+  /// (`city_id`/`district_id` must match; `residence_address`
+  /// is stored in the customer's `current_address`). Legacy
+  /// free-text city/district are still sent for compatibility.
   Future<AppUser> register(RegistrationData data) async {
     final payload = <String, dynamic>{
       UserKeys.fullName: data.fullName.trim(),
@@ -50,7 +86,13 @@ class AuthRemoteDataSource {
       UserKeys.identityBackImage: await MultipartFile.fromFile(
         data.identityBackImagePath!,
       ),
+      'phone_verification_token': data.phoneVerificationToken,
     };
+    if (data.cityId != null) payload['city_id'] = data.cityId;
+    if (data.districtId != null) payload['district_id'] = data.districtId;
+    if (data.residenceAddress.trim().isNotEmpty) {
+      payload['residence_address'] = data.residenceAddress.trim();
+    }
     if (data.city.trim().isNotEmpty) {
       payload[CustomerKeys.city] = data.city.trim();
     }

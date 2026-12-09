@@ -701,4 +701,258 @@ class AppLocalizationsAr extends AppLocalizations {
   String parcelsCountLabel(int n) {
     return '$n طرود';
   }
+
+  @override
+  String get phoneVerifyTitle => 'التحقق من رقم الهاتف';
+
+  @override
+  String get phoneVerifyHint =>
+      'أدخل رمز التحقق الخاص برقم هاتفك — سيتم تأكيد الرقم قبل إكمال التسجيل.';
+
+  @override
+  String get phoneResend => 'إعادة إرسال الكود';
+
+  @override
+  String phoneResendIn(String time) {
+    return 'إعادة الإرسال بعد $time';
+  }
+
+  @override
+  String get phoneWrongCode => 'رمز التحقق غير صحيح، حاول مجدداً.';
+
+  @override
+  String get phoneTooManyAttempts =>
+      'تجاوزت عدد المحاولات المسموح، اطلب رمزاً جديداً.';
+
+  @override
+  String phoneAttemptsLeft(int n) {
+    return 'المحاولات المتبقية: $n';
+  }
+
+  @override
+  String get phoneCodeSending => 'جارٍ إرسال الرمز...';
+
+  @override
+  String get phoneVerifying => 'جارٍ التحقق...';
+
+  @override
+  String get termsTitle => 'الشروط والأحكام';
+
+  @override
+  String get termsClause1 =>
+      'المستخدم مسؤول عن جميع المعلومات التي يقوم بإدخالها.';
+
+  @override
+  String get termsClause2 =>
+      'في حالة تم إدخال موقع خاطئ يتحمل المستخدم المسؤولية ويقوم بدفع غرامة مقابل ذلك أو يتم حظر حسابه وذلك حسب الوضع.';
+
+  @override
+  String get photoSourceTitle => 'اختر مصدر الصورة';
+
+  @override
+  String get photoCamera => 'الكاميرا';
+
+  @override
+  String get photoGallery => 'المعرض';
+
+  @override
+  String get pricesTitle => 'قائمة أسعار الشحن';
+
+  @override
+  String get pricesEmpty => 'لا توجد أسعار شحن متاحة حالياً.';
+
+  @override
+  String get pricesLoadError =>
+      'تعذّر تحميل الأسعار. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get pricesCachedNote => 'الأسعار المعروضة محفوظة من آخر تحميل.';
+
+  @override
+  String get priceFlat => 'السعر الثابت';
+
+  @override
+  String get pricePerKgLabel => 'السعر لكل كيلو';
+
+  @override
+  String get recipientLookupTitle => 'رقم المستلم';
+
+  @override
+  String get recipientLookupHint =>
+      'أدخل رقم هاتف المستلم للبحث عنه، أو تخطَّ للمتابعة يدوياً.';
+
+  @override
+  String get recipientSearchButton => 'بحث';
+
+  @override
+  String get recipientNotFound => 'الرقم غير مسجل، أكمل بيانات المستلم يدوياً.';
+
+  @override
+  String get recipientAutofillTitle => 'هل تريد تعبئة بيانات المستلم تلقائياً؟';
+
+  @override
+  String get recipientAutofillBody => 'تم العثور على المستلم المسجل:';
+
+  @override
+  String get recipientAutofillYes => 'تعبئة تلقائياً';
+
+  @override
+  String get recipientAutofillNo => 'إدخال يدوي';
+
+  @override
+  String get recipientSearching => 'جارٍ البحث...';
+
+  @override
+  String get requestNewType => 'طلب نوع جديد';
+
+  @override
+  String get requestNewTypeTitle => 'طلب نوع طرد جديد';
+
+  @override
+  String get requestTypeNameLabel => 'اسم النوع المطلوب';
+
+  @override
+  String get requestTypeNameRequired => 'أدخل اسم النوع المطلوب.';
+
+  @override
+  String get requestTypeDescLabel => 'وصف (اختياري)';
+
+  @override
+  String get requestTypeSent => 'تم إرسال طلبك، وستتم مراجعته من قبل الإدارة.';
+
+  @override
+  String get requestTypeFailed => 'تعذّر إرسال الطلب، حاول مجدداً.';
+
+  @override
+  String get availableDatesLoading => 'جارٍ تحميل التواريخ المتاحة...';
+
+  @override
+  String get availableDatesEmpty => 'لا توجد تواريخ متاحة للفرع المحدد.';
+
+  @override
+  String get availableDatesError =>
+      'تعذّر تحميل التواريخ المتاحة، حاول مجدداً.';
+
+  @override
+  String get pickupOtpTitle => 'رمز الاستلام';
+
+  @override
+  String get pickupOtpHint => 'أعطِ هذا الرمز للموصّل عند الاستلام.';
+
+  @override
+  String get pickupOtpNotAvailable =>
+      'لم يصل رمز الاستلام بعد — ستجده في إشعاراتك.';
+
+  @override
+  String get homeDeliveryTitle => 'توصيل للمنزل';
+
+  @override
+  String get homeDeliveryHint => 'سيتم توصيل الطلب لعنوانك المسجل في التطبيق.';
+
+  @override
+  String get homeDeliveryNoAddress => 'ليس لدي عنوان في التطبيق';
+
+  @override
+  String get homeDeliveryChangeAddress => 'تغيير العنوان';
+
+  @override
+  String get homeDeliveryUseSaved => 'استخدام عنوان محفوظ';
+
+  @override
+  String get homeDeliveryNewAddress => 'عنوان جديد';
+
+  @override
+  String get homeDeliveryRequestedMsg => 'تم طلب التوصيل للمنزل بنجاح.';
+
+  @override
+  String get homeDeliveryCancelledMsg => 'تم إلغاء طلب التوصيل للمنزل.';
+
+  @override
+  String get homeDeliveryCancel => 'إلغاء التوصيل للمنزل';
+
+  @override
+  String get homeDeliveryRequest => 'تأكيد التوصيل للمنزل';
+
+  @override
+  String get shipmentEditAction => 'تعديل الشحنة';
+
+  @override
+  String get shipmentDeleteAction => 'حذف الشحنة';
+
+  @override
+  String get shipmentSuspendAction => 'إيقاف الشحنة مؤقتاً';
+
+  @override
+  String get shipmentActionUnavailable => 'هذه العملية غير متاحة بعد';
+
+  @override
+  String get shipmentActionUnavailableBody =>
+      'الخادم لا يوفّر تعديل أو حذف أو إيقاف الشحنات للعميل بعد، لذلك لا يمكن تنفيذ هذا الإجراء من التطبيق حالياً.';
+
+  @override
+  String get stAtSender => 'عند المرسل';
+
+  @override
+  String get stWithPickupCourier => 'عند الموصل (مدينة المرسل)';
+
+  @override
+  String get stAtSourceBranch => 'الفرع المصدر';
+
+  @override
+  String get stWaiting => 'انتظار';
+
+  @override
+  String get stInTransit => 'في الطريق';
+
+  @override
+  String get stAtDestBranch => 'الفرع الوجهة';
+
+  @override
+  String get stOutForDelivery => 'عند الموصل (مدينة المستلم)';
+
+  @override
+  String get stDelivered => 'عند المتسلم';
+
+  @override
+  String get stAwaitingDelivery => 'بانتظار التوصيل';
+
+  @override
+  String get stCancelled => 'ملغاة';
+
+  @override
+  String get stRejected => 'مرفوضة';
+
+  @override
+  String get stUnknown => 'حالة غير معروفة';
+
+  @override
+  String get shipmentDetailsTitle => 'تفاصيل الشحنة';
+
+  @override
+  String get timelineTitle => 'مسار الشحنة';
+
+  @override
+  String get loadErrorRetry => 'تعذّر التحميل، تحقق من الاتصال وحاول مجدداً.';
+
+  @override
+  String get createShipmentFailed =>
+      'تعذّر إرسال الطلب للخادم، تأكد من الاتصال وحاول مجدداً.';
+
+  @override
+  String get branchesLoadError => 'تعذّر تحميل الفروع، حاول مجدداً.';
+
+  @override
+  String get citiesLoadError => 'تعذّر تحميل المدن، حاول مجدداً.';
+
+  @override
+  String get parcelTypesLoadError => 'تعذّر تحميل أنواع الطرود، حاول مجدداً.';
+
+  @override
+  String get registeredAddressLabel => 'العنوان المسجل';
+
+  @override
+  String get chooseBranch => 'اختر الفرع';
+
+  @override
+  String get copyCode => 'نسخ الرمز';
 }

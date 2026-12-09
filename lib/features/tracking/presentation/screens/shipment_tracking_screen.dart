@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../shipment_lifecycle/domain/entities/shipment_outcome.dart';
+import '../../../shipment_lifecycle/presentation/screens/home_delivery_screen.dart';
+import '../../../shipment_lifecycle/presentation/screens/verify_receipt_screen.dart';
+import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
 import '../../../shipment_history/presentation/screens/shipments_history_screen.dart';
 import '../../data/pinned_tracking_store.dart';
 
@@ -320,6 +325,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
               pinned: _pinStore.isPinned(shipment.trackingNumber),
               onPressed: () => _togglePin(shipment),
             ),
+            onRefresh: () => _track(shipment.trackingNumber),
           ),
         );
       case _TrackingMode.pinned:
@@ -339,6 +345,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
               shipment: shipment,
               initiallyExpanded: i == 0,
               onUnpin: () => _pinStore.unpin(shipment.trackingNumber),
+              onRefresh: _load,
             );
           },
         );
@@ -460,11 +467,13 @@ class _PinnedShipmentCard extends StatelessWidget {
     required this.shipment,
     required this.initiallyExpanded,
     required this.onUnpin,
+    this.onRefresh,
   });
 
   final RemoteShipment shipment;
   final bool initiallyExpanded;
   final VoidCallback onUnpin;
+  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -490,7 +499,10 @@ class _PinnedShipmentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ShipmentDetails(shipment: shipment),
+                _ShipmentDetails(
+                  shipment: shipment,
+                  onRefresh: onRefresh,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -517,19 +529,22 @@ String _routeLabel(RemoteShipment shipment) {
 }
 
 /// The full tracking view of one shipment: route hero card, sender /
-/// recipient / parcels / weight info and the real tracking timeline.
-/// [headerAction] (the pin / unpin button) sits under the hero card.
+/// recipient / parcels / weight info, the 8-state journey timeline
+/// driven by the backend status, and the customer actions allowed
+/// for the current state.
 class _ShipmentDetails extends StatelessWidget {
-  const _ShipmentDetails({required this.shipment, this.headerAction});
+  const _ShipmentDetails({required this.shipment, this.headerAction, this.onRefresh});
 
   final RemoteShipment shipment;
   final Widget? headerAction;
+  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final s = shipment;
+    final journey = shipmentJourneySteps(s.status, context.l10n);
     final fromCity = s.senderBranchName ?? s.pickupAddress ?? '—';
     final toCity = s.receiverBranchName ?? s.pickupBranchName ?? '—';
 
@@ -572,7 +587,7 @@ class _ShipmentDetails extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          s.status,
+                          shipmentStatusLabel(s.status, context.l10n),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: AppColors.primaryDark,
                           ),
@@ -676,9 +691,32 @@ class _ShipmentDetails extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xxl),
-        Text(context.l10n.trackStatus, style: theme.textTheme.headlineSmall),
+        Text(context.l10n.timelineTitle, style: theme.textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.lg),
-        if (s.trackingEvents.isNotEmpty)
+        if (s.status == 'cancelled' || s.status == 'rejected')
+          Text(
+            shipmentStatusLabel(s.status, context.l10n),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          )
+        else
+          for (var i = 0; i < journey.length; i++)
+            _TimelineEvent(
+              title: journey[i].stage.labelFor(context.l10n),
+              date: journey[i].note,
+              state: switch (journey[i].state) {
+                ShipmentJourneyStepState.done => _EventState.done,
+                ShipmentJourneyStepState.current => _EventState.current,
+                ShipmentJourneyStepState.pending => _EventState.pending,
+              },
+              isFirst: i == 0,
+              isLast: i == journey.length - 1,
+            ),
+        if (s.trackingEvents.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xxl),
+          Text(context.l10n.trackStatus, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: AppSpacing.lg),
           for (var i = 0; i < s.trackingEvents.length; i++)
             _TimelineEvent(
               title: s.trackingEvents[i].title,
@@ -688,13 +726,145 @@ class _ShipmentDetails extends StatelessWidget {
                   : _EventState.done,
               isFirst: i == 0,
               isLast: i == s.trackingEvents.length - 1,
-            )
-        else
-          Text(
-            context.l10n.trackingNoEvents,
-            style: theme.textTheme.bodyMedium,
-          ),
+            ),
+        ],
+        const SizedBox(height: AppSpacing.xxl),
+        ..._actions(context),
       ],
+    );
+  }
+
+  /// Customer actions for the current state (spec §3.1): CRUD
+  /// only while the shipment is with the user (`pending`),
+  /// suspend only once at a branch, home delivery once it
+  /// reaches the destination branch, receipt confirmation once
+  /// it is out for delivery.
+  List<Widget> _actions(BuildContext context) {
+    final s = shipment;
+    final l10n = context.l10n;
+    if (shipmentIsWithCustomer(s.status)) {
+      return [
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _showUnavailable(context),
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(l10n.shipmentEditAction),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _showUnavailable(context),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l10n.shipmentDeleteAction),
+              ),
+            ),
+          ],
+        ),
+      ];
+    }
+    if (shipmentIsAtBranch(s.status)) {
+      return [
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => _showUnavailable(context),
+            icon: const Icon(Icons.pause_circle_outline),
+            label: Text(l10n.shipmentSuspendAction),
+          ),
+        ),
+      ];
+    }
+    if (s.status == 'arrived_at_destination_branch') {
+      return [
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () async {
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => HomeDeliveryScreen(shipment: s),
+                ),
+              );
+              if (changed == true) onRefresh?.call();
+            },
+            icon: const Icon(Icons.home_outlined),
+            label: Text(l10n.homeDeliveryTitle),
+          ),
+        ),
+      ];
+    }
+    if (s.status == 'awaiting_delivery') {
+      return [
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              if (!sl.isRegistered<CustomerApiService>()) return;
+              try {
+                await sl<CustomerApiService>().cancelHomeDelivery(s.id);
+                if (context.mounted) {
+                  context.showSnackBar(l10n.homeDeliveryCancelledMsg);
+                }
+                onRefresh?.call();
+              } catch (e) {
+                if (context.mounted) {
+                  context.showSnackBar(mapExceptionToFailure(e).message);
+                }
+              }
+            },
+            icon: const Icon(Icons.cancel_outlined),
+            label: Text(l10n.homeDeliveryCancel),
+          ),
+        ),
+      ];
+    }
+    if (s.status == 'out_for_delivery') {
+      return [
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => VerifyReceiptScreen(
+                  outcome: ShipmentOutcome(
+                    shipmentId: s.id,
+                    parcelsCount: s.parcelsCount,
+                    totalWeightKg: s.totalWeight,
+                    finalPriceRial: s.totalPrice.round(),
+                    branchConfirmationCode: '',
+                  ),
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.verified_outlined),
+            label: Text(l10n.verifyReceiptTitle),
+          ),
+        ),
+      ];
+    }
+    return const [];
+  }
+
+  /// The backend exposes no customer update/delete/suspend
+  /// endpoint for shipments (spec §4 C8) — the buttons are shown
+  /// only where the rules allow them, and say so honestly
+  /// instead of pretending to work.
+  void _showUnavailable(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.shipmentActionUnavailable),
+        content: Text(dialogContext.l10n.shipmentActionUnavailableBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(dialogContext.l10n.ok),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -736,7 +906,10 @@ class _TimelineEvent extends StatelessWidget {
   });
 
   final String title;
-  final String date;
+
+  /// Shown under the title when present (event time, or the
+  /// «awaiting» note on a journey step); omitted when null.
+  final String? date;
   final _EventState state;
   final bool isFirst;
   final bool isLast;
@@ -806,8 +979,10 @@ class _TimelineEvent extends StatelessWidget {
                       color: titleColor,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(date, style: theme.textTheme.bodySmall),
+                  if (date != null && date!.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(date!, style: theme.textTheme.bodySmall),
+                  ],
                 ],
               ),
             ),

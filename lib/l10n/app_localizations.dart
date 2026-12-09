@@ -1429,6 +1429,486 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{n} طرود'**
   String parcelsCountLabel(int n);
+
+  /// No description provided for @phoneVerifyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحقق من رقم الهاتف'**
+  String get phoneVerifyTitle;
+
+  /// No description provided for @phoneVerifyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز التحقق الخاص برقم هاتفك — سيتم تأكيد الرقم قبل إكمال التسجيل.'**
+  String get phoneVerifyHint;
+
+  /// No description provided for @phoneResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الكود'**
+  String get phoneResend;
+
+  /// No description provided for @phoneResendIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال بعد {time}'**
+  String phoneResendIn(String time);
+
+  /// No description provided for @phoneWrongCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق غير صحيح، حاول مجدداً.'**
+  String get phoneWrongCode;
+
+  /// No description provided for @phoneTooManyAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوزت عدد المحاولات المسموح، اطلب رمزاً جديداً.'**
+  String get phoneTooManyAttempts;
+
+  /// No description provided for @phoneAttemptsLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحاولات المتبقية: {n}'**
+  String phoneAttemptsLeft(int n);
+
+  /// No description provided for @phoneCodeSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ إرسال الرمز...'**
+  String get phoneCodeSending;
+
+  /// No description provided for @phoneVerifying.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق...'**
+  String get phoneVerifying;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get termsTitle;
+
+  /// No description provided for @termsClause1.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستخدم مسؤول عن جميع المعلومات التي يقوم بإدخالها.'**
+  String get termsClause1;
+
+  /// No description provided for @termsClause2.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حالة تم إدخال موقع خاطئ يتحمل المستخدم المسؤولية ويقوم بدفع غرامة مقابل ذلك أو يتم حظر حسابه وذلك حسب الوضع.'**
+  String get termsClause2;
+
+  /// No description provided for @photoSourceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مصدر الصورة'**
+  String get photoSourceTitle;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا'**
+  String get photoCamera;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض'**
+  String get photoGallery;
+
+  /// No description provided for @pricesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة أسعار الشحن'**
+  String get pricesTitle;
+
+  /// No description provided for @pricesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسعار شحن متاحة حالياً.'**
+  String get pricesEmpty;
+
+  /// No description provided for @pricesLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الأسعار. تحقق من اتصالك وحاول مرة أخرى.'**
+  String get pricesLoadError;
+
+  /// No description provided for @pricesCachedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار المعروضة محفوظة من آخر تحميل.'**
+  String get pricesCachedNote;
+
+  /// No description provided for @priceFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الثابت'**
+  String get priceFlat;
+
+  /// No description provided for @pricePerKgLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر لكل كيلو'**
+  String get pricePerKgLabel;
+
+  /// No description provided for @recipientLookupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المستلم'**
+  String get recipientLookupTitle;
+
+  /// No description provided for @recipientLookupHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتف المستلم للبحث عنه، أو تخطَّ للمتابعة يدوياً.'**
+  String get recipientLookupHint;
+
+  /// No description provided for @recipientSearchButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get recipientSearchButton;
+
+  /// No description provided for @recipientNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم غير مسجل، أكمل بيانات المستلم يدوياً.'**
+  String get recipientNotFound;
+
+  /// No description provided for @recipientAutofillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تعبئة بيانات المستلم تلقائياً؟'**
+  String get recipientAutofillTitle;
+
+  /// No description provided for @recipientAutofillBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم العثور على المستلم المسجل:'**
+  String get recipientAutofillBody;
+
+  /// No description provided for @recipientAutofillYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعبئة تلقائياً'**
+  String get recipientAutofillYes;
+
+  /// No description provided for @recipientAutofillNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال يدوي'**
+  String get recipientAutofillNo;
+
+  /// No description provided for @recipientSearching.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ البحث...'**
+  String get recipientSearching;
+
+  /// No description provided for @requestNewType.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب نوع جديد'**
+  String get requestNewType;
+
+  /// No description provided for @requestNewTypeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب نوع طرد جديد'**
+  String get requestNewTypeTitle;
+
+  /// No description provided for @requestTypeNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النوع المطلوب'**
+  String get requestTypeNameLabel;
+
+  /// No description provided for @requestTypeNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم النوع المطلوب.'**
+  String get requestTypeNameRequired;
+
+  /// No description provided for @requestTypeDescLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف (اختياري)'**
+  String get requestTypeDescLabel;
+
+  /// No description provided for @requestTypeSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلبك، وستتم مراجعته من قبل الإدارة.'**
+  String get requestTypeSent;
+
+  /// No description provided for @requestTypeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال الطلب، حاول مجدداً.'**
+  String get requestTypeFailed;
+
+  /// No description provided for @availableDatesLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل التواريخ المتاحة...'**
+  String get availableDatesLoading;
+
+  /// No description provided for @availableDatesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تواريخ متاحة للفرع المحدد.'**
+  String get availableDatesEmpty;
+
+  /// No description provided for @availableDatesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التواريخ المتاحة، حاول مجدداً.'**
+  String get availableDatesError;
+
+  /// No description provided for @pickupOtpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الاستلام'**
+  String get pickupOtpTitle;
+
+  /// No description provided for @pickupOtpHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعطِ هذا الرمز للموصّل عند الاستلام.'**
+  String get pickupOtpHint;
+
+  /// No description provided for @pickupOtpNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصل رمز الاستلام بعد — ستجده في إشعاراتك.'**
+  String get pickupOtpNotAvailable;
+
+  /// No description provided for @homeDeliveryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل للمنزل'**
+  String get homeDeliveryTitle;
+
+  /// No description provided for @homeDeliveryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم توصيل الطلب لعنوانك المسجل في التطبيق.'**
+  String get homeDeliveryHint;
+
+  /// No description provided for @homeDeliveryNoAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لدي عنوان في التطبيق'**
+  String get homeDeliveryNoAddress;
+
+  /// No description provided for @homeDeliveryChangeAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير العنوان'**
+  String get homeDeliveryChangeAddress;
+
+  /// No description provided for @homeDeliveryUseSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام عنوان محفوظ'**
+  String get homeDeliveryUseSaved;
+
+  /// No description provided for @homeDeliveryNewAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان جديد'**
+  String get homeDeliveryNewAddress;
+
+  /// No description provided for @homeDeliveryRequestedMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم طلب التوصيل للمنزل بنجاح.'**
+  String get homeDeliveryRequestedMsg;
+
+  /// No description provided for @homeDeliveryCancelledMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء طلب التوصيل للمنزل.'**
+  String get homeDeliveryCancelledMsg;
+
+  /// No description provided for @homeDeliveryCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التوصيل للمنزل'**
+  String get homeDeliveryCancel;
+
+  /// No description provided for @homeDeliveryRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التوصيل للمنزل'**
+  String get homeDeliveryRequest;
+
+  /// No description provided for @shipmentEditAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الشحنة'**
+  String get shipmentEditAction;
+
+  /// No description provided for @shipmentDeleteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الشحنة'**
+  String get shipmentDeleteAction;
+
+  /// No description provided for @shipmentSuspendAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الشحنة مؤقتاً'**
+  String get shipmentSuspendAction;
+
+  /// No description provided for @shipmentActionUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه العملية غير متاحة بعد'**
+  String get shipmentActionUnavailable;
+
+  /// No description provided for @shipmentActionUnavailableBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخادم لا يوفّر تعديل أو حذف أو إيقاف الشحنات للعميل بعد، لذلك لا يمكن تنفيذ هذا الإجراء من التطبيق حالياً.'**
+  String get shipmentActionUnavailableBody;
+
+  /// No description provided for @stAtSender.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند المرسل'**
+  String get stAtSender;
+
+  /// No description provided for @stWithPickupCourier.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الموصل (مدينة المرسل)'**
+  String get stWithPickupCourier;
+
+  /// No description provided for @stAtSourceBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع المصدر'**
+  String get stAtSourceBranch;
+
+  /// No description provided for @stWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتظار'**
+  String get stWaiting;
+
+  /// No description provided for @stInTransit.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get stInTransit;
+
+  /// No description provided for @stAtDestBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع الوجهة'**
+  String get stAtDestBranch;
+
+  /// No description provided for @stOutForDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الموصل (مدينة المستلم)'**
+  String get stOutForDelivery;
+
+  /// No description provided for @stDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند المتسلم'**
+  String get stDelivered;
+
+  /// No description provided for @stAwaitingDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التوصيل'**
+  String get stAwaitingDelivery;
+
+  /// No description provided for @stCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get stCancelled;
+
+  /// No description provided for @stRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوضة'**
+  String get stRejected;
+
+  /// No description provided for @stUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة غير معروفة'**
+  String get stUnknown;
+
+  /// No description provided for @shipmentDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الشحنة'**
+  String get shipmentDetailsTitle;
+
+  /// No description provided for @timelineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسار الشحنة'**
+  String get timelineTitle;
+
+  /// No description provided for @loadErrorRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحميل، تحقق من الاتصال وحاول مجدداً.'**
+  String get loadErrorRetry;
+
+  /// No description provided for @createShipmentFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال الطلب للخادم، تأكد من الاتصال وحاول مجدداً.'**
+  String get createShipmentFailed;
+
+  /// No description provided for @branchesLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الفروع، حاول مجدداً.'**
+  String get branchesLoadError;
+
+  /// No description provided for @citiesLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المدن، حاول مجدداً.'**
+  String get citiesLoadError;
+
+  /// No description provided for @parcelTypesLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل أنواع الطرود، حاول مجدداً.'**
+  String get parcelTypesLoadError;
+
+  /// No description provided for @registeredAddressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان المسجل'**
+  String get registeredAddressLabel;
+
+  /// No description provided for @chooseBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الفرع'**
+  String get chooseBranch;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الرمز'**
+  String get copyCode;
 }
 
 class _AppLocalizationsDelegate

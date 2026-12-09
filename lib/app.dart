@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'core/config/app_config.dart';
 import 'core/constants/storage_keys.dart';
@@ -121,13 +120,14 @@ class _Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFD5C01),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SvgPicture.asset('assets/images/logo_mark.svg', width: 150),
+            Image.asset('assets/images/logo_ydan_biad.png', width: 150),
             const SizedBox(height: 24),
-            const CircularProgressIndicator(),
+            const CircularProgressIndicator(color: Colors.white),
           ],
         ),
       ),

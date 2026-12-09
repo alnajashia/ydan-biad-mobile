@@ -8,12 +8,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../domain/entities/app_notification.dart';
 
-/// «الإشعارات» — مرتبطة بمسار `GET /api/customer/notifications`.
+/// «الإشعارات» — real data only, from
+/// `GET /api/customer/notifications`, with the last successful
+/// fetch cached on-device (spec §3.1) and served when the live
+/// call fails. No sample data anywhere.
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({
-    super.key,
-    this.notifications = sampleNotifications,
-  });
+  const NotificationsScreen({super.key, this.notifications = const []});
 
   final List<AppNotification> notifications;
 
@@ -24,6 +24,7 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   String _query = '';
   bool _loading = false;
+  String? _error;
   late List<AppNotification> _items = widget.notifications;
 
   @override
@@ -33,15 +34,30 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Future<void> _load() async {
-    if (!sl.isRegistered<CustomerApiService>()) return;
-    setState(() => _loading = true);
+    if (!sl.isRegistered<CustomerApiService>()) {
+      setState(() => _error = context.l10n.loadErrorRetry);
+      return;
+    }
+    final api = sl<CustomerApiService>();
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
-      final fetched = await sl<CustomerApiService>().getNotifications(
-        query: _query,
-      );
-      if (mounted) setState(() => _items = fetched);
+      final fetched = await api.getNotifications(query: _query);
+      if (mounted) {
+        setState(() {
+          _items = fetched;
+        });
+      }
     } catch (_) {
-      // Keep fallback items if offline.
+      // Offline: serve the cached copy when there is one.
+      final cached = await api.getCachedNotifications();
+      if (!mounted) return;
+      setState(() {
+        _items = cached;
+        if (cached.isEmpty) _error = context.l10n.loadErrorRetry;
+      });
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -97,11 +113,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Expanded(
                 child: _loading && _items.isEmpty
                     ? const Center(child: CircularProgressIndicator())
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: _visible.isEmpty
-                            ? AppEmptyView(message: context.l10n.notifEmpty)
-                            : ListView.separated(
+                    : _error != null && _items.isEmpty
+                        ? AppErrorView(
+                            message: _error!,
+                            onRetry: _load,
+                          )
+                        : RefreshIndicator(
+                            onRefresh: _load,
+                            child: _visible.isEmpty
+                                ? ListView(
+                                    children: [
+                                      SizedBox(
+                                        height: 260,
+                                        child: AppEmptyView(
+                                          message: context.l10n.notifEmpty,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : ListView.separated(
                                 itemCount: _visible.length,
                                 separatorBuilder: (context, index) =>
                                     const SizedBox(height: AppSpacing.md),

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/di/injection.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/services/customer_api_service.dart';
+import '../../../../../core/services/reference_models.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/widgets/app_states.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/build_dropdown.dart';
@@ -10,13 +14,12 @@ import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
 import 'register_waiting_screen.dart';
 
-/// Registration step 4 (Ahmed's screen): city, district and the
-/// current address. «إنشاء الحساب» here is the real submission:
-/// the [RegisterCubit] sends everything to POST /register. The
-/// address values themselves are part of his design but are not
-/// in the backend's RegisterRequest yet, so they are kept in
-/// the form state only (the backend's CustomerResource does have
-/// city/district/current_address fields for a future save call).
+/// Registration step 4: city (from `GET /customer/reference/cities`),
+/// district (from the chosen city's districts — the district must
+/// belong to the city, enforced server-side too) and the current
+/// residence address. «إنشاء الحساب» submits everything to
+/// POST /register with `city_id`/`district_id`/`residence_address`
+/// plus the legacy free-text fields.
 class AddressScreen extends StatefulWidget {
   const AddressScreen({super.key});
 
@@ -25,37 +28,79 @@ class AddressScreen extends StatefulWidget {
 }
 
 class _AddressScreenState extends State<AddressScreen> {
-  String? _city;
-  String? _district;
+  List<ReferenceCity> _cities = const [];
+  ReferenceCity? _city;
+  ReferenceDistrict? _district;
   late final _address = TextEditingController(
     text: context.read<RegisterCubit>().state.data.addressLine,
   );
 
+  bool _loading = true;
+  String? _loadError;
   String? _cityError;
   String? _districtError;
   String? _addressError;
 
-  // His sample lists: districts follow the chosen city.
-  static const _districtsByCity = {
-    'صنعاء': ['بني الحارث', 'السبعين', 'معين', 'آزال'],
-    'تعز': ['القاهرة', 'المظفر', 'صالة', 'التعزية'],
-    'عدن': ['المنصورة', 'الشيخ عثمان', 'خور مكسر', 'كريتر'],
-    'الحديدة': ['الحوك', 'الميناء', 'الحالي'],
-    'إب': ['الظهار', 'المشنة', 'جبلة'],
-  };
-
   @override
   void initState() {
     super.initState();
-    final data = context.read<RegisterCubit>().state.data;
-    _city = data.city.isEmpty ? null : data.city;
-    _district = data.district.isEmpty ? null : data.district;
+    _loadCities();
   }
 
   @override
   void dispose() {
     _address.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadCities() async {
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+    if (!sl.isRegistered<CustomerApiService>()) {
+      setState(() {
+        _loading = false;
+        _loadError = context.l10n.citiesLoadError;
+      });
+      return;
+    }
+    final api = sl<CustomerApiService>();
+    try {
+      final cities = await api.getCities();
+      if (!mounted) return;
+      setState(() {
+        _cities = cities;
+        _loading = false;
+      });
+      _restoreSelection();
+    } catch (_) {
+      if (!mounted) return;
+      // Offline fallback: the last cached reference list, so the
+      // form still opens; the live list refreshes next time.
+      final cached = await api.getCachedCities();
+      if (!mounted) return;
+      setState(() {
+        _cities = cached;
+        _loading = false;
+        if (cached.isEmpty) _loadError = context.l10n.citiesLoadError;
+      });
+      _restoreSelection();
+    }
+  }
+
+  void _restoreSelection() {
+    final data = context.read<RegisterCubit>().state.data;
+    if (data.cityId == null || _cities.isEmpty) return;
+    final city = _cities.where((c) => c.id == data.cityId).firstOrNull;
+    if (city == null) return;
+    final district = data.districtId == null
+        ? null
+        : city.districts.where((d) => d.id == data.districtId).firstOrNull;
+    setState(() {
+      _city = city;
+      _district = district;
+    });
   }
 
   bool _validate() {
@@ -77,8 +122,11 @@ class _AddressScreenState extends State<AddressScreen> {
     final cubit = context.read<RegisterCubit>();
     cubit.update(
       cubit.state.data.copyWith(
-        city: _city,
-        district: _district,
+        cityId: _city!.id,
+        districtId: _district!.id,
+        residenceAddress: _address.text.trim(),
+        city: _city!.nameAr,
+        district: _district!.nameAr,
         addressLine: _address.text.trim(),
       ),
     );
@@ -126,52 +174,67 @@ class _AddressScreenState extends State<AddressScreen> {
         return AuthCard(
           title: l10n.addressTitle,
           children: [
-            BuildDropdown(
-              label: l10n.cityLabel,
-              hintText: l10n.choosePlaceholder,
-              items: _districtsByCity.keys.toList(),
-              value: _city,
-              errorText: _cityError,
-              onChanged: (value) => setState(() {
-                _city = value;
-                _district = null;
-                _cityError = null;
-                _districtError = null;
-              }),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            BuildDropdown(
-              label: l10n.districtLabel,
-              hintText: _city == null
-                  ? l10n.chooseCityFirst
-                  : l10n.choosePlaceholder,
-              items: _city == null ? [] : _districtsByCity[_city]!,
-              value: _district,
-              errorText: _districtError,
-              onChanged: (value) => setState(() {
-                _district = value;
-                _districtError = null;
-              }),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            BuildInput(
-              label: l10n.addressLineLabel,
-              controller: _address,
-              errorText: _addressError,
-              onChanged: (_) {
-                if (_addressError != null) {
-                  setState(() => _addressError = null);
-                }
-              },
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            FormButton(
-              buttonName: submitting
-                  ? l10n.submitting
-                  : l10n.createAccountButton,
-              functionName: submitting ? () {} : _submit,
-              isLoading: submitting,
-            ),
+            if (_loading)
+              const Center(child: CircularProgressIndicator())
+            else if (_loadError != null && _cities.isEmpty)
+              AppErrorView(
+                message: _loadError!,
+                onRetry: _loadCities,
+              )
+            else ...[
+              BuildDropdown(
+                label: l10n.cityLabel,
+                hintText: l10n.choosePlaceholder,
+                items: _cities.map((c) => c.displayName).toList(),
+                value: _city?.displayName,
+                errorText: _cityError,
+                onChanged: (value) => setState(() {
+                  _city = _cities
+                      .where((c) => c.displayName == value)
+                      .firstOrNull;
+                  _district = null;
+                  _cityError = null;
+                  _districtError = null;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              BuildDropdown(
+                label: l10n.districtLabel,
+                hintText: _city == null
+                    ? l10n.chooseCityFirst
+                    : l10n.choosePlaceholder,
+                items: _city == null
+                    ? []
+                    : _city!.districts.map((d) => d.displayName).toList(),
+                value: _district?.displayName,
+                errorText: _districtError,
+                onChanged: (value) => setState(() {
+                  _district = _city?.districts
+                      .where((d) => d.displayName == value)
+                      .firstOrNull;
+                  _districtError = null;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              BuildInput(
+                label: l10n.addressLineLabel,
+                controller: _address,
+                errorText: _addressError,
+                onChanged: (_) {
+                  if (_addressError != null) {
+                    setState(() => _addressError = null);
+                  }
+                },
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              FormButton(
+                buttonName: submitting
+                    ? l10n.submitting
+                    : l10n.createAccountButton,
+                functionName: submitting ? () {} : _submit,
+                isLoading: submitting,
+              ),
+            ],
           ],
         );
       },

@@ -2,8 +2,12 @@ import '../../features/notifications/domain/entities/app_notification.dart';
 import '../../features/shipment_lifecycle/domain/entities/shipment_draft.dart';
 import '../../features/shipment_lifecycle/domain/entities/shipment_outcome.dart';
 import '../constants/api_endpoints.dart';
+import '../constants/storage_keys.dart';
+import '../errors/exceptions.dart';
 import '../network/api_client.dart';
+import '../storage/cache_helper.dart';
 import '../utils/app_validators.dart';
+import 'reference_models.dart';
 
 class RemoteTrackingEvent {
   const RemoteTrackingEvent({
@@ -48,6 +52,12 @@ class RemoteShipment {
     this.isFavorite = false,
     this.expectedDeliveryAt,
     this.trackingEvents = const [],
+    this.warehouseState,
+    this.deliveryAddress,
+    this.deliveryFee,
+    this.homeDeliveryRequestedAt,
+    this.scheduleDate,
+    this.scheduleSlot,
   });
 
   final int id;
@@ -66,6 +76,18 @@ class RemoteShipment {
   final bool isFavorite;
   final String? expectedDeliveryAt;
   final List<RemoteTrackingEvent> trackingEvents;
+
+  /// `not_transferred` / `transferred` (Phase 8 warehouse step).
+  final String? warehouseState;
+
+  /// Home-delivery fields (null until requested).
+  final String? deliveryAddress;
+  final double? deliveryFee;
+  final String? homeDeliveryRequestedAt;
+
+  /// The pickup schedule, when the backend loaded it.
+  final String? scheduleDate;
+  final String? scheduleSlot;
 
   String get routeLabel {
     final from = senderBranchName ?? pickupAddress ?? 'صنعاء';
@@ -86,6 +108,7 @@ class RemoteShipment {
               )
               .toList()
         : const <RemoteTrackingEvent>[];
+    final schedule = json['schedule'];
 
     return RemoteShipment(
       id: (json['id'] as num?)?.toInt() ?? 0,
@@ -104,6 +127,17 @@ class RemoteShipment {
       isFavorite: json['is_favorite'] == true,
       expectedDeliveryAt: json['expected_delivery_at']?.toString(),
       trackingEvents: events,
+      warehouseState: json['warehouse_state']?.toString(),
+      deliveryAddress: json['delivery_address']?.toString(),
+      deliveryFee: (json['delivery_fee'] as num?)?.toDouble(),
+      homeDeliveryRequestedAt: json['home_delivery_requested_at']
+          ?.toString(),
+      scheduleDate: schedule is Map
+          ? schedule['scheduled_date']?.toString()
+          : null,
+      scheduleSlot: schedule is Map
+          ? schedule['time_slot']?.toString()
+          : null,
     );
   }
 }
@@ -183,9 +217,269 @@ class SavedAddress {
 
 /// Unified customer API service wired to `ydan-biad-backend`.
 class CustomerApiService {
-  const CustomerApiService(this._client);
+  const CustomerApiService(this._client, [this._cache]);
 
   final ApiClient _client;
+
+  /// Optional local cache (SharedPreferences via [CacheHelper]):
+  /// notifications, shipping prices and reference lists are kept
+  /// on-device per the spec, and served only as a fallback when
+  /// the live call fails — the server stays the source of truth.
+  final CacheHelper? _cache;
+
+  // --- Reference data (live only; cached as offline fallback) ---
+
+  Future<List<ReferenceCity>> getCities() async {
+    final raw = await _client.get(ApiEndpoints.refCities);
+    final cities = _dataList(raw)
+        .map((e) => ReferenceCity.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    await _cacheList(StorageKeys.cachedCities, cities.map((c) => c.toJson()));
+    return cities;
+  }
+
+  Future<List<ReferenceCity>> getCachedCities() async =>
+      _cachedList(
+        StorageKeys.cachedCities,
+        (m) => ReferenceCity.fromJson(m),
+      );
+
+  Future<List<ReferenceBranch>> getBranches() async {
+    final raw = await _client.get(ApiEndpoints.refBranches);
+    final branches = _dataList(raw)
+        .map((e) => ReferenceBranch.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    await _cacheList(
+      StorageKeys.cachedBranches,
+      branches.map((b) => b.toJson()),
+    );
+    return branches;
+  }
+
+  Future<List<ReferenceBranch>> getCachedBranches() async =>
+      _cachedList(
+        StorageKeys.cachedBranches,
+        (m) => ReferenceBranch.fromJson(m),
+      );
+
+  /// Shipping prices from the `shipping_prices` table — the only
+  /// source the prices page renders. Falls back to the cached copy
+  /// when offline; never to hard-coded numbers.
+  Future<List<ShippingPriceRow>> getPrices() async {
+    final raw = await _client.get(ApiEndpoints.refPrices);
+    final prices = _dataList(raw)
+        .map((e) => ShippingPriceRow.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    await _cacheList(
+      StorageKeys.cachedPrices,
+      prices.map((p) => p.toJson()),
+    );
+    return prices;
+  }
+
+  Future<List<ShippingPriceRow>> getCachedPrices() async =>
+      _cachedList(
+        StorageKeys.cachedPrices,
+        (m) => ShippingPriceRow.fromJson(m),
+      );
+
+  Future<List<ParcelTypeRef>> getParcelTypes() async {
+    final raw = await _client.get(ApiEndpoints.refParcelTypes);
+    final types = _dataList(raw)
+        .map((e) => ParcelTypeRef.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    await _cacheList(
+      StorageKeys.cachedParcelTypes,
+      types.map((t) => t.toJson()),
+    );
+    return types;
+  }
+
+  Future<List<ParcelTypeRef>> getCachedParcelTypes() async =>
+      _cachedList(
+        StorageKeys.cachedParcelTypes,
+        (m) => ParcelTypeRef.fromJson(m),
+      );
+
+  List<Map<String, dynamic>> _dataList(Object? raw) {
+    final map = _asMap(raw);
+    final list = map['data'];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
+  Future<void> _cacheList(
+    String key,
+    Iterable<Map<String, dynamic>> items,
+  ) async {
+    final cache = _cache;
+    if (cache == null) return;
+    try {
+      await cache.setJson(key, {
+        'items': items.toList(),
+      });
+    } catch (_) {
+      // A failed cache write must never fail the live call.
+    }
+  }
+
+  Future<List<T>> _cachedList<T>(
+    String key,
+    T Function(Map<String, dynamic>) fromJson,
+  ) async {
+    final cache = _cache;
+    if (cache == null) return const [];
+    final stored = cache.getJson(key);
+    final items = stored?['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map>()
+        .map((e) => fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  // --- Phase 8: recipient lookup + parcel-type requests ---
+
+  /// `GET /customer/recipients/search?phone=` — returns the
+  /// registered customer, or null when the phone is not registered
+  /// (the backend answers 404; that is a normal outcome here, not
+  /// an error to surface).
+  Future<RecipientResult?> searchRecipient(String phone) async {
+    final normalized =
+        AppValidators.normalizeYemeniPhone(phone) ?? phone.trim();
+    try {
+      final raw = await _client.get(
+        ApiEndpoints.recipientSearch,
+        queryParameters: {'phone': normalized},
+      );
+      final map = _asMap(raw);
+      final recipient = map['recipient'];
+      if (recipient is! Map) return null;
+      return RecipientResult.fromJson(Map<String, dynamic>.from(recipient));
+    } on NotFoundException {
+      return null;
+    }
+  }
+
+  /// `POST /customer/parcel-types/request` — asks the admin to add
+  /// a new parcel type; an approved name appears in the reference
+  /// list on the next load. A duplicate pending request is a 422
+  /// surfaced by the caller.
+  Future<void> requestParcelType({
+    required String requestedName,
+    String? description,
+  }) async {
+    await _client.post(
+      ApiEndpoints.parcelTypeRequest,
+      data: {
+        'requested_name': requestedName.trim(),
+        if (description != null && description.trim().isNotEmpty)
+          'description': description.trim(),
+      },
+    );
+  }
+
+  /// `GET /branches/{id}/available-dates?days=14` — open dates only;
+  /// holidays and closed working days are excluded server-side.
+  Future<List<AvailableDate>> getAvailableDates(
+    int branchId, {
+    int days = 14,
+  }) async {
+    final raw = await _client.get(
+      ApiEndpoints.branchAvailableDates(branchId),
+      queryParameters: {'days': days},
+    );
+    final map = _asMap(raw);
+    final list = map['dates'];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((e) => AvailableDate.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  // --- Profile / shipments ---
+
+  Future<CustomerProfile> getProfile() async {
+    final raw = await _client.get(ApiEndpoints.customerProfile);
+    return CustomerProfile.fromJson(_asMap(raw));
+  }
+
+  Future<RemoteShipment> getShipment(int shipmentId) async {
+    final raw = await _client.get(
+      ApiEndpoints.customerShipmentById(shipmentId),
+    );
+    final map = _asMap(raw);
+    final shipmentMap = map['shipment'] is Map
+        ? Map<String, dynamic>.from(map['shipment'] as Map)
+        : map;
+    return RemoteShipment.fromJson(shipmentMap);
+  }
+
+  /// Home delivery on a shipment at the destination branch.
+  /// Either a saved address (`addressId`) or a free-form address
+  /// (`cityId` + `districtId` + `addressDetails`), per
+  /// `RequestHomeDeliveryRequest`.
+  Future<RemoteShipment> requestHomeDelivery({
+    required int shipmentId,
+    int? addressId,
+    int? cityId,
+    int? districtId,
+    String? addressDetails,
+  }) async {
+    final data = <String, dynamic>{};
+    if (addressId != null) data['address_id'] = addressId;
+    if (cityId != null) data['city_id'] = cityId;
+    if (districtId != null) data['district_id'] = districtId;
+    final details = addressDetails?.trim();
+    if (details != null && details.isNotEmpty) {
+      data['address_details'] = details;
+    }
+    final raw = await _client.post(
+      ApiEndpoints.requestHomeDelivery(shipmentId),
+      data: data,
+    );
+    final map = _asMap(raw);
+    final shipmentMap = map['shipment'] is Map
+        ? Map<String, dynamic>.from(map['shipment'] as Map)
+        : map;
+    return RemoteShipment.fromJson(shipmentMap);
+  }
+
+  Future<RemoteShipment> cancelHomeDelivery(int shipmentId) async {
+    final raw = await _client.post(
+      ApiEndpoints.cancelHomeDelivery(shipmentId),
+    );
+    final map = _asMap(raw);
+    final shipmentMap = map['shipment'] is Map
+        ? Map<String, dynamic>.from(map['shipment'] as Map)
+        : map;
+    return RemoteShipment.fromJson(shipmentMap);
+  }
+
+  /// The pickup OTP the customer hands to the courier. The
+  /// create-shipment response does NOT carry it — the backend
+  /// writes it into the creation notification only
+  /// («رمز التحقق عند الاستلام: 123456» in the notification body),
+  /// so this reads the notifications and extracts the code for
+  /// [trackingNumber]. Returns null when the notification (or the
+  /// code inside it) is not available yet.
+  Future<String?> fetchPickupCode(String trackingNumber) async {
+    final notifications = await getNotifications();
+    final match = RegExp(r'\d{6}');
+    for (final n in notifications) {
+      if (!n.title.contains(trackingNumber) &&
+          !n.body.contains(trackingNumber)) {
+        continue;
+      }
+      final code = match.firstMatch(n.body)?.group(0);
+      if (code != null) return code;
+    }
+    return null;
+  }
 
   Future<CustomerDashboardData> getDashboard() async {
     final raw = await _client.get(ApiEndpoints.customerDashboard);
@@ -243,6 +537,11 @@ class CustomerApiService {
         'recipient_alt_phone':
             AppValidators.normalizeYemeniPhone(draft.recipientAltPhone) ??
             draft.recipientAltPhone.trim(),
+      // The branch the recipient collects from (the wizard's
+      // «فرع الاستلام»): the backend resolves it as the receiver
+      // branch, by id when known, by name otherwise.
+      if (draft.pickupBranchId != null)
+        'receiver_branch_id': draft.pickupBranchId,
       'pickup_branch': draft.pickupBranch,
       'pickup_method': pickupMethodApi,
       if (draft.pickupPerson.trim().isNotEmpty)
@@ -262,7 +561,14 @@ class CustomerApiService {
       'parcels': [
         for (final p in draft.parcels)
           {
-            'type': p.type.name,
+            // Catalog code when the type came from the live
+            // parcel-types list (incl. admin-approved custom types);
+            // the built-in enum name otherwise — both are accepted
+            // by the backend (`type` / `type_code`).
+            if (p.typeCode != null)
+              'type_code': p.typeCode
+            else
+              'type': p.type.name,
             'description': p.description.trim(),
             'item_count': p.itemCount,
             'weight': 1.0,
@@ -318,28 +624,80 @@ class CustomerApiService {
       parcelsCount: shipment?.parcelsCount ?? 1,
       totalWeightKg: shipment?.totalWeight ?? 0,
       finalPriceRial: shipment?.totalPrice.round() ?? 0,
+      // Phase 8: verify-receipt returns the SAME pickup code the
+      // customer gave the courier (no `BR-` prefix anymore); an
+      // absent code stays empty rather than an invented placeholder.
       branchConfirmationCode:
-          map['branch_confirmation_code']?.toString() ?? 'BR-000000',
+          map['branch_confirmation_code']?.toString() ?? '',
     );
   }
 
+  /// Notifications are kept on-device per the spec: the last
+  /// successful fetch is cached and served when the live call
+  /// fails, so the list still opens offline.
   Future<List<AppNotification>> getNotifications({String? query}) async {
-    final raw = await _client.get(
-      ApiEndpoints.customerNotifications,
-      queryParameters: (query != null && query.trim().isNotEmpty)
-          ? {'q': query.trim()}
-          : null,
-    );
-    final map = _asMap(raw);
-    final list = map['data'];
-    if (list is! List) return const [];
-    return list.whereType<Map>().map((e) {
+    List<AppNotification> fetched;
+    try {
+      final raw = await _client.get(
+        ApiEndpoints.customerNotifications,
+        queryParameters: (query != null && query.trim().isNotEmpty)
+            ? {'q': query.trim()}
+            : null,
+      );
+      final map = _asMap(raw);
+      final list = map['data'];
+      if (list is! List) return const [];
+      fetched = list.whereType<Map>().map((e) {
+        final m = Map<String, dynamic>.from(e);
+        return AppNotification(
+          id: (m['id'] as num?)?.toInt() ?? 0,
+          title: m['title']?.toString() ?? '',
+          body: m['body']?.toString() ?? '',
+          timeLabel: _formatTime(m['created_at']?.toString()),
+          isRead: m['is_read'] == true,
+        );
+      }).toList();
+      final cache = _cache;
+      if (cache != null && (query == null || query.trim().isEmpty)) {
+        try {
+          await cache.setJson(StorageKeys.cachedNotifications, {
+            'items': fetched
+                .map(
+                  (n) => {
+                    'id': n.id,
+                    'title': n.title,
+                    'body': n.body,
+                    'timeLabel': n.timeLabel,
+                    'is_read': n.isRead,
+                  },
+                )
+                .toList(),
+          });
+        } catch (_) {
+          // Cache write failure must not fail the live list.
+        }
+      }
+      return fetched;
+    } catch (_) {
+      final cached = await getCachedNotifications();
+      if (cached.isNotEmpty) return cached;
+      rethrow;
+    }
+  }
+
+  Future<List<AppNotification>> getCachedNotifications() async {
+    final cache = _cache;
+    if (cache == null) return const [];
+    final stored = cache.getJson(StorageKeys.cachedNotifications);
+    final items = stored?['items'];
+    if (items is! List) return const [];
+    return items.whereType<Map>().map((e) {
       final m = Map<String, dynamic>.from(e);
       return AppNotification(
         id: (m['id'] as num?)?.toInt() ?? 0,
         title: m['title']?.toString() ?? '',
         body: m['body']?.toString() ?? '',
-        timeLabel: _formatTime(m['created_at']?.toString()),
+        timeLabel: m['timeLabel']?.toString() ?? '',
         isRead: m['is_read'] == true,
       );
     }).toList();

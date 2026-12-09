@@ -6,6 +6,11 @@ abstract final class ApiEndpoints {
   static const String login = '/login';
   static const String refresh = '/auth/refresh';
 
+  // Pre-registration phone verification (Phase 8): the code is
+  // stored hashed in the DB only — nothing here sends an SMS.
+  static const String sendPhoneCode = '/auth/phone/send-code';
+  static const String verifyPhoneCode = '/auth/phone/verify';
+
   // Public customer reference data
   static const String refCities = '/customer/reference/cities';
   static const String refBranches = '/customer/reference/branches';
@@ -34,6 +39,15 @@ abstract final class ApiEndpoints {
   static const String customerSendOtp = '/customer/phone/send-otp';
   static const String customerVerifyOtp = '/customer/phone/verify-otp';
 
+  // Phase 8 — recipient lookup + parcel-type requests (customer role)
+  static const String recipientSearch = '/customer/recipients/search';
+  static const String parcelTypeRequest = '/customer/parcel-types/request';
+
+  // Phase 8 — open pickup dates for a branch (holidays + closed
+  // working days excluded server-side).
+  static String branchAvailableDates(Object branchId) =>
+      '/branches/$branchId/available-dates';
+
   // Saved addresses
   static const String customerAddresses = '/customer/addresses';
   static String customerAddressById(Object id) => '/customer/addresses/$id';
@@ -47,6 +61,13 @@ abstract final class ApiEndpoints {
       '/customer/shipments/$id/favorite';
   static String verifyShipmentReceipt(Object id) =>
       '/customer/shipments/$id/verify-receipt';
+
+  // Home delivery (request once at the destination branch, cancel
+  // while it still waits there).
+  static String requestHomeDelivery(Object id) =>
+      '/customer/shipments/$id/request-home-delivery';
+  static String cancelHomeDelivery(Object id) =>
+      '/customer/shipments/$id/cancel-home-delivery';
 
   // Notifications
   static const String customerNotifications = '/customer/notifications';

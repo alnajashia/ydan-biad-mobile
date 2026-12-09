@@ -3,10 +3,18 @@ import 'package:equatable/equatable.dart';
 /// User-facing error type returned by repositories via `Result`.
 /// [message] is always a safe Arabic, display-ready string.
 class Failure extends Equatable {
-  const Failure(this.message, {this.fieldErrors = const {}});
+  const Failure(
+    this.message, {
+    this.fieldErrors = const {},
+    this.retryAfterSeconds,
+  });
 
   final String message;
   final Map<String, List<String>> fieldErrors;
+
+  /// Seconds to wait before retrying (phone-code resend
+  /// cooldown from a 422), when the backend supplied one.
+  final int? retryAfterSeconds;
 
   String? firstErrorFor(String field) {
     final list = fieldErrors[field];
@@ -14,11 +22,15 @@ class Failure extends Equatable {
   }
 
   @override
-  List<Object?> get props => [message, fieldErrors];
+  List<Object?> get props => [message, fieldErrors, retryAfterSeconds];
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure(super.message, {super.fieldErrors});
+  const ServerFailure(
+    super.message, {
+    super.fieldErrors,
+    super.retryAfterSeconds,
+  });
 }
 
 class NetworkFailure extends Failure {

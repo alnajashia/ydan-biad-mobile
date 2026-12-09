@@ -56,6 +56,8 @@ abstract final class Injection {
       return dio;
     });
     sl.registerLazySingleton<ApiClient>(() => DioApiClient(sl()));
-    sl.registerLazySingleton<CustomerApiService>(() => CustomerApiService(sl<ApiClient>()));
+    sl.registerLazySingleton<CustomerApiService>(
+      () => CustomerApiService(sl<ApiClient>(), sl<CacheHelper>()),
+    );
   }
 }

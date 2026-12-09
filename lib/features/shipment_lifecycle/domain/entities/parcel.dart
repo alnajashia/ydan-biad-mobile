@@ -60,11 +60,22 @@ class Parcel extends Equatable {
     this.isFragile = true,
     this.hasChemicals = false,
     this.tileTypes = ParcelType.mainTypes,
+    this.typeCode,
+    this.typeNameAr,
   });
 
   /// Stable identity for widget keys — never reused within a draft.
   final int id;
   final ParcelType type;
+
+  /// A catalog type from the live parcel-types list whose code has
+  /// no built-in enum value (e.g. an admin-approved custom type):
+  /// sent as `type_code` and shown with [typeNameAr].
+  final String? typeCode;
+  final String? typeNameAr;
+
+  /// The effective label for the chosen type.
+  String get typeLabel => typeNameAr ?? type.label;
 
   /// The type tiles shown in this parcel's card, before the
   /// trailing «أخرى» tile. Always exactly three: a type picked
@@ -85,6 +96,8 @@ class Parcel extends Equatable {
     bool? isFragile,
     bool? hasChemicals,
     List<ParcelType>? tileTypes,
+    String? typeCode,
+    String? typeNameAr,
   }) {
     return Parcel(
       id: id,
@@ -94,6 +107,8 @@ class Parcel extends Equatable {
       isFragile: isFragile ?? this.isFragile,
       hasChemicals: hasChemicals ?? this.hasChemicals,
       tileTypes: tileTypes ?? this.tileTypes,
+      typeCode: typeCode ?? this.typeCode,
+      typeNameAr: typeNameAr ?? this.typeNameAr,
     );
   }
 
@@ -106,5 +121,7 @@ class Parcel extends Equatable {
     isFragile,
     hasChemicals,
     tileTypes,
+    typeCode,
+    typeNameAr,
   ];
 }

@@ -703,4 +703,265 @@ class AppLocalizationsEn extends AppLocalizations {
   String parcelsCountLabel(int n) {
     return '$n parcels';
   }
+
+  @override
+  String get phoneVerifyTitle => 'Verify your phone number';
+
+  @override
+  String get phoneVerifyHint =>
+      'Enter the verification code for your phone number — the number is confirmed before registration continues.';
+
+  @override
+  String get phoneResend => 'Resend code';
+
+  @override
+  String phoneResendIn(String time) {
+    return 'Resend in $time';
+  }
+
+  @override
+  String get phoneWrongCode => 'Wrong verification code, try again.';
+
+  @override
+  String get phoneTooManyAttempts =>
+      'Too many wrong attempts, request a new code.';
+
+  @override
+  String phoneAttemptsLeft(int n) {
+    return 'Attempts left: $n';
+  }
+
+  @override
+  String get phoneCodeSending => 'Sending the code…';
+
+  @override
+  String get phoneVerifying => 'Verifying…';
+
+  @override
+  String get termsTitle => 'Terms and conditions';
+
+  @override
+  String get termsClause1 =>
+      'The user is responsible for all the information they enter.';
+
+  @override
+  String get termsClause2 =>
+      'If a wrong location is entered, the user bears responsibility and pays a fine for it or has their account banned, depending on the situation.';
+
+  @override
+  String get photoSourceTitle => 'Choose the photo source';
+
+  @override
+  String get photoCamera => 'Camera';
+
+  @override
+  String get photoGallery => 'Gallery';
+
+  @override
+  String get pricesTitle => 'Shipping price list';
+
+  @override
+  String get pricesEmpty => 'No shipping prices available right now.';
+
+  @override
+  String get pricesLoadError =>
+      'Could not load prices. Check your connection and try again.';
+
+  @override
+  String get pricesCachedNote => 'Prices shown are from the last load.';
+
+  @override
+  String get priceFlat => 'Flat price';
+
+  @override
+  String get pricePerKgLabel => 'Price per kg';
+
+  @override
+  String get recipientLookupTitle => 'Recipient phone number';
+
+  @override
+  String get recipientLookupHint =>
+      'Enter the recipient\'s phone number to look them up, or skip to continue manually.';
+
+  @override
+  String get recipientSearchButton => 'Search';
+
+  @override
+  String get recipientNotFound =>
+      'This number is not registered, fill in the recipient details manually.';
+
+  @override
+  String get recipientAutofillTitle =>
+      'Do you want to fill in the recipient details automatically?';
+
+  @override
+  String get recipientAutofillBody => 'Registered recipient found:';
+
+  @override
+  String get recipientAutofillYes => 'Fill automatically';
+
+  @override
+  String get recipientAutofillNo => 'Enter manually';
+
+  @override
+  String get recipientSearching => 'Searching…';
+
+  @override
+  String get requestNewType => 'Request a new type';
+
+  @override
+  String get requestNewTypeTitle => 'Request a new parcel type';
+
+  @override
+  String get requestTypeNameLabel => 'Requested type name';
+
+  @override
+  String get requestTypeNameRequired => 'Enter the requested type name.';
+
+  @override
+  String get requestTypeDescLabel => 'Description (optional)';
+
+  @override
+  String get requestTypeSent =>
+      'Your request was sent and will be reviewed by the administration.';
+
+  @override
+  String get requestTypeFailed => 'Could not send the request, try again.';
+
+  @override
+  String get availableDatesLoading => 'Loading available dates…';
+
+  @override
+  String get availableDatesEmpty =>
+      'No available dates for the selected branch.';
+
+  @override
+  String get availableDatesError =>
+      'Could not load available dates, try again.';
+
+  @override
+  String get pickupOtpTitle => 'Pickup code';
+
+  @override
+  String get pickupOtpHint => 'Give this code to the courier at pickup.';
+
+  @override
+  String get pickupOtpNotAvailable =>
+      'The pickup code is not available yet — you will find it in your notifications.';
+
+  @override
+  String get homeDeliveryTitle => 'Home delivery';
+
+  @override
+  String get homeDeliveryHint =>
+      'The order will be delivered to your address registered in the app.';
+
+  @override
+  String get homeDeliveryNoAddress => 'I have no address in the app';
+
+  @override
+  String get homeDeliveryChangeAddress => 'Change the address';
+
+  @override
+  String get homeDeliveryUseSaved => 'Use a saved address';
+
+  @override
+  String get homeDeliveryNewAddress => 'New address';
+
+  @override
+  String get homeDeliveryRequestedMsg =>
+      'Home delivery requested successfully.';
+
+  @override
+  String get homeDeliveryCancelledMsg => 'Home delivery request cancelled.';
+
+  @override
+  String get homeDeliveryCancel => 'Cancel home delivery';
+
+  @override
+  String get homeDeliveryRequest => 'Confirm home delivery';
+
+  @override
+  String get shipmentEditAction => 'Edit shipment';
+
+  @override
+  String get shipmentDeleteAction => 'Delete shipment';
+
+  @override
+  String get shipmentSuspendAction => 'Suspend shipment';
+
+  @override
+  String get shipmentActionUnavailable => 'This action is not available yet';
+
+  @override
+  String get shipmentActionUnavailableBody =>
+      'The server does not expose edit, delete or suspend actions for customers yet, so this cannot be done from the app right now.';
+
+  @override
+  String get stAtSender => 'With the sender';
+
+  @override
+  String get stWithPickupCourier => 'With the pickup courier (sender city)';
+
+  @override
+  String get stAtSourceBranch => 'Source branch';
+
+  @override
+  String get stWaiting => 'Waiting';
+
+  @override
+  String get stInTransit => 'In transit';
+
+  @override
+  String get stAtDestBranch => 'Destination branch';
+
+  @override
+  String get stOutForDelivery => 'With the delivery courier (recipient city)';
+
+  @override
+  String get stDelivered => 'Delivered';
+
+  @override
+  String get stAwaitingDelivery => 'Awaiting delivery';
+
+  @override
+  String get stCancelled => 'Cancelled';
+
+  @override
+  String get stRejected => 'Rejected';
+
+  @override
+  String get stUnknown => 'Unknown status';
+
+  @override
+  String get shipmentDetailsTitle => 'Shipment details';
+
+  @override
+  String get timelineTitle => 'Shipment journey';
+
+  @override
+  String get loadErrorRetry =>
+      'Could not load, check your connection and try again.';
+
+  @override
+  String get createShipmentFailed =>
+      'Could not send the request to the server, check the connection and try again.';
+
+  @override
+  String get branchesLoadError => 'Could not load branches, try again.';
+
+  @override
+  String get citiesLoadError => 'Could not load cities, try again.';
+
+  @override
+  String get parcelTypesLoadError => 'Could not load parcel types, try again.';
+
+  @override
+  String get registeredAddressLabel => 'Registered address';
+
+  @override
+  String get chooseBranch => 'Choose a branch';
+
+  @override
+  String get copyCode => 'Copy code';
 }

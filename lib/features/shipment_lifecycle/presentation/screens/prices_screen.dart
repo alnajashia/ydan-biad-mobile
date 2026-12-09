@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/customer_api_service.dart';
+import '../../../../core/services/reference_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_states.dart';
+
+/// «أسعار الشحن» — every row comes from
+/// `GET /customer/reference/prices` (the `shipping_prices`
+/// table). No hard-coded prices anywhere: while loading a
+/// spinner, on failure an error with retry, and offline the last
+/// cached copy is shown with a note that it is cached.
+class PricesScreen extends StatefulWidget {
+  const PricesScreen({super.key});
+
+  @override
+  State<PricesScreen> createState() => _PricesScreenState();
+}
+
+class _PricesScreenState extends State<PricesScreen> {
+  List<ShippingPriceRow> _prices = const [];
+  bool _loading = true;
+  bool _fromCache = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+      _fromCache = false;
+    });
+    if (!sl.isRegistered<CustomerApiService>()) {
+      setState(() {
+        _loading = false;
+        _error = context.l10n.pricesLoadError;
+      });
+      return;
+    }
+    final api = sl<CustomerApiService>();
+    try {
+      final prices = await api.getPrices();
+      if (!mounted) return;
+      setState(() {
+        _prices = prices;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      final cached = await api.getCachedPrices();
+      if (!mounted) return;
+      setState(() {
+        _prices = cached;
+        _loading = false;
+        _fromCache = cached.isNotEmpty;
+        if (cached.isEmpty) _error = context.l10n.pricesLoadError;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.pricesTitle)),
+      body: SafeArea(
+        child: _loading
+            ? const AppLoading()
+            : _error != null && _prices.isEmpty
+                ? AppErrorView(message: _error!, onRetry: _load)
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: _prices.isEmpty
+                        ? ListView(
+                            children: [
+                              SizedBox(
+                                height: 260,
+                                child: AppEmptyView(
+                                  message: context.l10n.pricesEmpty,
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.page,
+                              AppSpacing.lg,
+                              AppSpacing.page,
+                              AppSpacing.xxl,
+                            ),
+                            itemCount: _prices.length + (_fromCache ? 1 : 0),
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (context, i) {
+                              if (_fromCache && i == 0) {
+                                return Text(
+                                  context.l10n.pricesCachedNote,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                );
+                              }
+                              final row = _prices[i - (_fromCache ? 1 : 0)];
+                              return _PriceCard(row: row);
+                            },
+                          ),
+                  ),
+      ),
+    );
+  }
+}
+
+class _PriceCard extends StatelessWidget {
+  const _PriceCard({required this.row});
+
+  final ShippingPriceRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: AppSpacing.cardPadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_shipping_outlined,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    row.routeLabel,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (row.price != null)
+              _PriceLine(
+                label: context.l10n.priceFlat,
+                value: Formatters.money(row.price!),
+              ),
+            if (row.pricePerKg != null) ...[
+              if (row.price != null) const SizedBox(height: AppSpacing.xs),
+              _PriceLine(
+                label: context.l10n.pricePerKgLabel,
+                value: Formatters.money(row.pricePerKg!),
+              ),
+            ],
+            if (row.price == null && row.pricePerKg == null)
+              Text(
+                context.l10n.pricesEmpty,
+                style: theme.textTheme.bodyMedium,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PriceLine extends StatelessWidget {
+  const _PriceLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: theme.textTheme.bodyMedium),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: AppColors.primary,
+          ),
+        ),
+      ],
+    );
+  }
+}

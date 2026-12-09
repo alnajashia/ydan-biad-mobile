@@ -8,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
+import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
 import '../widgets/shipment_card.dart';
 import '../widgets/stat_card.dart';
 
@@ -49,16 +51,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _localizedStatus(BuildContext context, String status) {
-    final l10n = context.l10n;
-    return switch (status) {
-      'in_transit' => l10n.statusOnTheWay,
-      'at_branch' => l10n.homeStatAtBranch,
-      'delivered' => l10n.homeStatDelivered,
-      'rejected' => 'مرفوض',
-      _ => 'قيد الانتظار',
-    };
-  }
+  String _localizedStatus(BuildContext context, String status) =>
+      shipmentStatusLabel(status, context.l10n);
 
   @override
   Widget build(BuildContext context) {
@@ -375,19 +369,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ]
-                  else ...[
-                    ShipmentCard(
-                      id: '1028',
-                      route: 'صنعاء ← تعز',
-                      status: l10n.statusOnTheWay,
+                  else
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xl,
+                      ),
+                      child: Text(
+                        l10n.histEmpty,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    ShipmentCard(
-                      id: '1025',
-                      route: 'عدن ← صنعاء',
-                      status: l10n.homeStatDelivered,
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -398,18 +392,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showPrices(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(context.l10n.homePrices),
-        content: Text(context.l10n.pricesDialogBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.ok),
-          ),
-        ],
-      ),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const PricesScreen()),
     );
   }
 }

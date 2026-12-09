@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ydan_biad/core/errors/failure.dart';
 import 'package:ydan_biad/core/utils/result.dart';
 import 'package:ydan_biad/features/auth/domain/entities/app_user.dart';
+import 'package:ydan_biad/features/auth/domain/entities/phone_verification.dart';
 import 'package:ydan_biad/features/auth/domain/entities/registration_data.dart';
 import 'package:ydan_biad/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/enter_guest_usecase.dart';
@@ -36,6 +37,18 @@ class FakeAuthRepository implements AuthRepository {
     if (registerFailure != null) return ResultFailure(registerFailure!);
     return const Success(AppUser(id: 2, fullName: 'جديد', phone: '770000000'));
   }
+
+  @override
+  Future<Result<PhoneCodeSent>> sendPhoneCode(String phone) async =>
+      const Success(PhoneCodeSent(retryAfterSeconds: 0, expiresInSeconds: 900));
+
+  @override
+  Future<Result<PhoneVerificationToken>> verifyPhoneCode({
+    required String phone,
+    required String code,
+  }) async => const Success(
+    PhoneVerificationToken(token: 'test-token', expiresInSeconds: 1800),
+  );
 
   @override
   Future<Result<void>> logout() async {
