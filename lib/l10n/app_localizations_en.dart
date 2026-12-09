@@ -587,22 +587,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackParcelsCount => 'Parcels count';
 
   @override
-  String get trackExpected => 'Expected delivery: tomorrow, 02:00 PM';
+  String get trackingTabTitle => 'Track shipments';
 
   @override
-  String get evCreated => 'Order created';
+  String get trackingEmpty => 'You are not tracking any shipments right now';
 
   @override
-  String get evArrivedSanaa => 'Arrived at Sanaa branch (main)';
+  String get trackShipmentAction => 'Track shipment';
 
   @override
-  String get evDeparted => 'Departed towards (Taiz)';
+  String get untrackShipmentAction => 'Stop tracking';
 
   @override
-  String get evReadyTaiz => 'Ready for pickup at Taiz branch';
+  String get trackingLoadError =>
+      'Could not load shipments. Check your connection and try again';
 
   @override
-  String get evCourier => 'Received by the courier';
+  String get retryAction => 'Retry';
+
+  @override
+  String get trackingSearchHint => 'Enter the tracking number (e.g. YB-XXXXXX)';
+
+  @override
+  String trackingNotFound(String code) {
+    return 'No shipment found with tracking number \"$code\"';
+  }
+
+  @override
+  String get trackingNoEvents => 'No tracking events yet';
+
+  @override
+  String trackExpectedDelivery(String date) {
+    return 'Expected delivery: $date';
+  }
 
   @override
   String get evToDestination => 'To the destination';
@@ -651,9 +668,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveredScreenTitle => 'Shipment delivery';
-
-  @override
-  String get soonLabel => 'Soon';
 
   @override
   String parcelNumber(int n) {

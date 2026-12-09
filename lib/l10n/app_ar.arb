@@ -189,12 +189,30 @@
   "trackStatus": "حالة الشحنة",
   "trackSender": "المرسل",
   "trackParcelsCount": "عدد الطرود",
-  "trackExpected": "الوقت المتوقع للتسليم: غداً، 02:00 م",
-  "evCreated": "تم إنشاء الطلب",
-  "evArrivedSanaa": "وصلت إلى فرع صنعاء (الرئيسي)",
-  "evDeparted": "غادرت باتجاه (تعز)",
-  "evReadyTaiz": "جاهزة للاستلام في فرع تعز",
-  "evCourier": "استلمها الموصّل (المندوب)",
+  "trackingTabTitle": "تتبع الشحنات",
+  "trackingEmpty": "لا يوجد أي شحنات تتبعها حالياً",
+  "trackShipmentAction": "تتبع الشحنة",
+  "untrackShipmentAction": "إلغاء التتبع",
+  "trackingLoadError": "تعذّر تحميل الشحنات. تحقق من اتصالك وحاول مرة أخرى",
+  "retryAction": "إعادة المحاولة",
+  "trackingSearchHint": "أدخل رقم التتبع (مثال: YB-XXXXXX)",
+  "trackingNotFound": "لم يتم العثور على شحنة برقم التتبع \"{code}\"",
+  "@trackingNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNoEvents": "لا توجد أحداث تتبع بعد",
+  "trackExpectedDelivery": "التسليم المتوقع: {date}",
+  "@trackExpectedDelivery": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "evToDestination": "إلى الوجهة",
   "histTitle": "سجل الشحنات",
   "histSearch": "ابحث برقم الطلب أو الهاتف...",
@@ -211,7 +229,6 @@
   "reviewOrder": "مراجعة الطلب",
   "receivedScreenTitle": "استلام الشحنة",
   "deliveredScreenTitle": "تسليم الشحنة",
-  "soonLabel": "قريباً",
   "parcelNumber": "الطرد {n}",
   "@parcelNumber": {
     "placeholders": {

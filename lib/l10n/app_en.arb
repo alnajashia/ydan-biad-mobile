@@ -189,12 +189,30 @@
   "trackStatus": "Shipment status",
   "trackSender": "Sender",
   "trackParcelsCount": "Parcels count",
-  "trackExpected": "Expected delivery: tomorrow, 02:00 PM",
-  "evCreated": "Order created",
-  "evArrivedSanaa": "Arrived at Sanaa branch (main)",
-  "evDeparted": "Departed towards (Taiz)",
-  "evReadyTaiz": "Ready for pickup at Taiz branch",
-  "evCourier": "Received by the courier",
+  "trackingTabTitle": "Track shipments",
+  "trackingEmpty": "You are not tracking any shipments right now",
+  "trackShipmentAction": "Track shipment",
+  "untrackShipmentAction": "Stop tracking",
+  "trackingLoadError": "Could not load shipments. Check your connection and try again",
+  "retryAction": "Retry",
+  "trackingSearchHint": "Enter the tracking number (e.g. YB-XXXXXX)",
+  "trackingNotFound": "No shipment found with tracking number \"{code}\"",
+  "@trackingNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNoEvents": "No tracking events yet",
+  "trackExpectedDelivery": "Expected delivery: {date}",
+  "@trackExpectedDelivery": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "evToDestination": "To the destination",
   "histTitle": "Shipments history",
   "histSearch": "Search by order number or phone...",
@@ -211,7 +229,6 @@
   "reviewOrder": "Review the order",
   "receivedScreenTitle": "Shipment receipt",
   "deliveredScreenTitle": "Shipment delivery",
-  "soonLabel": "Soon",
   "parcelNumber": "Parcel {n}",
   "@parcelNumber": {
     "placeholders": {
