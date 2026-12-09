@@ -14,25 +14,34 @@ class ParcelTypeTile extends StatelessWidget {
     required this.type,
     required this.selected,
     required this.onTap,
+    this.labelOverride,
+    this.iconOverride,
   });
 
   final ParcelType type;
   final bool selected;
   final VoidCallback onTap;
 
-  IconData get _icon => switch (type) {
-    ParcelType.documents => Icons.description_outlined,
-    ParcelType.parcel => Icons.inventory_2_outlined,
-    ParcelType.electronics => Icons.devices_outlined,
-    ParcelType.clothes => Icons.checkroom_outlined,
-    ParcelType.food => Icons.restaurant_outlined,
-    ParcelType.medicine => Icons.medication_outlined,
-    ParcelType.books => Icons.menu_book_outlined,
-    ParcelType.cosmetics => Icons.spa_outlined,
-    ParcelType.toys => Icons.toys_outlined,
-    ParcelType.furniture => Icons.chair_outlined,
-    ParcelType.other => Icons.more_horiz,
-  };
+  /// For a catalog type with no built-in enum value (e.g. an
+  /// admin-approved custom type): its live name + a generic icon.
+  final String? labelOverride;
+  final IconData? iconOverride;
+
+  IconData get _icon =>
+      iconOverride ??
+      switch (type) {
+        ParcelType.documents => Icons.description_outlined,
+        ParcelType.parcel => Icons.inventory_2_outlined,
+        ParcelType.electronics => Icons.devices_outlined,
+        ParcelType.clothes => Icons.checkroom_outlined,
+        ParcelType.food => Icons.restaurant_outlined,
+        ParcelType.medicine => Icons.medication_outlined,
+        ParcelType.books => Icons.menu_book_outlined,
+        ParcelType.cosmetics => Icons.spa_outlined,
+        ParcelType.toys => Icons.toys_outlined,
+        ParcelType.furniture => Icons.chair_outlined,
+        ParcelType.other => Icons.more_horiz,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +76,7 @@ class ParcelTypeTile extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  type.labelFor(context.l10n),
+                  labelOverride ?? type.labelFor(context.l10n),
                   maxLines: 1,
                   style: theme.textTheme.labelMedium?.copyWith(color: color),
                 ),
