@@ -6,12 +6,14 @@ import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/app_validators.dart';
+import '../../cubit/phone_verification_cubit.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
 import '../../widgets/gender_option.dart';
 import 'verify_screen.dart';
+import 'terms_screen.dart';
 
 /// Registration step 1 (Ahmed's screen): full name, phone,
 /// password, gender and the terms checkbox. «التالي» stores the
@@ -91,10 +93,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         gender: _gender,
       ),
     );
+    final phoneCubit = context.read<PhoneVerificationCubit>();
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            BlocProvider.value(value: cubit, child: const VerifyScreen()),
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: cubit),
+            BlocProvider.value(value: phoneCubit),
+          ],
+          child: const VerifyScreen(),
+        ),
       ),
     );
   }
@@ -179,19 +187,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
               }),
             ),
             Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: context.textTheme.bodyLarge,
-                  children: [
-                    TextSpan(text: '${l10n.agreeTermsPrefix} '),
-                    TextSpan(
-                      text: l10n.termsWord,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        decoration: TextDecoration.underline,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TermsScreen()),
+                ),
+                child: RichText(
+                  text: TextSpan(
+                    style: context.textTheme.bodyLarge,
+                    children: [
+                      TextSpan(text: '${l10n.agreeTermsPrefix} '),
+                      TextSpan(
+                        text: l10n.termsWord,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
