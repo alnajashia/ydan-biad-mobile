@@ -38,6 +38,7 @@ class ShipmentDraft extends Equatable {
     this.recipientPhone = '',
     this.recipientAltPhone = '',
     this.pickupBranch = 'فرع تعز - المدينة',
+    this.pickupBranchId,
     this.parcels = const [Parcel(id: 1)],
     this.pickupMethod = PickupMethod.anotherAddress,
     this.pickupPerson = '',
@@ -54,7 +55,12 @@ class ShipmentDraft extends Equatable {
   final String recipientName;
   final String recipientPhone;
   final String recipientAltPhone;
+
+  /// The branch the recipient collects from («فرع الاستلام»),
+  /// from the live branches list — sent as `receiver_branch_id`
+  /// (and as the `pickup_branch` name for compatibility).
   final String pickupBranch;
+  final int? pickupBranchId;
 
   // Step 2 — one or more parcels
   final List<Parcel> parcels;
@@ -88,6 +94,7 @@ class ShipmentDraft extends Equatable {
     String? recipientPhone,
     String? recipientAltPhone,
     String? pickupBranch,
+    int? pickupBranchId,
     List<Parcel>? parcels,
     PickupMethod? pickupMethod,
     String? pickupPerson,
@@ -104,6 +111,7 @@ class ShipmentDraft extends Equatable {
       recipientPhone: recipientPhone ?? this.recipientPhone,
       recipientAltPhone: recipientAltPhone ?? this.recipientAltPhone,
       pickupBranch: pickupBranch ?? this.pickupBranch,
+      pickupBranchId: pickupBranchId ?? this.pickupBranchId,
       parcels: parcels ?? this.parcels,
       pickupMethod: pickupMethod ?? this.pickupMethod,
       pickupPerson: pickupPerson ?? this.pickupPerson,
@@ -123,6 +131,7 @@ class ShipmentDraft extends Equatable {
     recipientPhone,
     recipientAltPhone,
     pickupBranch,
+    pickupBranchId,
     parcels,
     pickupMethod,
     pickupPerson,

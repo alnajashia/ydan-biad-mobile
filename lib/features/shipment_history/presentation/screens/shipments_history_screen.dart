@@ -9,29 +9,67 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
 import '../../../tracking/data/pinned_tracking_store.dart';
 import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 
+/// The backend status values, in the owner's 8-state journey
+/// order (plus the terminal states). The filter chips use the
+/// owner's Arabic labels.
 enum ShipmentStatus {
-  inTransit('in_transit'),
+  pending('pending'),
+  withPickupCourier('with_pickup_courier'),
   atBranch('at_branch'),
-  delivered('delivered');
+  inWarehouse('in_warehouse'),
+  inTransit('in_transit'),
+  arrivedAtDestinationBranch('arrived_at_destination_branch'),
+  awaitingDelivery('awaiting_delivery'),
+  outForDelivery('out_for_delivery'),
+  delivered('delivered'),
+  cancelled('cancelled'),
+  rejected('rejected');
 
   const ShipmentStatus(this.apiValue);
   final String apiValue;
 
-  String labelFor(AppLocalizations l10n) => switch (this) {
-    ShipmentStatus.inTransit => l10n.statusOnTheWay,
-    ShipmentStatus.atBranch => l10n.homeStatAtBranch,
-    ShipmentStatus.delivered => l10n.histDelivered,
-  };
+  String labelFor(AppLocalizations l10n) =>
+      shipmentStatusLabel(apiValue, l10n);
 
-  static ShipmentStatus fromApi(String value) => switch (value) {
-    'in_transit' => ShipmentStatus.inTransit,
-    'at_branch' => ShipmentStatus.atBranch,
-    'delivered' => ShipmentStatus.delivered,
-    _ => ShipmentStatus.inTransit,
-  };
+  static ShipmentStatus fromApi(String value) =>
+      ShipmentStatus.values.where((s) => s.apiValue == value).firstOrNull ??
+      ShipmentStatus.pending;
+
+  /// Badge colors per journey phase.
+  (Color, Color) badgeColors(ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
+    return switch (this) {
+      ShipmentStatus.pending => (
+        AppColors.infoTint(theme.brightness),
+        isDark ? AppColors.infoLight : AppColors.info,
+      ),
+      ShipmentStatus.withPickupCourier ||
+      ShipmentStatus.inTransit ||
+      ShipmentStatus.outForDelivery => (
+        AppColors.infoTint(theme.brightness),
+        isDark ? AppColors.infoLight : AppColors.info,
+      ),
+      ShipmentStatus.atBranch ||
+      ShipmentStatus.inWarehouse ||
+      ShipmentStatus.arrivedAtDestinationBranch ||
+      ShipmentStatus.awaitingDelivery => (
+        AppColors.warningTint(theme.brightness),
+        isDark ? AppColors.warningLight : AppColors.warning,
+      ),
+      ShipmentStatus.delivered => (
+        AppColors.successTint(theme.brightness),
+        isDark ? AppColors.successLight : AppColors.success,
+      ),
+      ShipmentStatus.cancelled || ShipmentStatus.rejected => (
+        AppColors.errorTint(theme.brightness),
+        isDark ? AppColors.errorLight : AppColors.error,
+      ),
+    };
+  }
 }
 
 class HistoryShipment {
@@ -253,24 +291,30 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-              child: Row(
-                children: [
-                  for (final status in <ShipmentStatus?>[
-                    null,
-                    ...ShipmentStatus.values,
-                  ])
-                    Expanded(
-                      child: _FilterTab(
-                        label:
-                            '${status?.labelFor(context.l10n) ?? context.l10n.histAll} (${_count(status)})',
-                        selected: _filter == status,
-                        onTap: () {
-                          setState(() => _filter = status);
-                          _fetch();
-                        },
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final status in <ShipmentStatus?>[
+                      null,
+                      ...ShipmentStatus.values,
+                    ])
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: AppSpacing.sm,
+                        ),
+                        child: _FilterTab(
+                          label:
+                              '${status?.labelFor(context.l10n) ?? context.l10n.histAll} (${_count(status)})',
+                          selected: _filter == status,
+                          onTap: () {
+                            setState(() => _filter = status);
+                            _fetch();
+                          },
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             const Divider(height: 1),
@@ -398,22 +442,7 @@ class _ShipmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final brightness = theme.brightness;
-    final isDark = brightness == Brightness.dark;
-    final (badgeBg, badgeFg) = switch (shipment.status) {
-      ShipmentStatus.inTransit => (
-        AppColors.infoTint(brightness),
-        isDark ? AppColors.infoLight : AppColors.info,
-      ),
-      ShipmentStatus.atBranch => (
-        AppColors.warningTint(brightness),
-        isDark ? AppColors.warningLight : AppColors.warning,
-      ),
-      ShipmentStatus.delivered => (
-        AppColors.successTint(brightness),
-        isDark ? AppColors.successLight : AppColors.success,
-      ),
-    };
+    final (badgeBg, badgeFg) = shipment.status.badgeColors(theme);
     return Card(
       child: InkWell(
         onTap: onTap,

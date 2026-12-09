@@ -22,14 +22,3 @@ class AppNotification extends Equatable {
   @override
   List<Object?> get props => [id, title, body, timeLabel, isRead];
 }
-
-/// Sample data matching the approved design — replaced by the
-/// backend's notifications endpoint when it exists.
-const sampleNotifications = [
-  AppNotification(
-    id: 3543,
-    title: 'شحنتك #3543',
-    body: 'سعر الشحنة يساوي 4500 ريال يمني',
-    timeLabel: 'قبل 10 دقائق',
-  ),
-];
