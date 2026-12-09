@@ -9,6 +9,7 @@ class ErrorModel {
     required this.statusCode,
     required this.message,
     this.fieldErrors = const {},
+    this.retryAfterSeconds,
   });
 
   final int statusCode;
@@ -16,6 +17,10 @@ class ErrorModel {
 
   /// Field name -> validation messages (Laravel 422 responses).
   final Map<String, List<String>> fieldErrors;
+
+  /// `retry_after_seconds` from a 422 resend-cooldown response
+  /// (POST /auth/phone/send-code within 15 minutes).
+  final int? retryAfterSeconds;
 
   factory ErrorModel.fromResponse(int statusCode, Object? data) {
     if (data is Map<String, dynamic>) {
@@ -34,6 +39,7 @@ class ErrorModel {
         statusCode: statusCode,
         message: data['message']?.toString() ?? '',
         fieldErrors: errors,
+        retryAfterSeconds: (data['retry_after_seconds'] as num?)?.toInt(),
       );
     }
     return ErrorModel(statusCode: statusCode, message: data?.toString() ?? '');

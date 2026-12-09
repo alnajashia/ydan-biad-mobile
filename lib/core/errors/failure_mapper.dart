@@ -12,6 +12,7 @@ Failure mapExceptionToFailure(Object error) {
           ? error.errorModel.message
           : 'البيانات المدخلة غير صحيحة، راجع الحقول وحاول مجدداً.',
       fieldErrors: error.errorModel.fieldErrors,
+      retryAfterSeconds: error.errorModel.retryAfterSeconds,
     );
   }
   if (error is UnauthorizedException) {
