@@ -10,6 +10,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
 import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
+import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 import '../widgets/shipment_card.dart';
 import '../widgets/stat_card.dart';
 
@@ -132,7 +133,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 top: -2,
                                 end: -2,
                                 child: Container(
-                                  padding: const EdgeInsets.all(5),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 20,
+                                    minHeight: 20,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 2,
+                                  ),
+                                  alignment: Alignment.center,
                                   decoration: const BoxDecoration(
                                     color: AppColors.primary,
                                     shape: BoxShape.circle,
@@ -141,8 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     unreadCount > 9 ? '9+' : '$unreadCount',
                                     style: const TextStyle(
                                       color: AppColors.white,
-                                      fontSize: 10,
+                                      fontSize: 11.5,
                                       fontWeight: FontWeight.w800,
+                                      height: 1,
                                     ),
                                   ),
                                 ),
@@ -366,6 +376,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         id: s.trackingNumber,
                         route: s.routeLabel,
                         status: _localizedStatus(context, s.status),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ShipmentTrackingScreen(
+                              initialTrackingNumber: s.trackingNumber,
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ]
