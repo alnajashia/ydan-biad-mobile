@@ -30,6 +30,7 @@ class RecipientLookupStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,11 +54,39 @@ class RecipientLookupStep extends StatelessWidget {
           textInputAction: TextInputAction.search,
         ),
         if (notFound) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            context.l10n.recipientNotFound,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.primary,
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.warningTint(theme.brightness),
+              borderRadius: AppRadius.borderMd,
+              border: Border.all(
+                color: AppColors.warning.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  size: 20,
+                  color: isDark ? AppColors.warningLight : AppColors.warning,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    context.l10n.recipientNotFound,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isDark
+                          ? AppColors.warningLight
+                          : AppColors.warning,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -70,7 +99,10 @@ class RecipientLookupStep extends StatelessWidget {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.white,
+                    ),
                   )
                 : const Icon(Icons.search),
             label: Text(

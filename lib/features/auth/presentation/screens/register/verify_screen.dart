@@ -34,6 +34,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
   final _code = TextEditingController();
   Timer? _ticker;
   bool _sent = false;
+  String? _localCodeError;
 
   @override
   void initState() {
@@ -64,15 +65,16 @@ class _VerifyScreenState extends State<VerifyScreen> {
   }
 
   Future<void> _confirm() async {
+    final trimmed = _code.text.trim();
+    if (trimmed.isEmpty || trimmed.length != 6) {
+      setState(() => _localCodeError = context.l10n.phoneVerifyHint);
+      return;
+    }
+    setState(() => _localCodeError = null);
+
     final phone = context.read<RegisterCubit>().state.data.phone;
     final cubit = context.read<PhoneVerificationCubit>();
-    if (_code.text.trim().isEmpty) {
-      return;
-    }
-    if (_code.text.trim().length != 6) {
-      return;
-    }
-    await cubit.verifyCode(phone: phone, code: _code.text.trim());
+    await cubit.verifyCode(phone: phone, code: trimmed);
     if (!mounted) return;
     final state = cubit.state;
     if (state.status == PhoneVerificationStatus.verified &&
@@ -95,6 +97,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
   }
 
   Future<void> _resend() async {
+    setState(() => _localCodeError = null);
     final phone = context.read<RegisterCubit>().state.data.phone;
     await context.read<PhoneVerificationCubit>().sendCode(phone);
   }
@@ -102,6 +105,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final phone = context.read<RegisterCubit>().state.data.phone;
     return BlocBuilder<PhoneVerificationCubit, PhoneVerificationState>(
       builder: (context, state) {
@@ -111,7 +115,8 @@ class _VerifyScreenState extends State<VerifyScreen> {
         final delay = state.resendDelaySeconds(DateTime.now());
         final attemptsLeft =
             PhoneVerificationCubit.maxWrongAttempts - state.wrongAttempts;
-        final codeError = state.errorFor('code') ?? state.error;
+        final codeError =
+            _localCodeError ?? state.errorFor('code') ?? state.error;
         return AuthCard(
           title: l10n.phoneVerifyTitle,
           children: [
@@ -126,14 +131,23 @@ class _VerifyScreenState extends State<VerifyScreen> {
             ),
             const SizedBox(height: AppSpacing.xl),
             if (sending)
-              Text(l10n.phoneCodeSending, style: context.textTheme.bodyMedium),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Text(
+                  l10n.phoneCodeSending,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodyMedium,
+                ),
+              ),
             BuildInput(
               label: l10n.verifyCodeLabel,
               controller: _code,
               keyboardType: TextInputType.number,
               errorText: codeError,
               onChanged: (_) {
-                if (codeError != null) setState(() {});
+                if (_localCodeError != null || codeError != null) {
+                  setState(() => _localCodeError = null);
+                }
               },
             ),
             if (state.wrongAttempts > 0 && !state.codeLocked) ...[
@@ -163,17 +177,17 @@ class _VerifyScreenState extends State<VerifyScreen> {
             const SizedBox(height: AppSpacing.md),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton(
+              child: FilledButton(
                 onPressed: canResend ? _resend : null,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: canResend
-                      ? AppColors.secondaryDark
-                      : context.theme.colorScheme.onSurfaceVariant,
-                  side: BorderSide(
-                    color: canResend
-                        ? AppColors.secondary
-                        : context.theme.colorScheme.outlineVariant,
-                    width: 1.5,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.success,
+                  foregroundColor: AppColors.white,
+                  disabledBackgroundColor:
+                      theme.colorScheme.surfaceContainerLow,
+                  disabledForegroundColor: theme.colorScheme.onSurfaceVariant,
+                  minimumSize: const Size.fromHeight(50),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.borderLg,
                   ),
                 ),
                 child: Text(

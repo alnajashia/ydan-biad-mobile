@@ -16,9 +16,9 @@ import '../../../../core/widgets/app_text_field.dart';
 /// address registered in the app — or changes it.
 ///
 /// Two paths, per `RequestHomeDeliveryRequest`:
-/// - registered / saved address → `address_id`;
-/// - «ليس لدي عنوان في التطبيق» → city + district + free-form
-///   address details.
+/// - saved address → `address_id`;
+/// - registered / free-form address → `city_id` + `district_id` +
+///   `address_details`.
 /// Cancelling is offered while the shipment waits
 /// (`awaiting_delivery`).
 class HomeDeliveryScreen extends StatefulWidget {
@@ -80,13 +80,22 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
         api.getCities(),
       ]);
       if (!mounted) return;
+      final profile = results[0] as CustomerProfile;
+      final saved = results[1] as List<SavedAddress>;
+      final cities = results[2] as List<ReferenceCity>;
       setState(() {
-        _profile = results[0] as CustomerProfile;
-        _saved = results[1] as List<SavedAddress>;
-        _cities = results[2] as List<ReferenceCity>;
+        _profile = profile;
+        _saved = saved;
+        _cities = cities;
         _loading = false;
-        if (_profile?.hasRegisteredAddress != true) {
-          _choice = _AddressChoice.fresh;
+        if (!profile.hasRegisteredAddress) {
+          _choice = saved.isNotEmpty
+              ? _AddressChoice.saved
+              : _AddressChoice.fresh;
+        }
+        if (saved.isNotEmpty) {
+          _selectedSaved = saved.where((a) => a.isDefault).firstOrNull ??
+              saved.first;
         }
       });
     } catch (_) {
@@ -98,31 +107,94 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     }
   }
 
+  (int?, int?, String?) _resolveRegisteredAddress() {
+    final profile = _profile;
+    if (profile == null || !profile.hasRegisteredAddress) {
+      return (null, null, null);
+    }
+    int? cityId = profile.cityId;
+    int? districtId = profile.districtId;
+    if (cityId == null && profile.city != null) {
+      final matchedCity = _cities
+          .where(
+            (c) =>
+                c.nameAr == profile.city ||
+                (c.nameEn != null && c.nameEn == profile.city),
+          )
+          .firstOrNull;
+      cityId = matchedCity?.id;
+      if (districtId == null &&
+          matchedCity != null &&
+          profile.district != null) {
+        districtId = matchedCity.districts
+            .where(
+              (d) =>
+                  d.nameAr == profile.district ||
+                  (d.nameEn != null && d.nameEn == profile.district),
+            )
+            .firstOrNull
+            ?.id;
+      }
+    }
+    return (cityId, districtId, profile.currentAddress?.trim());
+  }
+
   Future<void> _confirm() async {
     if (_submitting || !sl.isRegistered<CustomerApiService>()) return;
-    if (_choice == _AddressChoice.saved && _selectedSaved == null) {
-      context.showSnackBar(context.l10n.savedAddressesEmpty);
-      return;
-    }
-    if (_choice == _AddressChoice.fresh &&
-        (_city == null ||
+
+    int? addressId;
+    int? cityId;
+    int? districtId;
+    String? addressDetails;
+
+    switch (_choice) {
+      case _AddressChoice.registered:
+        final (resolvedCity, resolvedDistrict, resolvedDetails) =
+            _resolveRegisteredAddress();
+        if (resolvedCity == null ||
+            resolvedDistrict == null ||
+            resolvedDetails == null ||
+            resolvedDetails.isEmpty) {
+          // If the registered profile lacks structured city/district IDs,
+          // switch the user to the manual address form so they can pick them.
+          setState(() {
+            _choice = _AddressChoice.fresh;
+            if (resolvedDetails != null && _addressDetails.text.isEmpty) {
+              _addressDetails.text = resolvedDetails;
+            }
+          });
+          context.showSnackBar(context.l10n.cityRequired);
+          return;
+        }
+        cityId = resolvedCity;
+        districtId = resolvedDistrict;
+        addressDetails = resolvedDetails;
+      case _AddressChoice.saved:
+        if (_selectedSaved == null) {
+          context.showSnackBar(context.l10n.savedAddressesEmpty);
+          return;
+        }
+        addressId = _selectedSaved!.id;
+      case _AddressChoice.fresh:
+        if (_city == null ||
             _district == null ||
-            _addressDetails.text.trim().isEmpty)) {
-      context.showSnackBar(context.l10n.addressLineRequired);
-      return;
+            _addressDetails.text.trim().isEmpty) {
+          context.showSnackBar(context.l10n.addressLineRequired);
+          return;
+        }
+        cityId = _city!.id;
+        districtId = _district!.id;
+        addressDetails = _addressDetails.text.trim();
     }
+
     setState(() => _submitting = true);
     try {
       await sl<CustomerApiService>().requestHomeDelivery(
         shipmentId: widget.shipment.id,
-        addressId: _choice == _AddressChoice.saved
-            ? _selectedSaved!.id
-            : null,
-        cityId: _choice == _AddressChoice.fresh ? _city!.id : null,
-        districtId: _choice == _AddressChoice.fresh ? _district!.id : null,
-        addressDetails: _choice == _AddressChoice.fresh
-            ? _addressDetails.text.trim()
-            : null,
+        addressId: addressId,
+        cityId: cityId,
+        districtId: districtId,
+        addressDetails: addressDetails,
       );
       if (!mounted) return;
       context.showSnackBar(context.l10n.homeDeliveryRequestedMsg);
@@ -154,6 +226,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final profile = _profile;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.homeDeliveryTitle)),
@@ -172,14 +245,52 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          widget.shipment.trackingNumber,
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          context.l10n.homeDeliveryHint,
-                          style: theme.textTheme.bodyMedium,
+                        // Shipment summary header card
+                        Container(
+                          padding: AppSpacing.cardPadding,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            borderRadius: AppRadius.borderLg,
+                            border: Border.all(color: theme.dividerColor),
+                            boxShadow:
+                                isDark ? AppShadows.none : AppShadows.card,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 46,
+                                height: 46,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryTint(
+                                    theme.brightness,
+                                  ),
+                                  borderRadius: AppRadius.borderMd,
+                                ),
+                                child: const Icon(
+                                  Icons.home_work_outlined,
+                                  color: AppColors.primary,
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      widget.shipment.trackingNumber,
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      context.l10n.homeDeliveryHint,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         if (profile?.hasRegisteredAddress == true) ...[
@@ -331,32 +442,51 @@ class _ChoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.borderXl,
-        child: Padding(
-          padding: AppSpacing.cardPadding,
-          child: Row(
-            children: [
-              RadioGroup<bool>(
-                groupValue: selected,
-                onChanged: (_) => onTap(),
-                child: Radio<bool>(value: true, activeColor: AppColors.primary),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(subtitle!, style: theme.textTheme.bodyMedium),
-                    ],
-                  ],
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: selected
+            ? AppColors.primaryTint(theme.brightness)
+            : theme.colorScheme.surface,
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(
+          color: selected ? AppColors.primary : theme.dividerColor,
+          width: selected ? 1.6 : 1,
+        ),
+        boxShadow: isDark ? AppShadows.none : AppShadows.card,
+      ),
+      child: Material(
+        color: AppColors.transparent,
+        borderRadius: AppRadius.borderLg,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.borderLg,
+          child: Padding(
+            padding: AppSpacing.cardPadding,
+            child: Row(
+              children: [
+                RadioGroup<bool>(
+                  groupValue: selected,
+                  onChanged: (_) => onTap(),
+                  child: Radio<bool>(
+                    value: true,
+                    activeColor: AppColors.primary,
+                  ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.titleMedium),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(subtitle!, style: theme.textTheme.bodyMedium),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
