@@ -70,6 +70,7 @@ class _PricesScreenState extends State<PricesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.pricesTitle)),
       body: SafeArea(
@@ -102,11 +103,43 @@ class _PricesScreenState extends State<PricesScreen> {
                                 const SizedBox(height: AppSpacing.md),
                             itemBuilder: (context, i) {
                               if (_fromCache && i == 0) {
-                                return Text(
-                                  context.l10n.pricesCachedNote,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.lg,
+                                    vertical: AppSpacing.md,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.infoTint(theme.brightness),
+                                    borderRadius: AppRadius.borderMd,
+                                    border: Border.all(
+                                      color: AppColors.info.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.cloud_off_outlined,
+                                        size: 20,
+                                        color: isDark
+                                            ? AppColors.infoLight
+                                            : AppColors.info,
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Expanded(
+                                        child: Text(
+                                          context.l10n.pricesCachedNote,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: isDark
+                                                    ? AppColors.infoLight
+                                                    : AppColors.info,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 );
                               }
@@ -128,47 +161,61 @@ class _PriceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: AppSpacing.cardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: theme.dividerColor),
+        boxShadow: isDark ? AppShadows.none : AppShadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint(theme.brightness),
+                  borderRadius: AppRadius.borderMd,
+                ),
+                child: const Icon(
                   Icons.local_shipping_outlined,
                   color: AppColors.primary,
+                  size: 22,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    row.routeLabel,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (row.price != null)
-              _PriceLine(
-                label: context.l10n.priceFlat,
-                value: Formatters.money(row.price!),
               ),
-            if (row.pricePerKg != null) ...[
-              if (row.price != null) const SizedBox(height: AppSpacing.xs),
-              _PriceLine(
-                label: context.l10n.pricePerKgLabel,
-                value: Formatters.money(row.pricePerKg!),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  row.routeLabel,
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
             ],
-            if (row.price == null && row.pricePerKg == null)
-              Text(
-                context.l10n.pricesEmpty,
-                style: theme.textTheme.bodyMedium,
-              ),
+          ),
+          const Divider(height: AppSpacing.xl),
+          if (row.price != null)
+            _PriceLine(
+              label: context.l10n.priceFlat,
+              value: Formatters.money(row.price!),
+            ),
+          if (row.pricePerKg != null) ...[
+            if (row.price != null) const SizedBox(height: AppSpacing.sm),
+            _PriceLine(
+              label: context.l10n.pricePerKgLabel,
+              value: Formatters.money(row.pricePerKg!),
+            ),
           ],
-        ),
+          if (row.price == null && row.pricePerKg == null)
+            Text(
+              context.l10n.pricesEmpty,
+              style: theme.textTheme.bodyMedium,
+            ),
+        ],
       ),
     );
   }
@@ -183,14 +230,25 @@ class _PriceLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: theme.textTheme.bodyMedium),
-        Text(
-          value,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: AppColors.primary,
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 4,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.primaryTint(theme.brightness),
+            borderRadius: AppRadius.borderPill,
+          ),
+          child: Text(
+            value,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+            ),
           ),
         ),
       ],

@@ -12,61 +12,73 @@ class ShipmentCard extends StatelessWidget {
     required this.id,
     required this.route,
     required this.status,
+    this.onTap,
   });
 
   final String id;
   final String route;
   final String status;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Container(
-      padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: context.theme.dividerColor),
         boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.secondaryTint(theme.brightness),
-              borderRadius: AppRadius.borderMd,
-            ),
-            child: const Icon(
-              Icons.local_shipping_outlined,
-              color: AppColors.secondary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: AppColors.transparent,
+        borderRadius: AppRadius.borderLg,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.borderLg,
+          child: Padding(
+            padding: AppSpacing.cardPadding,
+            child: Row(
               children: [
-                Text(
-                  '${context.l10n.shipmentWord} #$id',
-                  style: context.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  route,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colors.onSurfaceVariant,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryTint(theme.brightness),
+                    borderRadius: AppRadius.borderMd,
+                  ),
+                  child: const Icon(
+                    Icons.local_shipping_outlined,
+                    color: AppColors.secondary,
+                    size: 22,
                   ),
                 ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${context.l10n.shipmentWord} #$id',
+                        style: context.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        route,
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                ShipmentStatus(status: status),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          ShipmentStatus(status: status),
-        ],
+        ),
       ),
     );
   }

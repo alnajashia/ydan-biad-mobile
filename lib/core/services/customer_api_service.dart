@@ -95,6 +95,28 @@ class RemoteShipment {
     return '$from ← $to';
   }
 
+  static String? _formatDeliveryAddress(Object? raw) {
+    if (raw == null) return null;
+    if (raw is String) return raw.trim().isEmpty ? null : raw.trim();
+    if (raw is Map) {
+      final parts = <String>[
+        if (raw['city'] != null && raw['city'].toString().trim().isNotEmpty)
+          raw['city'].toString().trim(),
+        if (raw['district'] != null &&
+            raw['district'].toString().trim().isNotEmpty)
+          raw['district'].toString().trim(),
+        if (raw['address_details'] != null &&
+            raw['address_details'].toString().trim().isNotEmpty)
+          raw['address_details'].toString().trim(),
+        if (raw['address_line'] != null &&
+            raw['address_line'].toString().trim().isNotEmpty)
+          raw['address_line'].toString().trim(),
+      ];
+      return parts.isEmpty ? null : parts.join(' — ');
+    }
+    return raw.toString();
+  }
+
   factory RemoteShipment.fromJson(Map<String, dynamic> json) {
     final sender = json['sender_branch'];
     final receiver = json['receiver_branch'];
@@ -128,7 +150,7 @@ class RemoteShipment {
       expectedDeliveryAt: json['expected_delivery_at']?.toString(),
       trackingEvents: events,
       warehouseState: json['warehouse_state']?.toString(),
-      deliveryAddress: json['delivery_address']?.toString(),
+      deliveryAddress: _formatDeliveryAddress(json['delivery_address']),
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble(),
       homeDeliveryRequestedAt: json['home_delivery_requested_at']
           ?.toString(),
@@ -230,7 +252,7 @@ class CustomerApiService {
   // --- Reference data (live only; cached as offline fallback) ---
 
   Future<List<ReferenceCity>> getCities() async {
-    final raw = await _client.get(ApiEndpoints.refCities);
+    final raw = await _client.get(ApiEndpoints.refCities, public: true);
     final cities = _dataList(raw)
         .map((e) => ReferenceCity.fromJson(Map<String, dynamic>.from(e)))
         .toList();
@@ -245,7 +267,7 @@ class CustomerApiService {
       );
 
   Future<List<ReferenceBranch>> getBranches() async {
-    final raw = await _client.get(ApiEndpoints.refBranches);
+    final raw = await _client.get(ApiEndpoints.refBranches, public: true);
     final branches = _dataList(raw)
         .map((e) => ReferenceBranch.fromJson(Map<String, dynamic>.from(e)))
         .toList();
@@ -266,7 +288,7 @@ class CustomerApiService {
   /// source the prices page renders. Falls back to the cached copy
   /// when offline; never to hard-coded numbers.
   Future<List<ShippingPriceRow>> getPrices() async {
-    final raw = await _client.get(ApiEndpoints.refPrices);
+    final raw = await _client.get(ApiEndpoints.refPrices, public: true);
     final prices = _dataList(raw)
         .map((e) => ShippingPriceRow.fromJson(Map<String, dynamic>.from(e)))
         .toList();
@@ -284,7 +306,7 @@ class CustomerApiService {
       );
 
   Future<List<ParcelTypeRef>> getParcelTypes() async {
-    final raw = await _client.get(ApiEndpoints.refParcelTypes);
+    final raw = await _client.get(ApiEndpoints.refParcelTypes, public: true);
     final types = _dataList(raw)
         .map((e) => ParcelTypeRef.fromJson(Map<String, dynamic>.from(e)))
         .toList();

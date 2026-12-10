@@ -23,6 +23,8 @@ class TokenRefreshInterceptor extends Interceptor {
     ApiEndpoints.login,
     ApiEndpoints.register,
     ApiEndpoints.refresh,
+    ApiEndpoints.sendPhoneCode,
+    ApiEndpoints.verifyPhoneCode,
   };
 
   @override
@@ -33,7 +35,11 @@ class TokenRefreshInterceptor extends Interceptor {
     final request = err.requestOptions;
     final isAuthCall = _authPaths.contains(request.path);
     final alreadyRetried = request.extra['retried'] == true;
-    if (err.response?.statusCode != 401 || isAuthCall || alreadyRetried) {
+    final isPublic = request.extra['public'] == true;
+    if (err.response?.statusCode != 401 ||
+        isAuthCall ||
+        isPublic ||
+        alreadyRetried) {
       handler.next(err);
       return;
     }
