@@ -114,8 +114,18 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     }
     int? cityId = profile.cityId;
     int? districtId = profile.districtId;
-    if (cityId == null && profile.city != null) {
-      final matchedCity = _cities
+    if (cityId == null &&
+        (profile.cityCode != null || profile.city != null)) {
+      // Code first: the stable identifier — names change and IDs
+      // differ per environment. The name match stays only as a
+      // legacy fallback for profiles registered before codes.
+      ReferenceCity? matchedCity;
+      if (profile.cityCode != null) {
+        matchedCity = _cities
+            .where((c) => c.code == profile.cityCode)
+            .firstOrNull;
+      }
+      matchedCity ??= _cities
           .where(
             (c) =>
                 c.nameAr == profile.city ||
@@ -125,15 +135,21 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
       cityId = matchedCity?.id;
       if (districtId == null &&
           matchedCity != null &&
-          profile.district != null) {
-        districtId = matchedCity.districts
+          (profile.districtCode != null || profile.district != null)) {
+        ReferenceDistrict? matchedDistrict;
+        if (profile.districtCode != null) {
+          matchedDistrict = matchedCity.districts
+              .where((d) => d.code == profile.districtCode)
+              .firstOrNull;
+        }
+        matchedDistrict ??= matchedCity.districts
             .where(
               (d) =>
                   d.nameAr == profile.district ||
                   (d.nameEn != null && d.nameEn == profile.district),
             )
-            .firstOrNull
-            ?.id;
+            .firstOrNull;
+        districtId = matchedDistrict?.id;
       }
     }
     return (cityId, districtId, profile.currentAddress?.trim());

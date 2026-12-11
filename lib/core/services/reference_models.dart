@@ -10,12 +10,17 @@ class ReferenceDistrict {
     required this.cityId,
     required this.nameAr,
     this.nameEn,
+    this.code,
   });
 
   final int id;
   final int cityId;
   final String nameAr;
   final String? nameEn;
+
+  /// Stable machine-readable identifier (`al_hawk`): the key for
+  /// `if` checks — names change and IDs differ per environment.
+  final String? code;
 
   String get displayName => nameAr;
 
@@ -25,6 +30,7 @@ class ReferenceDistrict {
         cityId: (json['city_id'] as num?)?.toInt() ?? 0,
         nameAr: json['name_ar']?.toString() ?? '',
         nameEn: json['name_en']?.toString(),
+        code: json['code']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -32,6 +38,7 @@ class ReferenceDistrict {
     'city_id': cityId,
     'name_ar': nameAr,
     if (nameEn != null) 'name_en': nameEn,
+    if (code != null) 'code': code,
   };
 }
 
@@ -40,12 +47,18 @@ class ReferenceCity {
     required this.id,
     required this.nameAr,
     this.nameEn,
+    this.code,
     this.districts = const [],
   });
 
   final int id;
   final String nameAr;
   final String? nameEn;
+
+  /// Stable machine-readable identifier (`al_hudaydah`): the key
+  /// for `if` checks — names change and IDs differ per environment.
+  final String? code;
+
   final List<ReferenceDistrict> districts;
 
   String get displayName => nameAr;
@@ -66,6 +79,7 @@ class ReferenceCity {
       id: (json['id'] as num?)?.toInt() ?? 0,
       nameAr: json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
       nameEn: json['name_en']?.toString(),
+      code: json['code']?.toString(),
       districts: districts,
     );
   }
@@ -74,6 +88,7 @@ class ReferenceCity {
     'id': id,
     'name_ar': nameAr,
     if (nameEn != null) 'name_en': nameEn,
+    if (code != null) 'code': code,
     'districts': districts.map((d) => d.toJson()).toList(),
   };
 }
@@ -270,6 +285,8 @@ class CustomerProfile {
     this.district,
     this.cityId,
     this.districtId,
+    this.cityCode,
+    this.districtCode,
     this.currentAddress,
   });
 
@@ -277,6 +294,12 @@ class CustomerProfile {
   final String? district;
   final int? cityId;
   final int? districtId;
+
+  /// Stable codes (`city_code` / `district_code` from the profile):
+  /// the keys for `if` checks when the profile carries no IDs.
+  final String? cityCode;
+  final String? districtCode;
+
   final String? currentAddress;
 
   bool get hasRegisteredAddress =>
@@ -301,6 +324,8 @@ class CustomerProfile {
       district: map['district']?.toString(),
       cityId: (map['city_id'] as num?)?.toInt(),
       districtId: (map['district_id'] as num?)?.toInt(),
+      cityCode: map['city_code']?.toString(),
+      districtCode: map['district_code']?.toString(),
       currentAddress: map['current_address']?.toString(),
     );
   }
