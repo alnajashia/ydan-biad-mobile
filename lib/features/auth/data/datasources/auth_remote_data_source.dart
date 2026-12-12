@@ -67,8 +67,8 @@ class AuthRemoteDataSource {
   /// POST /register → multipart with identity images + the
   /// phone-verification token + the normalized address
   /// (`city_id`/`district_id` must match; `residence_address`
-  /// is stored in the customer's `current_address`). Legacy
-  /// free-text city/district are still sent for compatibility.
+  /// is stored in the customer's `current_address`). IDs only —
+  /// no city/district name strings are sent.
   Future<AppUser> register(RegistrationData data) async {
     final payload = <String, dynamic>{
       UserKeys.fullName: data.fullName.trim(),
@@ -92,12 +92,6 @@ class AuthRemoteDataSource {
     if (data.districtId != null) payload['district_id'] = data.districtId;
     if (data.residenceAddress.trim().isNotEmpty) {
       payload['residence_address'] = data.residenceAddress.trim();
-    }
-    if (data.city.trim().isNotEmpty) {
-      payload[CustomerKeys.city] = data.city.trim();
-    }
-    if (data.district.trim().isNotEmpty) {
-      payload[CustomerKeys.district] = data.district.trim();
     }
     if (data.addressLine.trim().isNotEmpty) {
       payload[CustomerKeys.currentAddress] = data.addressLine.trim();
