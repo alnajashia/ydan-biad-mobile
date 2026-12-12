@@ -18,8 +18,7 @@ import 'register_waiting_screen.dart';
 /// district (from the chosen city's districts — the district must
 /// belong to the city, enforced server-side too) and the current
 /// residence address. «إنشاء الحساب» submits everything to
-/// POST /register with `city_id`/`district_id`/`residence_address`
-/// plus the legacy free-text fields.
+/// POST /register with `city_id`/`district_id`/`residence_address`.
 class AddressScreen extends StatefulWidget {
   const AddressScreen({super.key});
 
@@ -125,8 +124,6 @@ class _AddressScreenState extends State<AddressScreen> {
         cityId: _city!.id,
         districtId: _district!.id,
         residenceAddress: _address.text.trim(),
-        city: _city!.nameAr,
-        district: _district!.nameAr,
         addressLine: _address.text.trim(),
       ),
     );

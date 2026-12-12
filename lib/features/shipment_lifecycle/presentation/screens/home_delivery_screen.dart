@@ -112,47 +112,15 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     if (profile == null || !profile.hasRegisteredAddress) {
       return (null, null, null);
     }
-    int? cityId = profile.cityId;
-    int? districtId = profile.districtId;
-    if (cityId == null &&
-        (profile.cityCode != null || profile.city != null)) {
-      // Code first: the stable identifier — names change and IDs
-      // differ per environment. The name match stays only as a
-      // legacy fallback for profiles registered before codes.
-      ReferenceCity? matchedCity;
-      if (profile.cityCode != null) {
-        matchedCity = _cities
-            .where((c) => c.code == profile.cityCode)
-            .firstOrNull;
-      }
-      matchedCity ??= _cities
-          .where(
-            (c) =>
-                c.nameAr == profile.city ||
-                (c.nameEn != null && c.nameEn == profile.city),
-          )
-          .firstOrNull;
-      cityId = matchedCity?.id;
-      if (districtId == null &&
-          matchedCity != null &&
-          (profile.districtCode != null || profile.district != null)) {
-        ReferenceDistrict? matchedDistrict;
-        if (profile.districtCode != null) {
-          matchedDistrict = matchedCity.districts
-              .where((d) => d.code == profile.districtCode)
-              .firstOrNull;
-        }
-        matchedDistrict ??= matchedCity.districts
-            .where(
-              (d) =>
-                  d.nameAr == profile.district ||
-                  (d.nameEn != null && d.nameEn == profile.district),
-            )
-            .firstOrNull;
-        districtId = matchedDistrict?.id;
-      }
-    }
-    return (cityId, districtId, profile.currentAddress?.trim());
+    // IDs only: the backend stores no city/district name strings
+    // on the customer profile anymore, so there is no name or
+    // code fallback — a profile without IDs is unresolved and
+    // the user picks the address manually (see _confirm).
+    return (
+      profile.cityId,
+      profile.districtId,
+      profile.currentAddress?.trim(),
+    );
   }
 
   Future<void> _confirm() async {

@@ -567,7 +567,9 @@ void main() {
         expect(fields['city_id'], '2');
         expect(fields['district_id'], '5');
         expect(fields['residence_address'], 'شارع جمال، عمارة 4');
-        expect(fields['city'], 'تعز');
+        // No city/district name strings are sent anymore — IDs only.
+        expect(fields.containsKey('city'), isFalse);
+        expect(fields.containsKey('district'), isFalse);
         return {
           'user': {
             'id': 2,
@@ -595,8 +597,6 @@ void main() {
           cityId: 2,
           districtId: 5,
           residenceAddress: 'شارع جمال، عمارة 4',
-          city: 'تعز',
-          district: 'القاهرة',
           addressLine: 'شارع جمال، عمارة 4',
         ),
       );
