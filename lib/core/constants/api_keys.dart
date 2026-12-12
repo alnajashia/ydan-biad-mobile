@@ -35,11 +35,7 @@ abstract final class UserKeys {
 abstract final class CustomerKeys {
   static const String id = 'id';
   static const String userId = 'user_id';
-  static const String phoneVerificationCode = 'phone_verification_code';
   static const String phoneVerifiedAt = 'phone_verified_at';
-  static const String verificationCodeSentAt = 'verification_code_sent_at';
-  static const String verificationCodeExpiresAt =
-      'verification_code_expires_at';
   static const String currentAddress = 'current_address';
   static const String latitude = 'latitude';
   static const String longitude = 'longitude';
