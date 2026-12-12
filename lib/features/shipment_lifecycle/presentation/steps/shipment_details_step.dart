@@ -309,7 +309,7 @@ class _ParcelCardState extends State<ParcelCard> {
   /// seeded catalog) when the live list has not loaded.
   List<ParcelTypeRef> get _remainingTypes {
     final tiledCodes = {
-      for (final t in _parcel.tileTypes) t.name,
+      ..._parcel.tileTypes,
       if (_parcel.typeCode != null) _parcel.typeCode,
     };
     final catalog = widget.catalogTypes.isNotEmpty
@@ -323,6 +323,45 @@ class _ParcelCardState extends State<ParcelCard> {
       for (final ref in catalog)
         if (ref.code != 'other' && !tiledCodes.contains(ref.code)) ref,
     ];
+  }
+
+  /// The effective code of the selected type: a catalog code when
+  /// the type came from the live list, otherwise the enum name.
+  String get _currentCode => _parcel.typeCode ?? _parcel.type.name;
+
+  /// The live Arabic name of a catalog code, falling back to the
+  /// built-in label (or the code itself for an unknown code).
+  String _labelForCode(String code) {
+    for (final ref in widget.catalogTypes) {
+      if (ref.code == code) return ref.nameAr;
+    }
+    for (final t in ParcelType.values) {
+      if (t.name == code) return t.label;
+    }
+    return code;
+  }
+
+  /// Selects the tile with [code]: a built-in type by its enum
+  /// value, a catalog type as `other` + its live code and name —
+  /// the wizard then turns it into a tile (see
+  /// [ParcelType.applyChoiceToTiles]).
+  void _selectTypeCode(String code) {
+    final enumValue = ParcelType.values
+        .where((t) => t.name == code)
+        .firstOrNull;
+    if (enumValue != null) {
+      widget.onChanged(
+        _parcel.copyWith(type: enumValue, typeCode: null, typeNameAr: null),
+      );
+    } else {
+      widget.onChanged(
+        _parcel.copyWith(
+          type: ParcelType.other,
+          typeCode: code,
+          typeNameAr: _labelForCode(code),
+        ),
+      );
+    }
   }
 
   /// Opens the list of the remaining types; picking one selects
@@ -361,8 +400,10 @@ class _ParcelCardState extends State<ParcelCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tiles = [..._parcel.tileTypes, ParcelType.other];
-    final customSelected = _parcel.typeCode != null;
+    // Tiles are catalog codes (a custom type is a tile like any
+    // other) plus the trailing «أخرى» tile that opens the rest.
+    final tileCodes = [..._parcel.tileTypes, 'other'];
+    final currentCode = _currentCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -370,41 +411,38 @@ class _ParcelCardState extends State<ParcelCard> {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: [
-            for (var i = 0; i < tiles.length; i++) ...[
+            for (var i = 0; i < tileCodes.length; i++) ...[
               if (i > 0) const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: ParcelTypeTile(
-                  type: tiles[i],
-                  selected: customSelected
-                      ? tiles[i] == ParcelType.other
-                      : _parcel.type == tiles[i],
-                  onTap: () {
-                    if (tiles[i] == ParcelType.other) {
-                      _openRemainingTypes();
-                    } else {
-                      widget.onChanged(
-                        _parcel.copyWith(
-                          type: tiles[i],
-                          typeCode: null,
-                          typeNameAr: null,
-                        ),
-                      );
-                    }
+                child: Builder(
+                  builder: (context) {
+                    final code = tileCodes[i];
+                    final enumValue = ParcelType.values
+                        .where((t) => t.name == code)
+                        .firstOrNull;
+                    return ParcelTypeTile(
+                      type: enumValue ?? ParcelType.parcel,
+                      selected: code == currentCode,
+                      labelOverride: enumValue != null
+                          ? null
+                          : _labelForCode(code),
+                      iconOverride: enumValue != null
+                          ? null
+                          : Icons.category_outlined,
+                      onTap: () {
+                        if (code == 'other') {
+                          _openRemainingTypes();
+                        } else {
+                          _selectTypeCode(code);
+                        }
+                      },
+                    );
                   },
                 ),
               ),
             ],
           ],
         ),
-        if (customSelected) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            _parcel.typeLabel,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.primary,
-            ),
-          ),
-        ],
         const SizedBox(height: AppSpacing.lg),
         AppTextField(
           label: context.l10n.parcelDescription,

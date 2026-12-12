@@ -76,7 +76,7 @@ class _WizardViewState extends State<_WizardView> {
   /// The remembered parcel-type strip (persisted across
   /// sessions): a new parcel's tiles are its last three types.
   final _typeStripStore = TypeStripStore();
-  List<ParcelType> _typeStrip = List.of(ParcelType.mainTypes);
+  List<String> _typeStrip = List.of(ParcelType.mainTypeCodes);
 
   final _name = TextEditingController();
   final _phone = TextEditingController();
@@ -576,14 +576,20 @@ class _WizardViewState extends State<_WizardView> {
   void _updateParcel(int index, Parcel parcel) {
     final parcels = [..._cubit.state.draft.parcels];
     final previous = parcels[index];
-    if (parcel.type != previous.type) {
+    // Compare the effective type *code*: a catalog type and an
+    // enum type both live in the strip as codes, and switching
+    // from one custom type to another must update the tiles even
+    // though the enum stays `other` in both cases.
+    final prevCode = previous.typeCode ?? previous.type.name;
+    final nextCode = parcel.typeCode ?? parcel.type.name;
+    if (nextCode != prevCode) {
       // A type picked from «أخرى» REPLACES the first tile — the
       // row stays three tiles + «أخرى», never more — and the new
       // set is remembered: the next parcel the user creates,
       // however long from now, starts with these same tiles.
       final tiles = ParcelType.applyChoiceToTiles(
         parcel.tileTypes,
-        parcel.type,
+        nextCode,
       );
       parcel = parcel.copyWith(tileTypes: tiles);
       _typeStrip = tiles;
@@ -623,6 +629,15 @@ class _WizardViewState extends State<_WizardView> {
       selectableDayPredicate: availableDays.isEmpty
           ? null
           : (day) => availableDays.contains(_dayOnly(day)),
+      // The picker's dialog is Flutter's fixed 568dp height TIMES
+      // the phone's text scale, so a large system font stretches
+      // the dialog and strands OK/Cancel far below the calendar.
+      // Pin the picker's text scale to standard size so the buttons
+      // sit right under the calendar.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.0,
+        child: child!,
+      ),
     );
     if (picked != null) {
       _cubit.updateDraft(_cubit.state.draft.copyWith(pickupDate: picked));
