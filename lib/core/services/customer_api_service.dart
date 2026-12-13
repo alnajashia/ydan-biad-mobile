@@ -152,14 +152,11 @@ class RemoteShipment {
       warehouseState: json['warehouse_state']?.toString(),
       deliveryAddress: _formatDeliveryAddress(json['delivery_address']),
       deliveryFee: (json['delivery_fee'] as num?)?.toDouble(),
-      homeDeliveryRequestedAt: json['home_delivery_requested_at']
-          ?.toString(),
+      homeDeliveryRequestedAt: json['home_delivery_requested_at']?.toString(),
       scheduleDate: schedule is Map
           ? schedule['scheduled_date']?.toString()
           : null,
-      scheduleSlot: schedule is Map
-          ? schedule['time_slot']?.toString()
-          : null,
+      scheduleSlot: schedule is Map ? schedule['time_slot']?.toString() : null,
     );
   }
 }
@@ -210,28 +207,66 @@ class CustomerShipmentsPage {
   final Map<String, int> counts;
 }
 
+/// A saved address (`/api/customer/addresses`). The street line
+/// (`addressLine`) is free text; the city/district are foreign keys
+/// only — names are resolved from the reference catalog by id
+/// (falling back to the stable codes), never stored as strings.
 class SavedAddress {
   const SavedAddress({
     required this.id,
     required this.label,
-    required this.city,
-    this.district,
+    this.cityId,
+    this.districtId,
+    this.cityCode,
+    this.districtCode,
     required this.addressLine,
     this.isDefault = false,
   });
 
   final int id;
   final String label;
-  final String city;
-  final String? district;
+  final int? cityId;
+  final int? districtId;
+  final String? cityCode;
+  final String? districtCode;
   final String addressLine;
   final bool isDefault;
+
+  String? cityName(List<ReferenceCity> cities) {
+    for (final c in cities) {
+      if (c.id == cityId) return c.nameAr;
+    }
+    if (cityCode != null) {
+      for (final c in cities) {
+        if (c.code == cityCode) return c.nameAr;
+      }
+    }
+    return null;
+  }
+
+  String? districtName(List<ReferenceCity> cities) {
+    for (final c in cities) {
+      for (final d in c.districts) {
+        if (d.id == districtId) return d.nameAr;
+      }
+    }
+    if (districtCode != null) {
+      for (final c in cities) {
+        for (final d in c.districts) {
+          if (d.code == districtCode) return d.nameAr;
+        }
+      }
+    }
+    return null;
+  }
 
   factory SavedAddress.fromJson(Map<String, dynamic> json) => SavedAddress(
     id: (json['id'] as num?)?.toInt() ?? 0,
     label: json['label']?.toString() ?? 'المنزل',
-    city: json['city']?.toString() ?? '',
-    district: json['district']?.toString(),
+    cityId: (json['city_id'] as num?)?.toInt(),
+    districtId: (json['district_id'] as num?)?.toInt(),
+    cityCode: json['city_code']?.toString(),
+    districtCode: json['district_code']?.toString(),
     addressLine: json['address_line']?.toString() ?? '',
     isDefault: json['is_default'] == true,
   );
@@ -253,18 +288,15 @@ class CustomerApiService {
 
   Future<List<ReferenceCity>> getCities() async {
     final raw = await _client.get(ApiEndpoints.refCities, public: true);
-    final cities = _dataList(raw)
-        .map((e) => ReferenceCity.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
+    final cities = _dataList(
+      raw,
+    ).map((e) => ReferenceCity.fromJson(Map<String, dynamic>.from(e))).toList();
     await _cacheList(StorageKeys.cachedCities, cities.map((c) => c.toJson()));
     return cities;
   }
 
   Future<List<ReferenceCity>> getCachedCities() async =>
-      _cachedList(
-        StorageKeys.cachedCities,
-        (m) => ReferenceCity.fromJson(m),
-      );
+      _cachedList(StorageKeys.cachedCities, (m) => ReferenceCity.fromJson(m));
 
   Future<List<ReferenceBranch>> getBranches() async {
     final raw = await _client.get(ApiEndpoints.refBranches, public: true);
@@ -278,11 +310,10 @@ class CustomerApiService {
     return branches;
   }
 
-  Future<List<ReferenceBranch>> getCachedBranches() async =>
-      _cachedList(
-        StorageKeys.cachedBranches,
-        (m) => ReferenceBranch.fromJson(m),
-      );
+  Future<List<ReferenceBranch>> getCachedBranches() async => _cachedList(
+    StorageKeys.cachedBranches,
+    (m) => ReferenceBranch.fromJson(m),
+  );
 
   /// Shipping prices from the `shipping_prices` table — the only
   /// source the prices page renders. Falls back to the cached copy
@@ -292,24 +323,20 @@ class CustomerApiService {
     final prices = _dataList(raw)
         .map((e) => ShippingPriceRow.fromJson(Map<String, dynamic>.from(e)))
         .toList();
-    await _cacheList(
-      StorageKeys.cachedPrices,
-      prices.map((p) => p.toJson()),
-    );
+    await _cacheList(StorageKeys.cachedPrices, prices.map((p) => p.toJson()));
     return prices;
   }
 
-  Future<List<ShippingPriceRow>> getCachedPrices() async =>
-      _cachedList(
-        StorageKeys.cachedPrices,
-        (m) => ShippingPriceRow.fromJson(m),
-      );
+  Future<List<ShippingPriceRow>> getCachedPrices() async => _cachedList(
+    StorageKeys.cachedPrices,
+    (m) => ShippingPriceRow.fromJson(m),
+  );
 
   Future<List<ParcelTypeRef>> getParcelTypes() async {
     final raw = await _client.get(ApiEndpoints.refParcelTypes, public: true);
-    final types = _dataList(raw)
-        .map((e) => ParcelTypeRef.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
+    final types = _dataList(
+      raw,
+    ).map((e) => ParcelTypeRef.fromJson(Map<String, dynamic>.from(e))).toList();
     await _cacheList(
       StorageKeys.cachedParcelTypes,
       types.map((t) => t.toJson()),
@@ -317,11 +344,10 @@ class CustomerApiService {
     return types;
   }
 
-  Future<List<ParcelTypeRef>> getCachedParcelTypes() async =>
-      _cachedList(
-        StorageKeys.cachedParcelTypes,
-        (m) => ParcelTypeRef.fromJson(m),
-      );
+  Future<List<ParcelTypeRef>> getCachedParcelTypes() async => _cachedList(
+    StorageKeys.cachedParcelTypes,
+    (m) => ParcelTypeRef.fromJson(m),
+  );
 
   List<Map<String, dynamic>> _dataList(Object? raw) {
     final map = _asMap(raw);
@@ -340,9 +366,7 @@ class CustomerApiService {
     final cache = _cache;
     if (cache == null) return;
     try {
-      await cache.setJson(key, {
-        'items': items.toList(),
-      });
+      await cache.setJson(key, {'items': items.toList()});
     } catch (_) {
       // A failed cache write must never fail the live call.
     }
@@ -472,9 +496,7 @@ class CustomerApiService {
   }
 
   Future<RemoteShipment> cancelHomeDelivery(int shipmentId) async {
-    final raw = await _client.post(
-      ApiEndpoints.cancelHomeDelivery(shipmentId),
-    );
+    final raw = await _client.post(ApiEndpoints.cancelHomeDelivery(shipmentId));
     final map = _asMap(raw);
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
@@ -546,7 +568,8 @@ class CustomerApiService {
       PickupMethod.anotherAddress => 'another_address',
       PickupMethod.dropOffAtBranch => 'branch_dropoff',
     };
-    final date = draft.pickupDate ?? DateTime.now().add(const Duration(days: 1));
+    final date =
+        draft.pickupDate ?? DateTime.now().add(const Duration(days: 1));
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
@@ -572,8 +595,7 @@ class CustomerApiService {
         'pickup_address': draft.pickupAddress.trim(),
       if (draft.pickupAreaName != null)
         'pickup_area_name': draft.pickupAreaName,
-      if (draft.pickupLatitude != null)
-        'pickup_latitude': draft.pickupLatitude,
+      if (draft.pickupLatitude != null) 'pickup_latitude': draft.pickupLatitude,
       if (draft.pickupLongitude != null)
         'pickup_longitude': draft.pickupLongitude,
       'pickup_date': dateStr,
@@ -649,8 +671,7 @@ class CustomerApiService {
       // Phase 8: verify-receipt returns the SAME pickup code the
       // customer gave the courier (no `BR-` prefix anymore); an
       // absent code stays empty rather than an invented placeholder.
-      branchConfirmationCode:
-          map['branch_confirmation_code']?.toString() ?? '',
+      branchConfirmationCode: map['branch_confirmation_code']?.toString() ?? '',
     );
   }
 
@@ -742,8 +763,8 @@ class CustomerApiService {
 
   Future<SavedAddress> createAddress({
     required String label,
-    required String city,
-    String? district,
+    required int cityId,
+    int? districtId,
     required String addressLine,
     bool isDefault = false,
   }) async {
@@ -751,9 +772,8 @@ class CustomerApiService {
       ApiEndpoints.customerAddresses,
       data: {
         'label': label.trim(),
-        'city': city.trim(),
-        if (district != null && district.trim().isNotEmpty)
-          'district': district.trim(),
+        'city_id': cityId,
+        'district_id': ?districtId,
         'address_line': addressLine.trim(),
         'is_default': isDefault,
       },
