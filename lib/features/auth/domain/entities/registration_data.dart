@@ -7,7 +7,7 @@ import '../../../../core/constants/app_enums.dart';
 /// address. The identity/account fields map 1:1 onto the backend
 /// `RegisterRequest`; the address is sent normalized
 /// (`city_id`/`district_id` + `residence_address`, stored in
-/// `current_address`) with the legacy free-text fields alongside.
+/// `current_address`) — IDs only, no stored name strings.
 class RegistrationData extends Equatable {
   const RegistrationData({
     this.fullName = '',
@@ -23,8 +23,6 @@ class RegistrationData extends Equatable {
     this.cityId,
     this.districtId,
     this.residenceAddress = '',
-    this.city = '',
-    this.district = '',
     this.addressLine = '',
   });
 
@@ -50,9 +48,6 @@ class RegistrationData extends Equatable {
   final int? districtId;
   final String residenceAddress;
 
-  // Legacy free-text address, kept for compatibility.
-  final String city;
-  final String district;
   final String addressLine;
 
   RegistrationData copyWith({
@@ -69,8 +64,6 @@ class RegistrationData extends Equatable {
     int? cityId,
     int? districtId,
     String? residenceAddress,
-    String? city,
-    String? district,
     String? addressLine,
   }) => RegistrationData(
     fullName: fullName ?? this.fullName,
@@ -88,8 +81,6 @@ class RegistrationData extends Equatable {
     cityId: cityId ?? this.cityId,
     districtId: districtId ?? this.districtId,
     residenceAddress: residenceAddress ?? this.residenceAddress,
-    city: city ?? this.city,
-    district: district ?? this.district,
     addressLine: addressLine ?? this.addressLine,
   );
 
@@ -108,8 +99,6 @@ class RegistrationData extends Equatable {
     cityId,
     districtId,
     residenceAddress,
-    city,
-    district,
     addressLine,
   ];
 }

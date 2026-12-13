@@ -119,31 +119,45 @@ void main() {
     test('CustomerProfile parses city_code and district_code', () {
       final nested = CustomerProfile.fromJson({
         'customer': {
-          'city': 'تعز',
-          'district': 'القاهرة',
+          'city_id': 2,
+          'district_id': 21,
           'city_code': 'taiz',
           'district_code': 'al_qahirah',
           'current_address': 'شارع جمال',
         },
       });
+      expect(nested.cityId, 2);
+      expect(nested.districtId, 21);
       expect(nested.cityCode, 'taiz');
       expect(nested.districtCode, 'al_qahirah');
 
       final flat = CustomerProfile.fromJson({
+        'city_id': 1,
+        'district_id': 11,
         'city_code': 'aden',
         'district_code': 'crater',
         'current_address': 'شارع',
       });
+      expect(flat.cityId, 1);
+      expect(flat.districtId, 11);
       expect(flat.cityCode, 'aden');
       expect(flat.districtCode, 'crater');
 
-      const legacy = CustomerProfile(city: 'تعز');
-      expect(legacy.cityCode, isNull);
-      expect(legacy.districtCode, isNull);
+      // Legacy name strings in the payload are ignored — the
+      // model carries no city/district name fields anymore.
+      final legacy = CustomerProfile.fromJson({
+        'city': 'تعز',
+        'district': 'القاهرة',
+        'city_id': 2,
+        'district_id': 21,
+        'current_address': 'شارع جمال',
+      });
+      expect(legacy.cityId, 2);
+      expect(legacy.districtId, 21);
     });
   });
 
-  group('home delivery — code-first resolution', () {
+  group('home delivery — id-only resolution', () {
     late FakeApiClient client;
 
     const citiesPayload = {
@@ -241,14 +255,12 @@ void main() {
       return Map<String, dynamic>.from(post.$3 as Map);
     }
 
-    testWidgets('code wins over a misleading stored name', (tester) async {
-      // The stored names point at Taiz, but the codes point at
-      // Al Hudaydah — the code must decide, not the name.
+    testWidgets('profile with only ids resolves the registered address', (
+      tester,
+    ) async {
       await pumpHomeDelivery(tester, {
-        'city': 'تعز',
-        'district': 'القاهرة',
-        'city_code': 'al_hudaydah',
-        'district_code': 'al_hawk',
+        'city_id': 5,
+        'district_id': 51,
         'current_address': 'شارع الميناء، عمارة 2',
       });
       final data = await confirmAndReadPostedData(tester);
@@ -257,18 +269,42 @@ void main() {
       expect(data['address_details'], 'شارع الميناء، عمارة 2');
     });
 
-    testWidgets('legacy name fallback still works without codes', (
+    testWidgets('mismatched legacy names are ignored — ids decide', (
       tester,
     ) async {
+      // The stored names (and codes) point at Taiz, but the IDs
+      // point at Al Hudaydah — the IDs must decide; no name or
+      // code matching happens anymore.
+      await pumpHomeDelivery(tester, {
+        'city_id': 5,
+        'district_id': 51,
+        'city': 'تعز',
+        'district': 'القاهرة',
+        'city_code': 'taiz',
+        'district_code': 'al_qahirah',
+        'current_address': 'شارع الميناء، عمارة 2',
+      });
+      final data = await confirmAndReadPostedData(tester);
+      expect(data['city_id'], 5);
+      expect(data['district_id'], 51);
+      expect(data['address_details'], 'شارع الميناء، عمارة 2');
+    });
+
+    testWidgets('profile with names but no ids does not resolve', (
+      tester,
+    ) async {
+      // Names alone must not match anything: the registered
+      // address stays unresolved, no delivery is requested, and
+      // the user is switched to the manual address form.
       await pumpHomeDelivery(tester, {
         'city': 'تعز',
         'district': 'القاهرة',
         'current_address': 'شارع جمال',
       });
-      final data = await confirmAndReadPostedData(tester);
-      expect(data['city_id'], 2);
-      expect(data['district_id'], 21);
-      expect(data['address_details'], 'شارع جمال');
+      await tester.tap(find.text('تأكيد التوصيل للمنزل'));
+      await tester.pumpAndSettle();
+      expect(client.calls.where((c) => c.$1 == 'POST'), isEmpty);
+      expect(find.byType(DropdownButtonFormField<String>), findsWidgets);
     });
   });
 }

@@ -278,11 +278,11 @@ class AvailableDate {
 }
 
 /// The customer's own profile (`GET /customer/profile`): the
-/// registered address the home-delivery screen confirms.
+/// registered address the home-delivery screen confirms. The
+/// profile carries `city_id`/`district_id` only — no stored
+/// city/district name strings.
 class CustomerProfile {
   const CustomerProfile({
-    this.city,
-    this.district,
     this.cityId,
     this.districtId,
     this.cityCode,
@@ -290,13 +290,12 @@ class CustomerProfile {
     this.currentAddress,
   });
 
-  final String? city;
-  final String? district;
   final int? cityId;
   final int? districtId;
 
   /// Stable codes (`city_code` / `district_code` from the profile):
-  /// the keys for `if` checks when the profile carries no IDs.
+  /// the keys for `if` checks — IDs are authoritative for
+  /// resolving the registered address.
   final String? cityCode;
   final String? districtCode;
 
@@ -305,14 +304,7 @@ class CustomerProfile {
   bool get hasRegisteredAddress =>
       currentAddress != null && currentAddress!.trim().isNotEmpty;
 
-  String get addressLabel {
-    final parts = [
-      if (city != null && city!.isNotEmpty) city,
-      if (district != null && district!.isNotEmpty) district,
-      if (currentAddress != null) currentAddress,
-    ];
-    return parts.join(' — ');
-  }
+  String get addressLabel => currentAddress ?? '';
 
   factory CustomerProfile.fromJson(Map<String, dynamic> json) {
     final customer = json['customer'];
@@ -320,8 +312,6 @@ class CustomerProfile {
         ? Map<String, dynamic>.from(customer)
         : json;
     return CustomerProfile(
-      city: map['city']?.toString(),
-      district: map['district']?.toString(),
       cityId: (map['city_id'] as num?)?.toInt(),
       districtId: (map['district_id'] as num?)?.toInt(),
       cityCode: map['city_code']?.toString(),
