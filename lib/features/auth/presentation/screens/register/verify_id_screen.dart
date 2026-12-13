@@ -77,6 +77,13 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
       initialDate: DateTime.now().add(const Duration(days: 365)),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
+      // Same as the shipment date picker: the dialog's height is
+      // Flutter's fixed size times the phone's text scale, so a
+      // large system font strands OK/Cancel far below the calendar.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.0,
+        child: child!,
+      ),
     );
     if (picked == null) return;
     setState(() {

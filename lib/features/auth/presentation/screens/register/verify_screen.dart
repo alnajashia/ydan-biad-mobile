@@ -125,6 +125,10 @@ class _VerifyScreenState extends State<VerifyScreen> {
             Text(
               Formatters.yemeniPhone(phone),
               textAlign: TextAlign.center,
+              // A phone number always reads left-to-right, even in
+              // this RTL screen — otherwise the spaced groups
+              // (`777 000 000`) visually swap places.
+              textDirection: TextDirection.ltr,
               style: context.textTheme.titleMedium?.copyWith(
                 color: AppColors.primary,
               ),

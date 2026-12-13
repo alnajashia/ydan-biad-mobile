@@ -6,26 +6,30 @@ import '../domain/entities/parcel.dart';
 /// [ParcelType.applyChoiceToTiles]) so a new parcel — even in a
 /// later session — starts with the same three tiles the user's
 /// last parcel showed, however long ago that was.
+///
+/// The strip stores catalog *codes* (e.g. `documents`,
+/// `electronics`, or an admin-approved custom code), not enum
+/// names, so a custom type stays a tile after it is approved.
 class TypeStripStore {
   static const _key = 'parcel_type_strip';
 
-  Future<List<ParcelType>> load() async {
+  Future<List<String>> load() async {
     final prefs = await SharedPreferences.getInstance();
     final names = prefs.getStringList(_key);
-    if (names == null || names.isEmpty) return List.of(ParcelType.mainTypes);
-    final types = <ParcelType>[];
+    if (names == null || names.isEmpty) {
+      return List.of(ParcelType.mainTypeCodes);
+    }
+    final codes = <String>[];
     for (final name in names) {
-      for (final t in ParcelType.values) {
-        if (t.name == name && t != ParcelType.other && !types.contains(t)) {
-          types.add(t);
-        }
+      if (name.isNotEmpty && name != 'other' && !codes.contains(name)) {
+        codes.add(name);
       }
     }
-    return types.isEmpty ? List.of(ParcelType.mainTypes) : types;
+    return codes.isEmpty ? List.of(ParcelType.mainTypeCodes) : codes;
   }
 
-  Future<void> save(List<ParcelType> strip) async {
+  Future<void> save(List<String> strip) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_key, [for (final t in strip) t.name]);
+    await prefs.setStringList(_key, strip);
   }
 }

@@ -80,52 +80,52 @@ void main() {
   group('ParcelType tile memory', () {
     test('a type picked from «أخرى» REPLACES the first tile', () {
       final tiles = ParcelType.applyChoiceToTiles(
-        ParcelType.mainTypes,
-        ParcelType.clothes,
+        ParcelType.mainTypeCodes,
+        'clothes',
       );
       // Still exactly three tiles — the new type took the first
       // tile's place; nothing was appended, nothing shrank.
-      expect(tiles, [
-        ParcelType.clothes,
-        ParcelType.parcel,
-        ParcelType.electronics,
-      ]);
+      expect(tiles, ['clothes', 'parcel', 'electronics']);
       // A second outside pick replaces the first tile again.
-      final again = ParcelType.applyChoiceToTiles(tiles, ParcelType.books);
-      expect(again, [
-        ParcelType.books,
-        ParcelType.parcel,
-        ParcelType.electronics,
-      ]);
+      final again = ParcelType.applyChoiceToTiles(tiles, 'books');
+      expect(again, ['books', 'parcel', 'electronics']);
+    });
+
+    test('a catalog type with no enum value is a tile too', () {
+      final tiles = ParcelType.applyChoiceToTiles(
+        ParcelType.mainTypeCodes,
+        'glassware',
+      );
+      expect(tiles, ['glassware', 'parcel', 'electronics']);
     });
 
     test('picking an already-tiled type keeps the tiles unchanged', () {
       expect(
-        ParcelType.applyChoiceToTiles(ParcelType.mainTypes, ParcelType.parcel),
-        ParcelType.mainTypes,
+        ParcelType.applyChoiceToTiles(ParcelType.mainTypeCodes, 'parcel'),
+        ParcelType.mainTypeCodes,
       );
       expect(
-        ParcelType.applyChoiceToTiles(ParcelType.mainTypes, ParcelType.other),
-        ParcelType.mainTypes,
+        ParcelType.applyChoiceToTiles(ParcelType.mainTypeCodes, 'other'),
+        ParcelType.mainTypeCodes,
       );
     });
 
     test('a new parcel starts with the remembered tile set', () {
       expect(
         ParcelType.tilesForNewParcel(const [
-          ParcelType.clothes,
-          ParcelType.parcel,
-          ParcelType.electronics,
+          'clothes',
+          'parcel',
+          'electronics',
         ]),
-        [ParcelType.clothes, ParcelType.parcel, ParcelType.electronics],
+        ['clothes', 'parcel', 'electronics'],
       );
-      expect(ParcelType.tilesForNewParcel(const []), ParcelType.mainTypes);
+      expect(ParcelType.tilesForNewParcel(const []), ParcelType.mainTypeCodes);
     });
 
     test('Parcel copyWith carries tileTypes', () {
       const p = Parcel(id: 7);
-      final q = p.copyWith(tileTypes: const [ParcelType.books]);
-      expect(q.tileTypes, [ParcelType.books]);
+      final q = p.copyWith(tileTypes: const ['books']);
+      expect(q.tileTypes, ['books']);
       expect(q.id, 7);
     });
   });
