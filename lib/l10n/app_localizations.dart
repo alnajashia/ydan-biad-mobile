@@ -560,12 +560,6 @@ abstract class AppLocalizations {
   /// **'مرحباً بك في يد بيد'**
   String get homeGuestGreeting;
 
-  /// No description provided for @pricesDialogBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز.'**
-  String get pricesDialogBody;
-
   /// No description provided for @ok.
   ///
   /// In ar, this message translates to:
@@ -829,12 +823,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة طرد جديد'**
   String get addParcel;
-
-  /// No description provided for @pricesPrefix.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأسعار:'**
-  String get pricesPrefix;
 
   /// No description provided for @seePriceList.
   ///
@@ -1760,89 +1748,41 @@ abstract class AppLocalizations {
   /// **'حذف الشحنة'**
   String get shipmentDeleteAction;
 
-  /// No description provided for @shipmentSuspendAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف الشحنة مؤقتاً'**
-  String get shipmentSuspendAction;
-
-  /// No description provided for @shipmentActionUnavailable.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذه العملية غير متاحة بعد'**
-  String get shipmentActionUnavailable;
-
-  /// No description provided for @shipmentActionUnavailableBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخادم لا يوفّر تعديل أو حذف أو إيقاف الشحنات للعميل بعد، لذلك لا يمكن تنفيذ هذا الإجراء من التطبيق حالياً.'**
-  String get shipmentActionUnavailableBody;
-
-  /// No description provided for @stAtSender.
-  ///
-  /// In ar, this message translates to:
-  /// **'عند المرسل'**
-  String get stAtSender;
-
-  /// No description provided for @stWithPickupCourier.
-  ///
-  /// In ar, this message translates to:
-  /// **'عند الموصل (مدينة المرسل)'**
-  String get stWithPickupCourier;
-
   /// No description provided for @stAtSourceBranch.
   ///
   /// In ar, this message translates to:
-  /// **'الفرع المصدر'**
+  /// **'في فرع الإرسال'**
   String get stAtSourceBranch;
-
-  /// No description provided for @stWaiting.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتظار'**
-  String get stWaiting;
 
   /// No description provided for @stInTransit.
   ///
   /// In ar, this message translates to:
-  /// **'في الطريق'**
+  /// **'في الطريق إلى فرع الوجهة'**
   String get stInTransit;
 
   /// No description provided for @stAtDestBranch.
   ///
   /// In ar, this message translates to:
-  /// **'الفرع الوجهة'**
+  /// **'في فرع الوجهة'**
   String get stAtDestBranch;
 
   /// No description provided for @stOutForDelivery.
   ///
   /// In ar, this message translates to:
-  /// **'عند الموصل (مدينة المستلم)'**
+  /// **'في طريقها إلى المستلم'**
   String get stOutForDelivery;
 
   /// No description provided for @stDelivered.
   ///
   /// In ar, this message translates to:
-  /// **'عند المتسلم'**
+  /// **'تم التسليم'**
   String get stDelivered;
-
-  /// No description provided for @stAwaitingDelivery.
-  ///
-  /// In ar, this message translates to:
-  /// **'بانتظار التوصيل'**
-  String get stAwaitingDelivery;
 
   /// No description provided for @stCancelled.
   ///
   /// In ar, this message translates to:
   /// **'ملغاة'**
   String get stCancelled;
-
-  /// No description provided for @stRejected.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرفوضة'**
-  String get stRejected;
 
   /// No description provided for @stUnknown.
   ///
@@ -1909,6 +1849,210 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نسخ الرمز'**
   String get copyCode;
+
+  /// No description provided for @stAwaitingPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار مندوب استلام الشحنة'**
+  String get stAwaitingPickup;
+
+  /// No description provided for @stToSourceBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'في طريقها إلى فرع الإرسال'**
+  String get stToSourceBranch;
+
+  /// No description provided for @stOnHold.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلقة'**
+  String get stOnHold;
+
+  /// No description provided for @stDescAwaitingPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشحنة ما زالت لدى المرسل، وينتظر وصول المندوب لاستلامها.'**
+  String get stDescAwaitingPickup;
+
+  /// No description provided for @stDescToSourceBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم المندوب الشحنة من المرسل ويتجه بها إلى الفرع المصدر.'**
+  String get stDescToSourceBranch;
+
+  /// No description provided for @stDescAtSourceBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت الشحنة إلى الفرع المصدر.'**
+  String get stDescAtSourceBranch;
+
+  /// No description provided for @stDescInTransit.
+  ///
+  /// In ar, this message translates to:
+  /// **'غادرت الشحنة فرع الإرسال باتجاه فرع المحافظة المستقبلة.'**
+  String get stDescInTransit;
+
+  /// No description provided for @stDescAtDestBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت الشحنة إلى الفرع الذي سيجهزها للتسليم.'**
+  String get stDescAtDestBranch;
+
+  /// No description provided for @stDescOutForDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم مندوب التوصيل الشحنة من فرع الوجهة ويتجه بها إلى المستلم.'**
+  String get stDescOutForDelivery;
+
+  /// No description provided for @stDescDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسليم الشحنة إلى المستلم بنجاح.'**
+  String get stDescDelivered;
+
+  /// No description provided for @stDescCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغيت الشحنة قبل إتمامها.'**
+  String get stDescCancelled;
+
+  /// No description provided for @stDescOnHold.
+  ///
+  /// In ar, this message translates to:
+  /// **'توجد مشكلة تتطلب تدخلاً من الإدارة.'**
+  String get stDescOnHold;
+
+  /// No description provided for @statusGuideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح حالات الشحنة'**
+  String get statusGuideTitle;
+
+  /// No description provided for @statusGuideAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح الحالات'**
+  String get statusGuideAction;
+
+  /// No description provided for @shipmentCancelAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الشحنة'**
+  String get shipmentCancelAction;
+
+  /// No description provided for @shipmentReactivateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تفعيل الشحنة'**
+  String get shipmentReactivateAction;
+
+  /// No description provided for @shipmentDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي؟'**
+  String get shipmentDeleteConfirmTitle;
+
+  /// No description provided for @shipmentDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف الشحنة نهائياً من قاعدة البيانات ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».'**
+  String get shipmentDeleteConfirmBody;
+
+  /// No description provided for @shipmentCancelConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الشحنة؟'**
+  String get shipmentCancelConfirmTitle;
+
+  /// No description provided for @shipmentCancelConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يُرسل مندوب لاستلام الشحنة، وستبقى الشحنة محفوظة ويمكنك إعادة تفعيلها بنفسك لاحقاً لاستكمال رحلتها.'**
+  String get shipmentCancelConfirmBody;
+
+  /// No description provided for @shipmentReactivateConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تفعيل الشحنة؟'**
+  String get shipmentReactivateConfirmTitle;
+
+  /// No description provided for @shipmentReactivateConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستعود الشحنة إلى حالة «بانتظار مندوب استلام الشحنة» وتستكمل رحلتها.'**
+  String get shipmentReactivateConfirmBody;
+
+  /// No description provided for @shipmentDeletedMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الشحنة نهائياً.'**
+  String get shipmentDeletedMsg;
+
+  /// No description provided for @shipmentCancelledMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الشحنة. يمكنك إعادة تفعيلها متى أردت.'**
+  String get shipmentCancelledMsg;
+
+  /// No description provided for @shipmentReactivatedMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة تفعيل الشحنة.'**
+  String get shipmentReactivatedMsg;
+
+  /// No description provided for @shipmentUpdatedMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ تعديلات الشحنة.'**
+  String get shipmentUpdatedMsg;
+
+  /// No description provided for @editShipmentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الشحنة'**
+  String get editShipmentTitle;
+
+  /// No description provided for @saveChangesAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get saveChangesAction;
+
+  /// No description provided for @iAmPickupPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا الشخص الموجود'**
+  String get iAmPickupPerson;
+
+  /// No description provided for @branchWorkingHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوام الفرع في هذا اليوم: {hours}'**
+  String branchWorkingHours(String hours);
+
+  /// No description provided for @pickupDateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التاريخ غير متاح للاستلام: اختر يوم دوام في الفرع وليس يوم عطلة.'**
+  String get pickupDateInvalid;
+
+  /// No description provided for @pickupDatePast.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن اختيار تاريخ في الماضي.'**
+  String get pickupDatePast;
+
+  /// No description provided for @registeredAddressSavedMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوانك المسجل عند إنشاء الحساب محفوظ هنا.'**
+  String get registeredAddressSavedMsg;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

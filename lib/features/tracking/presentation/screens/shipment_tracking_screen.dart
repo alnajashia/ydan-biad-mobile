@@ -15,6 +15,8 @@ import '../../../shipment_lifecycle/presentation/screens/verify_receipt_screen.d
 import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
 import '../../../shipment_history/presentation/screens/shipments_history_screen.dart';
 import '../../data/pinned_tracking_store.dart';
+import 'edit_shipment_screen.dart';
+import 'status_guide_screen.dart';
 
 /// شاشة «تتبع» — تعرض بيانات حقيقية فقط من
 /// `GET /api/customer/shipments` و `GET /api/customer/shipments/track/{trackingNumber}`.
@@ -43,8 +45,8 @@ enum _TrackingMode { loading, empty, error, single, pinned }
 
 class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
   final _searchCtrl = TextEditingController();
-  late final PinnedTrackingStore _pinStore = sl
-      .isRegistered<PinnedTrackingStore>()
+  late final PinnedTrackingStore _pinStore =
+      sl.isRegistered<PinnedTrackingStore>()
       ? sl<PinnedTrackingStore>()
       : PinnedTrackingStore();
 
@@ -499,10 +501,7 @@ class _PinnedShipmentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ShipmentDetails(
-                  shipment: shipment,
-                  onRefresh: onRefresh,
-                ),
+                _ShipmentDetails(shipment: shipment, onRefresh: onRefresh),
                 const SizedBox(height: AppSpacing.lg),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -523,8 +522,7 @@ class _PinnedShipmentCard extends StatelessWidget {
 
 String _routeLabel(RemoteShipment shipment) {
   final from = shipment.senderBranchName ?? shipment.pickupAddress ?? '—';
-  final to =
-      shipment.receiverBranchName ?? shipment.pickupBranchName ?? '—';
+  final to = shipment.receiverBranchName ?? shipment.pickupBranchName ?? '—';
   return '$from ← $to';
 }
 
@@ -533,7 +531,11 @@ String _routeLabel(RemoteShipment shipment) {
 /// driven by the backend status, and the customer actions allowed
 /// for the current state.
 class _ShipmentDetails extends StatelessWidget {
-  const _ShipmentDetails({required this.shipment, this.headerAction, this.onRefresh});
+  const _ShipmentDetails({
+    required this.shipment,
+    this.headerAction,
+    this.onRefresh,
+  });
 
   final RemoteShipment shipment;
   final Widget? headerAction;
@@ -556,7 +558,7 @@ class _ShipmentDetails extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpacing.xl),
           decoration: BoxDecoration(
-            gradient: AppColors.heroGradient,
+            color: AppColors.primary,
             borderRadius: AppRadius.borderXl,
             boxShadow: isDark ? AppShadows.none : AppShadows.brand,
           ),
@@ -691,16 +693,45 @@ class _ShipmentDetails extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xxl),
-        Text(context.l10n.timelineTitle, style: theme.textTheme.headlineSmall),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.timelineTitle,
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => StatusGuideScreen(currentStatus: s.status),
+                ),
+              ),
+              icon: const Icon(Icons.help_outline, size: 18),
+              label: Text(context.l10n.statusGuideAction),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.lg),
-        if (s.status == 'cancelled' || s.status == 'rejected')
+        if (s.status == 'cancelled' || s.status == 'on_hold') ...[
           Text(
             shipmentStatusLabel(s.status, context.l10n),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.error,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: s.status == 'cancelled'
+                  ? theme.colorScheme.error
+                  : AppColors.warning,
             ),
-          )
-        else
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            shipmentStatusDescription(s.status, context.l10n),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (s.status != 'cancelled')
           for (var i = 0; i < journey.length; i++)
             _TimelineEvent(
               title: journey[i].stage.labelFor(context.l10n),
@@ -734,11 +765,10 @@ class _ShipmentDetails extends StatelessWidget {
     );
   }
 
-  /// Customer actions for the current state (spec §3.1): CRUD
-  /// only while the shipment is with the user (`pending`),
-  /// suspend only once at a branch, home delivery once it
-  /// reaches the destination branch, receipt confirmation once
-  /// it is out for delivery.
+  /// Customer actions per Ahmed's 9 statuses: edit / hard-delete
+  /// / cancel only while `awaiting_pickup`; reactivate on
+  /// `cancelled`; home delivery at the destination branch;
+  /// receipt confirmation while out for delivery.
   List<Widget> _actions(BuildContext context) {
     final s = shipment;
     final l10n = context.l10n;
@@ -748,7 +778,14 @@ class _ShipmentDetails extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => _showUnavailable(context),
+                onPressed: () async {
+                  final changed = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => EditShipmentScreen(shipment: s),
+                    ),
+                  );
+                  if (changed == true) onRefresh?.call();
+                },
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(l10n.shipmentEditAction),
               ),
@@ -756,28 +793,87 @@ class _ShipmentDetails extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => _showUnavailable(context),
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.shipmentDeleteAction),
+                onPressed: () => _confirmAndRun(
+                  context,
+                  title: l10n.shipmentCancelConfirmTitle,
+                  body: l10n.shipmentCancelConfirmBody,
+                  confirmLabel: l10n.shipmentCancelAction,
+                  successMessage: l10n.shipmentCancelledMsg,
+                  run: (api) async => api.cancelShipment(s.id),
+                ),
+                icon: const Icon(Icons.cancel_outlined),
+                label: Text(l10n.shipmentCancelAction),
               ),
             ),
           ],
         ),
-      ];
-    }
-    if (shipmentIsAtBranch(s.status)) {
-      return [
+        const SizedBox(height: AppSpacing.md),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: () => _showUnavailable(context),
-            icon: const Icon(Icons.pause_circle_outline),
-            label: Text(l10n.shipmentSuspendAction),
+            onPressed: () => _confirmAndRun(
+              context,
+              title: l10n.shipmentDeleteConfirmTitle,
+              body: l10n.shipmentDeleteConfirmBody,
+              confirmLabel: l10n.shipmentDeleteAction,
+              successMessage: l10n.shipmentDeletedMsg,
+              destructive: true,
+              run: (api) async => api.deleteShipment(s.id),
+            ),
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.shipmentDeleteAction),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
           ),
         ),
       ];
     }
-    if (s.status == 'arrived_at_destination_branch') {
+    if (shipmentIsCancelled(s.status)) {
+      return [
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () => _confirmAndRun(
+              context,
+              title: l10n.shipmentReactivateConfirmTitle,
+              body: l10n.shipmentReactivateConfirmBody,
+              confirmLabel: l10n.shipmentReactivateAction,
+              successMessage: l10n.shipmentReactivatedMsg,
+              run: (api) async => api.uncancelShipment(s.id),
+            ),
+            icon: const Icon(Icons.restart_alt),
+            label: Text(l10n.shipmentReactivateAction),
+          ),
+        ),
+      ];
+    }
+    if (shipmentIsAtDestinationBranch(s.status)) {
+      if (s.homeDeliveryRequestedAt != null) {
+        return [
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                if (!sl.isRegistered<CustomerApiService>()) return;
+                try {
+                  await sl<CustomerApiService>().cancelHomeDelivery(s.id);
+                  if (context.mounted) {
+                    context.showSnackBar(l10n.homeDeliveryCancelledMsg);
+                  }
+                  onRefresh?.call();
+                } catch (e) {
+                  if (context.mounted) {
+                    context.showSnackBar(mapExceptionToFailure(e).message);
+                  }
+                }
+              },
+              icon: const Icon(Icons.cancel_outlined),
+              label: Text(l10n.homeDeliveryCancel),
+            ),
+          ),
+        ];
+      }
       return [
         SizedBox(
           width: double.infinity,
@@ -792,31 +888,6 @@ class _ShipmentDetails extends StatelessWidget {
             },
             icon: const Icon(Icons.home_outlined),
             label: Text(l10n.homeDeliveryTitle),
-          ),
-        ),
-      ];
-    }
-    if (s.status == 'awaiting_delivery') {
-      return [
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              if (!sl.isRegistered<CustomerApiService>()) return;
-              try {
-                await sl<CustomerApiService>().cancelHomeDelivery(s.id);
-                if (context.mounted) {
-                  context.showSnackBar(l10n.homeDeliveryCancelledMsg);
-                }
-                onRefresh?.call();
-              } catch (e) {
-                if (context.mounted) {
-                  context.showSnackBar(mapExceptionToFailure(e).message);
-                }
-              }
-            },
-            icon: const Icon(Icons.cancel_outlined),
-            label: Text(l10n.homeDeliveryCancel),
           ),
         ),
       ];
@@ -848,24 +919,50 @@ class _ShipmentDetails extends StatelessWidget {
     return const [];
   }
 
-  /// The backend exposes no customer update/delete/suspend
-  /// endpoint for shipments (spec §4 C8) — the buttons are shown
-  /// only where the rules allow them, and say so honestly
-  /// instead of pretending to work.
-  void _showUnavailable(BuildContext context) {
-    showDialog<void>(
+  /// Confirmation dialog, then the real API call; the details
+  /// view refreshes on success so the new status shows at once.
+  Future<void> _confirmAndRun(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String confirmLabel,
+    required String successMessage,
+    required Future<void> Function(CustomerApiService api) run,
+    bool destructive = false,
+  }) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.shipmentActionUnavailable),
-        content: Text(dialogContext.l10n.shipmentActionUnavailableBody),
+        title: Text(title),
+        content: Text(body),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(dialogContext.l10n.ok),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(dialogContext.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                  )
+                : null,
+            child: Text(confirmLabel),
           ),
         ],
       ),
     );
+    if (confirmed != true || !context.mounted) return;
+    if (!sl.isRegistered<CustomerApiService>()) return;
+    try {
+      await run(sl<CustomerApiService>());
+      if (context.mounted) context.showSnackBar(successMessage);
+      onRefresh?.call();
+    } catch (e) {
+      if (context.mounted) {
+        context.showSnackBar(mapExceptionToFailure(e).message);
+      }
+    }
   }
 }
 

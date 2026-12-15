@@ -62,6 +62,12 @@ abstract final class ApiEndpoints {
   static String verifyShipmentReceipt(Object id) =>
       '/customer/shipments/$id/verify-receipt';
 
+  // Sender actions while awaiting pickup (edit / hard delete /
+  // cancel), and reactivating a cancelled shipment.
+  static String cancelShipment(Object id) => '/customer/shipments/$id/cancel';
+  static String uncancelShipment(Object id) =>
+      '/customer/shipments/$id/uncancel';
+
   // Home delivery (request once at the destination branch, cancel
   // while it still waits there).
   static String requestHomeDelivery(Object id) =>

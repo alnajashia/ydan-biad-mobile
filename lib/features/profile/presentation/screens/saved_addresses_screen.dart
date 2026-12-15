@@ -36,7 +36,31 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     setState(() => _loading = true);
     try {
       final api = sl<CustomerApiService>();
-      final list = await api.getAddresses();
+      var list = await api.getAddresses();
+      // The address typed at registration lives on the profile
+      // (customers.current_address + city/district ids), not in
+      // customer_addresses — so this screen used to look empty and
+      // ask the user to add what he already entered. Sync it once
+      // into saved addresses when the list is empty.
+      if (list.isEmpty) {
+        try {
+          final profile = await api.getProfile();
+          if (profile.cityId != null &&
+              profile.currentAddress != null &&
+              profile.currentAddress!.trim().isNotEmpty) {
+            await api.createAddress(
+              label: 'المنزل',
+              cityId: profile.cityId!,
+              districtId: profile.districtId,
+              addressLine: profile.currentAddress!.trim(),
+              isDefault: true,
+            );
+            list = await api.getAddresses();
+          }
+        } catch (_) {
+          // Sync is best-effort; the empty state still offers add.
+        }
+      }
       List<ReferenceCity> cities;
       try {
         cities = await api.getCities();

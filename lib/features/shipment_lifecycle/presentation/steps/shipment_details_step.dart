@@ -51,8 +51,7 @@ class ShipmentDetailsStep extends StatefulWidget {
 
   /// Posts a new-type request; returns true when the server
   /// accepted it. Null when the API is unavailable.
-  final Future<bool> Function(String name, String? description)?
-  onRequestType;
+  final Future<bool> Function(String name, String? description)? onRequestType;
 
   @override
   State<ShipmentDetailsStep> createState() => _ShipmentDetailsStepState();
@@ -135,8 +134,6 @@ class _ShipmentDetailsStepState extends State<ShipmentDetailsStep> {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        Text(context.l10n.pricesPrefix, style: theme.textTheme.titleSmall),
-        Text(context.l10n.pricesDialogBody, style: theme.textTheme.bodyMedium),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -196,8 +193,7 @@ class _ParcelAccordion extends StatelessWidget {
   final ValueChanged<Parcel> onChanged;
   final VoidCallback onRemove;
   final List<ParcelTypeRef> catalogTypes;
-  final Future<bool> Function(String name, String? description)?
-  onRequestType;
+  final Future<bool> Function(String name, String? description)? onRequestType;
 
   @override
   Widget build(BuildContext context) {
@@ -226,10 +222,7 @@ class _ParcelAccordion extends StatelessWidget {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  Text(
-                    parcel.typeLabel,
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  Text(parcel.typeLabel, style: theme.textTheme.bodyMedium),
                   if (canRemove)
                     IconButton(
                       icon: const Icon(Icons.delete_outline, size: 20),
@@ -280,8 +273,7 @@ class ParcelCard extends StatefulWidget {
   final Parcel parcel;
   final ValueChanged<Parcel> onChanged;
   final List<ParcelTypeRef> catalogTypes;
-  final Future<bool> Function(String name, String? description)?
-  onRequestType;
+  final Future<bool> Function(String name, String? description)? onRequestType;
 
   @override
   State<ParcelCard> createState() => _ParcelCardState();
@@ -487,8 +479,7 @@ class _RemainingTypesSheet extends StatelessWidget {
 
   final List<ParcelTypeRef> types;
   final String currentCode;
-  final Future<bool> Function(String name, String? description)?
-  onRequestType;
+  final Future<bool> Function(String name, String? description)? onRequestType;
 
   @override
   Widget build(BuildContext context) {
@@ -519,7 +510,8 @@ class _RemainingTypesSheet extends StatelessWidget {
               children: [
                 for (final ref in types)
                   ParcelTypeTile(
-                    type: ParcelType.values
+                    type:
+                        ParcelType.values
                             .where((t) => t.name == ref.code)
                             .firstOrNull ??
                         ParcelType.parcel,
@@ -544,10 +536,7 @@ class _RemainingTypesSheet extends StatelessWidget {
                   onPressed: () async {
                     final requested = await _showRequestDialog(context);
                     if (requested == null || !context.mounted) return;
-                    final ok = await onRequestType!(
-                      requested.$1,
-                      requested.$2,
-                    );
+                    final ok = await onRequestType!(requested.$1, requested.$2);
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(

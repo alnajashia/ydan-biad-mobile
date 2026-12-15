@@ -245,10 +245,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGuestGreeting => 'Welcome to Yadan Biad';
 
   @override
-  String get pricesDialogBody =>
-      'The price from 1 kg to 2 kg is 200, from Sanaa to Taiz.';
-
-  @override
   String get ok => 'OK';
 
   @override
@@ -380,9 +376,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addParcel => 'Add a new parcel';
-
-  @override
-  String get pricesPrefix => 'Prices:';
 
   @override
   String get seePriceList => 'See the price list';
@@ -888,47 +881,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shipmentDeleteAction => 'Delete shipment';
 
   @override
-  String get shipmentSuspendAction => 'Suspend shipment';
+  String get stAtSourceBranch => 'At the source branch';
 
   @override
-  String get shipmentActionUnavailable => 'This action is not available yet';
+  String get stInTransit => 'On the way to the destination branch';
 
   @override
-  String get shipmentActionUnavailableBody =>
-      'The server does not expose edit, delete or suspend actions for customers yet, so this cannot be done from the app right now.';
+  String get stAtDestBranch => 'At the destination branch';
 
   @override
-  String get stAtSender => 'With the sender';
-
-  @override
-  String get stWithPickupCourier => 'With the pickup courier (sender city)';
-
-  @override
-  String get stAtSourceBranch => 'Source branch';
-
-  @override
-  String get stWaiting => 'Waiting';
-
-  @override
-  String get stInTransit => 'In transit';
-
-  @override
-  String get stAtDestBranch => 'Destination branch';
-
-  @override
-  String get stOutForDelivery => 'With the delivery courier (recipient city)';
+  String get stOutForDelivery => 'On its way to the recipient';
 
   @override
   String get stDelivered => 'Delivered';
 
   @override
-  String get stAwaitingDelivery => 'Awaiting delivery';
-
-  @override
   String get stCancelled => 'Cancelled';
-
-  @override
-  String get stRejected => 'Rejected';
 
   @override
   String get stUnknown => 'Unknown status';
@@ -964,4 +932,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyCode => 'Copy code';
+
+  @override
+  String get stAwaitingPickup => 'Awaiting pickup courier';
+
+  @override
+  String get stToSourceBranch => 'On its way to the source branch';
+
+  @override
+  String get stOnHold => 'On hold';
+
+  @override
+  String get stDescAwaitingPickup =>
+      'The shipment is still with the sender, awaiting the courier.';
+
+  @override
+  String get stDescToSourceBranch =>
+      'The courier collected the shipment and is heading to the source branch.';
+
+  @override
+  String get stDescAtSourceBranch =>
+      'The shipment arrived at the source branch.';
+
+  @override
+  String get stDescInTransit =>
+      'The shipment left the source branch toward the destination branch.';
+
+  @override
+  String get stDescAtDestBranch =>
+      'The shipment arrived at the branch that will prepare it for delivery.';
+
+  @override
+  String get stDescOutForDelivery =>
+      'The delivery courier collected the shipment and is heading to the recipient.';
+
+  @override
+  String get stDescDelivered =>
+      'The shipment was delivered to the recipient successfully.';
+
+  @override
+  String get stDescCancelled => 'The shipment was cancelled before completion.';
+
+  @override
+  String get stDescOnHold =>
+      'There is an issue that requires the administration to intervene.';
+
+  @override
+  String get statusGuideTitle => 'Shipment status guide';
+
+  @override
+  String get statusGuideAction => 'Status guide';
+
+  @override
+  String get shipmentCancelAction => 'Cancel shipment';
+
+  @override
+  String get shipmentReactivateAction => 'Reactivate shipment';
+
+  @override
+  String get shipmentDeleteConfirmTitle => 'Delete permanently?';
+
+  @override
+  String get shipmentDeleteConfirmBody =>
+      'The shipment will be permanently deleted from the database. To only stop it and reactivate later, choose cancel instead.';
+
+  @override
+  String get shipmentCancelConfirmTitle => 'Cancel shipment?';
+
+  @override
+  String get shipmentCancelConfirmBody =>
+      'No courier will be sent. The shipment stays saved and you can reactivate it yourself later.';
+
+  @override
+  String get shipmentReactivateConfirmTitle => 'Reactivate shipment?';
+
+  @override
+  String get shipmentReactivateConfirmBody =>
+      'The shipment returns to awaiting pickup and continues its journey.';
+
+  @override
+  String get shipmentDeletedMsg => 'Shipment permanently deleted.';
+
+  @override
+  String get shipmentCancelledMsg =>
+      'Shipment cancelled. You can reactivate it any time.';
+
+  @override
+  String get shipmentReactivatedMsg => 'Shipment reactivated.';
+
+  @override
+  String get shipmentUpdatedMsg => 'Shipment changes saved.';
+
+  @override
+  String get editShipmentTitle => 'Edit shipment';
+
+  @override
+  String get saveChangesAction => 'Save changes';
+
+  @override
+  String get iAmPickupPerson => 'I am the person present';
+
+  @override
+  String branchWorkingHours(String hours) {
+    return 'Branch hours this day: $hours';
+  }
+
+  @override
+  String get pickupDateInvalid =>
+      'This date is unavailable: pick a branch working day that is not a holiday.';
+
+  @override
+  String get pickupDatePast => 'You cannot pick a date in the past.';
+
+  @override
+  String get registeredAddressSavedMsg =>
+      'Your registration address is saved here.';
+
+  @override
+  String get cancel => 'Cancel';
 }

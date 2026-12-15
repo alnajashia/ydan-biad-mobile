@@ -151,8 +151,7 @@ class FakePhoneRepository implements AuthRepository {
   Future<Result<void>> logout() async => throw UnimplementedError();
 
   @override
-  Future<Result<AppUser?>> restoreSession() async =>
-      throw UnimplementedError();
+  Future<Result<AppUser?>> restoreSession() async => throw UnimplementedError();
 
   @override
   Future<Result<void>> enterGuestMode() async => throw UnimplementedError();
@@ -188,10 +187,7 @@ void main() {
       await cubit.sendCode('771234567');
       expect(cubit.state.status, PhoneVerificationStatus.codeSent);
       expect(cubit.state.canResend, isFalse);
-      expect(
-        cubit.state.resendDelaySeconds(DateTime.now()),
-        greaterThan(800),
-      );
+      expect(cubit.state.resendDelaySeconds(DateTime.now()), greaterThan(800));
       await cubit.close();
     });
 
@@ -290,7 +286,9 @@ void main() {
     test('requestParcelType posts name + description', () async {
       final client = FakeApiClient();
       client.on('POST', '/customer/parcel-types/request', (_) {
-        return {'parcel_type_request': {'id': 1, 'status': 'pending'}};
+        return {
+          'parcel_type_request': {'id': 1, 'status': 'pending'},
+        };
       });
       final api = CustomerApiService(client);
       await api.requestParcelType(
@@ -404,41 +402,43 @@ void main() {
     });
   });
 
-  group('8-state timeline mapping', () {
-    test('every backend status maps to the owner label', () {
+  group("Ahmed's 9-status mapping", () {
+    test('every backend status maps to his label verbatim', () {
       const expected = {
-        'pending': 'عند المرسل',
-        'with_pickup_courier': 'عند الموصل (مدينة المرسل)',
-        'at_branch': 'الفرع المصدر',
-        'in_warehouse': 'انتظار',
-        'in_transit': 'في الطريق',
-        'arrived_at_destination_branch': 'الفرع الوجهة',
-        'awaiting_delivery': 'بانتظار التوصيل',
-        'out_for_delivery': 'عند الموصل (مدينة المستلم)',
-        'delivered': 'عند المتسلم',
+        'awaiting_pickup': 'بانتظار مندوب استلام الشحنة',
+        'to_source_branch': 'في طريقها إلى فرع الإرسال',
+        'at_source_branch': 'في فرع الإرسال',
+        'in_transit': 'في الطريق إلى فرع الوجهة',
+        'at_destination_branch': 'في فرع الوجهة',
+        'out_for_delivery': 'في طريقها إلى المستلم',
+        'delivered': 'تم التسليم',
+        'cancelled': 'ملغاة',
+        'on_hold': 'معلقة',
       };
+      expect(allShipmentStatuses, expected.keys.toList());
       for (final entry in expected.entries) {
         expect(shipmentStatusLabel(entry.key, l10n), entry.value);
+        expect(
+          shipmentStatusDescription(entry.key, l10n),
+          isNotEmpty,
+          reason: entry.key,
+        );
       }
-      expect(shipmentStatusLabel('cancelled', l10n), 'ملغاة');
-      expect(shipmentStatusLabel('rejected', l10n), 'مرفوضة');
     });
 
-    test('the journey has 8 stages with the right current step', () {
+    test('the journey has 7 stages with the right current step', () {
       const currentIndex = {
-        'pending': 0,
-        'with_pickup_courier': 1,
-        'at_branch': 2,
-        'in_warehouse': 3,
-        'in_transit': 4,
-        'arrived_at_destination_branch': 5,
-        'awaiting_delivery': 5,
-        'out_for_delivery': 6,
-        'delivered': 7,
+        'awaiting_pickup': 0,
+        'to_source_branch': 1,
+        'at_source_branch': 2,
+        'in_transit': 3,
+        'at_destination_branch': 4,
+        'out_for_delivery': 5,
+        'delivered': 6,
       };
       for (final entry in currentIndex.entries) {
         final steps = shipmentJourneySteps(entry.key, l10n);
-        expect(steps, hasLength(8));
+        expect(steps, hasLength(7));
         final current = steps.indexWhere(
           (s) => s.state == ShipmentJourneyStepState.current,
         );
@@ -450,20 +450,24 @@ void main() {
       }
     });
 
-    test('awaiting_delivery notes the wait on the destination stage', () {
-      final steps = shipmentJourneySteps('awaiting_delivery', l10n);
-      final dest = steps[5];
-      expect(dest.stage, ShipmentJourneyStage.atDestinationBranch);
-      expect(dest.note, 'بانتظار التوصيل');
+    test('cancelled/on_hold sit outside the journey', () {
+      for (final status in ['cancelled', 'on_hold']) {
+        final steps = shipmentJourneySteps(status, l10n);
+        expect(
+          steps.where((s) => s.state == ShipmentJourneyStepState.current),
+          isEmpty,
+          reason: status,
+        );
+      }
     });
 
-    test('CRUD only while pending; suspend only at branch', () {
-      expect(shipmentIsWithCustomer('pending'), isTrue);
-      expect(shipmentIsWithCustomer('at_branch'), isFalse);
-      expect(shipmentIsAtBranch('at_branch'), isTrue);
-      expect(shipmentIsAtBranch('in_warehouse'), isTrue);
-      expect(shipmentIsAtBranch('pending'), isFalse);
-      expect(shipmentIsAtBranch('delivered'), isFalse);
+    test('edit/delete/cancel only while awaiting pickup', () {
+      expect(shipmentIsWithCustomer('awaiting_pickup'), isTrue);
+      expect(shipmentIsWithCustomer('to_source_branch'), isFalse);
+      expect(shipmentIsWithCustomer('cancelled'), isFalse);
+      expect(shipmentIsCancelled('cancelled'), isTrue);
+      expect(shipmentIsAtDestinationBranch('at_destination_branch'), isTrue);
+      expect(shipmentIsAtDestinationBranch('in_transit'), isFalse);
     });
   });
 
@@ -493,26 +497,29 @@ void main() {
   });
 
   group('Pickup OTP + verify-receipt code', () {
-    test('fetchPickupCode reads the code from the creation notification', () async {
-      final client = FakeApiClient();
-      client.on('GET', '/customer/notifications', (_) {
-        return {
-          'data': [
-            {
-              'id': 1,
-              'title': 'تم إنشاء الشحنة #YB-ABC123',
-              'body':
-                  'تم استلام طلب الشحنة للمستلم محمد. رمز التحقق عند الاستلام: 482910',
-              'created_at': '2026-12-09T07:00:00Z',
-              'is_read': false,
-            },
-          ],
-        };
-      });
-      final api = CustomerApiService(client);
-      expect(await api.fetchPickupCode('YB-ABC123'), '482910');
-      expect(await api.fetchPickupCode('YB-OTHER'), isNull);
-    });
+    test(
+      'fetchPickupCode reads the code from the creation notification',
+      () async {
+        final client = FakeApiClient();
+        client.on('GET', '/customer/notifications', (_) {
+          return {
+            'data': [
+              {
+                'id': 1,
+                'title': 'تم إنشاء الشحنة #YB-ABC123',
+                'body':
+                    'تم استلام طلب الشحنة للمستلم محمد. رمز التحقق عند الاستلام: 482910',
+                'created_at': '2026-12-09T07:00:00Z',
+                'is_read': false,
+              },
+            ],
+          };
+        });
+        final api = CustomerApiService(client);
+        expect(await api.fetchPickupCode('YB-ABC123'), '482910');
+        expect(await api.fetchPickupCode('YB-OTHER'), isNull);
+      },
+    );
 
     test('verifyReceipt returns the same pickup code, no BR- prefix', () async {
       final client = FakeApiClient();
@@ -523,7 +530,7 @@ void main() {
           'shipment': {
             'id': 9,
             'tracking_number': 'YB-ABC123',
-            'status': 'with_pickup_courier',
+            'status': 'to_source_branch',
             'recipient_name': 'محمد',
             'recipient_phone': '771234567',
             'total_weight': 2.0,
@@ -545,7 +552,7 @@ void main() {
           'shipment': {
             'id': 9,
             'tracking_number': 'YB-ABC123',
-            'status': 'with_pickup_courier',
+            'status': 'to_source_branch',
             'recipient_name': 'محمد',
             'recipient_phone': '771234567',
           },

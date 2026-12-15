@@ -63,9 +63,14 @@ class TimeSlotChip extends StatelessWidget {
     required this.slot,
     required this.selected,
     required this.onTap,
+    this.label,
   });
 
   final PickupTimeSlot slot;
+
+  /// Branch-hours label (e.g. «8 ص - 12 م»); falls back to the
+  /// slot's default label.
+  final String? label;
   final bool selected;
   final VoidCallback onTap;
 
@@ -100,7 +105,7 @@ class TimeSlotChip extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: Text(
-                slot.labelFor(context.l10n),
+                label ?? slot.labelFor(context.l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(

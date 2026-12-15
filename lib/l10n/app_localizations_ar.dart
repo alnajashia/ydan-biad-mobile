@@ -244,10 +244,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGuestGreeting => 'مرحباً بك في يد بيد';
 
   @override
-  String get pricesDialogBody =>
-      'السعر من 1 كيلو جرام إلى 2 ب 200 من صنعاء لتعز.';
-
-  @override
   String get ok => 'حسناً';
 
   @override
@@ -379,9 +375,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addParcel => 'إضافة طرد جديد';
-
-  @override
-  String get pricesPrefix => 'الأسعار:';
 
   @override
   String get seePriceList => 'لمعرفة قائمة الأسعار';
@@ -880,47 +873,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shipmentDeleteAction => 'حذف الشحنة';
 
   @override
-  String get shipmentSuspendAction => 'إيقاف الشحنة مؤقتاً';
+  String get stAtSourceBranch => 'في فرع الإرسال';
 
   @override
-  String get shipmentActionUnavailable => 'هذه العملية غير متاحة بعد';
+  String get stInTransit => 'في الطريق إلى فرع الوجهة';
 
   @override
-  String get shipmentActionUnavailableBody =>
-      'الخادم لا يوفّر تعديل أو حذف أو إيقاف الشحنات للعميل بعد، لذلك لا يمكن تنفيذ هذا الإجراء من التطبيق حالياً.';
+  String get stAtDestBranch => 'في فرع الوجهة';
 
   @override
-  String get stAtSender => 'عند المرسل';
+  String get stOutForDelivery => 'في طريقها إلى المستلم';
 
   @override
-  String get stWithPickupCourier => 'عند الموصل (مدينة المرسل)';
-
-  @override
-  String get stAtSourceBranch => 'الفرع المصدر';
-
-  @override
-  String get stWaiting => 'انتظار';
-
-  @override
-  String get stInTransit => 'في الطريق';
-
-  @override
-  String get stAtDestBranch => 'الفرع الوجهة';
-
-  @override
-  String get stOutForDelivery => 'عند الموصل (مدينة المستلم)';
-
-  @override
-  String get stDelivered => 'عند المتسلم';
-
-  @override
-  String get stAwaitingDelivery => 'بانتظار التوصيل';
+  String get stDelivered => 'تم التسليم';
 
   @override
   String get stCancelled => 'ملغاة';
-
-  @override
-  String get stRejected => 'مرفوضة';
 
   @override
   String get stUnknown => 'حالة غير معروفة';
@@ -955,4 +923,119 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get copyCode => 'نسخ الرمز';
+
+  @override
+  String get stAwaitingPickup => 'بانتظار مندوب استلام الشحنة';
+
+  @override
+  String get stToSourceBranch => 'في طريقها إلى فرع الإرسال';
+
+  @override
+  String get stOnHold => 'معلقة';
+
+  @override
+  String get stDescAwaitingPickup =>
+      'الشحنة ما زالت لدى المرسل، وينتظر وصول المندوب لاستلامها.';
+
+  @override
+  String get stDescToSourceBranch =>
+      'استلم المندوب الشحنة من المرسل ويتجه بها إلى الفرع المصدر.';
+
+  @override
+  String get stDescAtSourceBranch => 'وصلت الشحنة إلى الفرع المصدر.';
+
+  @override
+  String get stDescInTransit =>
+      'غادرت الشحنة فرع الإرسال باتجاه فرع المحافظة المستقبلة.';
+
+  @override
+  String get stDescAtDestBranch =>
+      'وصلت الشحنة إلى الفرع الذي سيجهزها للتسليم.';
+
+  @override
+  String get stDescOutForDelivery =>
+      'استلم مندوب التوصيل الشحنة من فرع الوجهة ويتجه بها إلى المستلم.';
+
+  @override
+  String get stDescDelivered => 'تم تسليم الشحنة إلى المستلم بنجاح.';
+
+  @override
+  String get stDescCancelled => 'ألغيت الشحنة قبل إتمامها.';
+
+  @override
+  String get stDescOnHold => 'توجد مشكلة تتطلب تدخلاً من الإدارة.';
+
+  @override
+  String get statusGuideTitle => 'شرح حالات الشحنة';
+
+  @override
+  String get statusGuideAction => 'شرح الحالات';
+
+  @override
+  String get shipmentCancelAction => 'إلغاء الشحنة';
+
+  @override
+  String get shipmentReactivateAction => 'إعادة تفعيل الشحنة';
+
+  @override
+  String get shipmentDeleteConfirmTitle => 'حذف نهائي؟';
+
+  @override
+  String get shipmentDeleteConfirmBody =>
+      'ستُحذف الشحنة نهائياً من قاعدة البيانات ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».';
+
+  @override
+  String get shipmentCancelConfirmTitle => 'إلغاء الشحنة؟';
+
+  @override
+  String get shipmentCancelConfirmBody =>
+      'لن يُرسل مندوب لاستلام الشحنة، وستبقى الشحنة محفوظة ويمكنك إعادة تفعيلها بنفسك لاحقاً لاستكمال رحلتها.';
+
+  @override
+  String get shipmentReactivateConfirmTitle => 'إعادة تفعيل الشحنة؟';
+
+  @override
+  String get shipmentReactivateConfirmBody =>
+      'ستعود الشحنة إلى حالة «بانتظار مندوب استلام الشحنة» وتستكمل رحلتها.';
+
+  @override
+  String get shipmentDeletedMsg => 'تم حذف الشحنة نهائياً.';
+
+  @override
+  String get shipmentCancelledMsg =>
+      'تم إلغاء الشحنة. يمكنك إعادة تفعيلها متى أردت.';
+
+  @override
+  String get shipmentReactivatedMsg => 'تمت إعادة تفعيل الشحنة.';
+
+  @override
+  String get shipmentUpdatedMsg => 'تم حفظ تعديلات الشحنة.';
+
+  @override
+  String get editShipmentTitle => 'تعديل الشحنة';
+
+  @override
+  String get saveChangesAction => 'حفظ التعديلات';
+
+  @override
+  String get iAmPickupPerson => 'أنا الشخص الموجود';
+
+  @override
+  String branchWorkingHours(String hours) {
+    return 'دوام الفرع في هذا اليوم: $hours';
+  }
+
+  @override
+  String get pickupDateInvalid =>
+      'هذا التاريخ غير متاح للاستلام: اختر يوم دوام في الفرع وليس يوم عطلة.';
+
+  @override
+  String get pickupDatePast => 'لا يمكن اختيار تاريخ في الماضي.';
+
+  @override
+  String get registeredAddressSavedMsg =>
+      'عنوانك المسجل عند إنشاء الحساب محفوظ هنا.';
+
+  @override
+  String get cancel => 'إلغاء';
 }

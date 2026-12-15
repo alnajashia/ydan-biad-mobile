@@ -12,7 +12,12 @@ class StepProgressIndicator extends StatelessWidget {
     required this.steps,
     required this.currentStep,
     this.numbers,
+    this.onStepTap,
   });
+
+  /// Tapping a step header jumps to that step (Ahmed's request);
+  /// the wizard validates forward jumps.
+  final ValueChanged<int>? onStepTap;
 
   final List<String> steps;
 
@@ -61,6 +66,7 @@ class StepProgressIndicator extends StatelessWidget {
           _StepNode(
             index: numbers?[i] ?? i + 1,
             label: steps[i],
+            onTap: onStepTap == null ? null : () => onStepTap!(i),
             state: i < currentStep
                 ? _StepState.done
                 : i == currentStep
@@ -80,10 +86,12 @@ class _StepNode extends StatelessWidget {
     required this.index,
     required this.label,
     required this.state,
+    this.onTap,
   });
   final int index;
   final String label;
   final _StepState state;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -107,45 +115,49 @@ class _StepNode extends StatelessWidget {
     };
     return SizedBox(
       width: 78,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: bg,
-              shape: BoxShape.circle,
-              border: Border.all(color: border, width: 1.5),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: bg,
+                shape: BoxShape.circle,
+                border: Border.all(color: border, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: state == _StepState.done
+                  ? Icon(Icons.check, size: 18, color: fg)
+                  : Text(
+                      '$index',
+                      style: theme.textTheme.labelMedium?.copyWith(color: fg),
+                    ),
             ),
-            alignment: Alignment.center,
-            child: state == _StepState.done
-                ? Icon(Icons.check, size: 18, color: fg)
-                : Text(
-                    '$index',
-                    style: theme.textTheme.labelMedium?.copyWith(color: fg),
-                  ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: state == _StepState.current
-                    ? AppColors.primary
-                    : state == _StepState.done
-                    ? AppColors.secondary
-                    : theme.colorScheme.onSurfaceVariant,
-                fontWeight: state == _StepState.current
-                    ? FontWeight.w800
-                    : FontWeight.w700,
+            const SizedBox(height: AppSpacing.sm),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: state == _StepState.current
+                      ? AppColors.primary
+                      : state == _StepState.done
+                      ? AppColors.secondary
+                      : theme.colorScheme.onSurfaceVariant,
+                  fontWeight: state == _StepState.current
+                      ? FontWeight.w800
+                      : FontWeight.w700,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

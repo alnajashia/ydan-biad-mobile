@@ -13,50 +13,42 @@ import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
 import '../../../tracking/data/pinned_tracking_store.dart';
 import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 
-/// The backend status values, in the owner's 8-state journey
-/// order (plus the terminal states). The filter chips use the
-/// owner's Arabic labels.
+/// Ahmed's 9 backend status values, in his order (7 journey
+/// stages + cancelled/on_hold). Filter chips use his labels.
 enum ShipmentStatus {
-  pending('pending'),
-  withPickupCourier('with_pickup_courier'),
-  atBranch('at_branch'),
-  inWarehouse('in_warehouse'),
+  awaitingPickup('awaiting_pickup'),
+  toSourceBranch('to_source_branch'),
+  atSourceBranch('at_source_branch'),
   inTransit('in_transit'),
-  arrivedAtDestinationBranch('arrived_at_destination_branch'),
-  awaitingDelivery('awaiting_delivery'),
+  atDestinationBranch('at_destination_branch'),
   outForDelivery('out_for_delivery'),
   delivered('delivered'),
   cancelled('cancelled'),
-  rejected('rejected');
+  onHold('on_hold');
 
   const ShipmentStatus(this.apiValue);
   final String apiValue;
 
-  String labelFor(AppLocalizations l10n) =>
-      shipmentStatusLabel(apiValue, l10n);
+  String labelFor(AppLocalizations l10n) => shipmentStatusLabel(apiValue, l10n);
 
   static ShipmentStatus fromApi(String value) =>
       ShipmentStatus.values.where((s) => s.apiValue == value).firstOrNull ??
-      ShipmentStatus.pending;
+      ShipmentStatus.awaitingPickup;
 
   /// Badge colors per journey phase.
   (Color, Color) badgeColors(ThemeData theme) {
     final isDark = theme.brightness == Brightness.dark;
     return switch (this) {
-      ShipmentStatus.pending => (
-        AppColors.infoTint(theme.brightness),
-        isDark ? AppColors.infoLight : AppColors.info,
-      ),
-      ShipmentStatus.withPickupCourier ||
+      ShipmentStatus.awaitingPickup ||
+      ShipmentStatus.toSourceBranch ||
       ShipmentStatus.inTransit ||
       ShipmentStatus.outForDelivery => (
         AppColors.infoTint(theme.brightness),
         isDark ? AppColors.infoLight : AppColors.info,
       ),
-      ShipmentStatus.atBranch ||
-      ShipmentStatus.inWarehouse ||
-      ShipmentStatus.arrivedAtDestinationBranch ||
-      ShipmentStatus.awaitingDelivery => (
+      ShipmentStatus.atSourceBranch ||
+      ShipmentStatus.atDestinationBranch ||
+      ShipmentStatus.onHold => (
         AppColors.warningTint(theme.brightness),
         isDark ? AppColors.warningLight : AppColors.warning,
       ),
@@ -64,7 +56,7 @@ enum ShipmentStatus {
         AppColors.successTint(theme.brightness),
         isDark ? AppColors.successLight : AppColors.success,
       ),
-      ShipmentStatus.cancelled || ShipmentStatus.rejected => (
+      ShipmentStatus.cancelled => (
         AppColors.errorTint(theme.brightness),
         isDark ? AppColors.errorLight : AppColors.error,
       ),
@@ -121,8 +113,8 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   List<HistoryShipment> _items = const [];
   Map<String, int> _counts = const {};
 
-  late final PinnedTrackingStore _pinStore = sl
-      .isRegistered<PinnedTrackingStore>()
+  late final PinnedTrackingStore _pinStore =
+      sl.isRegistered<PinnedTrackingStore>()
       ? sl<PinnedTrackingStore>()
       : PinnedTrackingStore();
 

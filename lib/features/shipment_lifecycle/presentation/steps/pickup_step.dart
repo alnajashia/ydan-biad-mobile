@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/shipment_draft.dart';
+import '../pickup_slots.dart';
 import '../widgets/pickup_widgets.dart';
 import '../widgets/wizard_chrome.dart';
 
@@ -37,6 +38,8 @@ class PickupStep extends StatelessWidget {
     this.datesError,
     this.onRetryDates,
     this.registeredAddress,
+    this.senderName,
+    this.onIamPickupPerson,
   });
 
   final ShipmentDraft draft;
@@ -58,6 +61,28 @@ class PickupStep extends StatelessWidget {
   /// The customer's registered address, for the saved-address
   /// pickup method.
   final String? registeredAddress;
+
+  /// The sender's own name: «أنا الشخص الموجود» fills the
+  /// pickup-person field with it (the shipment creator is often
+  /// the person present at pickup).
+  final String? senderName;
+  final VoidCallback? onIamPickupPerson;
+
+  /// The chosen date's branch day (open/close hours), when loaded.
+  AvailableDate? get _selectedDay {
+    final date = draft.pickupDate;
+    if (date == null) return null;
+    final day = DateTime(date.year, date.month, date.day);
+    for (final d in availableDates) {
+      if (d.asDateTime == day) return d;
+    }
+    return null;
+  }
+
+  String? get _branchHours => branchHoursLabel(_selectedDay);
+
+  /// Slots inside the branch's working hours for the chosen date.
+  List<BranchSlot> get _slots => branchSlots(_selectedDay);
 
   bool get _isDropOff => draft.pickupMethod == PickupMethod.dropOffAtBranch;
   bool get _isSavedAddress => draft.pickupMethod == PickupMethod.savedAddress;
@@ -99,6 +124,17 @@ class PickupStep extends StatelessWidget {
           validator: AppValidators.fullName,
           textInputAction: TextInputAction.next,
         ),
+        if (senderName != null && senderName!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: onIamPickupPerson,
+              icon: const Icon(Icons.person_outline, size: 18),
+              label: Text(context.l10n.iAmPickupPerson),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         if (_isDropOff)
           Text(
@@ -172,17 +208,27 @@ class PickupStep extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.lg),
         Text(context.l10n.pickupSlot, style: theme.textTheme.titleSmall),
+        if (_branchHours != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            context.l10n.branchWorkingHours(_branchHours!),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
-            for (var i = 0; i < PickupTimeSlot.values.length; i++) ...[
+            for (var i = 0; i < _slots.length; i++) ...[
               if (i > 0) const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: TimeSlotChip(
-                  slot: PickupTimeSlot.values[i],
-                  selected: draft.pickupSlot == PickupTimeSlot.values[i],
+                  slot: _slots[i].slot,
+                  label: _slots[i].label,
+                  selected: draft.pickupSlot == _slots[i].slot,
                   onTap: () => onDraftChanged(
-                    draft.copyWith(pickupSlot: PickupTimeSlot.values[i]),
+                    draft.copyWith(pickupSlot: _slots[i].slot),
                   ),
                 ),
               ),

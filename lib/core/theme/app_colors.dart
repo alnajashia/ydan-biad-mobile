@@ -20,13 +20,6 @@ abstract final class AppColors {
   static const Color secondaryLightDark = Color(0xFF112E2B);
   static const Color onSecondary = Color(0xFFFFFFFF);
 
-  // Brand Gradients (Hero & Featured Status Surfaces)
-  static const LinearGradient heroGradient = LinearGradient(
-    begin: AlignmentDirectional.topStart,
-    end: AlignmentDirectional.bottomEnd,
-    colors: [Color(0xFFF56522), Color(0xFFD6440A)],
-  );
-
   // Light surfaces & text (crisp off-white canvas + pure white cards)
   static const Color background = Color(0xFFF5F6FA);
   static const Color surface = Color(0xFFFFFFFF);
