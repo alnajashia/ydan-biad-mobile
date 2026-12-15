@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +17,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/shipment_draft.dart';
 import '../../data/type_strip_store.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../cubit/shipment_wizard_cubit.dart';
+import '../pickup_slots.dart';
 import '../cubit/shipment_wizard_state.dart';
 import '../steps/pickup_step.dart';
 import '../steps/recipient_lookup_step.dart';
@@ -55,7 +59,7 @@ class _WizardView extends StatefulWidget {
   State<_WizardView> createState() => _WizardViewState();
 }
 
-class _WizardViewState extends State<_WizardView> {
+class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   List<String> get _stepLabels => [
     context.l10n.wizStep1,
     context.l10n.wizStep2,
@@ -111,9 +115,12 @@ class _WizardViewState extends State<_WizardView> {
   /// temporarily fills the field.
   String _typedAddress = '';
 
+  Timer? _catalogTimer;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final draft = context.read<ShipmentWizardCubit>().state.draft;
     _name.text = draft.recipientName;
     _pickupPerson.text = draft.pickupPerson;
@@ -212,13 +219,15 @@ class _WizardViewState extends State<_WizardView> {
     }
   }
 
-  Future<void> _loadCatalog() async {
+  Future<void> _loadCatalog({bool silent = false}) async {
     final api = _api;
     if (api == null) {
-      setState(() {
-        _catalogLoading = false;
-        _catalogError = context.l10n.parcelTypesLoadError;
-      });
+      if (!silent) {
+        setState(() {
+          _catalogLoading = false;
+          _catalogError = context.l10n.parcelTypesLoadError;
+        });
+      }
       return;
     }
     try {
@@ -230,7 +239,7 @@ class _WizardViewState extends State<_WizardView> {
         _catalogError = null;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || silent) return;
       final cached = await api.getCachedParcelTypes();
       if (!mounted) return;
       setState(() {
@@ -241,6 +250,20 @@ class _WizardViewState extends State<_WizardView> {
         }
       });
     }
+  }
+
+  /// Parcel step (re)entered: refetch the catalog and keep it
+  /// fresh while the user stays there, so a type the admin just
+  /// approved appears without leaving create-shipment.
+  void _onStepEntered(int step) {
+    _catalogTimer?.cancel();
+    if (step != 1) return;
+    _loadCatalog(silent: true);
+    _catalogTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted && _cubit.state.step == 1) {
+        _loadCatalog(silent: true);
+      }
+    });
   }
 
   Future<void> _loadProfile() async {
@@ -288,7 +311,8 @@ class _WizardViewState extends State<_WizardView> {
     if (_availableDates.isEmpty) return;
     final draft = _cubit.state.draft;
     final current = draft.pickupDate;
-    final isOpen = current != null &&
+    final isOpen =
+        current != null &&
         _availableDates.any((d) => d.asDateTime == _dayOnly(current));
     if (isOpen) return;
     final first = _availableDates.first.asDateTime;
@@ -299,7 +323,18 @@ class _WizardViewState extends State<_WizardView> {
   static DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back in the app while on the parcel step: an admin-approved
+    // type must appear without leaving the wizard.
+    if (state == AppLifecycleState.resumed && _cubit.state.step == 1) {
+      _loadCatalog(silent: true);
+    }
+  }
+
+  @override
   void dispose() {
+    _catalogTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     for (final c in [
       _name,
       _phone,
@@ -320,6 +355,11 @@ class _WizardViewState extends State<_WizardView> {
 
   ShipmentWizardCubit get _cubit => context.read<ShipmentWizardCubit>();
 
+  String? get _senderName {
+    final auth = context.read<AuthCubit>().state;
+    return auth is AuthAuthenticated ? auth.user.fullName : null;
+  }
+
   void _syncTextFields() {
     final d = _cubit.state.draft;
     _cubit.updateDraft(
@@ -334,12 +374,60 @@ class _WizardViewState extends State<_WizardView> {
     );
   }
 
+  /// Ahmed's date rules on submit: not past, not a holiday, not a
+  /// branch non-working day (the available-dates list excludes
+  /// the last two server-side).
+  bool _validatePickupDate() {
+    final problem = pickupDateProblem(
+      _cubit.state.draft.pickupDate,
+      _availableDates,
+    );
+    if (problem == null) return true;
+    context.showSnackBar(
+      problem == PickupDateProblem.past
+          ? context.l10n.pickupDatePast
+          : context.l10n.pickupDateInvalid,
+    );
+    return false;
+  }
+
   void _next() {
     final step = _cubit.state.step;
     if (step == 0 && !(_step1Form.currentState?.validate() ?? false)) return;
-    if (step == 2 && !(_step3Form.currentState?.validate() ?? false)) return;
+    if (step == 2) {
+      if (!(_step3Form.currentState?.validate() ?? false)) return;
+      if (!_validatePickupDate()) return;
+    }
     _syncTextFields();
     _cubit.next();
+    _onStepEntered(_cubit.state.step);
+  }
+
+  /// Tapping a step header jumps there: backwards always,
+  /// forwards only through valid earlier steps.
+  void _goToStep(int target) {
+    final current = _cubit.state.step;
+    if (target == current) return;
+    if (target < current) {
+      _syncTextFields();
+      _cubit.goTo(target);
+      _onStepEntered(target);
+      return;
+    }
+    if (current == 0 && !_lookupDone) {
+      context.showSnackBar(context.l10n.recipientLookupHint);
+      return;
+    }
+    if (current == 0 && !(_step1Form.currentState?.validate() ?? false)) {
+      return;
+    }
+    if (current == 2) {
+      if (!(_step3Form.currentState?.validate() ?? false)) return;
+      if (!_validatePickupDate()) return;
+    }
+    _syncTextFields();
+    _cubit.goTo(target);
+    _onStepEntered(target);
   }
 
   void _back() {
@@ -352,6 +440,7 @@ class _WizardViewState extends State<_WizardView> {
       }
     } else {
       _cubit.back();
+      _onStepEntered(_cubit.state.step);
     }
   }
 
@@ -442,6 +531,7 @@ class _WizardViewState extends State<_WizardView> {
 
   Future<void> _confirm() async {
     if (_submitting) return;
+    if (!_validatePickupDate()) return;
     _syncTextFields();
     setState(() => _submitting = true);
     String? trackingNumber;
@@ -496,14 +586,10 @@ class _WizardViewState extends State<_WizardView> {
                 const SizedBox(height: AppSpacing.md),
                 OutlinedButton.icon(
                   onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: pickupCode!),
-                    );
+                    await Clipboard.setData(ClipboardData(text: pickupCode!));
                     if (dialogContext.mounted) {
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
-                        SnackBar(
-                          content: Text(dialogContext.l10n.codeCopied),
-                        ),
+                        SnackBar(content: Text(dialogContext.l10n.codeCopied)),
                       );
                     }
                   },
@@ -587,10 +673,7 @@ class _WizardViewState extends State<_WizardView> {
       // row stays three tiles + «أخرى», never more — and the new
       // set is remembered: the next parcel the user creates,
       // however long from now, starts with these same tiles.
-      final tiles = ParcelType.applyChoiceToTiles(
-        parcel.tileTypes,
-        nextCode,
-      );
+      final tiles = ParcelType.applyChoiceToTiles(parcel.tileTypes, nextCode);
       parcel = parcel.copyWith(tileTypes: tiles);
       _typeStrip = tiles;
       _typeStripStore.save(_typeStrip);
@@ -615,10 +698,8 @@ class _WizardViewState extends State<_WizardView> {
     final initial = availableDays.isEmpty
         ? current
         : availableDays.contains(_dayOnly(current))
-            ? current
-            : availableDays.reduce(
-                (a, b) => a.isBefore(b) ? a : b,
-              );
+        ? current
+        : availableDays.reduce((a, b) => a.isBefore(b) ? a : b);
     // showDatePicker asserts initialDate >= firstDate.
     final safeInitial = initial.isBefore(today) ? today : initial;
     final picked = await showDatePicker(
@@ -634,10 +715,8 @@ class _WizardViewState extends State<_WizardView> {
       // the dialog and strands OK/Cancel far below the calendar.
       // Pin the picker's text scale to standard size so the buttons
       // sit right under the calendar.
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.0,
-        child: child!,
-      ),
+      builder: (context, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.0, child: child!),
     );
     if (picked != null) {
       _cubit.updateDraft(_cubit.state.draft.copyWith(pickupDate: picked));
@@ -646,9 +725,9 @@ class _WizardViewState extends State<_WizardView> {
   }
 
   void _showPrices() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const PricesScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const PricesScreen()));
   }
 
   Future<void> _pickLocation() async {
@@ -705,153 +784,178 @@ class _WizardViewState extends State<_WizardView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
-          builder: (context, state) {
-            final draft = state.draft;
-            final isLookupPhase = state.step == 0 && !_lookupDone;
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                AppSpacing.sm,
-                AppSpacing.page,
-                AppSpacing.xxl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: _back,
+    // System back walks the wizard backwards (previous step, then
+    // the recipient lookup) and only leaves from the first screen.
+    return BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
+      builder: (context, navState) {
+        final atStart = navState.step == 0 && !_lookupDone;
+        return PopScope(
+          canPop: atStart,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: Scaffold(
+            body: SafeArea(
+              child: BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
+                builder: (context, state) {
+                  final draft = state.draft;
+                  final isLookupPhase = state.step == 0 && !_lookupDone;
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.page,
+                      AppSpacing.sm,
+                      AppSpacing.page,
+                      AppSpacing.xxl,
                     ),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: IconButton(
+                            icon: const Icon(Icons.arrow_back),
+                            onPressed: _back,
+                          ),
+                        ),
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              context.l10n.wizTitle,
-                              style: theme.textTheme.headlineSmall,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              _stepSubtitles[state.step],
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.l10n.wizTitle,
+                                    style: theme.textTheme.headlineSmall,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    _stepSubtitles[state.step],
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            const _HeaderArt(),
                           ],
                         ),
-                      ),
-                      const _HeaderArt(),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  StepProgressIndicator(
-                    steps: _stepLabels,
-                    numbers: _stepNumbers,
-                    currentStep: state.step,
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  Card(
-                    child: Padding(
-                      padding: AppSpacing.cardPadding,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          switch (state.step) {
-                            0 when isLookupPhase => RecipientLookupStep(
-                              phoneController: _phone,
-                              searching: _searchingRecipient,
-                              notFound: _recipientNotFound,
-                              onSearch: _searchRecipient,
-                              onSkip: _skipLookup,
-                            ),
-                            0 => Form(
-                              key: _step1Form,
-                              child: RecipientStep(
-                                draft: draft,
-                                nameController: _name,
-                                phoneController: _phone,
-                                altPhoneController: _altPhone,
-                                onBranchChanged: _onBranchChanged,
-                                branches: _branches,
-                                branchesLoading: _branchesLoading,
-                                branchesError: _branchesError,
-                                onRetryBranches: _loadBranches,
-                              ),
-                            ),
-                            1 => ShipmentDetailsStep(
-                              parcels: draft.parcels,
-                              onAddParcel: _addParcel,
-                              onParcelChanged: _updateParcel,
-                              onRemoveParcel: _removeParcel,
-                              onShowPrices: _showPrices,
-                              catalogTypes: _catalogTypes,
-                              catalogLoading: _catalogLoading,
-                              catalogError: _catalogError,
-                              onRetryCatalog: _loadCatalog,
-                              onRequestType: _requestParcelType,
-                            ),
-                            2 => Form(
-                              key: _step3Form,
-                              child: PickupStep(
-                                draft: draft,
-                                personController: _pickupPerson,
-                                addressController: _address,
-                                noteController: _note,
-                                dateController: _date,
-                                onDraftChanged: _onDraftChanged,
-                                onPickDate: _pickDate,
-                                onPickLocation: _pickLocation,
-                                availableDates: _availableDates,
-                                datesLoading: _datesLoading,
-                                datesError: _datesError,
-                                onRetryDates: draft.pickupBranchId == null
-                                    ? null
-                                    : () => _loadAvailableDates(
-                                        draft.pickupBranchId!,
-                                      ),
-                                registeredAddress: _registeredAddress,
-                              ),
-                            ),
-                            _ => ReviewStep(
-                              draft: draft,
-                              dateLabel: _formatDate(
-                                draft.pickupDate ??
-                                    DateTime.now().add(
-                                      const Duration(days: 1),
+                        const SizedBox(height: AppSpacing.xl),
+                        StepProgressIndicator(
+                          steps: _stepLabels,
+                          numbers: _stepNumbers,
+                          currentStep: state.step,
+                          onStepTap: _goToStep,
+                        ),
+                        const SizedBox(height: AppSpacing.xxl),
+                        Card(
+                          child: Padding(
+                            padding: AppSpacing.cardPadding,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                switch (state.step) {
+                                  0 when isLookupPhase => RecipientLookupStep(
+                                    phoneController: _phone,
+                                    searching: _searchingRecipient,
+                                    notFound: _recipientNotFound,
+                                    onSearch: _searchRecipient,
+                                    onSkip: _skipLookup,
+                                  ),
+                                  0 => Form(
+                                    key: _step1Form,
+                                    child: RecipientStep(
+                                      draft: draft,
+                                      nameController: _name,
+                                      phoneController: _phone,
+                                      altPhoneController: _altPhone,
+                                      onBranchChanged: _onBranchChanged,
+                                      branches: _branches,
+                                      branchesLoading: _branchesLoading,
+                                      branchesError: _branchesError,
+                                      onRetryBranches: _loadBranches,
                                     ),
-                              ),
+                                  ),
+                                  1 => ShipmentDetailsStep(
+                                    parcels: draft.parcels,
+                                    onAddParcel: _addParcel,
+                                    onParcelChanged: _updateParcel,
+                                    onRemoveParcel: _removeParcel,
+                                    onShowPrices: _showPrices,
+                                    catalogTypes: _catalogTypes,
+                                    catalogLoading: _catalogLoading,
+                                    catalogError: _catalogError,
+                                    onRetryCatalog: _loadCatalog,
+                                    onRequestType: _requestParcelType,
+                                  ),
+                                  2 => Form(
+                                    key: _step3Form,
+                                    child: PickupStep(
+                                      draft: draft,
+                                      personController: _pickupPerson,
+                                      addressController: _address,
+                                      noteController: _note,
+                                      dateController: _date,
+                                      onDraftChanged: _onDraftChanged,
+                                      onPickDate: _pickDate,
+                                      onPickLocation: _pickLocation,
+                                      availableDates: _availableDates,
+                                      datesLoading: _datesLoading,
+                                      datesError: _datesError,
+                                      onRetryDates: draft.pickupBranchId == null
+                                          ? null
+                                          : () => _loadAvailableDates(
+                                              draft.pickupBranchId!,
+                                            ),
+                                      registeredAddress: _registeredAddress,
+                                      senderName: _senderName,
+                                      onIamPickupPerson: () {
+                                        final name = _senderName;
+                                        if (name != null) {
+                                          setState(
+                                            () => _pickupPerson.text = name,
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  _ => ReviewStep(
+                                    draft: draft,
+                                    dateLabel: _formatDate(
+                                      draft.pickupDate ??
+                                          DateTime.now().add(
+                                            const Duration(days: 1),
+                                          ),
+                                    ),
+                                  ),
+                                },
+                                if (!isLookupPhase) ...[
+                                  const SizedBox(height: AppSpacing.xxl),
+                                  WizardNavButtons(
+                                    nextLabel: state.isReviewStep
+                                        ? context.l10n.wizConfirm
+                                        : context.l10n.next,
+                                    onNext: state.isReviewStep
+                                        ? _confirm
+                                        : _next,
+                                    onBack: _back,
+                                    isLoading: _submitting,
+                                  ),
+                                ],
+                              ],
                             ),
-                          },
-                          if (!isLookupPhase) ...[
-                            const SizedBox(height: AppSpacing.xxl),
-                            WizardNavButtons(
-                              nextLabel: state.isReviewStep
-                                  ? context.l10n.wizConfirm
-                                  : context.l10n.next,
-                              onNext: state.isReviewStep ? _confirm : _next,
-                              onBack: _back,
-                              isLoading: _submitting,
-                            ),
-                          ],
-                        ],
-                      ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

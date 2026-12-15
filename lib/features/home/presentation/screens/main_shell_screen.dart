@@ -25,7 +25,23 @@ class MainShellScreen extends StatefulWidget {
 class _MainShellScreenState extends State<MainShellScreen> {
   late int _index = widget.initialIndex;
 
-  void _goTo(int index) => setState(() => _index = index);
+  /// Tab visit history: system back returns to the previous tab
+  /// the user was on instead of leaving the app; only at the
+  /// first tab with no history does back exit.
+  final List<int> _tabHistory = [];
+
+  void _goTo(int index) {
+    if (index == _index) return;
+    setState(() {
+      _tabHistory.add(_index);
+      _index = index;
+    });
+  }
+
+  void _onSystemBack() {
+    if (_tabHistory.isEmpty) return;
+    setState(() => _index = _tabHistory.removeLast());
+  }
 
   void _createShipment() {
     if (context.read<AuthCubit>().isGuest) {
@@ -40,17 +56,23 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          HomeScreen(onCreateShipment: _createShipment),
-          ShipmentsHistoryScreen(onNavTap: _goTo),
-          ShipmentTrackingScreen(onNavTap: _goTo),
-          const ProfileScreen(),
-        ],
+    return PopScope(
+      canPop: _tabHistory.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onSystemBack();
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _index,
+          children: [
+            HomeScreen(onCreateShipment: _createShipment),
+            ShipmentsHistoryScreen(onNavTap: _goTo),
+            ShipmentTrackingScreen(onNavTap: _goTo),
+            const ProfileScreen(),
+          ],
+        ),
+        bottomNavigationBar: AppBottomNav(currentIndex: _index, onTap: _goTo),
       ),
-      bottomNavigationBar: AppBottomNav(currentIndex: _index, onTap: _goTo),
     );
   }
 }

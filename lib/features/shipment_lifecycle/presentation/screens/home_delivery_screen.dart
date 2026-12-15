@@ -19,8 +19,8 @@ import '../../../../core/widgets/app_text_field.dart';
 /// - saved address → `address_id`;
 /// - registered / free-form address → `city_id` + `district_id` +
 ///   `address_details`.
-/// Cancelling is offered while the shipment waits
-/// (`awaiting_delivery`).
+/// Cancelling is offered while the shipment waits at the
+/// destination branch with a home-delivery request pending.
 class HomeDeliveryScreen extends StatefulWidget {
   const HomeDeliveryScreen({super.key, required this.shipment});
 
@@ -46,7 +46,9 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
   ReferenceDistrict? _district;
   final _addressDetails = TextEditingController();
 
-  bool get _isAwaiting => widget.shipment.status == 'awaiting_delivery';
+  bool get _isAwaiting =>
+      widget.shipment.status == 'at_destination_branch' &&
+      widget.shipment.homeDeliveryRequestedAt != null;
 
   @override
   void initState() {
@@ -94,8 +96,8 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
               : _AddressChoice.fresh;
         }
         if (saved.isNotEmpty) {
-          _selectedSaved = saved.where((a) => a.isDefault).firstOrNull ??
-              saved.first;
+          _selectedSaved =
+              saved.where((a) => a.isDefault).firstOrNull ?? saved.first;
         }
       });
     } catch (_) {
@@ -116,11 +118,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     // on the customer profile anymore, so there is no name or
     // code fallback — a profile without IDs is unresolved and
     // the user picks the address manually (see _confirm).
-    return (
-      profile.cityId,
-      profile.districtId,
-      profile.currentAddress?.trim(),
-    );
+    return (profile.cityId, profile.districtId, profile.currentAddress?.trim());
   }
 
   Future<void> _confirm() async {
@@ -218,193 +216,185 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
         child: _loading
             ? const AppLoading()
             : _error != null
-                ? AppErrorView(message: _error!, onRetry: _load)
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.page,
-                      AppSpacing.lg,
-                      AppSpacing.page,
-                      AppSpacing.xxl,
+            ? AppErrorView(message: _error!, onRetry: _load)
+            : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.lg,
+                  AppSpacing.page,
+                  AppSpacing.xxl,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Shipment summary header card
+                    Container(
+                      padding: AppSpacing.cardPadding,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface,
+                        borderRadius: AppRadius.borderLg,
+                        border: Border.all(color: theme.dividerColor),
+                        boxShadow: isDark ? AppShadows.none : AppShadows.card,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTint(theme.brightness),
+                              borderRadius: AppRadius.borderMd,
+                            ),
+                            child: const Icon(
+                              Icons.home_work_outlined,
+                              color: AppColors.primary,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.shipment.trackingNumber,
+                                  style: theme.textTheme.titleLarge,
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  context.l10n.homeDeliveryHint,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Shipment summary header card
-                        Container(
-                          padding: AppSpacing.cardPadding,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: AppRadius.borderLg,
-                            border: Border.all(color: theme.dividerColor),
-                            boxShadow:
-                                isDark ? AppShadows.none : AppShadows.card,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 46,
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryTint(
-                                    theme.brightness,
-                                  ),
-                                  borderRadius: AppRadius.borderMd,
-                                ),
-                                child: const Icon(
-                                  Icons.home_work_outlined,
-                                  color: AppColors.primary,
-                                  size: 24,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      widget.shipment.trackingNumber,
-                                      style: theme.textTheme.titleLarge,
-                                    ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      context.l10n.homeDeliveryHint,
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        if (profile?.hasRegisteredAddress == true) ...[
-                          _ChoiceTile(
-                            title: context.l10n.registeredAddressLabel,
-                            subtitle: profile!.addressLabel,
-                            selected: _choice == _AddressChoice.registered,
-                            onTap: () => setState(
-                              () => _choice = _AddressChoice.registered,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                        _ChoiceTile(
-                          title: context.l10n.homeDeliveryUseSaved,
-                          subtitle: _saved.isEmpty
-                              ? context.l10n.savedAddressesEmpty
-                              : null,
-                          selected: _choice == _AddressChoice.saved,
-                          onTap: () => setState(
-                            () => _choice = _AddressChoice.saved,
-                          ),
-                        ),
-                        if (_choice == _AddressChoice.saved &&
-                            _saved.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.md),
-                          DropdownButtonFormField<int>(
-                            decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.home_outlined),
-                            ),
-                            initialValue: _selectedSaved?.id,
-                            hint: Text(context.l10n.choosePlaceholder),
-                            items: _saved
-                                .map(
-                                  (a) => DropdownMenuItem(
-                                    value: a.id,
-                                    child: Text(
-                                      '${a.label} — ${a.addressLine}',
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (v) => setState(() {
-                              _selectedSaved = _saved
-                                  .where((a) => a.id == v)
-                                  .firstOrNull;
-                            }),
-                          ),
-                        ],
-                        const SizedBox(height: AppSpacing.md),
-                        _ChoiceTile(
-                          title: context.l10n.homeDeliveryNoAddress,
-                          subtitle: context.l10n.homeDeliveryChangeAddress,
-                          selected: _choice == _AddressChoice.fresh,
-                          onTap: () => setState(
-                            () => _choice = _AddressChoice.fresh,
-                          ),
-                        ),
-                        if (_choice == _AddressChoice.fresh) ...[
-                          const SizedBox(height: AppSpacing.md),
-                          DropdownButtonFormField<String>(
-                            decoration: InputDecoration(
-                              labelText: context.l10n.cityLabel,
-                            ),
-                            initialValue: _city?.displayName,
-                            hint: Text(context.l10n.choosePlaceholder),
-                            items: _cities
-                                .map(
-                                  (c) => DropdownMenuItem(
-                                    value: c.displayName,
-                                    child: Text(c.displayName),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (v) => setState(() {
-                              _city = _cities
-                                  .where((c) => c.displayName == v)
-                                  .firstOrNull;
-                              _district = null;
-                            }),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          DropdownButtonFormField<String>(
-                            decoration: InputDecoration(
-                              labelText: context.l10n.districtLabel,
-                            ),
-                            initialValue: _district?.displayName,
-                            hint: Text(
-                              _city == null
-                                  ? context.l10n.chooseCityFirst
-                                  : context.l10n.choosePlaceholder,
-                            ),
-                            items: _city == null
-                                ? []
-                                : _city!.districts
-                                      .map(
-                                        (d) => DropdownMenuItem(
-                                          value: d.displayName,
-                                          child: Text(d.displayName),
-                                        ),
-                                      )
-                                      .toList(),
-                            onChanged: (v) => setState(() {
-                              _district = _city?.districts
-                                  .where((d) => d.displayName == v)
-                                  .firstOrNull;
-                            }),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          AppTextField(
-                            label: context.l10n.addressLineLabel,
-                            controller: _addressDetails,
-                          ),
-                        ],
-                        const SizedBox(height: AppSpacing.xxl),
-                        AppButton(
-                          label: context.l10n.homeDeliveryRequest,
-                          onPressed: _confirm,
-                          isLoading: _submitting,
-                        ),
-                        if (_isAwaiting) ...[
-                          const SizedBox(height: AppSpacing.md),
-                          AppButton.secondary(
-                            label: context.l10n.homeDeliveryCancel,
-                            onPressed: _cancel,
-                          ),
-                        ],
-                      ],
+                    const SizedBox(height: AppSpacing.xl),
+                    if (profile?.hasRegisteredAddress == true) ...[
+                      _ChoiceTile(
+                        title: context.l10n.registeredAddressLabel,
+                        subtitle: profile!.addressLabel,
+                        selected: _choice == _AddressChoice.registered,
+                        onTap: () =>
+                            setState(() => _choice = _AddressChoice.registered),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    _ChoiceTile(
+                      title: context.l10n.homeDeliveryUseSaved,
+                      subtitle: _saved.isEmpty
+                          ? context.l10n.savedAddressesEmpty
+                          : null,
+                      selected: _choice == _AddressChoice.saved,
+                      onTap: () =>
+                          setState(() => _choice = _AddressChoice.saved),
                     ),
-                  ),
+                    if (_choice == _AddressChoice.saved &&
+                        _saved.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      DropdownButtonFormField<int>(
+                        decoration: const InputDecoration(
+                          prefixIcon: Icon(Icons.home_outlined),
+                        ),
+                        initialValue: _selectedSaved?.id,
+                        hint: Text(context.l10n.choosePlaceholder),
+                        items: _saved
+                            .map(
+                              (a) => DropdownMenuItem(
+                                value: a.id,
+                                child: Text('${a.label} — ${a.addressLine}'),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() {
+                          _selectedSaved = _saved
+                              .where((a) => a.id == v)
+                              .firstOrNull;
+                        }),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    _ChoiceTile(
+                      title: context.l10n.homeDeliveryNoAddress,
+                      subtitle: context.l10n.homeDeliveryChangeAddress,
+                      selected: _choice == _AddressChoice.fresh,
+                      onTap: () =>
+                          setState(() => _choice = _AddressChoice.fresh),
+                    ),
+                    if (_choice == _AddressChoice.fresh) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      DropdownButtonFormField<String>(
+                        decoration: InputDecoration(
+                          labelText: context.l10n.cityLabel,
+                        ),
+                        initialValue: _city?.displayName,
+                        hint: Text(context.l10n.choosePlaceholder),
+                        items: _cities
+                            .map(
+                              (c) => DropdownMenuItem(
+                                value: c.displayName,
+                                child: Text(c.displayName),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() {
+                          _city = _cities
+                              .where((c) => c.displayName == v)
+                              .firstOrNull;
+                          _district = null;
+                        }),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      DropdownButtonFormField<String>(
+                        decoration: InputDecoration(
+                          labelText: context.l10n.districtLabel,
+                        ),
+                        initialValue: _district?.displayName,
+                        hint: Text(
+                          _city == null
+                              ? context.l10n.chooseCityFirst
+                              : context.l10n.choosePlaceholder,
+                        ),
+                        items: _city == null
+                            ? []
+                            : _city!.districts
+                                  .map(
+                                    (d) => DropdownMenuItem(
+                                      value: d.displayName,
+                                      child: Text(d.displayName),
+                                    ),
+                                  )
+                                  .toList(),
+                        onChanged: (v) => setState(() {
+                          _district = _city?.districts
+                              .where((d) => d.displayName == v)
+                              .firstOrNull;
+                        }),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextField(
+                        label: context.l10n.addressLineLabel,
+                        controller: _addressDetails,
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xxl),
+                    AppButton(
+                      label: context.l10n.homeDeliveryRequest,
+                      onPressed: _confirm,
+                      isLoading: _submitting,
+                    ),
+                    if (_isAwaiting) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      AppButton.secondary(
+                        label: context.l10n.homeDeliveryCancel,
+                        onPressed: _cancel,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
       ),
     );
   }

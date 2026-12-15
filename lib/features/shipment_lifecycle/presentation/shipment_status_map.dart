@@ -1,46 +1,83 @@
 import '../../../l10n/app_localizations.dart';
 
-/// The owner's 8 customer shipment states (spec §3.1), mapped from
-/// the backend `ShipmentStatus` values (Phase 8):
+/// Ahmed's 9 shipment statuses (2026-12-13, STATUS-SPEC) — the
+/// backend `ShipmentStatus` values, labels and descriptions in his
+/// words verbatim. Seven journey stages plus two exceptions:
 ///
-/// pending → عند المرسل
-/// with_pickup_courier → عند الموصل (مدينة المرسل)
-/// at_branch → الفرع المصدر
-/// in_warehouse → انتظار
-/// in_transit → في الطريق
-/// arrived_at_destination_branch → الفرع الوجهة
-/// awaiting_delivery → بانتظار التوصيل (between الفرع الوجهة and
-///   عند الموصل — it shares the destination-branch stage)
-/// out_for_delivery → عند الموصل (مدينة المستلم)
-/// delivered → عند المتسلم
-///
-/// The backend also has `cancelled` / `rejected`, which are
-/// terminal states outside the 8-stage journey.
+/// awaiting_pickup   بانتظار مندوب استلام الشحنة
+/// to_source_branch  في طريقها إلى فرع الإرسال
+/// at_source_branch  في فرع الإرسال
+/// in_transit        في الطريق إلى فرع الوجهة
+/// at_destination_branch في فرع الوجهة
+/// out_for_delivery  في طريقها إلى المستلم
+/// delivered         تم التسليم
+/// cancelled         ملغاة (exception)
+/// on_hold           معلقة (exception)
 enum ShipmentJourneyStage {
-  atSender,
-  withPickupCourier,
-  atSourceBranch,
-  waiting,
-  inTransit,
-  atDestinationBranch,
-  outForDelivery,
-  delivered,
+  awaitingPickup('awaiting_pickup'),
+  toSourceBranch('to_source_branch'),
+  atSourceBranch('at_source_branch'),
+  inTransit('in_transit'),
+  atDestinationBranch('at_destination_branch'),
+  outForDelivery('out_for_delivery'),
+  delivered('delivered');
+
+  const ShipmentJourneyStage(this.apiValue);
+
+  final String apiValue;
 }
+
+/// All 9 statuses in Ahmed's order (journey, then exceptions) —
+/// the status-guide screen renders exactly this list.
+const List<String> allShipmentStatuses = [
+  'awaiting_pickup',
+  'to_source_branch',
+  'at_source_branch',
+  'in_transit',
+  'at_destination_branch',
+  'out_for_delivery',
+  'delivered',
+  'cancelled',
+  'on_hold',
+];
 
 extension ShipmentJourneyStageLabel on ShipmentJourneyStage {
-  String labelFor(AppLocalizations l10n) => switch (this) {
-    ShipmentJourneyStage.atSender => l10n.stAtSender,
-    ShipmentJourneyStage.withPickupCourier => l10n.stWithPickupCourier,
-    ShipmentJourneyStage.atSourceBranch => l10n.stAtSourceBranch,
-    ShipmentJourneyStage.waiting => l10n.stWaiting,
-    ShipmentJourneyStage.inTransit => l10n.stInTransit,
-    ShipmentJourneyStage.atDestinationBranch => l10n.stAtDestBranch,
-    ShipmentJourneyStage.outForDelivery => l10n.stOutForDelivery,
-    ShipmentJourneyStage.delivered => l10n.stDelivered,
-  };
+  String labelFor(AppLocalizations l10n) => shipmentStatusLabel(apiValue, l10n);
 }
 
-/// One step of the 8-state timeline on the shipment-details
+/// Maps a raw backend status to Ahmed's label. The server also
+/// sends `status_label`; this local map keeps the UI correct even
+/// for cached/older payloads.
+String shipmentStatusLabel(String rawStatus, AppLocalizations l10n) =>
+    switch (rawStatus) {
+      'awaiting_pickup' => l10n.stAwaitingPickup,
+      'to_source_branch' => l10n.stToSourceBranch,
+      'at_source_branch' => l10n.stAtSourceBranch,
+      'in_transit' => l10n.stInTransit,
+      'at_destination_branch' => l10n.stAtDestBranch,
+      'out_for_delivery' => l10n.stOutForDelivery,
+      'delivered' => l10n.stDelivered,
+      'cancelled' => l10n.stCancelled,
+      'on_hold' => l10n.stOnHold,
+      _ => l10n.stUnknown,
+    };
+
+/// Ahmed's description of a status (status-guide screen).
+String shipmentStatusDescription(String rawStatus, AppLocalizations l10n) =>
+    switch (rawStatus) {
+      'awaiting_pickup' => l10n.stDescAwaitingPickup,
+      'to_source_branch' => l10n.stDescToSourceBranch,
+      'at_source_branch' => l10n.stDescAtSourceBranch,
+      'in_transit' => l10n.stDescInTransit,
+      'at_destination_branch' => l10n.stDescAtDestBranch,
+      'out_for_delivery' => l10n.stDescOutForDelivery,
+      'delivered' => l10n.stDescDelivered,
+      'cancelled' => l10n.stDescCancelled,
+      'on_hold' => l10n.stDescOnHold,
+      _ => '',
+    };
+
+/// One step of the 7-stage timeline on the shipment-details
 /// screen, driven purely by the backend status.
 class ShipmentJourneyStep {
   const ShipmentJourneyStep({
@@ -52,54 +89,22 @@ class ShipmentJourneyStep {
   final ShipmentJourneyStage stage;
   final ShipmentJourneyStepState state;
 
-  /// Extra note for the current step (e.g. awaiting home
-  /// delivery on the destination-branch stage).
+  /// Extra note for the current step.
   final String? note;
 }
 
 enum ShipmentJourneyStepState { done, current, pending }
 
-/// Maps a raw backend status to the owner's label.
-String shipmentStatusLabel(String rawStatus, AppLocalizations l10n) =>
-    switch (rawStatus) {
-      'pending' => l10n.stAtSender,
-      'with_pickup_courier' => l10n.stWithPickupCourier,
-      'at_branch' => l10n.stAtSourceBranch,
-      'in_warehouse' => l10n.stWaiting,
-      'in_transit' => l10n.stInTransit,
-      'arrived_at_destination_branch' => l10n.stAtDestBranch,
-      'awaiting_delivery' => l10n.stAwaitingDelivery,
-      'out_for_delivery' => l10n.stOutForDelivery,
-      'delivered' => l10n.stDelivered,
-      'cancelled' => l10n.stCancelled,
-      'rejected' => l10n.stRejected,
-      _ => l10n.stUnknown,
-    };
-
-/// The 8-stage timeline for a backend status. `awaiting_delivery`
-/// sits between the destination branch and the delivery courier:
-/// the destination-branch stage is done and the journey waits
-/// there for the home-delivery request to be acted on, so the
-/// current step is the destination branch with an awaiting note.
+/// The 7-stage timeline for a backend status. `cancelled` and
+/// `on_hold` sit outside the journey: nothing is current and the
+/// caller shows the exception label + description instead.
 List<ShipmentJourneyStep> shipmentJourneySteps(
   String rawStatus,
   AppLocalizations l10n,
 ) {
-  final currentIndex = switch (rawStatus) {
-    'pending' => 0,
-    'with_pickup_courier' => 1,
-    'at_branch' => 2,
-    'in_warehouse' => 3,
-    'in_transit' => 4,
-    'arrived_at_destination_branch' => 5,
-    'awaiting_delivery' => 5,
-    'out_for_delivery' => 6,
-    'delivered' => 7,
-    // Terminal states outside the journey: nothing is current;
-    // the caller shows the terminal label instead.
-    'cancelled' || 'rejected' => -1,
-    _ => -1,
-  };
+  final currentIndex = ShipmentJourneyStage.values.indexWhere(
+    (s) => s.apiValue == rawStatus,
+  );
   final stages = ShipmentJourneyStage.values;
   return [
     for (var i = 0; i < stages.length; i++)
@@ -108,23 +113,22 @@ List<ShipmentJourneyStep> shipmentJourneySteps(
         state: currentIndex < 0
             ? ShipmentJourneyStepState.pending
             : i < currentIndex
-                ? ShipmentJourneyStepState.done
-                : i == currentIndex
-                    ? ShipmentJourneyStepState.current
-                    : ShipmentJourneyStepState.pending,
-        note: rawStatus == 'awaiting_delivery' &&
-                stages[i] == ShipmentJourneyStage.atDestinationBranch
-            ? l10n.stAwaitingDelivery
-            : null,
+            ? ShipmentJourneyStepState.done
+            : i == currentIndex
+            ? ShipmentJourneyStepState.current
+            : ShipmentJourneyStepState.pending,
       ),
   ];
 }
 
-/// Whether the shipment is still with the user: only `pending`
-/// allows the customer CRUD actions (spec §3.1).
-bool shipmentIsWithCustomer(String rawStatus) => rawStatus == 'pending';
+/// The shipment is still with the sender: only then may he edit,
+/// hard-delete or cancel it (Ahmed's delete-vs-cancel rule).
+bool shipmentIsWithCustomer(String rawStatus) => rawStatus == 'awaiting_pickup';
 
-/// Whether the shipment is at a branch: only then may the
-/// customer ask to suspend it (spec §3.1).
-bool shipmentIsAtBranch(String rawStatus) =>
-    rawStatus == 'at_branch' || rawStatus == 'in_warehouse';
+/// A cancelled shipment the sender can reactivate himself.
+bool shipmentIsCancelled(String rawStatus) => rawStatus == 'cancelled';
+
+/// At the destination branch: home delivery can be requested
+/// (or cancelled while it still waits there).
+bool shipmentIsAtDestinationBranch(String rawStatus) =>
+    rawStatus == 'at_destination_branch';

@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      gradient: AppColors.heroGradient,
+                      color: AppColors.primary,
                       borderRadius: AppRadius.borderXl,
                       boxShadow: isDark ? AppShadows.none : AppShadows.brand,
                     ),
@@ -409,8 +409,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showPrices(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const PricesScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const PricesScreen()));
   }
 }

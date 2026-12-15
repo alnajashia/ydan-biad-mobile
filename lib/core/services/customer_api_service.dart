@@ -27,11 +27,51 @@ class RemoteTrackingEvent {
   factory RemoteTrackingEvent.fromJson(Map<String, dynamic> json) =>
       RemoteTrackingEvent(
         id: (json['id'] as num?)?.toInt() ?? 0,
-        status: json['status']?.toString() ?? 'pending',
+        status: json['status']?.toString() ?? 'awaiting_pickup',
         title: json['title']?.toString() ?? '',
         description: json['description']?.toString(),
         occurredAt: json['occurred_at']?.toString() ?? '',
       );
+}
+
+/// One parcel row of a shipment (`parcels` in ShipmentResource).
+class RemoteParcel {
+  const RemoteParcel({
+    this.typeCode,
+    this.description = '',
+    this.itemCount = 1,
+    this.weight = 1,
+    this.isFragile = false,
+    this.hasChemicals = false,
+  });
+
+  final String? typeCode;
+  final String description;
+  final int itemCount;
+  final double weight;
+  final bool isFragile;
+  final bool hasChemicals;
+
+  factory RemoteParcel.fromJson(Map<String, dynamic> json) => RemoteParcel(
+    typeCode: json['type_code']?.toString(),
+    description: json['description']?.toString() ?? '',
+    itemCount: (json['item_count'] as num?)?.toInt() ?? 1,
+    weight: (json['weight'] as num?)?.toDouble() ?? 1,
+    isFragile: json['is_fragile'] == true,
+    hasChemicals: json['has_chemicals'] == true,
+  );
+
+  Map<String, dynamic> toUpdateJson() => {
+    if (typeCode != null && typeCode!.isNotEmpty)
+      'type_code': typeCode
+    else
+      'type': 'other',
+    'description': description,
+    'item_count': itemCount,
+    'weight': weight,
+    'is_fragile': isFragile,
+    'has_chemicals': hasChemicals,
+  };
 }
 
 class RemoteShipment {
@@ -39,13 +79,22 @@ class RemoteShipment {
     required this.id,
     required this.trackingNumber,
     required this.status,
+    this.statusLabel,
+    this.statusDescription,
     required this.recipientName,
     required this.recipientPhone,
+    this.recipientAltPhone,
+    this.senderBranchId,
+    this.receiverBranchId,
     this.senderBranchName,
     this.receiverBranchName,
     this.pickupBranchName,
+    this.pickupMethod,
     this.pickupPerson,
     this.pickupAddress,
+    this.pickupAreaName,
+    this.notes,
+    this.parcels = const [],
     this.totalWeight = 0,
     this.totalPrice = 0,
     this.parcelsCount = 1,
@@ -63,13 +112,24 @@ class RemoteShipment {
   final int id;
   final String trackingNumber;
   final String status;
+
+  /// Server-provided Arabic label/description (Ahmed's 9 statuses).
+  final String? statusLabel;
+  final String? statusDescription;
   final String recipientName;
   final String recipientPhone;
+  final String? recipientAltPhone;
+  final int? senderBranchId;
+  final int? receiverBranchId;
   final String? senderBranchName;
   final String? receiverBranchName;
   final String? pickupBranchName;
+  final String? pickupMethod;
   final String? pickupPerson;
   final String? pickupAddress;
+  final String? pickupAreaName;
+  final String? notes;
+  final List<RemoteParcel> parcels;
   final double totalWeight;
   final double totalPrice;
   final int parcelsCount;
@@ -132,17 +192,34 @@ class RemoteShipment {
         : const <RemoteTrackingEvent>[];
     final schedule = json['schedule'];
 
+    final rawParcels = json['parcels'];
     return RemoteShipment(
       id: (json['id'] as num?)?.toInt() ?? 0,
       trackingNumber: json['tracking_number']?.toString() ?? '#${json['id']}',
-      status: json['status']?.toString() ?? 'pending',
+      status: json['status']?.toString() ?? 'awaiting_pickup',
+      statusLabel: json['status_label']?.toString(),
+      statusDescription: json['status_description']?.toString(),
       recipientName: json['recipient_name']?.toString() ?? '',
       recipientPhone: json['recipient_phone']?.toString() ?? '',
+      recipientAltPhone: json['recipient_alt_phone']?.toString(),
+      senderBranchId: sender is Map ? (sender['id'] as num?)?.toInt() : null,
+      receiverBranchId: receiver is Map
+          ? (receiver['id'] as num?)?.toInt()
+          : null,
       senderBranchName: sender is Map ? sender['name']?.toString() : null,
       receiverBranchName: receiver is Map ? receiver['name']?.toString() : null,
       pickupBranchName: json['pickup_branch_name']?.toString(),
+      pickupMethod: json['pickup_method']?.toString(),
       pickupPerson: json['pickup_person']?.toString(),
       pickupAddress: json['pickup_address']?.toString(),
+      pickupAreaName: json['pickup_area_name']?.toString(),
+      notes: json['notes']?.toString(),
+      parcels: rawParcels is List
+          ? rawParcels
+                .whereType<Map>()
+                .map((e) => RemoteParcel.fromJson(Map<String, dynamic>.from(e)))
+                .toList()
+          : const [],
       totalWeight: (json['total_weight'] as num?)?.toDouble() ?? 0,
       totalPrice: (json['total_price'] as num?)?.toDouble() ?? 0,
       parcelsCount: (json['parcels_count'] as num?)?.toInt() ?? 1,
@@ -189,11 +266,12 @@ class CustomerDashboardData {
               .map((e) => RemoteShipment.fromJson(Map<String, dynamic>.from(e)))
               .toList()
         : const <RemoteShipment>[];
+    int stat(String key) => (stats[key] as num?)?.toInt() ?? 0;
     return CustomerDashboardData(
-      inTransit: (stats['in_transit'] as num?)?.toInt() ?? 0,
-      atBranch: (stats['at_branch'] as num?)?.toInt() ?? 0,
-      delivered: (stats['delivered'] as num?)?.toInt() ?? 0,
-      pending: (stats['pending'] as num?)?.toInt() ?? 0,
+      inTransit: stat('in_transit') + stat('to_source_branch'),
+      atBranch: stat('at_source_branch') + stat('at_destination_branch'),
+      delivered: stat('delivered'),
+      pending: stat('awaiting_pickup'),
       unreadNotifications: (json['unread_notifications'] as num?)?.toInt() ?? 0,
       latestShipments: latest,
     );
@@ -634,6 +712,45 @@ class CustomerApiService {
     final raw = await _client.get(
       ApiEndpoints.trackShipment(trackingNumber.trim()),
     );
+    final map = _asMap(raw);
+    final shipmentMap = map['shipment'] is Map
+        ? Map<String, dynamic>.from(map['shipment'] as Map)
+        : map;
+    return RemoteShipment.fromJson(shipmentMap);
+  }
+
+  /// Sender edit while `awaiting_pickup` — full payload, same
+  /// shape as create (`StoreCustomerShipmentRequest`); the server
+  /// reprices and keeps tracking number / pickup code / status.
+  Future<RemoteShipment> updateShipment(
+    int shipmentId,
+    Map<String, dynamic> body,
+  ) async {
+    final raw = await _client.put(
+      ApiEndpoints.customerShipmentById(shipmentId),
+      data: body,
+    );
+    return _shipmentFrom(raw);
+  }
+
+  /// Sender hard delete while `awaiting_pickup` (Ahmed's rule:
+  /// delete removes the row; cancel only changes the status).
+  Future<void> deleteShipment(int shipmentId) async {
+    await _client.delete(ApiEndpoints.customerShipmentById(shipmentId));
+  }
+
+  Future<RemoteShipment> cancelShipment(int shipmentId) async {
+    final raw = await _client.post(ApiEndpoints.cancelShipment(shipmentId));
+    return _shipmentFrom(raw);
+  }
+
+  /// Undo a sender cancellation: back to `awaiting_pickup`.
+  Future<RemoteShipment> uncancelShipment(int shipmentId) async {
+    final raw = await _client.post(ApiEndpoints.uncancelShipment(shipmentId));
+    return _shipmentFrom(raw);
+  }
+
+  RemoteShipment _shipmentFrom(Object? raw) {
     final map = _asMap(raw);
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
