@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupBranch.
   ///
   /// In ar, this message translates to:
-  /// **'فرع الاستلام'**
+  /// **'فرع التسليم'**
   String get pickupBranch;
 
   /// No description provided for @examplePhone.
@@ -968,17 +968,17 @@ abstract class AppLocalizations {
   /// **'التاريخ المطلوب للاستلام'**
   String get pickupDate;
 
-  /// No description provided for @pickupSlot.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفترة الزمنية المناسبة'**
-  String get pickupSlot;
-
   /// No description provided for @pickupTransportNote.
   ///
   /// In ar, this message translates to:
   /// **'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله'**
   String get pickupTransportNote;
+
+  /// No description provided for @pickupRegisteredHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيأتي الموصل إلى عنوانك المسجل لاستلام الشحنة'**
+  String get pickupRegisteredHint;
 
   /// No description provided for @pmFromAddress.
   ///
@@ -1009,18 +1009,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استخدام عنواني المسجل'**
   String get pmRegisteredDesc;
-
-  /// No description provided for @slotMorning.
-  ///
-  /// In ar, this message translates to:
-  /// **'8 ص - 12 م'**
-  String get slotMorning;
-
-  /// No description provided for @slotAfternoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'2 م - 4 م'**
-  String get slotAfternoon;
 
   /// No description provided for @mapPick.
   ///
@@ -1105,6 +1093,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الموعد'**
   String get revAppointment;
+
+  /// No description provided for @revSourceCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينة المصدر'**
+  String get revSourceCity;
+
+  /// No description provided for @revDestinationCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينة الوجهة'**
+  String get revDestinationCity;
+
+  /// No description provided for @revPriceCitiesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من إدارة العناوين قبل التأكيد.'**
+  String get revPriceCitiesHint;
 
   /// No description provided for @revResponsibility.
   ///
