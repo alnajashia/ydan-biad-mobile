@@ -90,6 +90,8 @@ class RemoteShipment {
     this.receiverBranchName,
     this.pickupBranchName,
     this.pickupMethod,
+    this.pickupCityId,
+    this.pickupDistrictId,
     this.pickupPerson,
     this.pickupAddress,
     this.pickupAreaName,
@@ -125,6 +127,11 @@ class RemoteShipment {
   final String? receiverBranchName;
   final String? pickupBranchName;
   final String? pickupMethod;
+
+  /// Pickup city/district ids (assignment-queue location), when
+  /// the backend exposes them.
+  final int? pickupCityId;
+  final int? pickupDistrictId;
   final String? pickupPerson;
   final String? pickupAddress;
   final String? pickupAreaName;
@@ -210,6 +217,8 @@ class RemoteShipment {
       receiverBranchName: receiver is Map ? receiver['name']?.toString() : null,
       pickupBranchName: json['pickup_branch_name']?.toString(),
       pickupMethod: json['pickup_method']?.toString(),
+      pickupCityId: (json['pickup_city_id'] as num?)?.toInt(),
+      pickupDistrictId: (json['pickup_district_id'] as num?)?.toInt(),
       pickupPerson: json['pickup_person']?.toString(),
       pickupAddress: json['pickup_address']?.toString(),
       pickupAreaName: json['pickup_area_name']?.toString(),
@@ -641,15 +650,46 @@ class CustomerApiService {
   }
 
   Future<RemoteShipment> createShipment(ShipmentDraft draft) async {
+    final body = buildCreateShipmentBody(draft);
+    final raw = await _client.post(ApiEndpoints.customerShipments, data: body);
+    final map = _asMap(raw);
+    final shipmentMap = map['shipment'] is Map
+        ? Map<String, dynamic>.from(map['shipment'] as Map)
+        : map;
+    return RemoteShipment.fromJson(shipmentMap);
+  }
+
+  /// The `POST /customer/shipments` payload for [draft] — split
+  /// out so the pickup-assignment contract (no `sender_branch_id`,
+  /// no `pickup_slot`, date home-pickup only, pickup city/district
+  /// ids) is unit-testable without a network.
+  static Map<String, dynamic> buildCreateShipmentBody(ShipmentDraft draft) {
     final pickupMethodApi = switch (draft.pickupMethod) {
       PickupMethod.savedAddress => 'current_address',
       PickupMethod.anotherAddress => 'another_address',
       PickupMethod.dropOffAtBranch => 'branch_dropoff',
     };
+    final isHomePickup = draft.pickupMethod.isHomePickup;
     final date =
         draft.pickupDate ?? DateTime.now().add(const Duration(days: 1));
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    // Pickup city/district: the another-address dropdown choice,
+    // or the sender's registered ids for saved-address pickup.
+    // Branch dropoff sends only the registered city (the priced
+    // source city) — no branch is chosen and `sender_branch_id`
+    // is never sent: it is assigned when a branch employee
+    // confirms receipt.
+    final pickupCityId = switch (draft.pickupMethod) {
+      PickupMethod.anotherAddress => draft.pickupCityId,
+      PickupMethod.savedAddress ||
+      PickupMethod.dropOffAtBranch => draft.registeredCityId,
+    };
+    final pickupDistrictId = switch (draft.pickupMethod) {
+      PickupMethod.anotherAddress => draft.pickupDistrictId,
+      PickupMethod.savedAddress => draft.registeredDistrictId,
+      PickupMethod.dropOffAtBranch => null,
+    };
 
     final body = <String, dynamic>{
       'recipient_name': draft.recipientName.trim(),
@@ -661,24 +701,27 @@ class CustomerApiService {
             AppValidators.normalizeYemeniPhone(draft.recipientAltPhone) ??
             draft.recipientAltPhone.trim(),
       // The branch the recipient collects from (the wizard's
-      // «فرع الاستلام»): the backend resolves it as the receiver
+      // «فرع التسليم»): the backend resolves it as the receiver
       // branch, by id when known, by name otherwise.
       if (draft.pickupBranchId != null)
         'receiver_branch_id': draft.pickupBranchId,
       'pickup_branch': draft.pickupBranch,
       'pickup_method': pickupMethodApi,
-      if (draft.pickupPerson.trim().isNotEmpty)
+      'pickup_city_id': ?pickupCityId,
+      'pickup_district_id': ?pickupDistrictId,
+      if (isHomePickup && draft.pickupPerson.trim().isNotEmpty)
         'pickup_person': draft.pickupPerson.trim(),
-      if (draft.pickupAddress.trim().isNotEmpty)
+      if (isHomePickup && draft.pickupAddress.trim().isNotEmpty)
         'pickup_address': draft.pickupAddress.trim(),
-      if (draft.pickupAreaName != null)
+      if (isHomePickup && draft.pickupAreaName != null)
         'pickup_area_name': draft.pickupAreaName,
-      if (draft.pickupLatitude != null) 'pickup_latitude': draft.pickupLatitude,
-      if (draft.pickupLongitude != null)
+      if (isHomePickup && draft.pickupLatitude != null)
+        'pickup_latitude': draft.pickupLatitude,
+      if (isHomePickup && draft.pickupLongitude != null)
         'pickup_longitude': draft.pickupLongitude,
-      'pickup_date': dateStr,
-      'pickup_slot': draft.pickupSlot.name,
-      if (draft.pickupNote.trim().isNotEmpty)
+      // Pickup date is home-pickup only; there is no time slot.
+      if (isHomePickup) 'pickup_date': dateStr,
+      if (isHomePickup && draft.pickupNote.trim().isNotEmpty)
         'pickup_note': draft.pickupNote.trim(),
       'parcels': [
         for (final p in draft.parcels)
@@ -699,13 +742,7 @@ class CustomerApiService {
           },
       ],
     };
-
-    final raw = await _client.post(ApiEndpoints.customerShipments, data: body);
-    final map = _asMap(raw);
-    final shipmentMap = map['shipment'] is Map
-        ? Map<String, dynamic>.from(map['shipment'] as Map)
-        : map;
-    return RemoteShipment.fromJson(shipmentMap);
+    return body;
   }
 
   Future<RemoteShipment> trackShipment(String trackingNumber) async {
