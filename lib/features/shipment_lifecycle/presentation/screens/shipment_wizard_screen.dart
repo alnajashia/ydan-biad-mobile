@@ -19,7 +19,7 @@ import '../../domain/entities/shipment_draft.dart';
 import '../../data/type_strip_store.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../cubit/shipment_wizard_cubit.dart';
-import '../pickup_slots.dart';
+import '../pickup_date_rules.dart';
 import '../cubit/shipment_wizard_state.dart';
 import '../steps/pickup_step.dart';
 import '../steps/recipient_lookup_step.dart';
@@ -111,6 +111,11 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   /// The customer's registered address (saved-address pickup).
   String? _registeredAddress;
 
+  // Live city/district catalog (another-address dropdowns).
+  List<ReferenceCity> _cities = const [];
+  bool _citiesLoading = true;
+  String? _citiesError;
+
   /// The typed pickup address, kept while the registered address
   /// temporarily fills the field.
   String _typedAddress = '';
@@ -133,6 +138,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     _loadTypeStrip();
     _loadBranches();
     _loadCatalog();
+    _loadCities();
     _loadProfile();
   }
 
@@ -266,6 +272,36 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> _loadCities() async {
+    final api = _api;
+    if (api == null) {
+      setState(() {
+        _citiesLoading = false;
+        _citiesError = context.l10n.citiesLoadError;
+      });
+      return;
+    }
+    try {
+      final cities = await api.getCities();
+      if (!mounted) return;
+      setState(() {
+        _cities = cities;
+        _citiesLoading = false;
+        _citiesError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      final cached = await api.getCachedCities();
+      if (!mounted) return;
+      setState(() {
+        _cities = cached;
+        _citiesLoading = false;
+        if (cached.isEmpty) _citiesError = context.l10n.citiesLoadError;
+      });
+    }
+    _syncRegisteredCityName();
+  }
+
   Future<void> _loadProfile() async {
     final api = _api;
     if (api == null) return;
@@ -273,9 +309,32 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       final profile = await api.getProfile();
       if (!mounted) return;
       setState(() => _registeredAddress = profile.currentAddress);
+      // The registered city/district price saved-address pickup
+      // and branch dropoff (source city) and locate the pickup
+      // for the assignment queue.
+      _cubit.updateDraft(
+        _cubit.state.draft.copyWith(
+          registeredCityId: profile.cityId,
+          registeredDistrictId: profile.districtId,
+        ),
+      );
+      _syncRegisteredCityName();
     } catch (_) {
       // The registered address is only a convenience for the
       // saved-address pickup method; the wizard works without it.
+    }
+  }
+
+  /// Resolves the registered city name from the catalog once both
+  /// the profile and the cities have arrived (either order).
+  void _syncRegisteredCityName() {
+    final draft = _cubit.state.draft;
+    if (draft.registeredCityId == null || _cities.isEmpty) return;
+    final match = _cities
+        .where((c) => c.id == draft.registeredCityId)
+        .firstOrNull;
+    if (match != null && draft.registeredCityName != match.nameAr) {
+      _cubit.updateDraft(draft.copyWith(registeredCityName: match.nameAr));
     }
   }
 
@@ -378,6 +437,8 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   /// branch non-working day (the available-dates list excludes
   /// the last two server-side).
   bool _validatePickupDate() {
+    // Branch dropoff has no appointment to validate.
+    if (!_cubit.state.draft.pickupMethod.isHomePickup) return true;
     final problem = pickupDateProblem(
       _cubit.state.draft.pickupDate,
       _availableDates,
@@ -547,6 +608,10 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       }
       _cubit.confirm();
       if (!mounted) return;
+      // Stop the confirm button's loading state before the
+      // success dialog opens — it must not keep spinning behind
+      // the dialog until «حسناً» is tapped (Ahmed, 2026-12-16).
+      setState(() => _submitting = false);
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -621,6 +686,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     } catch (e) {
       failureMessage = mapExceptionToFailure(e).message;
       if (mounted) {
+        setState(() => _submitting = false);
         await showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
@@ -742,13 +808,33 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       ),
     );
     if (picked == null || !mounted) return;
-    _cubit.updateDraft(
-      _cubit.state.draft.copyWith(
-        pickupLatitude: picked.point.latitude,
-        pickupLongitude: picked.point.longitude,
-        pickupAreaName: picked.areaName,
-      ),
+    // The map suggests the pickup city/district: pre-fill the
+    // dropdowns only when the geocoder's names match our catalog.
+    // The user's dropdown choice stays authoritative.
+    var next = _cubit.state.draft.copyWith(
+      pickupLatitude: picked.point.latitude,
+      pickupLongitude: picked.point.longitude,
+      pickupAreaName: picked.areaName,
     );
+    final suggestedCity = matchCatalogCity(_cities, picked.cityName);
+    if (suggestedCity != null) {
+      next = next.copyWith(
+        pickupCityId: suggestedCity.id,
+        pickupCityName: suggestedCity.nameAr,
+        clearPickupDistrict: true,
+      );
+      final suggestedDistrict = matchCatalogDistrict(
+        suggestedCity,
+        picked.districtName,
+      );
+      if (suggestedDistrict != null) {
+        next = next.copyWith(
+          pickupDistrictId: suggestedDistrict.id,
+          pickupDistrictName: suggestedDistrict.nameAr,
+        );
+      }
+    }
+    _cubit.updateDraft(next);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(context.l10n.wizSavedLocation)));
@@ -908,6 +994,10 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
                                           : () => _loadAvailableDates(
                                               draft.pickupBranchId!,
                                             ),
+                                      cities: _cities,
+                                      citiesLoading: _citiesLoading,
+                                      citiesError: _citiesError,
+                                      onRetryCities: _loadCities,
                                       registeredAddress: _registeredAddress,
                                       senderName: _senderName,
                                       onIamPickupPerson: () {
@@ -928,6 +1018,12 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
                                             const Duration(days: 1),
                                           ),
                                     ),
+                                    destinationCityName: _branches
+                                        .where(
+                                          (b) => b.id == draft.pickupBranchId,
+                                        )
+                                        .map((b) => b.cityName)
+                                        .firstOrNull,
                                   ),
                                 },
                                 if (!isLookupPhase) ...[

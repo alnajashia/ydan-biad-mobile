@@ -7,21 +7,25 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/shipment_draft.dart';
-import '../pickup_slots.dart';
 import '../widgets/pickup_widgets.dart';
 import '../widgets/wizard_chrome.dart';
 
-/// الخطوة 3 — الاستلام والموعد: طريقة الاستلام، بيانات الاستلام،
-/// الموقع على الخريطة، التاريخ والفترة الزمنية.
+/// الخطوة 3 — الاستلام والموعد: طريقة الاستلام وبياناتها.
 ///
-/// The form changes with the pickup method (spec §3.1):
-/// - «عنوان آخر»: address + map.
-/// - «عنواني المسجل»: the registered address, read-only.
-/// - «سأسلم للفرع»: no address, no map — the parcel goes to
-///   the chosen branch.
-/// The date picker only offers the branch's available dates
-/// (`GET /branches/{id}/available-dates`); holidays and closed
-/// working days never appear.
+/// The form changes with the pickup method (Ahmed, 2026-12-16):
+/// - «سأسلم الطرد للفرع»: ALL fields, the hint and the date are
+///   hidden — no courier is coming, so nothing to schedule; the
+///   sender may drop the shipment at any branch.
+/// - «استخدام عنواني المسجل»: a hint that the courier will come
+///   to the registered address, shown read-only.
+/// - «عنوان آخر»: city + district dropdowns (required — they
+///   decide which branches see the shipment), address details
+///   and the map point for the courier. The map may suggest the
+///   city/district; the dropdown choice is authoritative.
+/// The pickup date is home-pickup only, and there is no time
+/// slot — the system has one period only. The date picker only
+/// offers available dates (`GET /branches/{id}/available-dates`);
+/// holidays and closed working days never appear.
 class PickupStep extends StatelessWidget {
   const PickupStep({
     super.key,
@@ -37,6 +41,10 @@ class PickupStep extends StatelessWidget {
     this.datesLoading = false,
     this.datesError,
     this.onRetryDates,
+    this.cities = const [],
+    this.citiesLoading = false,
+    this.citiesError,
+    this.onRetryCities,
     this.registeredAddress,
     this.senderName,
     this.onIamPickupPerson,
@@ -58,6 +66,12 @@ class PickupStep extends StatelessWidget {
   final String? datesError;
   final VoidCallback? onRetryDates;
 
+  /// Live city/district catalog for the another-address dropdowns.
+  final List<ReferenceCity> cities;
+  final bool citiesLoading;
+  final String? citiesError;
+  final VoidCallback? onRetryCities;
+
   /// The customer's registered address, for the saved-address
   /// pickup method.
   final String? registeredAddress;
@@ -68,28 +82,24 @@ class PickupStep extends StatelessWidget {
   final String? senderName;
   final VoidCallback? onIamPickupPerson;
 
-  /// The chosen date's branch day (open/close hours), when loaded.
-  AvailableDate? get _selectedDay {
-    final date = draft.pickupDate;
-    if (date == null) return null;
-    final day = DateTime(date.year, date.month, date.day);
-    for (final d in availableDates) {
-      if (d.asDateTime == day) return d;
+  bool get _isDropOff => draft.pickupMethod == PickupMethod.dropOffAtBranch;
+  bool get _isSavedAddress => draft.pickupMethod == PickupMethod.savedAddress;
+
+  ReferenceCity? get _selectedCity {
+    for (final city in cities) {
+      if (city.id == draft.pickupCityId) return city;
     }
     return null;
   }
 
-  String? get _branchHours => branchHoursLabel(_selectedDay);
-
-  /// Slots inside the branch's working hours for the chosen date.
-  List<BranchSlot> get _slots => branchSlots(_selectedDay);
-
-  bool get _isDropOff => draft.pickupMethod == PickupMethod.dropOffAtBranch;
-  bool get _isSavedAddress => draft.pickupMethod == PickupMethod.savedAddress;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hintStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.brightness == Brightness.dark
+          ? AppColors.secondaryLight
+          : AppColors.secondaryDark,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -98,149 +108,212 @@ class PickupStep extends StatelessWidget {
           title: context.l10n.pickupFromSender,
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          context.l10n.pickupTransportNote,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.brightness == Brightness.dark
-                ? AppColors.secondaryLight
-                : AppColors.secondaryDark,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
         for (final method in PickupMethod.values)
           PickupMethodOption(
             method: method,
             selected: draft.pickupMethod == method,
             onTap: () => onDraftChanged(draft.copyWith(pickupMethod: method)),
           ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(context.l10n.pickupSection, style: theme.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.lg),
-        AppTextField(
-          label: context.l10n.pickupPerson,
-          controller: personController,
-          hint: 'محمد عبدالله عبدالمعين',
-          prefixIcon: Icons.person_outline,
-          validator: AppValidators.fullName,
-          textInputAction: TextInputAction.next,
-        ),
-        if (senderName != null && senderName!.trim().isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: onIamPickupPerson,
-              icon: const Icon(Icons.person_outline, size: 18),
-              label: Text(context.l10n.iAmPickupPerson),
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        if (_isDropOff)
+        // Branch dropoff hides everything below: no hint, no
+        // fields, no date, no note.
+        if (!_isDropOff) ...[
+          const SizedBox(height: AppSpacing.md),
           Text(
-            context.l10n.pmBranchDesc,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.primary,
-            ),
-          )
-        else if (_isSavedAddress)
+            _isSavedAddress
+                ? context.l10n.pickupRegisteredHint
+                : context.l10n.pickupTransportNote,
+            style: hintStyle,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(context.l10n.pickupSection, style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.lg),
           AppTextField(
-            label: context.l10n.registeredAddressLabel,
-            controller: addressController,
-            readOnly: true,
-            prefixIcon: Icons.home_outlined,
-          )
-        else ...[
-          AppTextField(
-            label: context.l10n.pickupAddress,
-            controller: addressController,
-            hint: context.l10n.pickupAddressHint,
-            prefixIcon: Icons.location_on_outlined,
-            validator: (v) =>
-                AppValidators.required(v, field: context.l10n.pickupAddress),
+            label: context.l10n.pickupPerson,
+            controller: personController,
+            hint: 'محمد عبدالله عبدالمعين',
+            prefixIcon: Icons.person_outline,
+            validator: AppValidators.fullName,
             textInputAction: TextInputAction.next,
           ),
-          const SizedBox(height: AppSpacing.lg),
-          MapPlaceholder(
-            onPickLocation: onPickLocation,
-            latitude: draft.pickupLatitude,
-            areaName: draft.pickupAreaName,
-          ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        AppTextField(
-          label: context.l10n.pickupDate,
-          controller: dateController,
-          readOnly: true,
-          onTap: onPickDate,
-          suffixIcon: const Icon(Icons.calendar_month_outlined),
-        ),
-        if (datesLoading) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            context.l10n.availableDatesLoading,
-            style: theme.textTheme.bodySmall,
-          ),
-        ] else if (datesError != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  datesError!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
-                ),
+          if (senderName != null && senderName!.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: onIamPickupPerson,
+                icon: const Icon(Icons.person_outline, size: 18),
+                label: Text(context.l10n.iAmPickupPerson),
               ),
-              TextButton(
-                onPressed: onRetryDates,
-                child: Text(context.l10n.retryAction),
-              ),
-            ],
-          ),
-        ] else if (availableDates.isEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            context.l10n.availableDatesEmpty,
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        Text(context.l10n.pickupSlot, style: theme.textTheme.titleSmall),
-        if (_branchHours != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            context.l10n.branchWorkingHours(_branchHours!),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
             ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            for (var i = 0; i < _slots.length; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: TimeSlotChip(
-                  slot: _slots[i].slot,
-                  label: _slots[i].label,
-                  selected: draft.pickupSlot == _slots[i].slot,
-                  onTap: () => onDraftChanged(
-                    draft.copyWith(pickupSlot: _slots[i].slot),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          if (_isSavedAddress)
+            AppTextField(
+              label: context.l10n.registeredAddressLabel,
+              controller: addressController,
+              readOnly: true,
+              prefixIcon: Icons.home_outlined,
+            )
+          else ...[
+            if (citiesLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (citiesError != null && cities.isEmpty)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      citiesError!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
                   ),
+                  TextButton(
+                    onPressed: onRetryCities,
+                    child: Text(context.l10n.retryAction),
+                  ),
+                ],
+              )
+            else ...[
+              DropdownButtonFormField<int>(
+                // Keyed by the selected id so a map suggestion
+                // pre-filling the draft rebuilds the field.
+                key: ValueKey('pickup-city-${draft.pickupCityId}'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.cityLabel,
+                  prefixIcon: const Icon(Icons.location_city_outlined),
                 ),
+                initialValue: _selectedCity?.id,
+                hint: Text(context.l10n.choosePlaceholder),
+                items: cities
+                    .map(
+                      (c) =>
+                          DropdownMenuItem(value: c.id, child: Text(c.nameAr)),
+                    )
+                    .toList(),
+                validator: (v) => v == null ? context.l10n.cityRequired : null,
+                onChanged: (id) {
+                  if (id == null) return;
+                  final city = cities.where((c) => c.id == id).firstOrNull;
+                  if (city == null) return;
+                  onDraftChanged(
+                    draft.copyWith(
+                      pickupCityId: city.id,
+                      pickupCityName: city.nameAr,
+                      clearPickupDistrict: true,
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              DropdownButtonFormField<int>(
+                key: ValueKey(
+                  'pickup-district-${draft.pickupCityId}-${draft.pickupDistrictId}',
+                ),
+                decoration: InputDecoration(
+                  labelText: context.l10n.districtLabel,
+                  prefixIcon: const Icon(Icons.map_outlined),
+                ),
+                initialValue:
+                    _selectedCity?.districts.any(
+                          (d) => d.id == draft.pickupDistrictId,
+                        ) ==
+                        true
+                    ? draft.pickupDistrictId
+                    : null,
+                hint: Text(
+                  _selectedCity == null
+                      ? context.l10n.chooseCityFirst
+                      : context.l10n.choosePlaceholder,
+                ),
+                items: (_selectedCity?.districts ?? const <ReferenceDistrict>[])
+                    .map(
+                      (d) =>
+                          DropdownMenuItem(value: d.id, child: Text(d.nameAr)),
+                    )
+                    .toList(),
+                validator: (v) =>
+                    v == null ? context.l10n.districtRequired : null,
+                onChanged: _selectedCity == null
+                    ? null
+                    : (id) {
+                        if (id == null) return;
+                        final district = _selectedCity!.districts
+                            .where((d) => d.id == id)
+                            .firstOrNull;
+                        if (district == null) return;
+                        onDraftChanged(
+                          draft.copyWith(
+                            pickupDistrictId: district.id,
+                            pickupDistrictName: district.nameAr,
+                          ),
+                        );
+                      },
               ),
             ],
+            const SizedBox(height: AppSpacing.lg),
+            AppTextField(
+              label: context.l10n.pickupAddress,
+              controller: addressController,
+              hint: context.l10n.pickupAddressHint,
+              prefixIcon: Icons.location_on_outlined,
+              validator: (v) =>
+                  AppValidators.required(v, field: context.l10n.pickupAddress),
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            MapPlaceholder(
+              onPickLocation: onPickLocation,
+              latitude: draft.pickupLatitude,
+              areaName: draft.pickupAreaName,
+            ),
           ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        AppTextField(
-          label: context.l10n.addOptional,
-          controller: noteController,
-          hint: context.l10n.parcelDescHint,
-        ),
+          const SizedBox(height: AppSpacing.lg),
+          AppTextField(
+            label: context.l10n.pickupDate,
+            controller: dateController,
+            readOnly: true,
+            onTap: onPickDate,
+            suffixIcon: const Icon(Icons.calendar_month_outlined),
+          ),
+          if (datesLoading) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              context.l10n.availableDatesLoading,
+              style: theme.textTheme.bodySmall,
+            ),
+          ] else if (datesError != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    datesError!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onRetryDates,
+                  child: Text(context.l10n.retryAction),
+                ),
+              ],
+            ),
+          ] else if (availableDates.isEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              context.l10n.availableDatesEmpty,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          AppTextField(
+            label: context.l10n.addOptional,
+            controller: noteController,
+            hint: context.l10n.parcelDescHint,
+          ),
+        ],
       ],
     );
   }
