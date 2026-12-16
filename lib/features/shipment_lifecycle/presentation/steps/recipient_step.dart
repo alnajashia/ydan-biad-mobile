@@ -8,10 +8,12 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/shipment_draft.dart';
 import '../widgets/wizard_chrome.dart';
 
-/// الخطوة 1 — بيانات المستلم. فرع الاستلام comes from the live
-/// branches list (`GET /customer/reference/branches`) — never a
-/// hard-coded list; loading / error-with-retry states included.
-/// Fields auto-filled from a recipient lookup stay editable.
+/// الخطوة 1 — بيانات المستلم. فرع التسليم (the branch the
+/// recipient collects from, sent as `receiver_branch_id`) comes
+/// from the live branches list (`GET /customer/reference/branches`)
+/// — never a hard-coded list; loading / error-with-retry states
+/// included. Fields auto-filled from a recipient lookup stay
+/// editable.
 class RecipientStep extends StatelessWidget {
   const RecipientStep({
     super.key,
@@ -117,9 +119,7 @@ class RecipientStep extends StatelessWidget {
                 .toList(),
             onChanged: (v) {
               if (v == null) return;
-              final branch = branches
-                  .where((b) => b.name == v)
-                  .firstOrNull;
+              final branch = branches.where((b) => b.name == v).firstOrNull;
               if (branch != null) onBranchChanged(branch);
             },
           ),

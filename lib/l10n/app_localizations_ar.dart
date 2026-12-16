@@ -365,7 +365,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get altPhoneOptional => 'رقم آخر (اختياري)';
 
   @override
-  String get pickupBranch => 'فرع الاستلام';
+  String get pickupBranch => 'فرع التسليم';
 
   @override
   String get examplePhone => 'مثال: 05xxxxxxxx';
@@ -449,11 +449,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickupDate => 'التاريخ المطلوب للاستلام';
 
   @override
-  String get pickupSlot => 'الفترة الزمنية المناسبة';
-
-  @override
   String get pickupTransportNote =>
       'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله';
+
+  @override
+  String get pickupRegisteredHint =>
+      'سيأتي الموصل إلى عنوانك المسجل لاستلام الشحنة';
 
   @override
   String get pmFromAddress => 'من العنوان';
@@ -469,12 +470,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pmRegisteredDesc => 'استخدام عنواني المسجل';
-
-  @override
-  String get slotMorning => '8 ص - 12 م';
-
-  @override
-  String get slotAfternoon => '2 م - 4 م';
 
   @override
   String get mapPick => 'تحديد الموقع على الخريطة';
@@ -517,6 +512,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revAppointment => 'الموعد';
+
+  @override
+  String get revSourceCity => 'مدينة المصدر';
+
+  @override
+  String get revDestinationCity => 'مدينة الوجهة';
+
+  @override
+  String get revPriceCitiesHint =>
+      'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من إدارة العناوين قبل التأكيد.';
 
   @override
   String get revResponsibility =>

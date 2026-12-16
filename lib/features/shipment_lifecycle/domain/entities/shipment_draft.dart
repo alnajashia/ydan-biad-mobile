@@ -15,23 +15,17 @@ enum PickupMethod {
 
   /// How the choice reads on the review step.
   final String reviewLabel;
-}
 
-/// الفترة الزمنية المناسبة للاستلام (الخطوة 3).
-enum PickupTimeSlot {
-  morning('8 ص - 12 م'),
-  afternoon('2 م - 4 م');
-
-  const PickupTimeSlot(this.label);
-  final String label;
+  /// Home pickup: a courier comes to the sender, so the shipment
+  /// needs a pickup city/district (which branches see it in the
+  /// assignment queue) and a pickup date. Branch dropoff needs
+  /// none of that — the sender goes to any branch himself.
+  bool get isHomePickup => this != PickupMethod.dropOffAtBranch;
 }
 
 /// كل ما يجمعه معالج «طلب شحنة جديدة» عبر خطواته الأربع.
 /// Text fields start EMPTY — the designs' sample names are hints
 /// (placeholders), never prefilled values.
-/// There is no shipments API in the ydan-biad backend yet — this draft
-/// is the feature's complete local model, ready to serialize when the
-/// endpoint exists.
 class ShipmentDraft extends Equatable {
   const ShipmentDraft({
     this.recipientName = '',
@@ -43,11 +37,17 @@ class ShipmentDraft extends Equatable {
     this.pickupMethod = PickupMethod.anotherAddress,
     this.pickupPerson = '',
     this.pickupAddress = '',
+    this.pickupCityId,
+    this.pickupDistrictId,
+    this.pickupCityName,
+    this.pickupDistrictName,
+    this.registeredCityId,
+    this.registeredDistrictId,
+    this.registeredCityName,
     this.pickupLatitude,
     this.pickupLongitude,
     this.pickupAreaName,
     this.pickupDate,
-    this.pickupSlot = PickupTimeSlot.afternoon,
     this.pickupNote = '',
   });
 
@@ -56,9 +56,11 @@ class ShipmentDraft extends Equatable {
   final String recipientPhone;
   final String recipientAltPhone;
 
-  /// The branch the recipient collects from («فرع الاستلام»),
+  /// The branch the recipient collects from («فرع التسليم»),
   /// from the live branches list — sent as `receiver_branch_id`
-  /// (and as the `pickup_branch` name for compatibility).
+  /// (and as the `pickup_branch` name for compatibility). It is
+  /// NOT the sender branch: `sender_branch_id` is assigned only
+  /// when a branch employee confirms receipt of the shipment.
   final String pickupBranch;
   final int? pickupBranchId;
 
@@ -69,14 +71,35 @@ class ShipmentDraft extends Equatable {
   final PickupMethod pickupMethod;
   final String pickupPerson;
   final String pickupAddress;
+
+  /// Another-address pickup city/district (catalog ids + names):
+  /// required for that method — they decide which branches see
+  /// the shipment in the assignment queue and price the pickup.
+  /// The map picker may suggest them; the dropdown choice is
+  /// authoritative.
+  final int? pickupCityId;
+  final int? pickupDistrictId;
+  final String? pickupCityName;
+  final String? pickupDistrictName;
+
+  /// The sender's registered city/district (from his profile):
+  /// the pickup location for the saved-address method and the
+  /// source city priced for branch dropoff.
+  final int? registeredCityId;
+  final int? registeredDistrictId;
+  final String? registeredCityName;
+
   final double? pickupLatitude;
   final double? pickupLongitude;
 
   /// The picked location's area name (reverse-geocoded), shown
   /// to the user instead of raw coordinates.
   final String? pickupAreaName;
+
+  /// Pickup date — home-pickup methods only; branch dropoff has
+  /// no appointment. There is no time slot: the system has one
+  /// period only (Ahmed, 2026-12-16).
   final DateTime? pickupDate;
-  final PickupTimeSlot pickupSlot;
   final String pickupNote;
 
   int get totalParcels => parcels.length;
@@ -89,6 +112,13 @@ class ShipmentDraft extends Equatable {
     return parts.isEmpty ? pickupBranch : parts.first;
   }
 
+  /// Source city the transport price is calculated from: the
+  /// another-address city, otherwise the sender's registered city
+  /// (saved-address pickup and branch dropoff alike).
+  String? get sourceCityName => pickupMethod == PickupMethod.anotherAddress
+      ? pickupCityName
+      : registeredCityName;
+
   ShipmentDraft copyWith({
     String? recipientName,
     String? recipientPhone,
@@ -99,11 +129,18 @@ class ShipmentDraft extends Equatable {
     PickupMethod? pickupMethod,
     String? pickupPerson,
     String? pickupAddress,
+    int? pickupCityId,
+    int? pickupDistrictId,
+    String? pickupCityName,
+    String? pickupDistrictName,
+    bool clearPickupDistrict = false,
+    int? registeredCityId,
+    int? registeredDistrictId,
+    String? registeredCityName,
     double? pickupLatitude,
     double? pickupLongitude,
     String? pickupAreaName,
     DateTime? pickupDate,
-    PickupTimeSlot? pickupSlot,
     String? pickupNote,
   }) {
     return ShipmentDraft(
@@ -116,11 +153,21 @@ class ShipmentDraft extends Equatable {
       pickupMethod: pickupMethod ?? this.pickupMethod,
       pickupPerson: pickupPerson ?? this.pickupPerson,
       pickupAddress: pickupAddress ?? this.pickupAddress,
+      pickupCityId: pickupCityId ?? this.pickupCityId,
+      pickupDistrictId: clearPickupDistrict
+          ? null
+          : pickupDistrictId ?? this.pickupDistrictId,
+      pickupCityName: pickupCityName ?? this.pickupCityName,
+      pickupDistrictName: clearPickupDistrict
+          ? null
+          : pickupDistrictName ?? this.pickupDistrictName,
+      registeredCityId: registeredCityId ?? this.registeredCityId,
+      registeredDistrictId: registeredDistrictId ?? this.registeredDistrictId,
+      registeredCityName: registeredCityName ?? this.registeredCityName,
       pickupLatitude: pickupLatitude ?? this.pickupLatitude,
       pickupLongitude: pickupLongitude ?? this.pickupLongitude,
       pickupAreaName: pickupAreaName ?? this.pickupAreaName,
       pickupDate: pickupDate ?? this.pickupDate,
-      pickupSlot: pickupSlot ?? this.pickupSlot,
       pickupNote: pickupNote ?? this.pickupNote,
     );
   }
@@ -136,11 +183,17 @@ class ShipmentDraft extends Equatable {
     pickupMethod,
     pickupPerson,
     pickupAddress,
+    pickupCityId,
+    pickupDistrictId,
+    pickupCityName,
+    pickupDistrictName,
+    registeredCityId,
+    registeredDistrictId,
+    registeredCityName,
     pickupLatitude,
     pickupLongitude,
     pickupAreaName,
     pickupDate,
-    pickupSlot,
     pickupNote,
   ];
 }

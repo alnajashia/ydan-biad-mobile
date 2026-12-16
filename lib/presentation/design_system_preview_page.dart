@@ -122,7 +122,7 @@ class _DesignSystemPreviewPageState extends State<DesignSystemPreviewPage> {
                           textInputAction: TextInputAction.done,
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        Text('فرع الاستلام', style: theme.textTheme.titleSmall),
+                        Text('فرع التسليم', style: theme.textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.sm),
                         DropdownButtonFormField<String>(
                           initialValue: _branch,

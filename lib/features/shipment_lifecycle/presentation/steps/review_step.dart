@@ -9,15 +9,31 @@ import '../widgets/pickup_widgets.dart';
 import '../widgets/wizard_chrome.dart';
 
 /// الخطوة 4 — مراجعة الطلب قبل التأكيد.
+///
+/// Shows the source city (pickup city, or the sender's registered
+/// city for saved-address pickup and branch dropoff) and the
+/// destination city (the receiver branch's city) with the hint
+/// that the price is calculated from these two cities — Ahmed,
+/// 2026-12-16. Branch dropoff has no appointment row.
 class ReviewStep extends StatelessWidget {
-  const ReviewStep({super.key, required this.draft, required this.dateLabel});
+  const ReviewStep({
+    super.key,
+    required this.draft,
+    required this.dateLabel,
+    this.destinationCityName,
+  });
 
   final ShipmentDraft draft;
   final String dateLabel;
 
+  /// The receiver branch's city, resolved from the live branches
+  /// list; falls back to the governorate derived from its name.
+  final String? destinationCityName;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDropOff = draft.pickupMethod == PickupMethod.dropOffAtBranch;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -29,10 +45,11 @@ class ReviewStep extends StatelessWidget {
         ReviewRow(label: context.l10n.revRecipient, value: draft.recipientName),
         ReviewRow(label: context.l10n.revPhone, value: draft.recipientPhone),
         ReviewRow(label: context.l10n.revGovernorate, value: draft.governorate),
-        ReviewRow(
-          label: context.l10n.revDeliveryAddress,
-          value: draft.pickupAddress,
-        ),
+        if (!isDropOff)
+          ReviewRow(
+            label: context.l10n.revDeliveryAddress,
+            value: draft.pickupAddress,
+          ),
         ReviewRow(
           label: context.l10n.revParcels,
           value: '${draft.totalParcels}',
@@ -41,9 +58,25 @@ class ReviewStep extends StatelessWidget {
           label: context.l10n.revPickupType,
           value: draft.pickupMethod.reviewLabelFor(context.l10n),
         ),
+        if (!isDropOff)
+          ReviewRow(label: context.l10n.revAppointment, value: dateLabel),
+        const Divider(height: AppSpacing.xxl),
         ReviewRow(
-          label: context.l10n.revAppointment,
-          value: '$dateLabel\n${draft.pickupSlot.labelFor(context.l10n)}',
+          label: context.l10n.revSourceCity,
+          value: draft.sourceCityName ?? '',
+        ),
+        ReviewRow(
+          label: context.l10n.revDestinationCity,
+          value: destinationCityName ?? draft.governorate,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          context.l10n.revPriceCitiesHint,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.brightness == Brightness.dark
+                ? AppColors.secondaryLight
+                : AppColors.secondaryDark,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Text(

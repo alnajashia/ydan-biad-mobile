@@ -15,7 +15,9 @@ void main() {
       expect(draft.parcels.single.hasChemicals, isFalse);
       expect(draft.totalParcels, 1);
       expect(draft.pickupMethod, PickupMethod.anotherAddress);
-      expect(draft.pickupSlot, PickupTimeSlot.afternoon);
+      expect(draft.pickupCityId, isNull);
+      expect(draft.pickupMethod.isHomePickup, isTrue);
+      expect(PickupMethod.dropOffAtBranch.isHomePickup, isFalse);
     });
 
     test('a shipment can hold several parcels', () {

@@ -45,8 +45,11 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
   List<ReferenceBranch> _branches = const [];
   int? _branchId;
   late DateTime _date;
-  late String _slot;
   bool _saving = false;
+
+  /// Branch dropoff has no pickup appointment (and there is no
+  /// time slot at all — one period only).
+  bool get _isDropOff => widget.shipment.pickupMethod == 'branch_dropoff';
 
   @override
   void initState() {
@@ -59,10 +62,6 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     if (_date.isBefore(DateTime.now())) {
       _date = DateTime.now().add(const Duration(days: 1));
     }
-    _slot = switch (s.scheduleSlot) {
-      'morning' || 'afternoon' || 'evening' => s.scheduleSlot!,
-      _ => 'morning',
-    };
     _loadBranches();
   }
 
@@ -125,14 +124,17 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
         if (_branchId != null) 'receiver_branch_id': _branchId,
         'pickup_branch': branchName ?? s.pickupBranchName ?? '',
         'pickup_method': s.pickupMethod ?? 'another_address',
+        if (s.pickupCityId != null) 'pickup_city_id': s.pickupCityId,
+        if (s.pickupDistrictId != null)
+          'pickup_district_id': s.pickupDistrictId,
         if (_person.text.trim().isNotEmpty)
           'pickup_person': _person.text.trim(),
         if (_address.text.trim().isNotEmpty)
           'pickup_address': _address.text.trim(),
         if (s.pickupAreaName != null) 'pickup_area_name': s.pickupAreaName,
-        'pickup_date':
-            '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
-        'pickup_slot': _slot,
+        if (!_isDropOff)
+          'pickup_date':
+              '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
         if (_note.text.trim().isNotEmpty) 'pickup_note': _note.text.trim(),
         'parcels': s.parcels.isEmpty
             ? [
@@ -225,35 +227,16 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                   controller: _address,
                   prefixIcon: Icons.location_on_outlined,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  label: context.l10n.pickupDate,
-                  controller: TextEditingController(text: _dateLabel),
-                  readOnly: true,
-                  onTap: _pickDate,
-                  suffixIcon: const Icon(Icons.calendar_month_outlined),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  context.l10n.pickupSlot,
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.md,
-                  children: [
-                    for (final slot in const [
-                      ('morning', 'صباحاً'),
-                      ('afternoon', 'ظهراً'),
-                      ('evening', 'مساءً'),
-                    ])
-                      ChoiceChip(
-                        label: Text(slot.$2),
-                        selected: _slot == slot.$1,
-                        onSelected: (_) => setState(() => _slot = slot.$1),
-                      ),
-                  ],
-                ),
+                if (!_isDropOff) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  AppTextField(
+                    label: context.l10n.pickupDate,
+                    controller: TextEditingController(text: _dateLabel),
+                    readOnly: true,
+                    onTap: _pickDate,
+                    suffixIcon: const Icon(Icons.calendar_month_outlined),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: context.l10n.addOptional,
