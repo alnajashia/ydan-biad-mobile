@@ -36,10 +36,3 @@ extension PickupMethodLabel on PickupMethod {
     PickupMethod.dropOffAtBranch => l10n.pmBranch,
   };
 }
-
-extension PickupTimeSlotLabel on PickupTimeSlot {
-  String labelFor(AppLocalizations l10n) => switch (this) {
-    PickupTimeSlot.morning => l10n.slotMorning,
-    PickupTimeSlot.afternoon => l10n.slotAfternoon,
-  };
-}

@@ -8,14 +8,30 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 
-/// What the map picker returns: the chosen point and the picked
+/// What the map picker returns: the chosen point, the picked
 /// location's area name (reverse-geocoded), because the user
-/// needs to know WHERE the place is — not its raw coordinates.
+/// needs to know WHERE the place is — not its raw coordinates —
+/// and the geocoder's raw city/district names as a SUGGESTION
+/// for the pickup city/district dropdowns. The suggestion only
+/// pre-fills when it matches our catalog; the user's dropdown
+/// choice is authoritative (Yemen's OpenStreetMap district
+/// coverage is incomplete).
 class MapPickResult {
-  const MapPickResult({required this.point, this.areaName});
+  const MapPickResult({
+    required this.point,
+    this.areaName,
+    this.cityName,
+    this.districtName,
+  });
 
   final LatLng point;
   final String? areaName;
+
+  /// Raw Nominatim city/governorate name, e.g. «محافظة تعز».
+  final String? cityName;
+
+  /// Raw Nominatim district name, e.g. «مديرية المعافر».
+  final String? districtName;
 }
 
 /// Full-screen map picker (OpenStreetMap via flutter_map — no API
@@ -45,6 +61,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   final _dio = Dio();
   late LatLng _selected;
   String? _areaName;
+  String? _cityName;
+  String? _districtName;
   bool _resolving = false;
   int _requestId = 0;
 
@@ -72,8 +90,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     setState(() {
       _resolving = true;
       _areaName = null;
+      _cityName = null;
+      _districtName = null;
     });
     String? name;
+    String? cityName;
+    String? districtName;
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         'https://nominatim.openstreetmap.org/reverse',
@@ -90,6 +112,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
         ),
       );
       name = _areaNameFrom(response.data);
+      final suggestion = _cityDistrictFrom(response.data);
+      cityName = suggestion.$1;
+      districtName = suggestion.$2;
     } catch (_) {
       name = null; // Offline or service error — the pick still works.
     }
@@ -97,6 +122,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     setState(() {
       _resolving = false;
       _areaName = name;
+      _cityName = cityName;
+      _districtName = districtName;
     });
   }
 
@@ -128,6 +155,27 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
       return display.split('،').take(2).join('،').trim();
     }
     return null;
+  }
+
+  /// Raw (city, district) names from the Nominatim address
+  /// components, for matching against our catalog. Governorate
+  /// comes back as `state`, the district usually as `county` or
+  /// `state_district` in Yemen.
+  (String?, String?) _cityDistrictFrom(Map<String, dynamic>? data) {
+    final address = data?['address'];
+    if (address is! Map<String, dynamic>) return (null, null);
+    String? pick(List<String> keys) {
+      for (final k in keys) {
+        final v = address[k];
+        if (v is String && v.isNotEmpty) return v;
+      }
+      return null;
+    }
+
+    final city = pick(['state', 'city', 'town', 'county']);
+    var district = pick(['state_district', 'county', 'district']);
+    if (district == city) district = null;
+    return (city, district);
   }
 
   void _onTap(LatLng point) {
@@ -226,7 +274,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                       label: context.l10n.mapConfirm,
                       icon: Icons.check,
                       onPressed: () => Navigator.of(context).pop(
-                        MapPickResult(point: _selected, areaName: _areaName),
+                        MapPickResult(
+                          point: _selected,
+                          areaName: _areaName,
+                          cityName: _cityName,
+                          districtName: _districtName,
+                        ),
                       ),
                     ),
                   ],
