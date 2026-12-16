@@ -366,7 +366,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get altPhoneOptional => 'Another number (optional)';
 
   @override
-  String get pickupBranch => 'Pickup branch';
+  String get pickupBranch => 'Delivery branch';
 
   @override
   String get examplePhone => 'e.g. 05xxxxxxxx';
@@ -450,11 +450,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupDate => 'Requested pickup date';
 
   @override
-  String get pickupSlot => 'Suitable time slot';
-
-  @override
   String get pickupTransportNote =>
       'A vehicle will be sent to the address you enter';
+
+  @override
+  String get pickupRegisteredHint =>
+      'The courier will come to your registered address to pick up the shipment';
 
   @override
   String get pmFromAddress => 'From the address';
@@ -470,12 +471,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pmRegisteredDesc => 'Use my saved address';
-
-  @override
-  String get slotMorning => '8 AM - 12 PM';
-
-  @override
-  String get slotAfternoon => '2 PM - 4 PM';
 
   @override
   String get mapPick => 'Pick the location on the map';
@@ -519,6 +514,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revAppointment => 'Appointment';
+
+  @override
+  String get revSourceCity => 'Source city';
+
+  @override
+  String get revDestinationCity => 'Destination city';
+
+  @override
+  String get revPriceCitiesHint =>
+      'The price is calculated from these two cities: the source city and the destination city. If you are not at this address, change your address in address management before confirming.';
 
   @override
   String get revResponsibility =>
