@@ -6,7 +6,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/constants/app_enums.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/widgets/app_date_picker.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/build_dropdown.dart';
@@ -72,18 +74,12 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: DateTime.now().add(const Duration(days: 365)),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      // Same as the shipment date picker: the dialog's height is
-      // Flutter's fixed size times the phone's text scale, so a
-      // large system font strands OK/Cancel far below the calendar.
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.0,
-        child: child!,
-      ),
+      helpText: context.l10n.identityExpiryLabel,
     );
     if (picked == null) return;
     setState(() {
@@ -94,24 +90,49 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
   }
 
   Future<void> _pickImage(bool isFront) async {
-    final source = await showDialog<ImageSource>(
+    final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.photoSourceTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt_outlined),
-              title: Text(context.l10n.photoCamera),
-              onTap: () => Navigator.of(context).pop(ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(context.l10n.photoGallery),
-              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
-            ),
-          ],
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xxl),
+        ),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                context.l10n.photoSourceTitle,
+                textAlign: TextAlign.center,
+                style: context.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _sourceOption(
+                context,
+                icon: Icons.camera_alt_outlined,
+                label: context.l10n.photoCamera,
+                source: ImageSource.camera,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _sourceOption(
+                context,
+                icon: Icons.photo_library_outlined,
+                label: context.l10n.photoGallery,
+                source: ImageSource.gallery,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -130,6 +151,50 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
       }
     });
   }
+
+  Widget _sourceOption(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required ImageSource source,
+  }) {
+    return Material(
+      color: AppColors.primaryTint(context.theme.brightness),
+      borderRadius: AppRadius.borderLg,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pop(source),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.lg,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.primary, size: 26),
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                label,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _removeImage(bool isFront) => setState(() {
+    if (isFront) {
+      _frontFile = null;
+      _frontName = null;
+    } else {
+      _backFile = null;
+      _backName = null;
+    }
+  });
 
   bool _validate() {
     final l10n = context.l10n;
@@ -213,22 +278,29 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
           controller: _date,
           readOnly: true,
           onTap: _pickDate,
-          suffixIcon: const Icon(Icons.calendar_today),
+          suffixIcon: const Icon(
+            Icons.calendar_month_outlined,
+            color: AppColors.primary,
+          ),
           errorText: _dateError,
         ),
         const SizedBox(height: AppSpacing.md),
         BuildImageField(
           label: l10n.identityFrontLabel,
           fileName: _frontName,
+          file: _frontFile,
           errorText: _frontError,
           onTap: () => _pickImage(true),
+          onRemove: () => _removeImage(true),
         ),
         const SizedBox(height: AppSpacing.md),
         BuildImageField(
           label: l10n.identityBackLabel,
           fileName: _backName,
+          file: _backFile,
           errorText: _backError,
           onTap: () => _pickImage(false),
+          onRemove: () => _removeImage(false),
         ),
         const SizedBox(height: AppSpacing.xl),
         FormButton(buttonName: l10n.next, functionName: _next),
