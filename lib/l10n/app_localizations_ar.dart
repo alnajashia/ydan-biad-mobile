@@ -353,7 +353,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wizConfirmedBody =>
-      'طلب الشحنة اكتمل محلياً. لا توجد واجهة شحنات في الباك إند بعد، فلا يُرسل الطلب إلى خادم حتى تُبنى.';
+      'تم استلام طلب الشحنة بنجاح، وسيتواصل معك فريقنا لاستلامها.';
 
   @override
   String get wizSavedLocation => 'تم حفظ الموقع';
@@ -909,7 +909,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createShipmentFailed =>
-      'تعذّر إرسال الطلب للخادم، تأكد من الاتصال وحاول مجدداً.';
+      'تعذّر إرسال الطلب، تأكد من الاتصال وحاول مجدداً.';
 
   @override
   String get branchesLoadError => 'تعذّر تحميل الفروع، حاول مجدداً.';
