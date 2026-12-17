@@ -43,8 +43,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   String? _generalError;
   String? _infoMessage;
 
-  /// Field errors by backend key (phone / code / password /
-  /// password_confirmation), from local validation or the server.
+  /// Field errors by backend key (phone / code / new_password /
+  /// new_password_confirmation), from local validation or the server.
   final Map<String, String> _fieldErrors = {};
 
   AuthRepository get _repository => widget.repository ?? sl<AuthRepository>();
@@ -121,14 +121,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       errors['code'] = l10n.smsCodeInvalid;
     }
     if (_newPassword.text.isEmpty) {
-      errors['password'] = l10n.newPasswordRequired;
+      errors['new_password'] = l10n.newPasswordRequired;
     } else if (_newPassword.text.length < 8) {
-      errors['password'] = l10n.newPasswordTooShort;
+      errors['new_password'] = l10n.newPasswordTooShort;
     }
     if (_confirmPassword.text.isEmpty) {
-      errors['password_confirmation'] = l10n.confirmPasswordRequired;
+      errors['new_password_confirmation'] = l10n.confirmPasswordRequired;
     } else if (_confirmPassword.text != _newPassword.text) {
-      errors['password_confirmation'] = l10n.passwordsDoNotMatch;
+      errors['new_password_confirmation'] = l10n.passwordsDoNotMatch;
     }
     if (errors.isNotEmpty) {
       setState(() {
@@ -252,8 +252,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             label: l10n.newPasswordLabel,
             controller: _newPassword,
             obscureText: !_showNewPassword,
-            errorText: _fieldErrors['password'],
-            onChanged: (_) => _clearFieldError('password'),
+            errorText: _fieldErrors['new_password'],
+            onChanged: (_) => _clearFieldError('new_password'),
             suffixIcon: _eyeToggle(
               _showNewPassword,
               () => setState(() => _showNewPassword = !_showNewPassword),
@@ -264,8 +264,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             label: l10n.confirmPasswordLabel,
             controller: _confirmPassword,
             obscureText: !_showConfirmPassword,
-            errorText: _fieldErrors['password_confirmation'],
-            onChanged: (_) => _clearFieldError('password_confirmation'),
+            errorText: _fieldErrors['new_password_confirmation'],
+            onChanged: (_) => _clearFieldError('new_password_confirmation'),
             suffixIcon: _eyeToggle(
               _showConfirmPassword,
               () =>

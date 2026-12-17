@@ -10,7 +10,7 @@ import '../widgets/password_form_widgets.dart';
 
 /// «تغيير كلمة المرور» from the account tab: current password +
 /// new password (with confirmation and eye toggles) →
-/// POST /auth/change-password. Profile editing itself is
+/// POST /me/password. Profile editing itself is
 /// untouched — this only rotates the credential.
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key, this.repository});
@@ -33,8 +33,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   bool _showConfirmPassword = false;
   String? _generalError;
 
-  /// Field errors by backend key (current_password / password /
-  /// password_confirmation), from local validation or the server.
+  /// Field errors by backend key (current_password / new_password /
+  /// new_password_confirmation), from local validation or the server.
   final Map<String, String> _fieldErrors = {};
 
   AuthRepository get _repository => widget.repository ?? sl<AuthRepository>();
@@ -58,16 +58,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       errors['current_password'] = l10n.currentPasswordRequired;
     }
     if (_newPassword.text.isEmpty) {
-      errors['password'] = l10n.newPasswordRequired;
+      errors['new_password'] = l10n.newPasswordRequired;
     } else if (_newPassword.text.length < 8) {
-      errors['password'] = l10n.newPasswordTooShort;
+      errors['new_password'] = l10n.newPasswordTooShort;
     } else if (_newPassword.text == _currentPassword.text) {
-      errors['password'] = l10n.passwordSameAsCurrent;
+      errors['new_password'] = l10n.passwordSameAsCurrent;
     }
     if (_confirmPassword.text.isEmpty) {
-      errors['password_confirmation'] = l10n.confirmPasswordRequired;
+      errors['new_password_confirmation'] = l10n.confirmPasswordRequired;
     } else if (_confirmPassword.text != _newPassword.text) {
-      errors['password_confirmation'] = l10n.passwordsDoNotMatch;
+      errors['new_password_confirmation'] = l10n.passwordsDoNotMatch;
     }
     if (errors.isNotEmpty) {
       setState(() {
@@ -157,8 +157,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 label: l10n.newPasswordLabel,
                 controller: _newPassword,
                 obscureText: !_showNewPassword,
-                errorText: _fieldErrors['password'],
-                onChanged: (_) => _clearFieldError('password'),
+                errorText: _fieldErrors['new_password'],
+                onChanged: (_) => _clearFieldError('new_password'),
                 suffixIcon: _eyeToggle(
                   _showNewPassword,
                   () => setState(() => _showNewPassword = !_showNewPassword),
@@ -169,8 +169,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 label: l10n.confirmPasswordLabel,
                 controller: _confirmPassword,
                 obscureText: !_showConfirmPassword,
-                errorText: _fieldErrors['password_confirmation'],
-                onChanged: (_) => _clearFieldError('password_confirmation'),
+                errorText: _fieldErrors['new_password_confirmation'],
+                onChanged: (_) => _clearFieldError('new_password_confirmation'),
                 suffixIcon: _eyeToggle(
                   _showConfirmPassword,
                   () => setState(
