@@ -1,0 +1,294 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/app_validators.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../widgets/auth_card.dart';
+import '../widgets/build_input.dart';
+import '../widgets/form_button.dart';
+import '../widgets/password_form_widgets.dart';
+
+/// «نسيت كلمة المرور؟» — two steps on one screen, in the same
+/// card style as login/registration:
+/// 1. the phone number → POST /auth/forgot-password, the backend
+///    texts an SMS reset code;
+/// 2. the code + a new password (with confirmation, eye toggles)
+///    → POST /auth/reset-password, then back to login to sign in
+///    with the new password. No session is created here.
+class ForgotPasswordScreen extends StatefulWidget {
+  const ForgotPasswordScreen({super.key, this.initialPhone, this.repository});
+
+  /// Prefilled from whatever was typed on the login screen.
+  final String? initialPhone;
+
+  /// Test seam; production resolves the repository from DI.
+  final AuthRepository? repository;
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  late final _phone = TextEditingController(text: widget.initialPhone ?? '');
+  final _code = TextEditingController();
+  final _newPassword = TextEditingController();
+  final _confirmPassword = TextEditingController();
+
+  bool _codeSent = false;
+  bool _submitting = false;
+  bool _showNewPassword = false;
+  bool _showConfirmPassword = false;
+  String? _generalError;
+  String? _infoMessage;
+
+  /// Field errors by backend key (phone / code / password /
+  /// password_confirmation), from local validation or the server.
+  final Map<String, String> _fieldErrors = {};
+
+  AuthRepository get _repository => widget.repository ?? sl<AuthRepository>();
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    _code.dispose();
+    _newPassword.dispose();
+    _confirmPassword.dispose();
+    super.dispose();
+  }
+
+  void _clearFieldError(String field) {
+    if (_fieldErrors.remove(field) != null) setState(() {});
+  }
+
+  void _showFailure(String message, Map<String, List<String>> fieldErrors) {
+    setState(() {
+      _submitting = false;
+      _fieldErrors
+        ..clear()
+        ..addEntries(
+          fieldErrors.entries
+              .where((e) => e.value.isNotEmpty)
+              .map((e) => MapEntry(e.key, e.value.first)),
+        );
+      // The banner only repeats what the fields do not already say.
+      _generalError = _fieldErrors.isEmpty ? message : null;
+    });
+  }
+
+  Future<void> _sendCode() async {
+    final l10n = context.l10n;
+    final phone = _phone.text.trim();
+    final phoneError = phone.isEmpty
+        ? l10n.phoneRequired
+        : (AppValidators.normalizeYemeniPhone(phone) == null
+              ? l10n.invalidPhone
+              : null);
+    if (phoneError != null) {
+      setState(() {
+        _fieldErrors['phone'] = phoneError;
+        _generalError = null;
+      });
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _generalError = null;
+      _fieldErrors.clear();
+    });
+    final result = await _repository.forgotPassword(phone: phone);
+    if (!mounted) return;
+    result.fold(
+      (failure) => _showFailure(failure.message, failure.fieldErrors),
+      (message) {
+        setState(() {
+          _submitting = false;
+          _codeSent = true;
+          _infoMessage = message ?? l10n.resetCodeSent;
+        });
+      },
+    );
+  }
+
+  Future<void> _resetPassword() async {
+    final l10n = context.l10n;
+    final code = _code.text.trim();
+    final errors = <String, String>{};
+    if (code.isEmpty) {
+      errors['code'] = l10n.smsCodeRequired;
+    } else if (!RegExp(r'^\d{4,8}$').hasMatch(code)) {
+      errors['code'] = l10n.smsCodeInvalid;
+    }
+    if (_newPassword.text.isEmpty) {
+      errors['password'] = l10n.newPasswordRequired;
+    } else if (_newPassword.text.length < 8) {
+      errors['password'] = l10n.newPasswordTooShort;
+    }
+    if (_confirmPassword.text.isEmpty) {
+      errors['password_confirmation'] = l10n.confirmPasswordRequired;
+    } else if (_confirmPassword.text != _newPassword.text) {
+      errors['password_confirmation'] = l10n.passwordsDoNotMatch;
+    }
+    if (errors.isNotEmpty) {
+      setState(() {
+        _fieldErrors
+          ..clear()
+          ..addAll(errors);
+        _generalError = null;
+      });
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _generalError = null;
+      _fieldErrors.clear();
+    });
+    final result = await _repository.resetPassword(
+      phone: _phone.text.trim(),
+      code: code,
+      password: _newPassword.text,
+    );
+    if (!mounted) return;
+    await result.fold(
+      (failure) async => _showFailure(failure.message, failure.fieldErrors),
+      (message) async {
+        setState(() => _submitting = false);
+        await showPasswordSuccessAndPop(
+          context,
+          title: l10n.changePasswordTitle,
+          message: message ?? l10n.passwordResetSuccess,
+          okLabel: l10n.ok,
+        );
+      },
+    );
+  }
+
+  Widget _eyeToggle(bool visible, VoidCallback onPressed) {
+    return IconButton(
+      icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
+      onPressed: onPressed,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AuthCard(
+      title: l10n.forgotPasswordTitle,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _submitting
+                ? null
+                : () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        Text(
+          l10n.forgotPasswordHint,
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        if (!_codeSent) ...[
+          BuildInput(
+            label: l10n.phoneLabel,
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            errorText: _fieldErrors['phone'],
+            onChanged: (_) => _clearFieldError('phone'),
+          ),
+          if (_generalError != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            PasswordMessageBanner(message: _generalError!),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          FormButton(
+            buttonName: l10n.sendCodeButton,
+            functionName: _submitting ? () {} : _sendCode,
+            isLoading: _submitting,
+          ),
+        ] else ...[
+          if (_infoMessage != null) ...[
+            PasswordMessageBanner(message: _infoMessage!, isError: false),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          Row(
+            children: [
+              const Icon(Icons.phone_outlined, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  _phone.text.trim(),
+                  style: context.textTheme.titleSmall,
+                ),
+              ),
+              TextButton(
+                onPressed: _submitting
+                    ? null
+                    : () => setState(() {
+                        _codeSent = false;
+                        _infoMessage = null;
+                        _generalError = null;
+                        _fieldErrors.clear();
+                      }),
+                child: Text(l10n.changePhoneNumber),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          BuildInput(
+            label: l10n.smsCodeLabel,
+            controller: _code,
+            keyboardType: TextInputType.number,
+            errorText: _fieldErrors['code'],
+            onChanged: (_) => _clearFieldError('code'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          BuildInput(
+            label: l10n.newPasswordLabel,
+            controller: _newPassword,
+            obscureText: !_showNewPassword,
+            errorText: _fieldErrors['password'],
+            onChanged: (_) => _clearFieldError('password'),
+            suffixIcon: _eyeToggle(
+              _showNewPassword,
+              () => setState(() => _showNewPassword = !_showNewPassword),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          BuildInput(
+            label: l10n.confirmPasswordLabel,
+            controller: _confirmPassword,
+            obscureText: !_showConfirmPassword,
+            errorText: _fieldErrors['password_confirmation'],
+            onChanged: (_) => _clearFieldError('password_confirmation'),
+            suffixIcon: _eyeToggle(
+              _showConfirmPassword,
+              () =>
+                  setState(() => _showConfirmPassword = !_showConfirmPassword),
+            ),
+          ),
+          if (_generalError != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            PasswordMessageBanner(message: _generalError!),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          FormButton(
+            buttonName: l10n.resetPasswordButton,
+            functionName: _submitting ? () {} : _resetPassword,
+            isLoading: _submitting,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextButton(
+            onPressed: _submitting ? null : _sendCode,
+            child: Text(l10n.resendCodeButton),
+          ),
+        ],
+      ],
+    );
+  }
+}

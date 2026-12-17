@@ -1055,4 +1055,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get forgotPasswordLink => 'Forgot your password?';
+
+  @override
+  String get forgotPasswordTitle => 'Recover password';
+
+  @override
+  String get forgotPasswordHint =>
+      'Enter your phone number and we will text you a verification code to set a new password.';
+
+  @override
+  String get sendCodeButton => 'Send verification code';
+
+  @override
+  String get resetCodeSent =>
+      'A verification code was sent to your phone. Enter it with your new password.';
+
+  @override
+  String get changePhoneNumber => 'Change number';
+
+  @override
+  String get smsCodeLabel => 'Verification code';
+
+  @override
+  String get smsCodeRequired => 'Enter the verification code sent to you';
+
+  @override
+  String get smsCodeInvalid =>
+      'The verification code looks wrong, check the digits and try again';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get newPasswordRequired => 'Enter the new password';
+
+  @override
+  String get newPasswordTooShort =>
+      'The new password must be at least 8 characters';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm new password';
+
+  @override
+  String get confirmPasswordRequired => 'Confirm the new password';
+
+  @override
+  String get passwordsDoNotMatch => 'The passwords do not match';
+
+  @override
+  String get resetPasswordButton => 'Set new password';
+
+  @override
+  String get passwordResetSuccess =>
+      'Your password was changed successfully. Sign in now with the new password.';
+
+  @override
+  String get resendCodeButton => 'Resend code';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordHint =>
+      'Enter your current password, then choose a new password for your account.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get currentPasswordRequired => 'Enter your current password';
+
+  @override
+  String get passwordSameAsCurrent =>
+      'The new password must differ from the current one';
+
+  @override
+  String get changePasswordButton => 'Save new password';
+
+  @override
+  String get passwordChangedSuccess =>
+      'Your password was changed successfully.';
+
+  @override
+  String get okButton => 'OK';
 }

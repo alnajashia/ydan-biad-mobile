@@ -59,8 +59,51 @@ class AuthRepositoryImpl implements AuthRepository {
     required String code,
   }) async {
     try {
+      return Success(await _remote.verifyPhoneCode(phone: phone, code: code));
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<String?>> forgotPassword({required String phone}) async {
+    try {
+      return Success(await _remote.forgotPassword(phone: phone));
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<String?>> resetPassword({
+    required String phone,
+    required String code,
+    required String password,
+  }) async {
+    try {
       return Success(
-        await _remote.verifyPhoneCode(phone: phone, code: code),
+        await _remote.resetPassword(
+          phone: phone,
+          code: code,
+          password: password,
+        ),
+      );
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
+  }
+
+  @override
+  Future<Result<String?>> changePassword({
+    required String currentPassword,
+    required String password,
+  }) async {
+    try {
+      return Success(
+        await _remote.changePassword(
+          currentPassword: currentPassword,
+          password: password,
+        ),
       );
     } catch (e) {
       return ResultFailure(mapExceptionToFailure(e));

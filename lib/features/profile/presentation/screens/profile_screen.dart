@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/screens/change_password_screen.dart';
 import '../../../locale/presentation/cubit/locale_cubit.dart';
 import '../../../theme/presentation/cubit/theme_cubit.dart';
 import '../widgets/setting_row.dart';
@@ -69,10 +70,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                Text(
-                  l10n.accountSettings,
-                  style: context.textTheme.titleLarge,
-                ),
+                Text(l10n.accountSettings, style: context.textTheme.titleLarge),
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(
                   title: l10n.personalInfo,
@@ -84,6 +82,21 @@ class ProfileScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => PersonalInfoScreen(user: user),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SettingsRow(
+                  title: l10n.changePasswordTitle,
+                  onTap: () {
+                    if (user == null) {
+                      context.showSnackBar(l10n.guestHint);
+                      return;
+                    }
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ChangePasswordScreen(),
                       ),
                     );
                   },

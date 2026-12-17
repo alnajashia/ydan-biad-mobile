@@ -2059,6 +2059,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء'**
   String get cancel;
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة كلمة المرور'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم هاتفك وسنرسل لك رمز تحقق عبر رسالة نصية لتعيين كلمة مرور جديدة.'**
+  String get forgotPasswordHint;
+
+  /// No description provided for @sendCodeButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال رمز التحقق'**
+  String get sendCodeButton;
+
+  /// No description provided for @resetCodeSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال رمز التحقق إلى رقم هاتفك. أدخله مع كلمة المرور الجديدة.'**
+  String get resetCodeSent;
+
+  /// No description provided for @changePhoneNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الرقم'**
+  String get changePhoneNumber;
+
+  /// No description provided for @smsCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get smsCodeLabel;
+
+  /// No description provided for @smsCodeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز التحقق المرسل إليك'**
+  String get smsCodeRequired;
+
+  /// No description provided for @smsCodeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق غير صحيح، تأكد من الأرقام وحاول مجدداً'**
+  String get smsCodeInvalid;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get newPasswordLabel;
+
+  /// No description provided for @newPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور الجديدة'**
+  String get newPasswordRequired;
+
+  /// No description provided for @newPasswordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل'**
+  String get newPasswordTooShort;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة المرور الجديدة'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @confirmPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد كلمة المرور الجديدة'**
+  String get confirmPasswordRequired;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا المرور غير متطابقتين'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @resetPasswordButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين كلمة المرور الجديدة'**
+  String get resetPasswordButton;
+
+  /// No description provided for @passwordResetSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.'**
+  String get passwordResetSuccess;
+
+  /// No description provided for @resendCodeButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الرمز'**
+  String get resendCodeButton;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة لحسابك.'**
+  String get changePasswordHint;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @currentPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور الحالية'**
+  String get currentPasswordRequired;
+
+  /// No description provided for @passwordSameAsCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة يجب أن تختلف عن الحالية'**
+  String get passwordSameAsCurrent;
+
+  /// No description provided for @changePasswordButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كلمة المرور الجديدة'**
+  String get changePasswordButton;
+
+  /// No description provided for @passwordChangedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة المرور بنجاح.'**
+  String get passwordChangedSuccess;
+
+  /// No description provided for @okButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسناً'**
+  String get okButton;
 }
 
 class _AppLocalizationsDelegate
