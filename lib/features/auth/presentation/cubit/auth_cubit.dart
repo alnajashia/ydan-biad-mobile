@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/error_messages.dart';
+import '../../../../core/network/session_guard.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/usecases/enter_guest_usecase.dart';
@@ -47,7 +49,14 @@ class AuthCubit extends Cubit<AuthState> {
       user = null;
     }
     if (user != null) {
+      SessionGuard.reset();
       emit(AuthAuthenticated(user));
+      return;
+    }
+    // Suspended while restoring: keep the «تم إيقاف حسابك» notice
+    // instead of overwriting it with a plain signed-out state.
+    if (SessionGuard.isLatched) {
+      emit(AuthUnauthenticated(error: ErrorMessages.accountSuspendedNotice));
       return;
     }
     // No session: a remembered guest choice reopens as guest.
@@ -67,8 +76,30 @@ class AuthCubit extends Cubit<AuthState> {
           fieldErrors: failure.fieldErrors,
         ),
       ),
-      (user) => emit(AuthAuthenticated(user)),
+      (user) {
+        SessionGuard.reset();
+        emit(AuthAuthenticated(user));
+      },
     );
+  }
+
+  /// The account was suspended mid-session: clear the whole
+  /// session (tokens + cached user) and land on the login screen
+  /// showing «تم إيقاف حسابك» (English UI: its equivalent).
+  Future<void> accountSuspended() async {
+    await _logout(const NoParams());
+    emit(AuthUnauthenticated(error: ErrorMessages.accountSuspendedNotice));
+  }
+
+  /// Clears a shown login error as soon as the user edits the
+  /// form, so a stale refusal never sits above corrected input.
+  void clearLoginError() {
+    final current = state;
+    if (current is AuthUnauthenticated &&
+        !current.submitting &&
+        (current.error != null || current.fieldErrors.isNotEmpty)) {
+      emit(const AuthUnauthenticated());
+    }
   }
 
   Future<void> enterGuest() async {

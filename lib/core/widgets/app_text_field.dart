@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_spacing.dart';
+import 'password_visibility_toggle.dart';
 
 /// Label-above-field text input with bold readable label over a clean
 /// rounded field that highlights in brand orange on focus.
-class AppTextField extends StatelessWidget {
+class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     required this.label,
@@ -17,6 +18,7 @@ class AppTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText = false,
+    this.isPassword = false,
     this.enabled = true,
     this.readOnly = false,
     this.maxLines = 1,
@@ -36,6 +38,10 @@ class AppTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final Widget? suffixIcon;
   final bool obscureText;
+
+  /// Password field: starts obscured with the shared eye toggle
+  /// embedded automatically (see [PasswordVisibilityToggle]).
+  final bool isPassword;
   final bool enabled;
   final bool readOnly;
   final int maxLines;
@@ -46,33 +52,49 @@ class AppTextField extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  bool _obscured = true;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: theme.textTheme.titleSmall),
+        Text(widget.label, style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         TextFormField(
-          controller: controller,
-          validator: validator,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          obscureText: obscureText,
-          enabled: enabled,
-          readOnly: readOnly,
-          maxLines: maxLines,
-          maxLength: maxLength,
-          inputFormatters: inputFormatters,
-          onChanged: onChanged,
-          onTap: onTap,
-          autofocus: autofocus,
+          controller: widget.controller,
+          validator: widget.validator,
+          keyboardType: widget.isPassword
+              ? TextInputType.visiblePassword
+              : widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          obscureText: widget.isPassword ? _obscured : widget.obscureText,
+          enabled: widget.enabled,
+          readOnly: widget.readOnly,
+          maxLines: widget.maxLines,
+          maxLength: widget.maxLength,
+          inputFormatters: widget.inputFormatters,
+          onChanged: widget.onChanged,
+          onTap: widget.onTap,
+          autofocus: widget.autofocus,
           style: theme.textTheme.bodyLarge,
           decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 22),
-            suffixIcon: suffixIcon,
+            hintText: widget.hint,
+            prefixIcon: widget.prefixIcon == null
+                ? null
+                : Icon(widget.prefixIcon, size: 22),
+            suffixIcon: widget.isPassword
+                ? PasswordVisibilityToggle(
+                    obscured: _obscured,
+                    onToggle: () => setState(() => _obscured = !_obscured),
+                  )
+                : widget.suffixIcon,
             counterText: '',
           ),
         ),
