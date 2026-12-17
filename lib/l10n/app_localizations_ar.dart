@@ -1043,4 +1043,89 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get forgotPasswordLink => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordTitle => 'استعادة كلمة المرور';
+
+  @override
+  String get forgotPasswordHint =>
+      'أدخل رقم هاتفك وسنرسل لك رمز تحقق عبر رسالة نصية لتعيين كلمة مرور جديدة.';
+
+  @override
+  String get sendCodeButton => 'إرسال رمز التحقق';
+
+  @override
+  String get resetCodeSent =>
+      'تم إرسال رمز التحقق إلى رقم هاتفك. أدخله مع كلمة المرور الجديدة.';
+
+  @override
+  String get changePhoneNumber => 'تغيير الرقم';
+
+  @override
+  String get smsCodeLabel => 'رمز التحقق';
+
+  @override
+  String get smsCodeRequired => 'أدخل رمز التحقق المرسل إليك';
+
+  @override
+  String get smsCodeInvalid =>
+      'رمز التحقق غير صحيح، تأكد من الأرقام وحاول مجدداً';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get newPasswordRequired => 'أدخل كلمة المرور الجديدة';
+
+  @override
+  String get newPasswordTooShort =>
+      'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل';
+
+  @override
+  String get confirmPasswordLabel => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get confirmPasswordRequired => 'أكّد كلمة المرور الجديدة';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get resetPasswordButton => 'تعيين كلمة المرور الجديدة';
+
+  @override
+  String get passwordResetSuccess =>
+      'تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.';
+
+  @override
+  String get resendCodeButton => 'إعادة إرسال الرمز';
+
+  @override
+  String get changePasswordTitle => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordHint =>
+      'أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة لحسابك.';
+
+  @override
+  String get currentPasswordLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get currentPasswordRequired => 'أدخل كلمة المرور الحالية';
+
+  @override
+  String get passwordSameAsCurrent =>
+      'كلمة المرور الجديدة يجب أن تختلف عن الحالية';
+
+  @override
+  String get changePasswordButton => 'حفظ كلمة المرور الجديدة';
+
+  @override
+  String get passwordChangedSuccess => 'تم تغيير كلمة المرور بنجاح.';
+
+  @override
+  String get okButton => 'حسناً';
 }
