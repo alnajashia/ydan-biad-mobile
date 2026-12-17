@@ -51,6 +51,23 @@ class FakeAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<Result<String?>> forgotPassword({required String phone}) async =>
+      const Success(null);
+
+  @override
+  Future<Result<String?>> resetPassword({
+    required String phone,
+    required String code,
+    required String password,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<String?>> changePassword({
+    required String currentPassword,
+    required String password,
+  }) async => const Success(null);
+
+  @override
   Future<Result<void>> logout() async {
     sessionUser = null;
     guest = false;
