@@ -410,5 +410,31 @@
       }
     }
   },
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "forgotPasswordLink": "Forgot your password?",
+  "forgotPasswordTitle": "Recover password",
+  "forgotPasswordHint": "Enter your phone number and we will text you a verification code to set a new password.",
+  "sendCodeButton": "Send verification code",
+  "resetCodeSent": "A verification code was sent to your phone. Enter it with your new password.",
+  "changePhoneNumber": "Change number",
+  "smsCodeLabel": "Verification code",
+  "smsCodeRequired": "Enter the verification code sent to you",
+  "smsCodeInvalid": "The verification code looks wrong, check the digits and try again",
+  "newPasswordLabel": "New password",
+  "newPasswordRequired": "Enter the new password",
+  "newPasswordTooShort": "The new password must be at least 8 characters",
+  "confirmPasswordLabel": "Confirm new password",
+  "confirmPasswordRequired": "Confirm the new password",
+  "passwordsDoNotMatch": "The passwords do not match",
+  "resetPasswordButton": "Set new password",
+  "passwordResetSuccess": "Your password was changed successfully. Sign in now with the new password.",
+  "resendCodeButton": "Resend code",
+  "changePasswordTitle": "Change password",
+  "changePasswordHint": "Enter your current password, then choose a new password for your account.",
+  "currentPasswordLabel": "Current password",
+  "currentPasswordRequired": "Enter your current password",
+  "passwordSameAsCurrent": "The new password must differ from the current one",
+  "changePasswordButton": "Save new password",
+  "passwordChangedSuccess": "Your password was changed successfully.",
+  "okButton": "OK"
 }

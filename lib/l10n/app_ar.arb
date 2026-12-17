@@ -410,5 +410,31 @@
       }
     }
   },
-  "cancel": "إلغاء"
+  "cancel": "إلغاء",
+  "forgotPasswordLink": "نسيت كلمة المرور؟",
+  "forgotPasswordTitle": "استعادة كلمة المرور",
+  "forgotPasswordHint": "أدخل رقم هاتفك وسنرسل لك رمز تحقق عبر رسالة نصية لتعيين كلمة مرور جديدة.",
+  "sendCodeButton": "إرسال رمز التحقق",
+  "resetCodeSent": "تم إرسال رمز التحقق إلى رقم هاتفك. أدخله مع كلمة المرور الجديدة.",
+  "changePhoneNumber": "تغيير الرقم",
+  "smsCodeLabel": "رمز التحقق",
+  "smsCodeRequired": "أدخل رمز التحقق المرسل إليك",
+  "smsCodeInvalid": "رمز التحقق غير صحيح، تأكد من الأرقام وحاول مجدداً",
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "newPasswordRequired": "أدخل كلمة المرور الجديدة",
+  "newPasswordTooShort": "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل",
+  "confirmPasswordLabel": "تأكيد كلمة المرور الجديدة",
+  "confirmPasswordRequired": "أكّد كلمة المرور الجديدة",
+  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
+  "resetPasswordButton": "تعيين كلمة المرور الجديدة",
+  "passwordResetSuccess": "تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.",
+  "resendCodeButton": "إعادة إرسال الرمز",
+  "changePasswordTitle": "تغيير كلمة المرور",
+  "changePasswordHint": "أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة لحسابك.",
+  "currentPasswordLabel": "كلمة المرور الحالية",
+  "currentPasswordRequired": "أدخل كلمة المرور الحالية",
+  "passwordSameAsCurrent": "كلمة المرور الجديدة يجب أن تختلف عن الحالية",
+  "changePasswordButton": "حفظ كلمة المرور الجديدة",
+  "passwordChangedSuccess": "تم تغيير كلمة المرور بنجاح.",
+  "okButton": "حسناً"
 }
