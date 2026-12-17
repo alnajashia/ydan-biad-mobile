@@ -13,6 +13,7 @@ import '../cubit/register_cubit.dart';
 import '../widgets/auth_card.dart';
 import '../widgets/build_input.dart';
 import '../widgets/form_button.dart';
+import 'forgot_password_screen.dart';
 import 'register/customer_register.dart';
 import 'register/terms_screen.dart';
 
@@ -123,6 +124,21 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: () => setState(() => _showPassword = !_showPassword),
               ),
             ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: unauthenticated.submitting
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ForgotPasswordScreen(
+                            initialPhone: _phone.text.trim(),
+                          ),
+                        ),
+                      ),
+                child: Text(l10n.forgotPasswordLink),
+              ),
+            ),
             if (unauthenticated.error != null &&
                 unauthenticated.fieldErrors.isEmpty) ...[
               const SizedBox(height: AppSpacing.md),
@@ -152,9 +168,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
             TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TermsScreen()),
-              ),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const TermsScreen())),
               child: Text(l10n.termsWord),
             ),
             const Divider(),
