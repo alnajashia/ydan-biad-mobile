@@ -37,7 +37,7 @@ Failure mapExceptionToFailure(Object error) {
   if (error is ServerException) {
     final msg = error.errorModel.message;
     return ServerFailure(
-      msg.isNotEmpty ? msg : 'حدث خطأ في الخادم، حاول لاحقاً.',
+      msg.isNotEmpty ? msg : 'حدث خطأ، حاول لاحقاً.',
     );
   }
   if (error is NoInternetException) {
@@ -46,10 +46,10 @@ Failure mapExceptionToFailure(Object error) {
     );
   }
   if (error is RequestTimeoutException) {
-    return const NetworkFailure('انتهت مهلة الاتصال بالخادم، حاول مجدداً.');
+    return const NetworkFailure('انتهت مهلة الاتصال، حاول مجدداً.');
   }
   if (error is CacheException) {
-    return CacheFailure('حدث خطأ في التخزين المحلي.');
+    return CacheFailure('حدث خطأ، حاول مجدداً.');
   }
   return const ServerFailure('حدث خطأ غير متوقع، حاول مجدداً.');
 }

@@ -354,7 +354,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizConfirmedBody =>
-      'The shipment request was completed locally. There is no shipments API in the backend yet, so nothing is sent to a server until it is built.';
+      'Your shipment request was received successfully. Our team will contact you to pick it up.';
 
   @override
   String get wizSavedLocation => 'Location saved';
@@ -918,7 +918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createShipmentFailed =>
-      'Could not send the request to the server, check the connection and try again.';
+      'Could not send the request. Check your connection and try again.';
 
   @override
   String get branchesLoadError => 'Could not load branches, try again.';
