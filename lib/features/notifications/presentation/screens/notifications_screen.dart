@@ -63,6 +63,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  bool get _hasUnread => _items.any((n) => !n.isRead);
+
+  Future<void> _markRead(AppNotification notification) async {
+    if (notification.isRead || !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
+    await sl<CustomerApiService>().markNotificationRead(notification.id);
+    _load();
+  }
+
+  Future<void> _markAllRead() async {
+    if (!_hasUnread || !sl.isRegistered<CustomerApiService>()) return;
+    await sl<CustomerApiService>().markAllNotificationsRead();
+    _load();
+  }
+
   List<AppNotification> get _visible {
     final q = _query.trim();
     if (q.isEmpty) return _items;
@@ -75,7 +91,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.notifTitle)),
+      appBar: AppBar(
+        title: Text(context.l10n.notifTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'تحديث',
+            onPressed: _loading ? null : _load,
+          ),
+          TextButton.icon(
+            onPressed: _hasUnread ? _markAllRead : null,
+            icon: const Icon(Icons.done_all),
+            label: Text(context.l10n.markAllRead),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -137,14 +167,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     const SizedBox(height: AppSpacing.md),
                                 itemBuilder: (context, i) => _NotificationCard(
                                   notification: _visible[i],
-                                  onTap: () async {
-                                    if (!_visible[i].isRead &&
-                                        sl.isRegistered<CustomerApiService>()) {
-                                      await sl<CustomerApiService>()
-                                          .markNotificationRead(_visible[i].id);
-                                      _load();
-                                    }
-                                  },
+                                  onTap: () => _markRead(_visible[i]),
+                                  onMarkRead: () => _markRead(_visible[i]),
                                 ),
                               ),
                       ),
@@ -158,10 +182,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({required this.notification, required this.onTap});
+  const _NotificationCard({
+    required this.notification,
+    required this.onTap,
+    required this.onMarkRead,
+  });
 
   final AppNotification notification;
   final VoidCallback onTap;
+  final VoidCallback onMarkRead;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +235,14 @@ class _NotificationCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (!notification.isRead)
+                IconButton(
+                  icon: const Icon(Icons.check),
+                  tooltip: 'تعليم كمقروء',
+                  color: AppColors.primary,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onMarkRead,
+                ),
             ],
           ),
         ),

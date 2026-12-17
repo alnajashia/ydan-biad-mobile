@@ -1,5 +1,9 @@
+import '../../../../core/constants/app_enums.dart';
+import '../../../../core/errors/error_messages.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failure_mapper.dart';
+import '../../../../core/network/session_guard.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/entities/phone_verification.dart';
@@ -24,11 +28,11 @@ class AuthRepositoryImpl implements AuthRepository {
       await _local.saveSession(session);
       final user = _local.cachedUser;
       if (user == null) {
-        return const ResultFailure(ServerFailure('Malformed login response'));
+        return ResultFailure(ServerFailure(ErrorMessages.unexpected));
       }
       return Success(user);
     } catch (e) {
-      return ResultFailure(mapExceptionToFailure(e));
+      return ResultFailure(mapLoginExceptionToFailure(e));
     }
   }
 
@@ -142,9 +146,22 @@ class AuthRepositoryImpl implements AuthRepository {
     final cached = _local.cachedUser;
     try {
       final fresh = await _remote.currentUser();
+      if (fresh.status == UserStatus.suspended) {
+        await _local.clearSession();
+        await SessionGuard.notifyAccountSuspended();
+        return const Success(null);
+      }
       await _local.saveUser(fresh);
       return Success(fresh);
-    } catch (_) {
+    } catch (e) {
+      // Suspended mid-restore: the interceptor already cleared
+      // the session and showed «تم إيقاف حسابك» — never fall
+      // back to the cached user and reopen the shell.
+      if (SessionGuard.isLatched || _isSuspendedError(e)) {
+        await _local.clearSession();
+        await SessionGuard.notifyAccountSuspended();
+        return const Success(null);
+      }
       // Offline or expired beyond refresh: fall back to the
       // cached user so the app still opens into the shell; the
       // refresh interceptor handles token renewal on real calls.
@@ -167,3 +184,15 @@ class AuthRepositoryImpl implements AuthRepository {
     return const Success(null);
   }
 }
+
+/// Whether a restore failure is the backend refusing a suspended
+/// / not-active account (also covered by the interceptor latch).
+bool _isSuspendedError(Object e) =>
+    e is ServerException &&
+    SessionGuard.isAccountSuspendedResponse(
+      statusCode: e.statusCode,
+      data: {
+        'message': e.errorModel.message,
+        'errors': e.errorModel.fieldErrors,
+      },
+    );

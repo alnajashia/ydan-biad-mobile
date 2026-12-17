@@ -31,7 +31,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
-  bool _showPassword = false;
   String? _phoneError;
   String? _passwordError;
 
@@ -103,6 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
               keyboardType: TextInputType.phone,
               errorText: _phoneError ?? unauthenticated.errorFor('phone'),
               onChanged: (_) {
+                context.read<AuthCubit>().clearLoginError();
                 if (_phoneError != null) setState(() => _phoneError = null);
               },
             ),
@@ -110,19 +110,14 @@ class _LoginScreenState extends State<LoginScreen> {
             BuildInput(
               label: l10n.passwordLabel,
               controller: _password,
-              obscureText: !_showPassword,
+              isPassword: true,
               errorText: _passwordError ?? unauthenticated.errorFor('password'),
               onChanged: (_) {
+                context.read<AuthCubit>().clearLoginError();
                 if (_passwordError != null) {
                   setState(() => _passwordError = null);
                 }
               },
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _showPassword ? Icons.visibility : Icons.visibility_off,
-                ),
-                onPressed: () => setState(() => _showPassword = !_showPassword),
-              ),
             ),
             Align(
               alignment: AlignmentDirectional.centerEnd,
