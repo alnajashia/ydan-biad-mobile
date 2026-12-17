@@ -8,10 +8,11 @@ abstract final class ApiEndpoints {
 
   // Password recovery / change (Ahmed, 2026-12-17). Forgot + reset
   // are public (phone is the identity; the reset code arrives by
-  // SMS); change-password needs the signed-in session.
+  // SMS); changing the password (POST /me/password) needs the
+  // signed-in session.
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
-  static const String changePassword = '/auth/change-password';
+  static const String changePassword = '/me/password';
 
   // Pre-registration phone verification (Phase 8): the code is
   // stored hashed in the DB only — nothing here sends an SMS.

@@ -125,8 +125,8 @@ class AuthRemoteDataSource {
     return _messageOf(response);
   }
 
-  /// POST /auth/reset-password {phone, code, password,
-  /// password_confirmation} → `{message}`. Public; a wrong or
+  /// POST /auth/reset-password {phone, code, new_password,
+  /// new_password_confirmation} → `{message}`. Public; a wrong or
   /// expired code surfaces as a validation failure with the
   /// backend's field errors.
   Future<String?> resetPassword({
@@ -140,15 +140,15 @@ class AuthRemoteDataSource {
       data: {
         UserKeys.phone: AppValidators.normalizeYemeniPhone(phone) ?? phone,
         UserKeys.code: code.trim(),
-        UserKeys.password: password,
-        UserKeys.passwordConfirmation: password,
+        UserKeys.newPassword: password,
+        UserKeys.newPasswordConfirmation: password,
       },
     );
     return _messageOf(response);
   }
 
-  /// POST /auth/change-password {current_password, password,
-  /// password_confirmation} → `{message}`. Authenticated; a wrong
+  /// POST /me/password {current_password, new_password,
+  /// new_password_confirmation} → `{message}`. Authenticated; a wrong
   /// current password surfaces as a field error on
   /// `current_password`.
   Future<String?> changePassword({
@@ -159,8 +159,8 @@ class AuthRemoteDataSource {
       ApiEndpoints.changePassword,
       data: {
         UserKeys.currentPassword: currentPassword,
-        UserKeys.password: password,
-        UserKeys.passwordConfirmation: password,
+        UserKeys.newPassword: password,
+        UserKeys.newPasswordConfirmation: password,
       },
     );
     return _messageOf(response);
