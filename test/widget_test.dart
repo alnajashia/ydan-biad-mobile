@@ -83,8 +83,13 @@ void main() {
     await pumpUntilFound(tester, find.text('المتابعة كضيف'));
     expect(find.text('تسجيل الدخول'), findsWidgets);
     expect(find.text('إنشاء حساب'), findsOneWidget);
+    expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
 
-    // Continue as guest → the shell with his home screen.
+    // Continue as guest → the shell with his home screen. The
+    // forgot-password link made the card taller than the test
+    // surface, so scroll the guest button into view first.
+    await tester.ensureVisible(find.text('المتابعة كضيف'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('المتابعة كضيف'));
     await pumpUntilFound(tester, find.text('إنشاء شحنة جديدة'));
     expect(find.text('حسابي'), findsOneWidget);

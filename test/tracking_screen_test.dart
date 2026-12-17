@@ -136,6 +136,23 @@ class FakeAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<Result<String?>> forgotPassword({required String phone}) async =>
+      const Success(null);
+
+  @override
+  Future<Result<String?>> resetPassword({
+    required String phone,
+    required String code,
+    required String password,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<String?>> changePassword({
+    required String currentPassword,
+    required String password,
+  }) async => const Success(null);
+
+  @override
   Future<Result<void>> logout() async => const Success(null);
 
   @override
@@ -348,8 +365,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        tester.getTopLeft(tiles.at(0)).dy <
-            tester.getTopLeft(tiles.at(1)).dy,
+        tester.getTopLeft(tiles.at(0)).dy < tester.getTopLeft(tiles.at(1)).dy,
         isTrue,
       );
       expect(pinStore.pins.value, ['YB-2002', 'YB-2001']);
