@@ -648,6 +648,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifEmpty => 'لا توجد إشعارات مطابقة';
 
   @override
+  String get markAllRead => 'تحديد الكل كمقروء';
+
+  @override
   String get pmAnotherAddress => 'عنوان آخر';
 
   @override
@@ -1043,6 +1046,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get uploadPhotoHint => 'اضغط لرفع الصورة';
+
+  @override
+  String get uploadPhotoSubHint => 'من الكاميرا أو معرض الصور';
+
+  @override
+  String get changePhoto => 'اضغط لتغيير الصورة';
+
+  @override
+  String get removePhoto => 'حذف الصورة';
 
   @override
   String get forgotPasswordLink => 'نسيت كلمة المرور؟';

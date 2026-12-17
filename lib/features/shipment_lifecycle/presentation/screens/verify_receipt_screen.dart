@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/password_visibility_toggle.dart';
 import '../../domain/entities/shipment_outcome.dart';
 import 'shipment_received_screen.dart';
 
@@ -94,16 +95,11 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
                   keyboardType: TextInputType.number,
                   obscureText: _obscure,
                   prefixIcon: Icons.lock_outline,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    tooltip: _obscure
-                        ? context.l10n.showCode
-                        : context.l10n.hideCode,
-                    onPressed: () => setState(() => _obscure = !_obscure),
+                  suffixIcon: PasswordVisibilityToggle(
+                    obscured: _obscure,
+                    showTooltip: context.l10n.showCode,
+                    hideTooltip: context.l10n.hideCode,
+                    onToggle: () => setState(() => _obscure = !_obscure),
                   ),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (v) {

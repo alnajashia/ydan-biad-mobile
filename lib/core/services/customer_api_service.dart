@@ -904,6 +904,10 @@ class CustomerApiService {
     await _client.patch(ApiEndpoints.markNotificationRead(id));
   }
 
+  Future<void> markAllNotificationsRead() async {
+    await _client.patch(ApiEndpoints.markAllNotificationsRead);
+  }
+
   Future<List<SavedAddress>> getAddresses() async {
     final raw = await _client.get(ApiEndpoints.customerAddresses);
     final map = _asMap(raw);

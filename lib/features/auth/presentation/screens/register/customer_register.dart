@@ -39,7 +39,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Gender? _gender;
   bool _agreeTerms = false;
-  bool _showPassword = false;
   String? _nameError;
   String? _phoneError;
   String? _passwordError;
@@ -135,17 +134,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         BuildInput(
           label: l10n.passwordLabel,
           controller: _password,
-          obscureText: !_showPassword,
+          isPassword: true,
           errorText: _passwordError,
           onChanged: (_) {
             if (_passwordError != null) {
               setState(() => _passwordError = null);
             }
           },
-          suffixIcon: IconButton(
-            icon: Icon(_showPassword ? Icons.visibility : Icons.visibility_off),
-            onPressed: () => setState(() => _showPassword = !_showPassword),
-          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         Row(

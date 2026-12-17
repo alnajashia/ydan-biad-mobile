@@ -9,6 +9,7 @@ import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
 
 /// Sender edit while the shipment is still with him
@@ -91,13 +92,11 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
 
   Future<void> _pickDate() async {
     final today = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _date,
       firstDate: DateTime(today.year, today.month, today.day),
       lastDate: today.add(const Duration(days: 60)),
-      builder: (context, child) =>
-          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.0, child: child!),
     );
     if (picked != null) setState(() => _date = picked);
   }

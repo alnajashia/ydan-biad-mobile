@@ -14,6 +14,7 @@ import '../../../../core/services/reference_models.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/shipment_draft.dart';
 import '../../data/type_strip_store.dart';
@@ -768,7 +769,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
         : availableDays.reduce((a, b) => a.isBefore(b) ? a : b);
     // showDatePicker asserts initialDate >= firstDate.
     final safeInitial = initial.isBefore(today) ? today : initial;
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: safeInitial,
       firstDate: today,
@@ -776,13 +777,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       selectableDayPredicate: availableDays.isEmpty
           ? null
           : (day) => availableDays.contains(_dayOnly(day)),
-      // The picker's dialog is Flutter's fixed 568dp height TIMES
-      // the phone's text scale, so a large system font stretches
-      // the dialog and strands OK/Cancel far below the calendar.
-      // Pin the picker's text scale to standard size so the buttons
-      // sit right under the calendar.
-      builder: (context, child) =>
-          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.0, child: child!),
     );
     if (picked != null) {
       _cubit.updateDraft(_cubit.state.draft.copyWith(pickupDate: picked));

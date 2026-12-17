@@ -650,6 +650,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifEmpty => 'No matching notifications';
 
   @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
   String get pmAnotherAddress => 'Another address';
 
   @override
@@ -1055,6 +1058,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get uploadPhotoHint => 'Tap to upload the photo';
+
+  @override
+  String get uploadPhotoSubHint => 'From the camera or photo gallery';
+
+  @override
+  String get changePhoto => 'Tap to change the photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
 
   @override
   String get forgotPasswordLink => 'Forgot your password?';
