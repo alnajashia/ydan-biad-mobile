@@ -779,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizConfirmedBody.
   ///
   /// In ar, this message translates to:
-  /// **'طلب الشحنة اكتمل محلياً. لا توجد واجهة شحنات في الباك إند بعد، فلا يُرسل الطلب إلى خادم حتى تُبنى.'**
+  /// **'تم استلام طلب الشحنة بنجاح، وسيتواصل معك فريقنا لاستلامها.'**
   String get wizConfirmedBody;
 
   /// No description provided for @wizSavedLocation.
@@ -1346,6 +1346,12 @@ abstract class AppLocalizations {
   /// **'لا توجد إشعارات مطابقة'**
   String get notifEmpty;
 
+  /// No description provided for @markAllRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get markAllRead;
+
   /// No description provided for @pmAnotherAddress.
   ///
   /// In ar, this message translates to:
@@ -1817,7 +1823,7 @@ abstract class AppLocalizations {
   /// No description provided for @createShipmentFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر إرسال الطلب للخادم، تأكد من الاتصال وحاول مجدداً.'**
+  /// **'تعذّر إرسال الطلب، تأكد من الاتصال وحاول مجدداً.'**
   String get createShipmentFailed;
 
   /// No description provided for @branchesLoadError.
@@ -2059,6 +2065,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء'**
   String get cancel;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get hidePassword;
+
+  /// No description provided for @uploadPhotoHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لرفع الصورة'**
+  String get uploadPhotoHint;
+
+  /// No description provided for @uploadPhotoSubHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الكاميرا أو معرض الصور'**
+  String get uploadPhotoSubHint;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتغيير الصورة'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصورة'**
+  String get removePhoto;
 
   /// No description provided for @forgotPasswordLink.
   ///
