@@ -18,6 +18,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   void update(RegistrationData data) => emit(state.copyWith(data: data));
 
   Future<void> submit() async {
+    if (state.submission == RegisterSubmission.submitting) return;
     emit(
       state.copyWith(
         submission: RegisterSubmission.submitting,

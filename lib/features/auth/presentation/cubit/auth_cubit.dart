@@ -67,6 +67,8 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> restoreGuest() async => emit(const AuthGuest());
 
   Future<void> login({required String phone, required String password}) async {
+    final current = state;
+    if (current is AuthUnauthenticated && current.submitting) return;
     emit(const AuthUnauthenticated(submitting: true));
     final result = await _login(LoginParams(phone: phone, password: password));
     result.fold(
@@ -107,15 +109,29 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthGuest());
   }
 
+  bool _leaving = false;
+
   Future<void> logout() async {
-    await _logout(const NoParams());
+    if (_leaving) return;
+    _leaving = true;
+    try {
+      await _logout(const NoParams());
+    } finally {
+      _leaving = false;
+    }
     emit(const AuthUnauthenticated());
   }
 
   /// Leaves guest mode back to the login flow (from the account
   /// tab's «تسجيل الدخول» action).
   Future<void> exitGuestToLogin() async {
-    await _exitGuest(const NoParams());
+    if (_leaving) return;
+    _leaving = true;
+    try {
+      await _exitGuest(const NoParams());
+    } finally {
+      _leaving = false;
+    }
     emit(const AuthUnauthenticated());
   }
 }

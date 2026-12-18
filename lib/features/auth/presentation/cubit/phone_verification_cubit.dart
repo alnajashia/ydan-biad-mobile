@@ -73,6 +73,10 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
   }
 
   Future<void> verifyCode({required String phone, required String code}) async {
+    if (state.status == PhoneVerificationStatus.verifying ||
+        state.status == PhoneVerificationStatus.sending) {
+      return;
+    }
     if (state.codeLocked) {
       emit(
         state.copyWith(

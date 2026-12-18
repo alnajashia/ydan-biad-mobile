@@ -294,7 +294,7 @@ class CustomerShipmentsPage {
   final Map<String, int> counts;
 }
 
-/// A saved address (`/api/customer/addresses`). The street line
+/// The customer's one saved address (`/api/customer/addresses`). The street line
 /// (`addressLine`) is free text; the city/district are foreign keys
 /// only — names are resolved from the reference catalog by id
 /// (falling back to the stable codes), never stored as strings.
@@ -908,23 +908,33 @@ class CustomerApiService {
     await _client.patch(ApiEndpoints.markAllNotificationsRead);
   }
 
-  Future<List<SavedAddress>> getAddresses() async {
+  /// The customer's ONE saved address, or null when none is saved
+  /// yet. The backend keeps a single address per customer; if a
+  /// legacy list ever comes back, the default (else first) wins.
+  Future<SavedAddress?> getAddress() async {
     final raw = await _client.get(ApiEndpoints.customerAddresses);
     final map = _asMap(raw);
-    final list = map['data'];
-    if (list is! List) return const [];
-    return list
+    final data = map['data'] ?? map['address'];
+    if (data is Map) {
+      return SavedAddress.fromJson(Map<String, dynamic>.from(data));
+    }
+    if (data is! List) return null;
+    final list = data
         .whereType<Map>()
         .map((e) => SavedAddress.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+    if (list.isEmpty) return null;
+    return list.where((a) => a.isDefault).firstOrNull ?? list.first;
   }
 
-  Future<SavedAddress> createAddress({
+  /// Saves the customer's ONE address. The backend upserts: the
+  /// first save creates it, every later save edits that same
+  /// address — there is never a second one.
+  Future<SavedAddress> saveAddress({
     required String label,
     required int cityId,
     int? districtId,
     required String addressLine,
-    bool isDefault = false,
   }) async {
     final raw = await _client.post(
       ApiEndpoints.customerAddresses,
@@ -933,18 +943,16 @@ class CustomerApiService {
         'city_id': cityId,
         'district_id': ?districtId,
         'address_line': addressLine.trim(),
-        'is_default': isDefault,
+        'is_default': true,
       },
     );
     final map = _asMap(raw);
     final addr = map['address'] is Map
         ? Map<String, dynamic>.from(map['address'] as Map)
+        : map['data'] is Map
+        ? Map<String, dynamic>.from(map['data'] as Map)
         : map;
     return SavedAddress.fromJson(addr);
-  }
-
-  Future<void> deleteAddress(int id) async {
-    await _client.delete(ApiEndpoints.customerAddressById(id));
   }
 
   Map<String, dynamic> _asMap(Object? raw) {
