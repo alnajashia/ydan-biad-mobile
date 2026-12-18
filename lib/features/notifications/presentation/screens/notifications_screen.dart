@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -24,6 +25,8 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   String _query = '';
   bool _loading = false;
+  bool _markingAll = false;
+  final Set<int> _markingRead = {};
   String? _error;
   late List<AppNotification> _items = widget.notifications;
 
@@ -33,7 +36,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _load();
   }
 
+  bool _loadInFlight = false;
+
   Future<void> _load() async {
+    if (_loadInFlight) return;
+    _loadInFlight = true;
+    try {
+      await _loadInner();
+    } finally {
+      _loadInFlight = false;
+    }
+  }
+
+  Future<void> _loadInner() async {
     if (!sl.isRegistered<CustomerApiService>()) {
       setState(() => _error = context.l10n.loadErrorRetry);
       return;
@@ -66,17 +81,36 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool get _hasUnread => _items.any((n) => !n.isRead);
 
   Future<void> _markRead(AppNotification notification) async {
-    if (notification.isRead || !sl.isRegistered<CustomerApiService>()) {
+    if (notification.isRead ||
+        _markingAll ||
+        _markingRead.contains(notification.id) ||
+        !sl.isRegistered<CustomerApiService>()) {
       return;
     }
-    await sl<CustomerApiService>().markNotificationRead(notification.id);
-    _load();
+    setState(() => _markingRead.add(notification.id));
+    try {
+      await sl<CustomerApiService>().markNotificationRead(notification.id);
+      await _load();
+    } catch (e) {
+      if (mounted) context.showSnackBar(mapExceptionToFailure(e).message);
+    } finally {
+      if (mounted) setState(() => _markingRead.remove(notification.id));
+    }
   }
 
   Future<void> _markAllRead() async {
-    if (!_hasUnread || !sl.isRegistered<CustomerApiService>()) return;
-    await sl<CustomerApiService>().markAllNotificationsRead();
-    _load();
+    if (!_hasUnread || _markingAll || !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
+    setState(() => _markingAll = true);
+    try {
+      await sl<CustomerApiService>().markAllNotificationsRead();
+      await _load();
+    } catch (e) {
+      if (mounted) context.showSnackBar(mapExceptionToFailure(e).message);
+    } finally {
+      if (mounted) setState(() => _markingAll = false);
+    }
   }
 
   List<AppNotification> get _visible {
@@ -100,8 +134,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             onPressed: _loading ? null : _load,
           ),
           TextButton.icon(
-            onPressed: _hasUnread ? _markAllRead : null,
-            icon: const Icon(Icons.done_all),
+            onPressed: _hasUnread && !_markingAll ? _markAllRead : null,
+            icon: _markingAll
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.done_all),
             label: Text(context.l10n.markAllRead),
           ),
         ],
@@ -144,29 +184,29 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 child: _loading && _items.isEmpty
                     ? const Center(child: CircularProgressIndicator())
                     : _error != null && _items.isEmpty
-                        ? AppErrorView(
-                            message: _error!,
-                            onRetry: _load,
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _load,
-                            child: _visible.isEmpty
-                                ? ListView(
-                                    children: [
-                                      SizedBox(
-                                        height: 260,
-                                        child: AppEmptyView(
-                                          message: context.l10n.notifEmpty,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : ListView.separated(
+                    ? AppErrorView(message: _error!, onRetry: _load)
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: _visible.isEmpty
+                            ? ListView(
+                                children: [
+                                  SizedBox(
+                                    height: 260,
+                                    child: AppEmptyView(
+                                      message: context.l10n.notifEmpty,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : ListView.separated(
                                 itemCount: _visible.length,
                                 separatorBuilder: (context, index) =>
                                     const SizedBox(height: AppSpacing.md),
                                 itemBuilder: (context, i) => _NotificationCard(
                                   notification: _visible[i],
+                                  busy:
+                                      _markingAll ||
+                                      _markingRead.contains(_visible[i].id),
                                   onTap: () => _markRead(_visible[i]),
                                   onMarkRead: () => _markRead(_visible[i]),
                                 ),
@@ -184,11 +224,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 class _NotificationCard extends StatelessWidget {
   const _NotificationCard({
     required this.notification,
+    required this.busy,
     required this.onTap,
     required this.onMarkRead,
   });
 
   final AppNotification notification;
+  final bool busy;
   final VoidCallback onTap;
   final VoidCallback onMarkRead;
 
@@ -197,7 +239,7 @@ class _NotificationCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: InkWell(
-        onTap: onTap,
+        onTap: busy ? null : onTap,
         borderRadius: AppRadius.borderXl,
         child: Padding(
           padding: AppSpacing.cardPadding,
@@ -237,11 +279,17 @@ class _NotificationCard extends StatelessWidget {
               ),
               if (!notification.isRead)
                 IconButton(
-                  icon: const Icon(Icons.check),
+                  icon: busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check),
                   tooltip: 'تعليم كمقروء',
                   color: AppColors.primary,
                   visualDensity: VisualDensity.compact,
-                  onPressed: onMarkRead,
+                  onPressed: busy ? null : onMarkRead,
                 ),
             ],
           ),

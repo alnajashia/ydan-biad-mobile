@@ -52,6 +52,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Future<void> _changePassword() async {
+    if (_submitting) return;
     final l10n = context.l10n;
     final errors = <String, String>{};
     if (_currentPassword.text.isEmpty) {

@@ -78,6 +78,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _sendCode() async {
+    if (_submitting) return;
     final l10n = context.l10n;
     final phone = _phone.text.trim();
     final phoneError = phone.isEmpty
@@ -112,6 +113,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _resetPassword() async {
+    if (_submitting) return;
     final l10n = context.l10n;
     final code = _code.text.trim();
     final errors = <String, String>{};
