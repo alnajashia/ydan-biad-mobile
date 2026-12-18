@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/services/reference_models.dart';
@@ -9,8 +10,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 
-/// Saved addresses — wired to `/api/customer/addresses` (list, add,
-/// delete). The street line is free text; the city/district are
+/// «العنوان» — the customer has ONE saved address, wired to
+/// `/api/customer/addresses`. View + edit only: no list, no
+/// add-another, no delete. When none is saved yet, the first one
+/// can be added; saving always upserts that same address on the
+/// backend. The street line is free text; the city/district are
 /// picked from the reference catalog and sent as ids, and their
 /// names are resolved from the same catalog when displayed.
 class SavedAddressesScreen extends StatefulWidget {
@@ -21,7 +25,7 @@ class SavedAddressesScreen extends StatefulWidget {
 }
 
 class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
-  List<SavedAddress> _addresses = const [];
+  SavedAddress? _address;
   List<ReferenceCity> _cities = const [];
   bool _loading = false;
 
@@ -32,30 +36,28 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   }
 
   Future<void> _load() async {
-    if (!sl.isRegistered<CustomerApiService>()) return;
+    if (_loading || !sl.isRegistered<CustomerApiService>()) return;
     setState(() => _loading = true);
     try {
       final api = sl<CustomerApiService>();
-      var list = await api.getAddresses();
+      var address = await api.getAddress();
       // The address typed at registration lives on the profile
       // (customers.current_address + city/district ids), not in
       // customer_addresses — so this screen used to look empty and
       // ask the user to add what he already entered. Sync it once
-      // into saved addresses when the list is empty.
-      if (list.isEmpty) {
+      // as the one saved address when none exists yet.
+      if (address == null) {
         try {
           final profile = await api.getProfile();
           if (profile.cityId != null &&
               profile.currentAddress != null &&
               profile.currentAddress!.trim().isNotEmpty) {
-            await api.createAddress(
+            address = await api.saveAddress(
               label: 'المنزل',
               cityId: profile.cityId!,
               districtId: profile.districtId,
               addressLine: profile.currentAddress!.trim(),
-              isDefault: true,
             );
-            list = await api.getAddresses();
           }
         } catch (_) {
           // Sync is best-effort; the empty state still offers add.
@@ -69,7 +71,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
       }
       if (mounted) {
         setState(() {
-          _addresses = list;
+          _address = address;
           _cities = cities;
         });
       }
@@ -80,12 +82,20 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     }
   }
 
-  Future<void> _addAddress() async {
-    final labelCtrl = TextEditingController(text: 'المنزل');
-    final lineCtrl = TextEditingController();
+  /// Add the first address, or edit the existing one — the same
+  /// form, prefilled when editing; the backend upserts.
+  Future<void> _editAddress() async {
+    final existing = _address;
+    final labelCtrl = TextEditingController(text: existing?.label ?? 'المنزل');
+    final lineCtrl = TextEditingController(text: existing?.addressLine ?? '');
     final formKey = GlobalKey<FormState>();
-    ReferenceCity? sheetCity;
-    ReferenceDistrict? sheetDistrict;
+    ReferenceCity? sheetCity = _cities
+        .where((c) => c.id == existing?.cityId)
+        .firstOrNull;
+    ReferenceDistrict? sheetDistrict = sheetCity?.districts
+        .where((d) => d.id == existing?.districtId)
+        .firstOrNull;
+    var saving = false;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -104,7 +114,12 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('إضافة عنوان جديد', style: ctx.textTheme.headlineSmall),
+                Text(
+                  existing == null
+                      ? ctx.l10n.addAddressTitle
+                      : ctx.l10n.editAddressTitle,
+                  style: ctx.textTheme.headlineSmall,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: 'التسمية (المنزل / العمل)',
@@ -124,10 +139,14 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                       )
                       .toList(),
                   validator: (v) => v == null ? ctx.l10n.cityRequired : null,
-                  onChanged: (v) => setSheetState(() {
-                    sheetCity = _cities.where((c) => c.id == v).firstOrNull;
-                    sheetDistrict = null;
-                  }),
+                  onChanged: saving
+                      ? null
+                      : (v) => setSheetState(() {
+                          sheetCity = _cities
+                              .where((c) => c.id == v)
+                              .firstOrNull;
+                          sheetDistrict = null;
+                        }),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<int>(
@@ -150,11 +169,13 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                               ),
                             )
                             .toList(),
-                  onChanged: (v) => setSheetState(() {
-                    sheetDistrict = sheetCity?.districts
-                        .where((d) => d.id == v)
-                        .firstOrNull;
-                  }),
+                  onChanged: saving
+                      ? null
+                      : (v) => setSheetState(() {
+                          sheetDistrict = sheetCity?.districts
+                              .where((d) => d.id == v)
+                              .firstOrNull;
+                        }),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
@@ -167,17 +188,34 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 AppButton(
                   label: 'حفظ العنوان',
-                  onPressed: () async {
-                    if (!(formKey.currentState?.validate() ?? false)) return;
-                    await sl<CustomerApiService>().createAddress(
-                      label: labelCtrl.text,
-                      cityId: sheetCity!.id,
-                      districtId: sheetDistrict?.id,
-                      addressLine: lineCtrl.text,
-                      isDefault: _addresses.isEmpty,
-                    );
-                    if (ctx.mounted) Navigator.of(ctx).pop(true);
-                  },
+                  isLoading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          if (!(formKey.currentState?.validate() ?? false)) {
+                            return;
+                          }
+                          // Disable + spinner from the first press;
+                          // a second tap can never double-submit.
+                          setSheetState(() => saving = true);
+                          try {
+                            await sl<CustomerApiService>().saveAddress(
+                              label: labelCtrl.text,
+                              cityId: sheetCity!.id,
+                              districtId: sheetDistrict?.id,
+                              addressLine: lineCtrl.text,
+                            );
+                            if (ctx.mounted) Navigator.of(ctx).pop(true);
+                          } catch (e) {
+                            // Re-enable on error so he can retry.
+                            if (ctx.mounted) {
+                              setSheetState(() => saving = false);
+                              ctx.showSnackBar(
+                                mapExceptionToFailure(e).message,
+                              );
+                            }
+                          }
+                        },
                 ),
               ],
             ),
@@ -188,29 +226,22 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     if (saved == true) _load();
   }
 
-  Future<void> _delete(int id) async {
-    await sl<CustomerApiService>().deleteAddress(id);
-    _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final address = _address;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.savedAddresses)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _addAddress,
-        child: const Icon(Icons.add),
-      ),
       body: SafeArea(
-        child: _loading && _addresses.isEmpty
+        child: _loading && address == null
             ? const Center(child: CircularProgressIndicator())
-            : _addresses.isEmpty
+            : address == null
             ? Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.page),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Icon(
                         Icons.location_off_outlined,
@@ -223,24 +254,22 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                         textAlign: TextAlign.center,
                         style: context.textTheme.bodyLarge,
                       ),
+                      const SizedBox(height: AppSpacing.xl),
+                      AppButton(
+                        label: context.l10n.addAddressTitle,
+                        icon: Icons.add_location_alt_outlined,
+                        onPressed: _editAddress,
+                      ),
                     ],
                   ),
                 ),
               )
             : RefreshIndicator(
                 onRefresh: _load,
-                child: ListView.separated(
+                child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.page),
-                  itemCount: _addresses.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, i) {
-                    final a = _addresses[i];
-                    final place = [
-                      a.cityName(_cities),
-                      a.districtName(_cities),
-                    ].whereType<String>().join(' - ');
-                    return Card(
+                  children: [
+                    Card(
                       child: ListTile(
                         contentPadding: AppSpacing.cardPadding,
                         leading: Container(
@@ -255,28 +284,32 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           ),
                         ),
                         title: Text(
-                          a.label,
+                          address.label,
                           style: theme.textTheme.titleMedium,
                         ),
                         subtitle: Text(
-                          place.isEmpty
-                              ? a.addressLine
-                              : '$place\n${a.addressLine}',
+                          _place(address).isEmpty
+                              ? address.addressLine
+                              : '${_place(address)}\n${address.addressLine}',
                           style: theme.textTheme.bodyMedium,
                         ),
-                        trailing: IconButton(
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: AppColors.error,
-                          ),
-                          onPressed: () => _delete(a.id),
-                        ),
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    AppButton(
+                      label: context.l10n.editAction,
+                      icon: Icons.edit_outlined,
+                      onPressed: _editAddress,
+                    ),
+                  ],
                 ),
               ),
       ),
     );
   }
+
+  String _place(SavedAddress a) => [
+    a.cityName(_cities),
+    a.districtName(_cities),
+  ].whereType<String>().join(' - ');
 }
