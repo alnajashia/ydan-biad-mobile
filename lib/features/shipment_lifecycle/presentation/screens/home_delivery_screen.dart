@@ -34,14 +34,14 @@ enum _AddressChoice { registered, saved, fresh }
 
 class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
   CustomerProfile? _profile;
-  List<SavedAddress> _saved = const [];
+  SavedAddress? _saved;
   List<ReferenceCity> _cities = const [];
   bool _loading = true;
   String? _error;
   bool _submitting = false;
+  bool _cancelling = false;
 
   _AddressChoice _choice = _AddressChoice.registered;
-  SavedAddress? _selectedSaved;
   ReferenceCity? _city;
   ReferenceDistrict? _district;
   final _addressDetails = TextEditingController();
@@ -78,12 +78,12 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     try {
       final results = await Future.wait([
         api.getProfile(),
-        api.getAddresses(),
+        api.getAddress(),
         api.getCities(),
       ]);
       if (!mounted) return;
       final profile = results[0] as CustomerProfile;
-      final saved = results[1] as List<SavedAddress>;
+      final saved = results[1] as SavedAddress?;
       final cities = results[2] as List<ReferenceCity>;
       setState(() {
         _profile = profile;
@@ -91,13 +91,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
         _cities = cities;
         _loading = false;
         if (!profile.hasRegisteredAddress) {
-          _choice = saved.isNotEmpty
-              ? _AddressChoice.saved
-              : _AddressChoice.fresh;
-        }
-        if (saved.isNotEmpty) {
-          _selectedSaved =
-              saved.where((a) => a.isDefault).firstOrNull ?? saved.first;
+          _choice = saved != null ? _AddressChoice.saved : _AddressChoice.fresh;
         }
       });
     } catch (_) {
@@ -122,7 +116,9 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
   }
 
   Future<void> _confirm() async {
-    if (_submitting || !sl.isRegistered<CustomerApiService>()) return;
+    if (_submitting || _cancelling || !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
 
     int? addressId;
     int? cityId;
@@ -152,11 +148,11 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
         districtId = resolvedDistrict;
         addressDetails = resolvedDetails;
       case _AddressChoice.saved:
-        if (_selectedSaved == null) {
+        if (_saved == null) {
           context.showSnackBar(context.l10n.savedAddressesEmpty);
           return;
         }
-        addressId = _selectedSaved!.id;
+        addressId = _saved!.id;
       case _AddressChoice.fresh:
         if (_city == null ||
             _district == null ||
@@ -190,8 +186,10 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
   }
 
   Future<void> _cancel() async {
-    if (_submitting || !sl.isRegistered<CustomerApiService>()) return;
-    setState(() => _submitting = true);
+    if (_submitting || _cancelling || !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
+    setState(() => _cancelling = true);
     try {
       await sl<CustomerApiService>().cancelHomeDelivery(widget.shipment.id);
       if (!mounted) return;
@@ -201,7 +199,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
       if (!mounted) return;
       context.showSnackBar(mapExceptionToFailure(e).message);
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) setState(() => _cancelling = false);
     }
   }
 
@@ -282,39 +280,17 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
+                    // The one saved address — shown, not picked
+                    // from a list.
                     _ChoiceTile(
                       title: context.l10n.homeDeliveryUseSaved,
-                      subtitle: _saved.isEmpty
+                      subtitle: _saved == null
                           ? context.l10n.savedAddressesEmpty
-                          : null,
+                          : '${_saved!.label} — ${_saved!.addressLine}',
                       selected: _choice == _AddressChoice.saved,
                       onTap: () =>
                           setState(() => _choice = _AddressChoice.saved),
                     ),
-                    if (_choice == _AddressChoice.saved &&
-                        _saved.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      DropdownButtonFormField<int>(
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.home_outlined),
-                        ),
-                        initialValue: _selectedSaved?.id,
-                        hint: Text(context.l10n.choosePlaceholder),
-                        items: _saved
-                            .map(
-                              (a) => DropdownMenuItem(
-                                value: a.id,
-                                child: Text('${a.label} — ${a.addressLine}'),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (v) => setState(() {
-                          _selectedSaved = _saved
-                              .where((a) => a.id == v)
-                              .firstOrNull;
-                        }),
-                      ),
-                    ],
                     const SizedBox(height: AppSpacing.md),
                     _ChoiceTile(
                       title: context.l10n.homeDeliveryNoAddress,
@@ -382,14 +358,15 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                     const SizedBox(height: AppSpacing.xxl),
                     AppButton(
                       label: context.l10n.homeDeliveryRequest,
-                      onPressed: _confirm,
+                      onPressed: _cancelling ? null : _confirm,
                       isLoading: _submitting,
                     ),
                     if (_isAwaiting) ...[
                       const SizedBox(height: AppSpacing.md),
                       AppButton.secondary(
                         label: context.l10n.homeDeliveryCancel,
-                        onPressed: _cancel,
+                        onPressed: _submitting ? null : _cancel,
+                        isLoading: _cancelling,
                       ),
                     ],
                   ],

@@ -33,7 +33,19 @@ class _PricesScreenState extends State<PricesScreen> {
     _load();
   }
 
+  bool _loadInFlight = false;
+
   Future<void> _load() async {
+    if (_loadInFlight) return;
+    _loadInFlight = true;
+    try {
+      await _loadInner();
+    } finally {
+      _loadInFlight = false;
+    }
+  }
+
+  Future<void> _loadInner() async {
     setState(() {
       _loading = true;
       _error = null;
@@ -77,77 +89,75 @@ class _PricesScreenState extends State<PricesScreen> {
         child: _loading
             ? const AppLoading()
             : _error != null && _prices.isEmpty
-                ? AppErrorView(message: _error!, onRetry: _load)
-                : RefreshIndicator(
-                    onRefresh: _load,
-                    child: _prices.isEmpty
-                        ? ListView(
-                            children: [
-                              SizedBox(
-                                height: 260,
-                                child: AppEmptyView(
-                                  message: context.l10n.pricesEmpty,
+            ? AppErrorView(message: _error!, onRetry: _load)
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: _prices.isEmpty
+                    ? ListView(
+                        children: [
+                          SizedBox(
+                            height: 260,
+                            child: AppEmptyView(
+                              message: context.l10n.pricesEmpty,
+                            ),
+                          ),
+                        ],
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.page,
+                          AppSpacing.lg,
+                          AppSpacing.page,
+                          AppSpacing.xxl,
+                        ),
+                        itemCount: _prices.length + (_fromCache ? 1 : 0),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: AppSpacing.md),
+                        itemBuilder: (context, i) {
+                          if (_fromCache && i == 0) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                                vertical: AppSpacing.md,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.infoTint(theme.brightness),
+                                borderRadius: AppRadius.borderMd,
+                                border: Border.all(
+                                  color: AppColors.info.withValues(alpha: 0.3),
                                 ),
                               ),
-                            ],
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.page,
-                              AppSpacing.lg,
-                              AppSpacing.page,
-                              AppSpacing.xxl,
-                            ),
-                            itemCount: _prices.length + (_fromCache ? 1 : 0),
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(height: AppSpacing.md),
-                            itemBuilder: (context, i) {
-                              if (_fromCache && i == 0) {
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.lg,
-                                    vertical: AppSpacing.md,
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.cloud_off_outlined,
+                                    size: 20,
+                                    color: isDark
+                                        ? AppColors.infoLight
+                                        : AppColors.info,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.infoTint(theme.brightness),
-                                    borderRadius: AppRadius.borderMd,
-                                    border: Border.all(
-                                      color: AppColors.info.withValues(
-                                        alpha: 0.3,
-                                      ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      context.l10n.pricesCachedNote,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: isDark
+                                                ? AppColors.infoLight
+                                                : AppColors.info,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.cloud_off_outlined,
-                                        size: 20,
-                                        color: isDark
-                                            ? AppColors.infoLight
-                                            : AppColors.info,
-                                      ),
-                                      const SizedBox(width: AppSpacing.sm),
-                                      Expanded(
-                                        child: Text(
-                                          context.l10n.pricesCachedNote,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                color: isDark
-                                                    ? AppColors.infoLight
-                                                    : AppColors.info,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                              final row = _prices[i - (_fromCache ? 1 : 0)];
-                              return _PriceCard(row: row);
-                            },
-                          ),
-                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          final row = _prices[i - (_fromCache ? 1 : 0)];
+                          return _PriceCard(row: row);
+                        },
+                      ),
+              ),
       ),
     );
   }
@@ -190,10 +200,7 @@ class _PriceCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(
-                  row.routeLabel,
-                  style: theme.textTheme.titleMedium,
-                ),
+                child: Text(row.routeLabel, style: theme.textTheme.titleMedium),
               ),
             ],
           ),
@@ -211,10 +218,7 @@ class _PriceCard extends StatelessWidget {
             ),
           ],
           if (row.price == null && row.pricePerKg == null)
-            Text(
-              context.l10n.pricesEmpty,
-              style: theme.textTheme.bodyMedium,
-            ),
+            Text(context.l10n.pricesEmpty, style: theme.textTheme.bodyMedium),
         ],
       ),
     );
