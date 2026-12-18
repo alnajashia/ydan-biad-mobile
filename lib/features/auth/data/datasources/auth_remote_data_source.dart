@@ -5,6 +5,7 @@ import '../../../../core/constants/api_keys.dart';
 import '../../../../core/errors/error_model.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/idempotency.dart';
 import '../../../../core/network/auth_session.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../domain/entities/app_user.dart';
@@ -14,8 +15,12 @@ import '../models/user_model.dart';
 
 /// Talks to the Laravel auth endpoints through the core [ApiClient].
 class AuthRemoteDataSource {
-  const AuthRemoteDataSource(this._client);
+  AuthRemoteDataSource(this._client);
   final ApiClient _client;
+
+  /// `Idempotency-Key` for the register submission: reused only
+  /// when retrying the same registration, never after success.
+  final SubmissionIdempotency _idempotency = SubmissionIdempotency();
 
   /// POST /login → flat `{user, access_token, refresh_token, ...}`.
   Future<AuthSession> login({
@@ -97,11 +102,21 @@ class AuthRemoteDataSource {
       payload[CustomerKeys.currentAddress] = data.addressLine.trim();
     }
 
+    // Fingerprint from the scalar fields + image paths (the
+    // MultipartFile objects themselves are rebuilt per attempt).
+    final fingerprint = {
+      for (final e in payload.entries)
+        e.key: e.value is MultipartFile
+            ? (e.value as MultipartFile).filename
+            : e.value,
+    };
     final response = await _client.post(
       ApiEndpoints.register,
       public: true,
       data: FormData.fromMap(payload),
+      idempotencyKey: _idempotency.keyFor('register', fingerprint),
     );
+    _idempotency.complete('register');
     final map = _asMap(response);
     final user = map[AuthKeys.user];
     if (user is! Map) {

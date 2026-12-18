@@ -5,6 +5,7 @@ import '../constants/api_endpoints.dart';
 import '../constants/storage_keys.dart';
 import '../errors/exceptions.dart';
 import '../network/api_client.dart';
+import '../network/idempotency.dart';
 import '../storage/cache_helper.dart';
 import '../utils/app_validators.dart';
 import 'reference_models.dart';
@@ -361,9 +362,15 @@ class SavedAddress {
 
 /// Unified customer API service wired to `ydan-biad-backend`.
 class CustomerApiService {
-  const CustomerApiService(this._client, [this._cache]);
+  CustomerApiService(this._client, [this._cache]);
 
   final ApiClient _client;
+
+  /// `Idempotency-Key` per creation submission (create shipment,
+  /// save address, parcel-type request, home-delivery request):
+  /// reused only when retrying the same submission, never after
+  /// a success or a payload change.
+  final SubmissionIdempotency _idempotency = SubmissionIdempotency();
 
   /// Optional local cache (SharedPreferences via [CacheHelper]):
   /// notifications, shipping prices and reference lists are kept
@@ -505,14 +512,17 @@ class CustomerApiService {
     required String requestedName,
     String? description,
   }) async {
+    final data = {
+      'requested_name': requestedName.trim(),
+      if (description != null && description.trim().isNotEmpty)
+        'description': description.trim(),
+    };
     await _client.post(
       ApiEndpoints.parcelTypeRequest,
-      data: {
-        'requested_name': requestedName.trim(),
-        if (description != null && description.trim().isNotEmpty)
-          'description': description.trim(),
-      },
+      data: data,
+      idempotencyKey: _idempotency.keyFor('parcel-type-request', data),
     );
+    _idempotency.complete('parcel-type-request');
   }
 
   /// `GET /branches/{id}/available-dates?days=14` — open dates only;
@@ -571,10 +581,13 @@ class CustomerApiService {
     if (details != null && details.isNotEmpty) {
       data['address_details'] = details;
     }
+    final scope = 'home-delivery-$shipmentId';
     final raw = await _client.post(
       ApiEndpoints.requestHomeDelivery(shipmentId),
       data: data,
+      idempotencyKey: _idempotency.keyFor(scope, data),
     );
+    _idempotency.complete(scope);
     final map = _asMap(raw);
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
@@ -651,7 +664,12 @@ class CustomerApiService {
 
   Future<RemoteShipment> createShipment(ShipmentDraft draft) async {
     final body = buildCreateShipmentBody(draft);
-    final raw = await _client.post(ApiEndpoints.customerShipments, data: body);
+    final raw = await _client.post(
+      ApiEndpoints.customerShipments,
+      data: body,
+      idempotencyKey: _idempotency.keyFor('create-shipment', body),
+    );
+    _idempotency.complete('create-shipment');
     final map = _asMap(raw);
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
@@ -936,16 +954,19 @@ class CustomerApiService {
     int? districtId,
     required String addressLine,
   }) async {
+    final data = {
+      'label': label.trim(),
+      'city_id': cityId,
+      'district_id': ?districtId,
+      'address_line': addressLine.trim(),
+      'is_default': true,
+    };
     final raw = await _client.post(
       ApiEndpoints.customerAddresses,
-      data: {
-        'label': label.trim(),
-        'city_id': cityId,
-        'district_id': ?districtId,
-        'address_line': addressLine.trim(),
-        'is_default': true,
-      },
+      data: data,
+      idempotencyKey: _idempotency.keyFor('save-address', data),
     );
+    _idempotency.complete('save-address');
     final map = _asMap(raw);
     final addr = map['address'] is Map
         ? Map<String, dynamic>.from(map['address'] as Map)
