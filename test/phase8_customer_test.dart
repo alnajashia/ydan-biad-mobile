@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ydan_biad/core/di/injection.dart';
+import 'package:ydan_biad/core/errors/error_messages.dart';
 import 'package:ydan_biad/core/errors/error_model.dart';
 import 'package:ydan_biad/core/errors/exceptions.dart';
 import 'package:ydan_biad/core/errors/failure.dart';
@@ -102,11 +103,15 @@ class FakeApiClient implements ApiClient {
 class FakePhoneRepository implements AuthRepository {
   int sendFailuresLeft = 0;
   int? sendRetryAfter;
+  int sendCalls = 0;
+  Duration sendDelay = Duration.zero;
   int verifyFailuresLeft = 0;
   String token = 'tok-123';
 
   @override
   Future<Result<PhoneCodeSent>> sendPhoneCode(String phone) async {
+    sendCalls++;
+    if (sendDelay > Duration.zero) await Future<void>.delayed(sendDelay);
     if (sendFailuresLeft > 0) {
       sendFailuresLeft--;
       return ResultFailure(
@@ -223,6 +228,39 @@ void main() {
         inInclusiveRange(590, 600),
       );
       await cubit.close();
+    });
+
+    test('a second sendCode while sending does not call again', () async {
+      final repo = FakePhoneRepository()
+        ..sendDelay = const Duration(milliseconds: 50);
+      final cubit = PhoneVerificationCubit(
+        SendPhoneCodeUseCase(repo),
+        VerifyPhoneCodeUseCase(repo),
+      );
+      final first = cubit.sendCode('771234567');
+      expect(cubit.state.status, PhoneVerificationStatus.sending);
+      await cubit.sendCode('771234567');
+      await first;
+      expect(repo.sendCalls, 1);
+      expect(cubit.state.status, PhoneVerificationStatus.codeSent);
+      await cubit.close();
+    });
+
+    test('send-code phone refusals keep their specific reason', () {
+      expect(
+        ErrorMessages.fieldFallback(
+          'phone',
+          'This phone number is already registered.',
+        ),
+        contains('مسجل مسبقاً'),
+      );
+      expect(
+        ErrorMessages.fieldFallback(
+          'phone',
+          'Please wait before requesting a new code.',
+        ),
+        contains('انتظر'),
+      );
     });
 
     test('wrong code shows an inline error and stays on screen', () async {

@@ -195,7 +195,14 @@ class _VerifyScreenState extends State<VerifyScreen> {
                   ),
                 ),
                 child: Text(
-                  canResend
+                  // While a (re)send is in flight the button must
+                  // say so — never a frozen «إعادة الإرسال بعد
+                  // 0:00»: after a failed first send there is no
+                  // cooldown deadline yet, so the delay is 0 while
+                  // `sending` disables the button.
+                  sending
+                      ? l10n.phoneCodeSending
+                      : canResend
                       ? l10n.phoneResend
                       : l10n.phoneResendIn(_countdown(delay)),
                 ),
