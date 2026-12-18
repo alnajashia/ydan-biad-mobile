@@ -20,12 +20,17 @@ class FakeAuthRepository implements AuthRepository {
   Failure? registerFailure;
   bool guest = false;
   RegistrationData? lastRegistration;
+  int loginCalls = 0;
+  int registerCalls = 0;
+  Duration delay = Duration.zero;
 
   @override
   Future<Result<AppUser>> login({
     required String phone,
     required String password,
   }) async {
+    loginCalls++;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (loginFailure != null) return ResultFailure(loginFailure!);
     sessionUser = const AppUser(id: 1, fullName: 'أحمد', phone: '771234567');
     return Success(sessionUser!);
@@ -33,6 +38,8 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<AppUser>> register(RegistrationData data) async {
+    registerCalls++;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     lastRegistration = data;
     if (registerFailure != null) return ResultFailure(registerFailure!);
     return const Success(AppUser(id: 2, fullName: 'جديد', phone: '770000000'));
@@ -145,6 +152,18 @@ void main() {
       await cubit.close();
     });
 
+    test('a second login while submitting does not call again', () async {
+      final repo = FakeAuthRepository()
+        ..delay = const Duration(milliseconds: 50);
+      final cubit = makeAuthCubit(repo);
+      final first = cubit.login(phone: '771234567', password: 'secret123');
+      await cubit.login(phone: '771234567', password: 'secret123');
+      await first;
+      expect(repo.loginCalls, 1);
+      expect(cubit.state, isA<AuthAuthenticated>());
+      await cubit.close();
+    });
+
     test('guest mode enters and exits to login', () async {
       final repo = FakeAuthRepository();
       final cubit = makeAuthCubit(repo);
@@ -177,6 +196,18 @@ void main() {
       expect(cubit.state.submission, RegisterSubmission.success);
       expect(cubit.state.createdUser?.id, 2);
       expect(repo.lastRegistration?.fullName, 'محمد');
+      await cubit.close();
+    });
+
+    test('a second submit while submitting does not call again', () async {
+      final repo = FakeAuthRepository()
+        ..delay = const Duration(milliseconds: 50);
+      final cubit = RegisterCubit(RegisterUseCase(repo));
+      final first = cubit.submit();
+      await cubit.submit();
+      await first;
+      expect(repo.registerCalls, 1);
+      expect(cubit.state.submission, RegisterSubmission.success);
       await cubit.close();
     });
 

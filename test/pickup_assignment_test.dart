@@ -234,7 +234,7 @@ void main() {
         find.textContaining('السعر محتسب من هاتين المدينتين'),
         findsOneWidget,
       );
-      expect(find.textContaining('إدارة العناوين'), findsOneWidget);
+      expect(find.textContaining('غيّر عنوانك من «العنوان»'), findsOneWidget);
       // Dropoff: no appointment row.
       expect(find.text('الموعد'), findsNothing);
     });
