@@ -259,7 +259,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personalInfo => 'المعلومات الشخصية';
 
   @override
-  String get savedAddresses => 'العناوين المحفوظة';
+  String get savedAddresses => 'العنوان';
+
+  @override
+  String get addAddressTitle => 'إضافة العنوان';
+
+  @override
+  String get editAddressTitle => 'تعديل العنوان';
+
+  @override
+  String get editAction => 'تعديل';
 
   @override
   String get language => 'اللغة';
@@ -295,7 +304,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusLabel => 'حالة الحساب';
 
   @override
-  String get savedAddressesEmpty => 'لا توجد عناوين محفوظة بعد';
+  String get savedAddressesEmpty => 'لا يوجد عنوان محفوظ بعد';
 
   @override
   String get statusActive => 'مفعّل';
@@ -521,7 +530,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revPriceCitiesHint =>
-      'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من إدارة العناوين قبل التأكيد.';
+      'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من «العنوان» قبل التأكيد.';
 
   @override
   String get revResponsibility =>
@@ -857,7 +866,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeDeliveryChangeAddress => 'تغيير العنوان';
 
   @override
-  String get homeDeliveryUseSaved => 'استخدام عنوان محفوظ';
+  String get homeDeliveryUseSaved => 'استخدام العنوان المحفوظ';
 
   @override
   String get homeDeliveryNewAddress => 'عنوان جديد';
