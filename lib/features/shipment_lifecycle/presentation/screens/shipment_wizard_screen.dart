@@ -182,7 +182,20 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   CustomerApiService? get _api =>
       sl.isRegistered<CustomerApiService>() ? sl<CustomerApiService>() : null;
 
+  bool _branchesInFlight = false;
+
   Future<void> _loadBranches() async {
+    if (_branchesInFlight) return;
+    _branchesInFlight = true;
+    try {
+      await _loadBranchesInner();
+    } finally {
+      _branchesInFlight = false;
+    }
+  }
+
+  Future<void> _loadBranchesInner() async {
+    if (mounted) setState(() => _branchesLoading = true);
     final api = _api;
     if (api == null) {
       setState(() {
@@ -226,7 +239,20 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     }
   }
 
+  bool _catalogInFlight = false;
+
   Future<void> _loadCatalog({bool silent = false}) async {
+    if (_catalogInFlight) return;
+    _catalogInFlight = true;
+    try {
+      await _loadCatalogInner(silent: silent);
+    } finally {
+      _catalogInFlight = false;
+    }
+  }
+
+  Future<void> _loadCatalogInner({bool silent = false}) async {
+    if (!silent && mounted) setState(() => _catalogLoading = true);
     final api = _api;
     if (api == null) {
       if (!silent) {
@@ -273,7 +299,20 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     });
   }
 
+  bool _citiesInFlight = false;
+
   Future<void> _loadCities() async {
+    if (_citiesInFlight) return;
+    _citiesInFlight = true;
+    try {
+      await _loadCitiesInner();
+    } finally {
+      _citiesInFlight = false;
+    }
+  }
+
+  Future<void> _loadCitiesInner() async {
+    if (mounted) setState(() => _citiesLoading = true);
     final api = _api;
     if (api == null) {
       setState(() {
@@ -308,15 +347,26 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     if (api == null) return;
     try {
       final profile = await api.getProfile();
+      // The customer has ONE saved address; when it exists it is
+      // the registered address the wizard offers for pickup, so
+      // editing «العنوان» is reflected here. Profile is fallback.
+      SavedAddress? saved;
+      try {
+        saved = await api.getAddress();
+      } catch (_) {
+        saved = null;
+      }
       if (!mounted) return;
-      setState(() => _registeredAddress = profile.currentAddress);
+      setState(
+        () => _registeredAddress = saved?.addressLine ?? profile.currentAddress,
+      );
       // The registered city/district price saved-address pickup
       // and branch dropoff (source city) and locate the pickup
       // for the assignment queue.
       _cubit.updateDraft(
         _cubit.state.draft.copyWith(
-          registeredCityId: profile.cityId,
-          registeredDistrictId: profile.districtId,
+          registeredCityId: saved?.cityId ?? profile.cityId,
+          registeredDistrictId: saved?.districtId ?? profile.districtId,
         ),
       );
       _syncRegisteredCityName();
@@ -340,6 +390,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   }
 
   Future<void> _loadAvailableDates(int branchId) async {
+    if (_datesLoading) return;
     final api = _api;
     if (api == null) return;
     setState(() {
@@ -507,6 +558,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   }
 
   Future<void> _searchRecipient() async {
+    if (_searchingRecipient) return;
     final api = _api;
     final phone = _phone.text.trim();
     if (phone.isEmpty || api == null) return;
@@ -575,9 +627,13 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     });
   }
 
+  bool _requestingType = false;
+
   Future<bool> _requestParcelType(String name, String? description) async {
+    if (_requestingType) return false;
     final api = _api;
     if (api == null) return false;
+    _requestingType = true;
     try {
       await api.requestParcelType(
         requestedName: name,
@@ -586,6 +642,8 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       return true;
     } catch (_) {
       return false;
+    } finally {
+      _requestingType = false;
     }
   }
 
@@ -755,7 +813,19 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     _cubit.updateDraft(_cubit.state.draft.copyWith(parcels: parcels));
   }
 
+  bool _picking = false;
+
   Future<void> _pickDate() async {
+    if (_picking) return;
+    _picking = true;
+    try {
+      await _pickDateInner();
+    } finally {
+      _picking = false;
+    }
+  }
+
+  Future<void> _pickDateInner() async {
     final now = DateTime.now();
     final today = _dayOnly(now);
     final current = _cubit.state.draft.pickupDate ?? today;
@@ -791,6 +861,16 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   }
 
   Future<void> _pickLocation() async {
+    if (_picking) return;
+    _picking = true;
+    try {
+      await _pickLocationInner();
+    } finally {
+      _picking = false;
+    }
+  }
+
+  Future<void> _pickLocationInner() async {
     final draft = _cubit.state.draft;
     final picked = await Navigator.of(context).push<MapPickResult>(
       MaterialPageRoute(
