@@ -134,7 +134,21 @@ abstract final class ErrorMessages {
     final required = lower.contains('required') || rawMessage.contains('مطلوب');
     return switch (field) {
       'phone' =>
-        required
+        // The pre-registration send-code refusals carry a
+        // specific reason — never flatten them into «check the
+        // phone number», which reads as a typo the user did
+        // not make.
+        lower.contains('already registered')
+            ? ErrorMessageLocale.pick(
+                'هذا الرقم مسجل مسبقاً، سجّل الدخول أو استخدم رقماً آخر',
+                'This phone number is already registered. Log in or use another number.',
+              )
+            : lower.contains('wait before requesting')
+            ? ErrorMessageLocale.pick(
+                'انتظر قبل طلب رمز جديد',
+                'Please wait before requesting a new code.',
+              )
+            : required
             ? ErrorMessageLocale.pick(
                 'رقم الهاتف مطلوب',
                 'Phone number is required',

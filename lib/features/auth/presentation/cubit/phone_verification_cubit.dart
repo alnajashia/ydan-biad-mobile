@@ -30,6 +30,10 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
   static const int maxWrongAttempts = 5;
 
   Future<void> sendCode(String phone) async {
+    // One send at a time: a second tap (or the screen's initial
+    // request racing a resend) must not fire a parallel
+    // send-code call against the throttled endpoint.
+    if (state.status == PhoneVerificationStatus.sending) return;
     emit(
       state.copyWith(
         status: PhoneVerificationStatus.sending,
