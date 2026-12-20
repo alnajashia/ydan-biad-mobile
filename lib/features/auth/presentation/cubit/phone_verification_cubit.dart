@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/errors/error_messages.dart';
+import '../../../../core/errors/retry_block_store.dart';
 
 import '../../domain/entities/phone_verification.dart';
 import '../../domain/usecases/send_phone_code_usecase.dart';
@@ -34,6 +39,13 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
     // request racing a resend) must not fire a parallel
     // send-code call against the throttled endpoint.
     if (state.status == PhoneVerificationStatus.sending) return;
+    // A live resend block (normal cooldown or a 429) must not be
+    // bypassed by re-entering the screen; a locked code may
+    // always be re-requested.
+    if (!state.codeLocked &&
+        state.resendDelaySeconds(DateTime.now()) > 0) {
+      return;
+    }
     emit(
       state.copyWith(
         status: PhoneVerificationStatus.sending,
@@ -45,30 +57,44 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
     result.fold(
       (failure) {
         final retry = failure.retryAfterSeconds;
+        if (retry != null && retry > 0) {
+          // Persist per phone so leaving/returning keeps the
+          // countdown instead of firing another send-code call.
+          unawaited(RetryBlockStore.save('otp_resend', phone, retry));
+        }
         emit(
           state.copyWith(
             status: PhoneVerificationStatus.failure,
             error: failure.message,
             fieldErrors: failure.fieldErrors,
             resendAvailableAt: retry != null && retry > 0
-                ? DateTime.now().add(Duration(seconds: retry))
+                ? DateTime.now().add(Duration(seconds: retry!))
                 : state.resendAvailableAt,
+            resendBlockedByLimit: retry != null && retry > 0
+                ? true
+                : state.resendBlockedByLimit,
           ),
         );
       },
-      (sent) => emit(
-        state.copyWith(
-          status: PhoneVerificationStatus.codeSent,
-          error: null,
-          fieldErrors: const {},
-          wrongAttempts: 0,
-          codeLocked: false,
-          resendAvailableAt: DateTime.now().add(
-            const Duration(seconds: resendIntervalSeconds),
+      (sent) {
+        unawaited(
+          RetryBlockStore.save('otp_resend', phone, resendIntervalSeconds),
+        );
+        emit(
+          state.copyWith(
+            status: PhoneVerificationStatus.codeSent,
+            error: null,
+            fieldErrors: const {},
+            wrongAttempts: 0,
+            codeLocked: false,
+            resendAvailableAt: DateTime.now().add(
+              const Duration(seconds: resendIntervalSeconds),
+            ),
+            resendBlockedByLimit: false,
+            codeExpiresInSeconds: sent.expiresInSeconds,
           ),
-          codeExpiresInSeconds: sent.expiresInSeconds,
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -86,6 +112,16 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
       );
       return;
     }
+    final verifyWait = state.verifyDelaySeconds(DateTime.now());
+    if (verifyWait > 0) {
+      emit(
+        state.copyWith(
+          status: PhoneVerificationStatus.failure,
+          error: ErrorMessages.tooManyRequestsWait(verifyWait),
+        ),
+      );
+      return;
+    }
     emit(
       state.copyWith(
         status: PhoneVerificationStatus.verifying,
@@ -98,7 +134,16 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
     );
     result.fold(
       (failure) {
-        final attempts = state.wrongAttempts + 1;
+        final retry = failure.retryAfterSeconds;
+        final limited = retry != null && retry > 0;
+        if (limited) {
+          unawaited(RetryBlockStore.save('otp_verify', phone, retry));
+        }
+        // A 429 is a temporary block, not a wrong code — it must
+        // not consume one of the allowed attempts.
+        final attempts = limited
+            ? state.wrongAttempts
+            : state.wrongAttempts + 1;
         emit(
           state.copyWith(
             status: PhoneVerificationStatus.failure,
@@ -106,16 +151,33 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
             fieldErrors: failure.fieldErrors,
             wrongAttempts: attempts,
             codeLocked: attempts >= maxWrongAttempts,
+            retryAvailableAt: limited
+                ? DateTime.now().add(Duration(seconds: retry!))
+                : state.retryAvailableAt,
           ),
         );
       },
-      (token) => emit(
-        state.copyWith(
-          status: PhoneVerificationStatus.verified,
-          error: null,
-          fieldErrors: const {},
-          token: token,
-        ),
+      (token) {
+        unawaited(RetryBlockStore.clear('otp_verify', phone));
+        emit(
+          state.copyWith(
+            status: PhoneVerificationStatus.verified,
+            error: null,
+            fieldErrors: const {},
+            token: token,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Restores persisted blocks when the screen (re)opens, so a
+  /// countdown imposed before leaving keeps running.
+  void restoreBlocks({DateTime? resendUntil, DateTime? verifyUntil}) {
+    emit(
+      state.copyWith(
+        resendAvailableAt: resendUntil ?? state.resendAvailableAt,
+        retryAvailableAt: verifyUntil ?? state.retryAvailableAt,
       ),
     );
   }

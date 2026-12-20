@@ -76,6 +76,7 @@ class AuthCubit extends Cubit<AuthState> {
         AuthUnauthenticated(
           error: failure.message,
           fieldErrors: failure.fieldErrors,
+          retryAfterSeconds: failure.retryAfterSeconds,
         ),
       ),
       (user) {
@@ -100,7 +101,9 @@ class AuthCubit extends Cubit<AuthState> {
     if (current is AuthUnauthenticated &&
         !current.submitting &&
         (current.error != null || current.fieldErrors.isNotEmpty)) {
-      emit(const AuthUnauthenticated());
+      // Keep the 429 wait: editing the form must not cancel the
+      // countdown the screen is running for this phone.
+      emit(AuthUnauthenticated(retryAfterSeconds: current.retryAfterSeconds));
     }
   }
 
