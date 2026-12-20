@@ -97,6 +97,48 @@ abstract final class ErrorMessages {
     return 'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد $when';
   }
 
+  /// The number already has an account: registration with it is
+  /// impossible, so say exactly that and what to do instead.
+  static String get phoneAlreadyRegistered => ErrorMessageLocale.pick(
+    'رقم الهاتف مسجل مسبقاً في النظام، لا يمكنك إنشاء حساب جديد به. سجّل الدخول أو استخدم رقماً آخر.',
+    'This phone number is already registered. You cannot create a new account with it. Log in or use another number.',
+  );
+
+  static String get identityAlreadyRegistered => ErrorMessageLocale.pick(
+    'رقم الهوية مسجل مسبقاً في النظام، لا يمكنك إنشاء حساب جديد به. تحقق من الرقم أو سجّل الدخول.',
+    'This identity number is already registered. You cannot create a new account with it. Check the number or log in.',
+  );
+
+  static String get phoneCodeWrong => ErrorMessageLocale.pick(
+    'رمز التحقق غير صحيح، تحقق من الرمز المدخل وحاول مجدداً.',
+    'The verification code is incorrect. Check the code you entered and try again.',
+  );
+
+  static String get phoneCodeExpired => ErrorMessageLocale.pick(
+    'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً ثم أدخله.',
+    'The verification code has expired. Request a new code and enter it.',
+  );
+
+  static String get phoneCodeLocked => ErrorMessageLocale.pick(
+    'تجاوزت عدد محاولات إدخال الرمز المسموح، اطلب رمزاً جديداً ثم حاول مجدداً.',
+    'Too many incorrect code attempts. Request a new code and try again.',
+  );
+
+  static String get phoneNotVerified => ErrorMessageLocale.pick(
+    'لم يتم تأكيد رقم الهاتف بعد، اطلب رمز التحقق وأدخله ثم أكمل إنشاء الحساب.',
+    'The phone number has not been verified yet. Request the verification code, enter it, then complete registration.',
+  );
+
+  static String get identityImageTooLarge => ErrorMessageLocale.pick(
+    'صورة الهوية كبيرة جداً، اختر صورة أصغر وحاول مجدداً.',
+    'The identity image is too large. Choose a smaller image and try again.',
+  );
+
+  static String get identityImageUploadFailed => ErrorMessageLocale.pick(
+    'تعذر حفظ صورة الهوية، تحقق من الصورة والاتصال ثم حاول مجدداً.',
+    'The identity image could not be saved. Check the image and your connection, then try again.',
+  );
+
   static String get validation => ErrorMessageLocale.pick(
     'البيانات المدخلة غير صحيحة، راجع الحقول وحاول مجدداً.',
     'The data you entered is invalid. Please check the fields and try again.',
@@ -160,11 +202,10 @@ abstract final class ErrorMessages {
         // specific reason — never flatten them into «check the
         // phone number», which reads as a typo the user did
         // not make.
-        (lower.contains('already registered') || lower.contains('already been taken'))
-            ? ErrorMessageLocale.pick(
-                'هذا الرقم مسجل مسبقاً، سجّل الدخول أو استخدم رقماً آخر',
-                'This phone number is already registered. Log in or use another number.',
-              )
+        (lower.contains('already registered') ||
+                lower.contains('already been taken') ||
+                rawMessage.contains('مسجل مسبقاً'))
+            ? phoneAlreadyRegistered
             : lower.contains('wait before requesting')
             ? ErrorMessageLocale.pick(
                 'انتظر قبل طلب رمز جديد',
@@ -189,6 +230,18 @@ abstract final class ErrorMessages {
                 'كلمة المرور مطلوبة',
                 'Password is required',
               )
+            : (lower.contains('at least 8') || rawMessage.contains('8 أحرف'))
+            ? ErrorMessageLocale.pick(
+                'كلمة المرور قصيرة، يجب أن تكون 8 أحرف على الأقل',
+                'Password is too short; it must be at least 8 characters',
+              )
+            : (lower.contains('confirmation') ||
+                  lower.contains('does not match') ||
+                  rawMessage.contains('غير متطابقتين'))
+            ? ErrorMessageLocale.pick(
+                'كلمتا المرور غير متطابقتين، أعد إدخالهما بنفس الشكل',
+                'The passwords do not match. Enter them again identically',
+              )
             : ErrorMessageLocale.pick(
                 'تحقق من كلمة المرور المدخلة',
                 'Check the password you entered',
@@ -199,17 +252,18 @@ abstract final class ErrorMessages {
                 'رمز التحقق مطلوب',
                 'Verification code is required',
               )
-            : ErrorMessageLocale.pick(
-                'تحقق من رمز التحقق المدخل',
-                'Check the verification code you entered',
-              ),
+            : (lower.contains('expired') || rawMessage.contains('انتهت صلاحية'))
+            ? phoneCodeExpired
+            : (lower.contains('too many') ||
+                  lower.contains('locked') ||
+                  rawMessage.contains('تجاوزت عدد'))
+            ? phoneCodeLocked
+            : phoneCodeWrong,
       'identity_number' =>
         (lower.contains('already been taken') ||
-                lower.contains('already registered'))
-            ? ErrorMessageLocale.pick(
-                'رقم الهوية مسجل مسبقاً لحساب آخر، تحقق من الرقم أو سجّل الدخول',
-                'This identity number is already registered. Check it or log in.',
-              )
+                lower.contains('already registered') ||
+                rawMessage.contains('مسجل مسبقاً'))
+            ? identityAlreadyRegistered
             : required
             ? ErrorMessageLocale.pick(
                 'رقم الهوية مطلوب',

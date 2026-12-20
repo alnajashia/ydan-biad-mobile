@@ -275,7 +275,10 @@ void main() {
           const ErrorModel(statusCode: 500, message: 'Server Error'),
         ),
       );
-      expect(failure.message, 'حدث خطأ في الخادم، حاول لاحقاً.');
+      expect(
+        failure.message,
+        'حدث خطأ غير متوقع في الخادم، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
+      );
     });
 
     test('backend Arabic message is shown as-is', () {
