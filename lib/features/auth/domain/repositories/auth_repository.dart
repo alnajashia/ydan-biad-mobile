@@ -14,7 +14,7 @@ abstract interface class AuthRepository {
     required String password,
   });
 
-  /// POST /register (multipart) — 201 `{user, message}`, NO
+  /// POST /register (identity images direct to R2, INT-003) — 201 `{user, message}`, NO
   /// session: new accounts start suspended pending activation,
   /// so a successful register leads to the waiting screen.
   /// Requires the phone-verification token from

@@ -78,6 +78,14 @@ class _ThrowingApiClient implements ApiClient {
   }) async => throw error;
 
   @override
+  Future<void> putFileToPresignedUrl(
+    String url, {
+    required String filePath,
+    required Map<String, String> headers,
+    CancelToken? cancelToken,
+  }) async => throw UnimplementedError('putFileToPresignedUrl');
+
+  @override
   Future<Object?> uploadFile(
     String path, {
     required String filePath,

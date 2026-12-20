@@ -90,6 +90,16 @@ class FakeApiClient implements ApiClient {
   }) async => _call('DELETE', path, data);
 
   @override
+  Future<void> putFileToPresignedUrl(
+    String url, {
+    required String filePath,
+    required Map<String, String> headers,
+    CancelToken? cancelToken,
+  }) async {
+    _call('PUT_FILE', url, {'filePath': filePath, 'headers': headers});
+  }
+
+  @override
   Future<Object?> uploadFile(
     String path, {
     required String filePath,
@@ -623,6 +633,11 @@ void main() {
   group('Registration payload (Phase 8)', () {
     test('register sends the token + normalized address', () async {
       final client = FakeApiClient();
+      // INT-003: direct R2 upload unavailable on this backend
+      // (`direct_upload: false`) — the one FormData fallback.
+      client.on('POST', '/uploads/presign-registration', (_) {
+        return {'direct_upload': false};
+      });
       client.on('POST', '/register', (data) {
         expect(data, isA<FormData>());
         final fields = Map.fromEntries((data as FormData).fields);
@@ -655,8 +670,8 @@ void main() {
           phoneVerificationToken: 'tok-123',
           identityNumber: '123',
           identityExpiryDate: '2030-01-01',
-          identityFrontImagePath: 'test/phase8_customer_test.dart',
-          identityBackImagePath: 'test/phase8_customer_test.dart',
+          identityFrontImagePath: 'assets/images/logo_ydan_biad.png',
+          identityBackImagePath: 'assets/images/logo_ydan_biad.png',
           cityId: 2,
           districtId: 5,
           residenceAddress: 'شارع جمال، عمارة 4',

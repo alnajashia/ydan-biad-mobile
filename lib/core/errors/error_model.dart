@@ -10,6 +10,7 @@ class ErrorModel {
     required this.message,
     this.fieldErrors = const {},
     this.retryAfterSeconds,
+    this.directUpload,
   });
 
   final int statusCode;
@@ -21,6 +22,12 @@ class ErrorModel {
   /// `retry_after_seconds` from a 422 resend-cooldown response
   /// (POST /auth/phone/send-code within 15 minutes).
   final int? retryAfterSeconds;
+
+  /// `direct_upload` flag from a presign response body. The
+  /// backend answers `false` with HTTP 400 when its uploads disk
+  /// is not R2/S3 — the one signal that registration may fall
+  /// back to multipart FormData (INT-003). Null when absent.
+  final bool? directUpload;
 
   factory ErrorModel.fromResponse(int statusCode, Object? data) {
     if (data is Map<String, dynamic>) {
@@ -40,6 +47,9 @@ class ErrorModel {
         message: data['message']?.toString() ?? '',
         fieldErrors: errors,
         retryAfterSeconds: (data['retry_after_seconds'] as num?)?.toInt(),
+        directUpload: data['direct_upload'] is bool
+            ? data['direct_upload'] as bool
+            : null,
       );
     }
     return ErrorModel(statusCode: statusCode, message: data?.toString() ?? '');

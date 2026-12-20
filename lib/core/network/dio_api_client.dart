@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import '../errors/dio_error_mapper.dart';
@@ -97,6 +99,37 @@ class DioApiClient implements ApiClient {
       cancelToken: cancelToken,
     ),
   );
+
+  @override
+  Future<void> putFileToPresignedUrl(
+    String url, {
+    required String filePath,
+    required Map<String, String> headers,
+    CancelToken? cancelToken,
+  }) async {
+    final file = File(filePath);
+    final length = await file.length();
+    // A bare Dio: no API base URL and none of the app
+    // interceptors, so no Authorization/Accept-Language header
+    // reaches the storage host and the signed headers stay
+    // exactly as presigned (plus the exact Content-Length).
+    final bare = Dio();
+    try {
+      await bare.put<Object?>(
+        url,
+        data: file.openRead(),
+        options: Options(
+          headers: {...headers, Headers.contentLengthHeader: length},
+          responseType: ResponseType.plain,
+        ),
+        cancelToken: cancelToken,
+      );
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    } finally {
+      bare.close();
+    }
+  }
 
   @override
   Future<Object?> uploadFile(

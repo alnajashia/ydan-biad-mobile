@@ -19,6 +19,14 @@ abstract final class ApiEndpoints {
   static const String sendPhoneCode = '/auth/phone/send-code';
   static const String verifyPhoneCode = '/auth/phone/verify';
 
+  // Direct-to-R2 identity upload before registration (INT-003):
+  // requires the verified phone + token; answers either a
+  // presigned PUT (`direct_upload: true`) or, when the backend
+  // uploads disk is not R2/S3, `direct_upload: false` (HTTP 400),
+  // in which case registration falls back to multipart FormData.
+  static const String presignRegistrationUpload =
+      '/uploads/presign-registration';
+
   // Public customer reference data
   static const String refCities = '/customer/reference/cities';
   static const String refBranches = '/customer/reference/branches';
