@@ -11,6 +11,7 @@ class ErrorModel {
     this.fieldErrors = const {},
     this.retryAfterSeconds,
     this.directUpload,
+    this.code,
   });
 
   final int statusCode;
@@ -29,6 +30,13 @@ class ErrorModel {
   /// is not R2/S3 — the one signal that registration may fall
   /// back to multipart FormData (INT-003). Null when absent.
   final bool? directUpload;
+
+  /// Stable machine code for a known refusal (e.g.
+  /// `phone_already_registered`, `phone_code_expired`), when the
+  /// backend sent one. The failure mapper turns it into the exact
+  /// plain-language reason, so a known case is never flattened
+  /// into a generic server error.
+  final String? code;
 
   factory ErrorModel.fromResponse(int statusCode, Object? data, {Map<String, List<String>>? headers}) {
     if (data is Map<String, dynamic>) {
@@ -51,6 +59,10 @@ class ErrorModel {
         directUpload: data['direct_upload'] is bool
             ? data['direct_upload'] as bool
             : null,
+        code: data['code']?.toString() ??
+            (data['error'] is Map
+                ? (data['error'] as Map)['code']?.toString()
+                : null),
       );
     }
     return ErrorModel(

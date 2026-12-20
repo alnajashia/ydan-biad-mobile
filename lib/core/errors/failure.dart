@@ -8,6 +8,7 @@ class Failure extends Equatable {
     this.message, {
     this.fieldErrors = const {},
     this.retryAfterSeconds,
+    this.code,
   });
 
   final String message;
@@ -17,13 +18,17 @@ class Failure extends Equatable {
   /// cooldown from a 422), when the backend supplied one.
   final int? retryAfterSeconds;
 
+  /// Stable machine code for a known refusal (e.g.
+  /// `phone_already_registered`), when the backend sent one.
+  final String? code;
+
   String? firstErrorFor(String field) {
     final list = fieldErrors[field];
     return (list == null || list.isEmpty) ? null : list.first;
   }
 
   @override
-  List<Object?> get props => [message, fieldErrors, retryAfterSeconds];
+  List<Object?> get props => [message, fieldErrors, retryAfterSeconds, code];
 }
 
 class ServerFailure extends Failure {
@@ -31,6 +36,7 @@ class ServerFailure extends Failure {
     super.message, {
     super.fieldErrors,
     super.retryAfterSeconds,
+    super.code,
   });
 }
 

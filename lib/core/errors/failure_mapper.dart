@@ -28,6 +28,14 @@ Failure mapLoginExceptionToFailure(Object error) => _map(error, login: true);
 
 Failure _map(Object error, {required bool login}) {
   if (error is Failure) return error;
+  // A known refusal the backend named with a stable code is
+  // shown with its exact plain-language reason, whatever the
+  // status or the language the backend answered in — never as
+  // a generic server/validation error.
+  if (error is ServerException) {
+    final known = _knownCodeFailure(error);
+    if (known != null) return known;
+  }
   if (error is ValidationException) {
     if (login) {
       final account = _accountFailure(error.errorModel);
@@ -72,6 +80,9 @@ Failure _map(Object error, {required bool login}) {
     );
   }
   if (error is ServerException) {
+    if (error.statusCode == 413) {
+      return ServerFailure(ErrorMessages.identityImageTooLarge);
+    }
     return ServerFailure(_backendMessage(error) ?? ErrorMessages.server);
   }
   if (error is NoInternetException) {
@@ -87,6 +98,44 @@ Failure _map(Object error, {required bool login}) {
     return CacheFailure(ErrorMessages.cache);
   }
   return ServerFailure(ErrorMessages.unexpected);
+}
+
+/// Exact display text for a backend `code`, or null when the
+/// code is absent/unknown and ordinary mapping should run.
+Failure? _knownCodeFailure(ServerException error) {
+  final model = error.errorModel;
+  final message = switch (model.code) {
+    'phone_already_registered' => ErrorMessages.phoneAlreadyRegistered,
+    'identity_already_registered' => ErrorMessages.identityAlreadyRegistered,
+    'phone_code_wrong' => ErrorMessages.phoneCodeWrong,
+    'phone_code_expired' => ErrorMessages.phoneCodeExpired,
+    'phone_code_locked' => ErrorMessages.phoneCodeLocked,
+    'phone_not_verified' => ErrorMessages.phoneNotVerified,
+    'identity_image_too_large' => ErrorMessages.identityImageTooLarge,
+    'identity_image_upload_failed' => ErrorMessages.identityImageUploadFailed,
+    'invalid_credentials' => ErrorMessages.invalidCredentials,
+    'account_suspended' => ErrorMessages.accountSuspended,
+    'account_pending_activation' => ErrorMessages.accountPendingActivation,
+    'account_not_active' => ErrorMessages.accountNotActive,
+    _ => null,
+  };
+  if (message == null) return null;
+  // Keep the field attachment (localized) so the form can pin
+  // the reason to its field as well as showing the banner.
+  final fieldErrors = <String, List<String>>{
+    for (final entry in model.fieldErrors.entries)
+      entry.key: [
+        for (final raw in entry.value)
+          ErrorMessages.backendInUiLanguage(raw) ??
+              ErrorMessages.fieldFallback(entry.key, raw),
+      ],
+  };
+  return ServerFailure(
+    message,
+    fieldErrors: fieldErrors,
+    retryAfterSeconds: model.retryAfterSeconds,
+    code: model.code,
+  );
 }
 
 /// The backend message when it may be shown as-is in the UI
@@ -224,5 +273,6 @@ Failure _validationFailure(ValidationException error) {
     firstFieldMessage ?? _backendMessage(error) ?? ErrorMessages.validation,
     fieldErrors: fieldErrors,
     retryAfterSeconds: error.errorModel.retryAfterSeconds,
+    code: error.errorModel.code,
   );
 }
