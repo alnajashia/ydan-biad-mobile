@@ -1,25 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_lottie.dart';
 import '../../domain/entities/shipment_outcome.dart';
 
-/// The big turquoise success check used by both outcome screens.
+/// The animated success confirmation used by both outcome
+/// screens (shipment received / delivered).
 class SuccessBadge extends StatelessWidget {
   const SuccessBadge({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 170,
-      height: 170,
-      decoration: const BoxDecoration(
-        color: AppColors.secondary,
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(Icons.check, color: AppColors.white, size: 100),
+    return const AppLottie(
+      asset: AppLottieAssets.successConfirmation,
+      size: 190,
+      repeat: false,
     );
   }
 }
