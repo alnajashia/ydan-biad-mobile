@@ -71,9 +71,25 @@ abstract final class ErrorMessages {
   );
 
   static String get tooManyRequests => ErrorMessageLocale.pick(
-    'محاولات كثيرة في وقت قصير، انتظر دقيقة ثم حاول مجدداً.',
-    'Too many attempts in a short time. Please wait a minute and try again.',
+    'حاولت مرات كثيرة في وقت قصير. انتظر قليلاً ثم حاول مجدداً.',
+    'Too many attempts in a short time. Please wait a little and try again.',
   );
+
+  /// The exact wait the backend asked for, in plain words a
+  /// non-programmer understands: seconds, or minutes + seconds.
+  static String tooManyRequestsWait(int seconds) {
+    final wait = seconds < 1 ? 1 : seconds;
+    if (ErrorMessageLocale.isEnglish) {
+      final when = wait < 60
+          ? '$wait seconds'
+          : '${wait ~/ 60} min ${wait % 60} sec';
+      return 'Too many attempts in a short time. Please wait $when, then try again.';
+    }
+    final when = wait < 60
+        ? '$wait ثانية'
+        : '${wait ~/ 60} دقيقة و${wait % 60} ثانية';
+    return 'حاولت مرات كثيرة في وقت قصير. انتظر $when ثم حاول مجدداً.';
+  }
 
   static String get validation => ErrorMessageLocale.pick(
     'البيانات المدخلة غير صحيحة، راجع الحقول وحاول مجدداً.',

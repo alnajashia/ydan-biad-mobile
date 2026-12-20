@@ -290,6 +290,45 @@ void main() {
       expect(failure.message, 'حسابك موقوف. تواصل مع الإدارة.');
     });
 
+    test('throttling shows the exact wait in plain Arabic', () {
+      final failure = mapExceptionToFailure(
+        TooManyRequestsException(
+          const ErrorModel(
+            statusCode: 429,
+            message: 'Too Many Attempts.',
+            retryAfterSeconds: 37,
+          ),
+        ),
+      );
+      expect(
+        failure.message,
+        'حاولت مرات كثيرة في وقت قصير. انتظر 37 ثانية ثم حاول مجدداً.',
+      );
+      expect(failure.retryAfterSeconds, 37);
+
+      final longWait = mapExceptionToFailure(
+        TooManyRequestsException(
+          const ErrorModel(
+            statusCode: 429,
+            message: 'Too Many Attempts.',
+            retryAfterSeconds: 125,
+          ),
+        ),
+      );
+      expect(longWait.message, contains('2 دقيقة و5 ثانية'));
+    });
+
+    test('Retry-After header is read when the body has no wait', () {
+      final model = ErrorModel.fromResponse(
+        429,
+        {'message': 'Too Many Attempts.'},
+        headers: {
+          'retry-after': ['45'],
+        },
+      );
+      expect(model.retryAfterSeconds, 45);
+    });
+
     test('session expiry and throttling are Arabic', () {
       expect(
         mapExceptionToFailure(
@@ -305,7 +344,7 @@ void main() {
             const ErrorModel(statusCode: 429, message: 'Too Many Attempts.'),
           ),
         ).message,
-        'محاولات كثيرة في وقت قصير، انتظر دقيقة ثم حاول مجدداً.',
+        'حاولت مرات كثيرة في وقت قصير. انتظر قليلاً ثم حاول مجدداً.',
       );
     });
   });

@@ -30,6 +30,7 @@ AppException mapDioError(DioException e) {
       final model = ErrorModel.fromResponse(
         response.statusCode ?? 0,
         response.data,
+        headers: response.headers.map,
       );
       return switch (response.statusCode) {
         401 => UnauthorizedException(model),
