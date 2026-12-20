@@ -292,7 +292,41 @@ void main() {
 
     await expectLater(
       AuthRemoteDataSource(client).register(data()),
-      throwsA(isA<ServerException>()),
+      throwsA(
+        isA<ServerException>().having(
+          (e) => e.message,
+          'message',
+          'تعذر رفع صورة الهوية، تحقق من الاتصال وحاول مجدداً.',
+        ),
+      ),
+    );
+    expect(client.calls.where((c) => c.path == '/register'), isEmpty);
+  });
+
+  test('oversized identity image gets a clear Arabic message', () async {
+    final client = _FakeApiClient();
+    client.on('POST', '/uploads/presign-registration', (_) {
+      throw ValidationException(
+        const ErrorModel(
+          statusCode: 422,
+          message: 'The file size field must not be greater than 5242880.',
+          fieldErrors: {
+            'file_size': ['The file size field must not be greater than 5242880.'],
+          },
+        ),
+      );
+    });
+    client.on('POST', '/register', (_) => userJson());
+
+    await expectLater(
+      AuthRemoteDataSource(client).register(data()),
+      throwsA(
+        isA<ServerException>().having(
+          (e) => e.message,
+          'message',
+          'صورة الهوية كبيرة جداً، اختر صورة أصغر وحاول مجدداً.',
+        ),
+      ),
     );
     expect(client.calls.where((c) => c.path == '/register'), isEmpty);
   });

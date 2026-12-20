@@ -18,7 +18,10 @@ AppException mapDioError(DioException e) {
       return const NoInternetException();
     case DioExceptionType.badCertificate:
       return ServerException(
-        ErrorModel(statusCode: 0, message: 'حدث خطأ، حاول مجدداً.'),
+        ErrorModel(
+          statusCode: 0,
+          message: 'تعذر التحقق من أمان الاتصال بالخادم، تحقق من تاريخ ووقت هاتفك ثم حاول مجدداً.',
+        ),
       );
     case DioExceptionType.badResponse:
     case DioExceptionType.unknown:

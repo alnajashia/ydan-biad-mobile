@@ -213,7 +213,9 @@ Failure _validationFailure(ValidationException error) {
       .expand((messages) => messages)
       .firstOrNull;
   return ServerFailure(
-    _backendMessage(error) ?? firstFieldMessage ?? ErrorMessages.validation,
+    // The exact field reason first — never a generic banner
+    // when the backend named the failing field.
+    firstFieldMessage ?? _backendMessage(error) ?? ErrorMessages.validation,
     fieldErrors: fieldErrors,
     retryAfterSeconds: error.errorModel.retryAfterSeconds,
   );

@@ -81,8 +81,8 @@ abstract final class ErrorMessages {
   );
 
   static String get server => ErrorMessageLocale.pick(
-    'حدث خطأ في الخادم، حاول لاحقاً.',
-    'A server error occurred. Please try again later.',
+    'حدث خطأ غير متوقع في الخادم، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
+    'An unexpected server error occurred. Wait a moment and try again; if it repeats, contact the administration.',
   );
 
   static String get network => ErrorMessageLocale.pick(
@@ -138,7 +138,7 @@ abstract final class ErrorMessages {
         // specific reason — never flatten them into «check the
         // phone number», which reads as a typo the user did
         // not make.
-        lower.contains('already registered')
+        (lower.contains('already registered') || lower.contains('already been taken'))
             ? ErrorMessageLocale.pick(
                 'هذا الرقم مسجل مسبقاً، سجّل الدخول أو استخدم رقماً آخر',
                 'This phone number is already registered. Log in or use another number.',
@@ -181,6 +181,58 @@ abstract final class ErrorMessages {
                 'تحقق من رمز التحقق المدخل',
                 'Check the verification code you entered',
               ),
+      'identity_number' =>
+        (lower.contains('already been taken') ||
+                lower.contains('already registered'))
+            ? ErrorMessageLocale.pick(
+                'رقم الهوية مسجل مسبقاً لحساب آخر، تحقق من الرقم أو سجّل الدخول',
+                'This identity number is already registered. Check it or log in.',
+              )
+            : required
+            ? ErrorMessageLocale.pick(
+                'رقم الهوية مطلوب',
+                'Identity number is required',
+              )
+            : ErrorMessageLocale.pick(
+                'تحقق من رقم الهوية المدخل',
+                'Check the identity number you entered',
+              ),
+      'identity_front_image' || 'identity_back_image' || 'file_size' =>
+        (lower.contains('greater than') ||
+                lower.contains('too large') ||
+                lower.contains('max'))
+            ? ErrorMessageLocale.pick(
+                'صورة الهوية كبيرة جداً، اختر صورة أصغر وحاول مجدداً',
+                'The identity image is too large. Choose a smaller image and try again.',
+              )
+            : required
+            ? ErrorMessageLocale.pick(
+                'صورة الهوية مطلوبة',
+                'Identity image is required',
+              )
+            : ErrorMessageLocale.pick(
+                'صورة الهوية غير صالحة، اختر صورة JPG أو PNG واضحة',
+                'The identity image is invalid. Choose a clear JPG or PNG image.',
+              ),
+      'phone_verification_token' => ErrorMessageLocale.pick(
+        'انتهت صلاحية تأكيد رقم الهاتف، اطلب رمزاً جديداً وأكّد الرقم ثم حاول مجدداً',
+        'Phone confirmation expired. Request a new code, confirm the number, then try again.',
+      ),
+      'full_name' =>
+        required
+            ? ErrorMessageLocale.pick('الاسم الكامل مطلوب', 'Full name is required')
+            : ErrorMessageLocale.pick(
+                'تحقق من الاسم الكامل المدخل',
+                'Check the full name you entered',
+              ),
+      'identity_expiry_date' => ErrorMessageLocale.pick(
+        'تحقق من تاريخ انتهاء الهوية المدخل',
+        'Check the identity expiry date you entered',
+      ),
+      'city_id' || 'district_id' => ErrorMessageLocale.pick(
+        'اختر المدينة والمديرية من القائمة',
+        'Choose the city and district from the list',
+      ),
       _ =>
         required
             ? ErrorMessageLocale.pick(
