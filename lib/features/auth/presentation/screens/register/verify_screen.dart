@@ -27,7 +27,12 @@ import 'verify_success_screen.dart';
 /// 15 minutes with a live countdown, then turns green; a resend
 /// stores a new code in place of the old one.
 class VerifyScreen extends StatefulWidget {
-  const VerifyScreen({super.key});
+  const VerifyScreen({super.key, this.initialCodeSent = false});
+
+  /// True when the register screen already sent the code (or a
+  /// resend wait is already running) before navigating here, so
+  /// this screen must not fire another send-code call on open.
+  final bool initialCodeSent;
 
   @override
   State<VerifyScreen> createState() => _VerifyScreenState();
@@ -43,9 +48,10 @@ class _VerifyScreenState extends State<VerifyScreen> {
   void initState() {
     super.initState();
     // Request the first code as soon as the screen opens —
-    // unless a persisted block (resend cooldown or a 429) is
-    // still running for this phone, in which case its countdown
-    // resumes and no new send-code call is fired.
+    // unless the previous screen already sent it, or a persisted
+    // block (resend cooldown or a 429) is still running for this
+    // phone, in which case its countdown resumes and no new
+    // send-code call is fired.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _sent) return;
       _sent = true;
@@ -59,6 +65,10 @@ class _VerifyScreenState extends State<VerifyScreen> {
           resendUntil: resendUntil,
           verifyUntil: verifyUntil,
         );
+      }
+      if (widget.initialCodeSent ||
+          resendUntil != null ||
+          verifyUntil != null) {
         return;
       }
       cubit.sendCode(phone);

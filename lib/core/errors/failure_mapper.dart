@@ -79,6 +79,11 @@ Failure _map(Object error, {required bool login}) {
       retryAfterSeconds: wait,
     );
   }
+  if (error is ServiceUnavailableException) {
+    return ServerFailure(
+      _backendMessage(error) ?? ErrorMessages.serviceUnavailable,
+    );
+  }
   if (error is ServerException) {
     if (error.statusCode == 413) {
       return ServerFailure(ErrorMessages.identityImageTooLarge);

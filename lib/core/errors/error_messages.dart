@@ -149,6 +149,11 @@ abstract final class ErrorMessages {
     'An unexpected server error occurred. Wait a moment and try again; if it repeats, contact the administration.',
   );
 
+  static String get serviceUnavailable => ErrorMessageLocale.pick(
+    'الخادم غير متاح مؤقتاً (قيد الصيانة أو إعادة التشغيل)، حاول مجدداً بعد قليل.',
+    'The server is temporarily unavailable. Please try again shortly.',
+  );
+
   static String get network => ErrorMessageLocale.pick(
     'لا يوجد اتصال بالإنترنت، تحقق من الشبكة وحاول مجدداً.',
     'No internet connection. Please check your network and try again.',

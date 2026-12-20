@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ydan_biad/core/errors/dio_error_mapper.dart';
 import 'package:ydan_biad/core/errors/error_messages.dart';
 import 'package:ydan_biad/core/errors/error_model.dart';
 import 'package:ydan_biad/core/errors/exceptions.dart';
@@ -279,6 +280,28 @@ void main() {
         failure.message,
         'حدث خطأ غير متوقع في الخادم، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
       );
+    });
+
+    test('502/503/504 is service unavailable, never raw HTML', () {
+      for (final status in [502, 503, 504]) {
+        final options = RequestOptions(path: '/auth/phone/send-code');
+        final mapped = mapDioError(
+          DioException(
+            requestOptions: options,
+            response: Response<dynamic>(
+              requestOptions: options,
+              statusCode: status,
+              data: '<html><body>Bad Gateway</body></html>',
+            ),
+            type: DioExceptionType.badResponse,
+          ),
+        );
+        expect(mapped, isA<ServiceUnavailableException>());
+        expect(
+          mapExceptionToFailure(mapped).message,
+          'الخادم غير متاح مؤقتاً (قيد الصيانة أو إعادة التشغيل)، حاول مجدداً بعد قليل.',
+        );
+      }
     });
 
     test('backend Arabic message is shown as-is', () {
