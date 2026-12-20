@@ -201,6 +201,14 @@ class AuthRemoteDataSource {
       if (e.errorModel.directUpload == false) {
         throw const _DirectUploadUnavailable();
       }
+      if (e.errorModel.fieldErrors.containsKey('file_size')) {
+        throw ServerException(
+          const ErrorModel(
+            statusCode: 422,
+            message: 'صورة الهوية كبيرة جداً، اختر صورة أصغر وحاول مجدداً.',
+          ),
+        );
+      }
       rethrow;
     }
     final map = _asMap(response);
@@ -224,11 +232,22 @@ class AuthRemoteDataSource {
         for (final e in rawHeaders.entries)
           e.key.toString(): e.value.toString(),
     };
-    await _client.putFileToPresignedUrl(
-      uploadUrl,
-      filePath: filePath,
-      headers: headers,
-    );
+    try {
+      await _client.putFileToPresignedUrl(
+        uploadUrl,
+        filePath: filePath,
+        headers: headers,
+      );
+    } on ServerException {
+      // Storage refused the direct PUT (its XML/403 body must
+      // never reach the user as a generic server error).
+      throw ServerException(
+        const ErrorModel(
+          statusCode: 0,
+          message: 'تعذر رفع صورة الهوية، تحقق من الاتصال وحاول مجدداً.',
+        ),
+      );
+    }
     return path;
   }
 

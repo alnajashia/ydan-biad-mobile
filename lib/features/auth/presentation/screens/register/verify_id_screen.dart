@@ -159,7 +159,15 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
       ),
     );
     if (source == null) return;
-    final photo = await ImagePicker().pickImage(source: source);
+    // Compress at pick time: modern phone photos exceed the
+    // backend's 5 MB identity limit and used to fail registration
+    // with an opaque server error.
+    final photo = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageQuality: 80,
+    );
     if (photo == null) return;
     setState(() {
       if (isFront) {
