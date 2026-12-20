@@ -59,8 +59,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _clearFieldError(String field) {
-    if (_fieldErrors.remove(field) != null) setState(() {});
+    // Always rebuild so the button greys/oranges with the form.
+    setState(() => _fieldErrors.remove(field));
   }
+
+  bool get _phoneFilled => _phone.text.trim().isNotEmpty;
+  bool get _resetFilled =>
+      _code.text.trim().isNotEmpty &&
+      _newPassword.text.isNotEmpty &&
+      _confirmPassword.text.isNotEmpty;
 
   void _showFailure(String message, Map<String, List<String>> fieldErrors) {
     setState(() {
@@ -210,7 +217,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: AppSpacing.xl),
           FormButton(
             buttonName: l10n.sendCodeButton,
-            functionName: _submitting ? () {} : _sendCode,
+            functionName: (_submitting || !_phoneFilled) ? null : _sendCode,
             isLoading: _submitting,
           ),
         ] else ...[
@@ -281,7 +288,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: AppSpacing.xl),
           FormButton(
             buttonName: l10n.resetPasswordButton,
-            functionName: _submitting ? () {} : _resetPassword,
+            functionName: (_submitting || !_resetFilled)
+                ? null
+                : _resetPassword,
             isLoading: _submitting,
           ),
           const SizedBox(height: AppSpacing.sm),

@@ -598,46 +598,53 @@ class _RemainingTypesSheetState extends State<_RemainingTypesSheet> {
     final formKey = GlobalKey<FormState>();
     final result = await showDialog<(String, String?)?>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.requestNewTypeTitle),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppTextField(
-                label: dialogContext.l10n.requestTypeNameLabel,
-                controller: name,
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? dialogContext.l10n.requestTypeNameRequired
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: dialogContext.l10n.requestTypeDescLabel,
-                controller: description,
-              ),
-            ],
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(dialogContext.l10n.requestNewTypeTitle),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppTextField(
+                  label: dialogContext.l10n.requestTypeNameLabel,
+                  controller: name,
+                  onChanged: (_) => setDialogState(() {}),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? dialogContext.l10n.requestTypeNameRequired
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: dialogContext.l10n.requestTypeDescLabel,
+                  controller: description,
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(dialogContext.l10n.back),
+            ),
+            FilledButton(
+              onPressed: name.text.trim().isEmpty
+                  ? null
+                  : () {
+                      if (!(formKey.currentState?.validate() ?? false)) {
+                        return;
+                      }
+                      Navigator.of(dialogContext).pop((
+                        name.text.trim(),
+                        description.text.trim().isEmpty
+                            ? null
+                            : description.text.trim(),
+                      ));
+                    },
+              child: Text(dialogContext.l10n.confirm),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(dialogContext.l10n.back),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (!(formKey.currentState?.validate() ?? false)) return;
-              Navigator.of(dialogContext).pop((
-                name.text.trim(),
-                description.text.trim().isEmpty
-                    ? null
-                    : description.text.trim(),
-              ));
-            },
-            child: Text(dialogContext.l10n.confirm),
-          ),
-        ],
       ),
     );
     name.dispose();

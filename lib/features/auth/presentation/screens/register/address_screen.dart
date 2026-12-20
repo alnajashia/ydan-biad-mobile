@@ -102,6 +102,9 @@ class _AddressScreenState extends State<AddressScreen> {
     });
   }
 
+  bool get _filled =>
+      _city != null && _district != null && _address.text.trim().isNotEmpty;
+
   bool _validate() {
     final l10n = context.l10n;
     setState(() {
@@ -174,10 +177,7 @@ class _AddressScreenState extends State<AddressScreen> {
             if (_loading)
               const Center(child: CircularProgressIndicator())
             else if (_loadError != null && _cities.isEmpty)
-              AppErrorView(
-                message: _loadError!,
-                onRetry: _loadCities,
-              )
+              AppErrorView(message: _loadError!, onRetry: _loadCities)
             else ...[
               BuildDropdown(
                 label: l10n.cityLabel,
@@ -217,18 +217,14 @@ class _AddressScreenState extends State<AddressScreen> {
                 label: l10n.addressLineLabel,
                 controller: _address,
                 errorText: _addressError,
-                onChanged: (_) {
-                  if (_addressError != null) {
-                    setState(() => _addressError = null);
-                  }
-                },
+                onChanged: (_) => setState(() => _addressError = null),
               ),
               const SizedBox(height: AppSpacing.xl),
               FormButton(
                 buttonName: submitting
                     ? l10n.submitting
                     : l10n.createAccountButton,
-                functionName: submitting ? () {} : _submit,
+                functionName: (submitting || !_filled) ? null : _submit,
                 isLoading: submitting,
               ),
             ],

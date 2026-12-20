@@ -18,12 +18,15 @@ abstract final class AppTheme {
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       primaryContainer: AppColors.primaryTint(p.brightness),
-      onPrimaryContainer: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+      onPrimaryContainer: isDark
+          ? AppColors.primaryLight
+          : AppColors.primaryDark,
       secondary: AppColors.secondary,
       onSecondary: AppColors.onSecondary,
       secondaryContainer: AppColors.secondaryTint(p.brightness),
-      onSecondaryContainer:
-          isDark ? AppColors.secondaryLight : AppColors.secondaryDark,
+      onSecondaryContainer: isDark
+          ? AppColors.secondaryLight
+          : AppColors.secondaryDark,
       error: AppColors.error,
       onError: AppColors.white,
       errorContainer: AppColors.errorTint(p.brightness),
@@ -76,8 +79,13 @@ abstract final class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
-          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.45),
-          disabledForegroundColor: AppColors.onPrimary,
+          // Ahmed's rule system-wide: a save button is flat grey
+          // while disabled (nothing to save yet) and turns brand
+          // orange only once the form is filled/changed.
+          disabledBackgroundColor: isDark
+              ? const Color(0xFF35363B)
+              : const Color(0xFFD8DADE),
+          disabledForegroundColor: p.textSecondary,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(
@@ -92,8 +100,10 @@ abstract final class AppTheme {
       // Secondary action — refined teal outline with high-contrast label.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: isDark ? AppColors.secondaryLight : AppColors.secondaryDark,
-          disabledForegroundColor: AppColors.secondary.withValues(alpha: 0.5),
+          foregroundColor: isDark
+              ? AppColors.secondaryLight
+              : AppColors.secondaryDark,
+          disabledForegroundColor: p.textHint,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(
@@ -121,6 +131,10 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.secondary,
           foregroundColor: AppColors.onSecondary,
+          disabledBackgroundColor: isDark
+              ? const Color(0xFF35363B)
+              : const Color(0xFFD8DADE),
+          disabledForegroundColor: p.textSecondary,
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xxl,

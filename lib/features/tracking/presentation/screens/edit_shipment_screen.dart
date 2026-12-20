@@ -43,6 +43,32 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
   );
   late final _note = TextEditingController(text: widget.shipment.notes ?? '');
 
+  // Snapshot of the values as opened: the save button stays
+  // grey disabled until something actually changes.
+  late final _initial = (
+    name: _name.text,
+    phone: _phone.text,
+    altPhone: _altPhone.text,
+    person: _person.text,
+    address: _address.text,
+    note: _note.text,
+    branchId: widget.shipment.receiverBranchId,
+    date: _date,
+  );
+
+  bool get _changed =>
+      _name.text != _initial.name ||
+      _phone.text != _initial.phone ||
+      _altPhone.text != _initial.altPhone ||
+      _person.text != _initial.person ||
+      _address.text != _initial.address ||
+      _note.text != _initial.note ||
+      _branchId != _initial.branchId ||
+      _date != _initial.date;
+
+  bool get _canSave =>
+      _changed && _name.text.trim().isNotEmpty && _phone.text.trim().isNotEmpty;
+
   List<ReferenceBranch> _branches = const [];
   int? _branchId;
   late DateTime _date;
@@ -190,6 +216,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 AppTextField(
                   label: context.l10n.revRecipient,
                   controller: _name,
+                  onChanged: (_) => setState(() {}),
                   prefixIcon: Icons.person_outline,
                   validator: AppValidators.fullName,
                 ),
@@ -197,6 +224,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 AppTextField(
                   label: context.l10n.phoneLabel,
                   controller: _phone,
+                  onChanged: (_) => setState(() {}),
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   validator: AppValidators.yemeniPhone,
@@ -205,6 +233,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 AppTextField(
                   label: context.l10n.altPhoneOptional,
                   controller: _altPhone,
+                  onChanged: (_) => setState(() {}),
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                 ),
@@ -231,12 +260,14 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 AppTextField(
                   label: context.l10n.pickupPerson,
                   controller: _person,
+                  onChanged: (_) => setState(() {}),
                   prefixIcon: Icons.person_outline,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: context.l10n.pickupAddress,
                   controller: _address,
+                  onChanged: (_) => setState(() {}),
                   prefixIcon: Icons.location_on_outlined,
                 ),
                 if (!_isDropOff) ...[
@@ -253,6 +284,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 AppTextField(
                   label: context.l10n.addOptional,
                   controller: _note,
+                  onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
@@ -268,7 +300,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 AppButton(
                   label: context.l10n.saveChangesAction,
                   isLoading: _saving,
-                  onPressed: _saving ? null : _save,
+                  onPressed: (_saving || !_canSave) ? null : _save,
                 ),
               ],
             ),

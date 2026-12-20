@@ -48,8 +48,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   void _clearFieldError(String field) {
-    if (_fieldErrors.remove(field) != null) setState(() {});
+    // Always rebuild: the save button turns orange only once
+    // every field is filled (grey disabled until then).
+    setState(() => _fieldErrors.remove(field));
   }
+
+  bool get _filled =>
+      _currentPassword.text.isNotEmpty &&
+      _newPassword.text.isNotEmpty &&
+      _confirmPassword.text.isNotEmpty;
 
   Future<void> _changePassword() async {
     if (_submitting) return;
@@ -186,7 +193,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               const SizedBox(height: AppSpacing.xl),
               FormButton(
                 buttonName: l10n.changePasswordButton,
-                functionName: _submitting ? () {} : _changePassword,
+                functionName: (_submitting || !_filled)
+                    ? null
+                    : _changePassword,
                 isLoading: _submitting,
               ),
             ],

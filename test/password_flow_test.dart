@@ -237,6 +237,7 @@ void main() {
 
       expect(find.text('استعادة كلمة المرور'), findsOneWidget);
       await tester.enterText(find.byType(TextField).first, '777555444');
+      await tester.pump();
       await tester.tap(find.text('إرسال رمز التحقق'));
       await tester.pumpAndSettle();
       expect(repo.calls, ['forgot:777555444']);
@@ -247,6 +248,7 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), '123456');
       await tester.enterText(find.byType(TextField).at(1), 'new-secret-1');
       await tester.enterText(find.byType(TextField).at(2), 'different-1');
+      await tester.pump();
       await tester.tap(find.text('تعيين كلمة المرور الجديدة'));
       await tester.pumpAndSettle();
       expect(find.text('كلمتا المرور غير متطابقتين'), findsOneWidget);
@@ -269,6 +271,7 @@ void main() {
       final repo = _FakeAuthRepository();
       await _open(tester, ForgotPasswordScreen(repository: repo));
       await tester.enterText(find.byType(TextField).first, '123');
+      await tester.pump();
       await tester.tap(find.text('إرسال رمز التحقق'));
       await tester.pumpAndSettle();
       expect(repo.calls, isEmpty);
@@ -292,6 +295,7 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), 'wrong-pass-1');
       await tester.enterText(find.byType(TextField).at(1), 'new-secret-1');
       await tester.enterText(find.byType(TextField).at(2), 'new-secret-1');
+      await tester.pump();
       await tester.tap(find.text('حفظ كلمة المرور الجديدة'));
       await tester.pumpAndSettle();
       expect(find.text('كلمة المرور الحالية غير صحيحة'), findsOneWidget);

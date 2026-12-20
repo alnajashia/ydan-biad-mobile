@@ -13,7 +13,9 @@ class FormButton extends StatelessWidget {
   });
 
   final String buttonName;
-  final VoidCallback functionName;
+
+  /// Null = grey disabled (form not filled/changed yet).
+  final VoidCallback? functionName;
   final bool isLoading;
 
   @override
