@@ -13,6 +13,7 @@ import '../cubit/register_cubit.dart';
 import '../widgets/auth_card.dart';
 import '../widgets/build_input.dart';
 import '../widgets/form_button.dart';
+import '../widgets/retry_countdown.dart';
 import 'forgot_password_screen.dart';
 import 'register/customer_register.dart';
 import 'register/terms_screen.dart';
@@ -28,7 +29,8 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen>
+    with RetryCountdownMixin {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   String? _phoneError;
@@ -42,6 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _login() {
+    if (retryBlocked('login', _phone.text)) return;
     final l10n = context.l10n;
     setState(() {
       _phoneError = _phone.text.trim().isEmpty
@@ -75,11 +78,27 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<AuthCubit, AuthState>(
+    return BlocConsumer<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          current is AuthUnauthenticated &&
+          (current.retryAfterSeconds ?? 0) > 0 &&
+          (previous is! AuthUnauthenticated ||
+              previous.retryAfterSeconds != current.retryAfterSeconds ||
+              previous.submitting),
+      listener: (context, state) {
+        if (state is AuthUnauthenticated) {
+          startRetryCountdown(
+            'login',
+            _phone.text,
+            state.retryAfterSeconds,
+          );
+        }
+      },
       builder: (context, state) {
         final unauthenticated = state is AuthUnauthenticated
             ? state
             : const AuthUnauthenticated();
+        final retryRemainingSeconds = retryRemaining('login', _phone.text);
         return AuthCard(
           title: l10n.loginTitle,
           children: [
@@ -101,8 +120,11 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               errorText: _phoneError ?? unauthenticated.errorFor('phone'),
-              onChanged: (_) {
+              onChanged: (value) {
                 context.read<AuthCubit>().clearLoginError();
+                // A block imposed earlier for this number (even
+                // in a previous visit) resumes its countdown.
+                restoreRetryCountdown('login', value);
                 if (_phoneError != null) setState(() => _phoneError = null);
               },
             ),
@@ -134,7 +156,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Text(l10n.forgotPasswordLink),
               ),
             ),
-            if (unauthenticated.error != null &&
+            if (retryRemainingSeconds > 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              RetryCountdownText(remainingSeconds: retryRemainingSeconds),
+            ] else if (unauthenticated.error != null &&
                 unauthenticated.fieldErrors.isEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -148,7 +173,13 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: AppSpacing.xl),
             FormButton(
               buttonName: l10n.loginButton,
-              functionName: unauthenticated.submitting ? () {} : _login,
+              // Grey and unpressable while the temporary block
+              // counts down; re-enabled at zero.
+              functionName:
+                  (unauthenticated.submitting ||
+                      retryRemainingSeconds > 0)
+                  ? null
+                  : _login,
               isLoading: unauthenticated.submitting,
             ),
             const SizedBox(height: AppSpacing.md),
