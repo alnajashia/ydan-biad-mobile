@@ -37,6 +37,7 @@ class _FakeApiClient implements ApiClient {
     bool isFormData = false,
     bool public = false,
     CancelToken? cancelToken,
+    String? idempotencyKey,
   }) async => _call('POST', path, data);
 
   @override
