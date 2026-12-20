@@ -61,6 +61,7 @@ class ShipmentStatus extends StatelessWidget {
       ),
       child: Text(
         status,
+        softWrap: true,
         style: theme.textTheme.labelMedium?.copyWith(color: foreground),
       ),
     );
