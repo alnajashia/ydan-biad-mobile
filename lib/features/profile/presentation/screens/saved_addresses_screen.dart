@@ -86,7 +86,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   /// form, prefilled when editing; the backend upserts.
   Future<void> _editAddress() async {
     final existing = _address;
-    final labelCtrl = TextEditingController(text: existing?.label ?? 'المنزل');
+    // The address name is fixed: always «المنزل», never editable.
+    final labelCtrl = TextEditingController(text: 'المنزل');
     final lineCtrl = TextEditingController(text: existing?.addressLine ?? '');
     final formKey = GlobalKey<FormState>();
     ReferenceCity? sheetCity = _cities
@@ -100,13 +101,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     // (first address) or actually changed (editing), then orange.
     bool canSave() {
       final filled =
-          labelCtrl.text.trim().isNotEmpty &&
-          sheetCity != null &&
-          lineCtrl.text.trim().isNotEmpty;
+          sheetCity != null && lineCtrl.text.trim().isNotEmpty;
       if (!filled) return false;
       if (existing == null) return true;
-      return labelCtrl.text.trim() != existing.label.trim() ||
-          sheetCity!.id != existing.cityId ||
+      return sheetCity!.id != existing.cityId ||
           sheetDistrict?.id != existing.districtId ||
           lineCtrl.text.trim() != existing.addressLine.trim();
     }
@@ -136,9 +134,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
-                  label: 'التسمية (المنزل / العمل)',
+                  label: 'اسم العنوان',
                   controller: labelCtrl,
-                  onChanged: (_) => setSheetState(() {}),
+                  enabled: false,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<int>(
@@ -216,7 +214,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           setSheetState(() => saving = true);
                           try {
                             await sl<CustomerApiService>().saveAddress(
-                              label: labelCtrl.text,
+                              label: 'المنزل',
                               cityId: sheetCity!.id,
                               districtId: sheetDistrict?.id,
                               addressLine: lineCtrl.text,
@@ -300,7 +298,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           ),
                         ),
                         title: Text(
-                          address.label,
+                          'المنزل',
                           style: theme.textTheme.titleMedium,
                         ),
                         subtitle: Text(
