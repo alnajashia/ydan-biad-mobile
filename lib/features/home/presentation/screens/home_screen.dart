@@ -173,30 +173,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                       ],
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryTint(theme.brightness),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.35),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            user?.initial ??
-                                (Localizations.localeOf(context).languageCode ==
-                                        'ar'
-                                    ? 'ي'
-                                    : 'Y'),
-                            style: context.textTheme.titleLarge?.copyWith(
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
