@@ -15,6 +15,7 @@ import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/app_lottie.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/shipment_draft.dart';
 import '../../data/type_strip_store.dart';
@@ -674,7 +675,11 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          icon: const Icon(Icons.check_circle_outline, size: 40),
+          icon: const AppLottie(
+            asset: AppLottieAssets.successConfirmation,
+            size: 96,
+            repeat: false,
+          ),
           title: Text(dialogContext.l10n.wizConfirmed),
           content: Column(
             mainAxisSize: MainAxisSize.min,

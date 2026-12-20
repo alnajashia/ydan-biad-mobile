@@ -7,6 +7,7 @@ import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/widgets/app_lottie.dart';
 import '../../cubit/phone_verification_cubit.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
@@ -120,6 +121,13 @@ class _VerifyScreenState extends State<VerifyScreen> {
         return AuthCard(
           title: l10n.phoneVerifyTitle,
           children: [
+            const Center(
+              child: AppLottie(
+                asset: AppLottieAssets.phoneVerification,
+                size: 120,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.phoneVerifyHint, style: context.textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.sm),
             Text(

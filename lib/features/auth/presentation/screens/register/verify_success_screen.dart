@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
-import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/widgets/app_lottie.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/form_button.dart';
 import 'verify_id_screen.dart';
@@ -24,15 +24,11 @@ class VerifySuccessScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Center(
-                child: Container(
-                  width: 130,
-                  height: 130,
-                  decoration: const BoxDecoration(
-                    color: AppColors.success,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.check, size: 75, color: Colors.white),
+              const Center(
+                child: AppLottie(
+                  asset: AppLottieAssets.successConfirmation,
+                  size: 170,
+                  repeat: false,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),

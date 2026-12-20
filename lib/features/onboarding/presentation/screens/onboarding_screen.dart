@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_lottie.dart';
 
 /// First-launch onboarding (shown once, until [onFinished]):
 /// three pages in the app's brand style with skip and next.
@@ -42,21 +42,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // One brand animation per page: the delivery truck, tracking
+    // the shipment on the phone, then the confirmed handover.
     final pages = <(Widget, String, String)>[
       (
-        SvgPicture.asset('assets/images/parcel_header.svg', height: 180),
+        const AppLottie(asset: AppLottieAssets.onboardingDelivery, size: 220),
         l10n.onb1Title,
         l10n.onb1Body,
       ),
       (
-        const _OnbIcon(icon: Icons.gps_fixed, color: AppColors.secondary),
+        const AppLottie(asset: AppLottieAssets.phoneVerification, size: 220),
         l10n.onb2Title,
         l10n.onb2Body,
       ),
       (
-        const _OnbIcon(
-          icon: Icons.verified_user_outlined,
-          color: AppColors.primary,
+        const AppLottie(
+          asset: AppLottieAssets.successConfirmation,
+          size: 220,
+          repeat: false,
         ),
         l10n.onb3Title,
         l10n.onb3Body,
@@ -133,26 +136,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _OnbIcon extends StatelessWidget {
-  const _OnbIcon({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 156,
-      height: 156,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, size: 74, color: color),
     );
   }
 }
