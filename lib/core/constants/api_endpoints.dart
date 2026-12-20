@@ -56,9 +56,8 @@ abstract final class ApiEndpoints {
   static String branchAvailableDates(Object branchId) =>
       '/branches/$branchId/available-dates';
 
-  // Saved addresses
+  // The customer's ONE saved address (backend upserts on POST).
   static const String customerAddresses = '/customer/addresses';
-  static String customerAddressById(Object id) => '/customer/addresses/$id';
 
   // Shipments lifecycle
   static const String customerShipments = '/customer/shipments';

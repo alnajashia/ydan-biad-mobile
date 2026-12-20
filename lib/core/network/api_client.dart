@@ -10,12 +10,16 @@ abstract interface class ApiClient {
     CancelToken? cancelToken,
   });
 
+  /// [idempotencyKey] is sent as the `Idempotency-Key` header on
+  /// creation POSTs: one UUID per form submission, reused only
+  /// when retrying that same submission.
   Future<Object?> post(
     String path, {
     Object? data,
     Map<String, dynamic>? queryParameters,
     bool isFormData = false,
     bool public = false,
+    String? idempotencyKey,
     CancelToken? cancelToken,
   });
 

@@ -7,8 +7,12 @@ class DioApiClient implements ApiClient {
   DioApiClient(this._dio);
   final Dio _dio;
 
-  Options _options({required bool public}) =>
-      Options(extra: {'public': public});
+  Options _options({required bool public, String? idempotencyKey}) => Options(
+    extra: {'public': public},
+    headers: idempotencyKey == null
+        ? null
+        : {'Idempotency-Key': idempotencyKey},
+  );
 
   @override
   Future<Object?> get(
@@ -32,13 +36,14 @@ class DioApiClient implements ApiClient {
     Map<String, dynamic>? queryParameters,
     bool isFormData = false,
     bool public = false,
+    String? idempotencyKey,
     CancelToken? cancelToken,
   }) => _send(
     () => _dio.post<Object?>(
       path,
       data: _body(data, isFormData),
       queryParameters: queryParameters,
-      options: _options(public: public),
+      options: _options(public: public, idempotencyKey: idempotencyKey),
       cancelToken: cancelToken,
     ),
   );

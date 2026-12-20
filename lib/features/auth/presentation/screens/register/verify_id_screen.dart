@@ -73,7 +73,19 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
     super.dispose();
   }
 
+  bool _picking = false;
+
   Future<void> _pickDate() async {
+    if (_picking) return;
+    _picking = true;
+    try {
+      await _pickDateInner();
+    } finally {
+      _picking = false;
+    }
+  }
+
+  Future<void> _pickDateInner() async {
     final picked = await showAppDatePicker(
       context: context,
       initialDate: DateTime.now().add(const Duration(days: 365)),
@@ -90,6 +102,16 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
   }
 
   Future<void> _pickImage(bool isFront) async {
+    if (_picking) return;
+    _picking = true;
+    try {
+      await _pickImageInner(isFront);
+    } finally {
+      _picking = false;
+    }
+  }
+
+  Future<void> _pickImageInner(bool isFront) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       showDragHandle: true,

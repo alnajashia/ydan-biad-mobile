@@ -44,6 +44,7 @@ class FakeApiClient implements ApiClient {
     bool isFormData = false,
     bool public = false,
     CancelToken? cancelToken,
+    String? idempotencyKey,
   }) async => _call('POST', path, data);
 
   @override
@@ -70,8 +71,7 @@ class FakeApiClient implements ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
-  }) async =>
-      _call('DELETE', path, data);
+  }) async => _call('DELETE', path, data);
 
   @override
   Future<Object?> uploadFile(
@@ -81,8 +81,7 @@ class FakeApiClient implements ApiClient {
     Map<String, dynamic>? fields,
     void Function(int sent, int total)? onProgress,
     CancelToken? cancelToken,
-  }) async =>
-      _call('UPLOAD', path, fields);
+  }) async => _call('UPLOAD', path, fields);
 }
 
 void main() {

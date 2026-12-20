@@ -90,7 +90,19 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     Localizations.localeOf(context).languageCode,
   ).format(_date);
 
+  bool _pickingDate = false;
+
   Future<void> _pickDate() async {
+    if (_pickingDate) return;
+    _pickingDate = true;
+    try {
+      await _pickDateInner();
+    } finally {
+      _pickingDate = false;
+    }
+  }
+
+  Future<void> _pickDateInner() async {
     final today = DateTime.now();
     final picked = await showAppDatePicker(
       context: context,
@@ -102,6 +114,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     if (!(_form.currentState?.validate() ?? false)) return;
     if (!sl.isRegistered<CustomerApiService>()) return;
     final s = widget.shipment;

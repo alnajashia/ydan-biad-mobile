@@ -37,6 +37,7 @@ class _FakeApiClient implements ApiClient {
     bool isFormData = false,
     bool public = false,
     CancelToken? cancelToken,
+    String? idempotencyKey,
   }) async => _call('POST', path, data);
 
   @override
@@ -136,40 +137,70 @@ void main() {
       expect(unknown.districtName(_cities), isNull);
     });
 
-    test('createAddress sends city_id/district_id, no name strings', () async {
+    test(
+      'saveAddress upserts: sends city_id/district_id, no name strings',
+      () async {
+        final client = _FakeApiClient();
+        client.on('POST', '/customer/addresses', (data) {
+          return {
+            'address': {
+              'id': 11,
+              'label': 'المنزل',
+              'city_id': 3,
+              'district_id': 7,
+              'city_code': 'aden',
+              'district_code': 'al_tawahi',
+              'address_line': 'شارع الملكة أروى',
+              'is_default': true,
+            },
+          };
+        });
+        final api = CustomerApiService(client);
+
+        final created = await api.saveAddress(
+          label: 'المنزل',
+          cityId: 3,
+          districtId: 7,
+          addressLine: 'شارع الملكة أروى',
+        );
+
+        expect(created.cityId, 3);
+        expect(created.districtId, 7);
+        final sent = client.calls.single.$3 as Map;
+        expect(sent['city_id'], 3);
+        expect(sent['district_id'], 7);
+        expect(sent.containsKey('city'), isFalse);
+        expect(sent.containsKey('district'), isFalse);
+        expect(sent['address_line'], 'شارع الملكة أروى');
+        expect(sent['is_default'], isTrue);
+      },
+    );
+
+    test('getAddress returns the one address, default wins', () async {
       final client = _FakeApiClient();
-      client.on('POST', '/customer/addresses', (data) {
+      client.on('GET', '/customer/addresses', (data) {
         return {
-          'address': {
-            'id': 11,
-            'label': 'المنزل',
-            'city_id': 3,
-            'district_id': 7,
-            'city_code': 'aden',
-            'district_code': 'al_tawahi',
-            'address_line': 'شارع الملكة أروى',
-            'is_default': true,
-          },
+          'data': [
+            {'id': 1, 'label': 'قديم', 'address_line': 'x'},
+            {
+              'id': 2,
+              'label': 'المنزل',
+              'city_id': 3,
+              'address_line': 'شارع الملكة أروى',
+              'is_default': true,
+            },
+          ],
         };
       });
-      final api = CustomerApiService(client);
+      final address = await CustomerApiService(client).getAddress();
+      expect(address?.id, 2);
+      expect(address?.addressLine, 'شارع الملكة أروى');
+    });
 
-      final created = await api.createAddress(
-        label: 'المنزل',
-        cityId: 3,
-        districtId: 7,
-        addressLine: 'شارع الملكة أروى',
-        isDefault: true,
-      );
-
-      expect(created.cityId, 3);
-      expect(created.districtId, 7);
-      final sent = client.calls.single.$3 as Map;
-      expect(sent['city_id'], 3);
-      expect(sent['district_id'], 7);
-      expect(sent.containsKey('city'), isFalse);
-      expect(sent.containsKey('district'), isFalse);
-      expect(sent['address_line'], 'شارع الملكة أروى');
+    test('getAddress returns null when none is saved', () async {
+      final client = _FakeApiClient();
+      client.on('GET', '/customer/addresses', (data) => {'data': []});
+      expect(await CustomerApiService(client).getAddress(), isNull);
     });
   });
 }

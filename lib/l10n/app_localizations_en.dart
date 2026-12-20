@@ -260,7 +260,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalInfo => 'Personal information';
 
   @override
-  String get savedAddresses => 'Saved addresses';
+  String get savedAddresses => 'Address';
+
+  @override
+  String get addAddressTitle => 'Add address';
+
+  @override
+  String get editAddressTitle => 'Edit address';
+
+  @override
+  String get editAction => 'Edit';
 
   @override
   String get language => 'Language';
@@ -296,7 +305,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusLabel => 'Account status';
 
   @override
-  String get savedAddressesEmpty => 'No saved addresses yet';
+  String get savedAddressesEmpty => 'No saved address yet';
 
   @override
   String get statusActive => 'Active';
@@ -523,7 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revPriceCitiesHint =>
-      'The price is calculated from these two cities: the source city and the destination city. If you are not at this address, change your address in address management before confirming.';
+      'The price is calculated from these two cities: the source city and the destination city. If you are not at this address, change your address under Address before confirming.';
 
   @override
   String get revResponsibility =>
@@ -864,7 +873,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeDeliveryChangeAddress => 'Change the address';
 
   @override
-  String get homeDeliveryUseSaved => 'Use a saved address';
+  String get homeDeliveryUseSaved => 'Use my saved address';
 
   @override
   String get homeDeliveryNewAddress => 'New address';

@@ -35,7 +35,19 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadDashboard();
   }
 
+  bool _loadInFlight = false;
+
   Future<void> _loadDashboard() async {
+    if (!mounted || _loadInFlight) return;
+    _loadInFlight = true;
+    try {
+      await _loadDashboardInner();
+    } finally {
+      _loadInFlight = false;
+    }
+  }
+
+  Future<void> _loadDashboardInner() async {
     if (!mounted) return;
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated) return;

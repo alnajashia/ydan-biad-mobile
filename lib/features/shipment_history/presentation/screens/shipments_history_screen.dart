@@ -139,16 +139,25 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   /// «تتبع الشحنة» — pins the shipment into the tracking tab (or
   /// removes it when already pinned). Pins persist in pin order via
   /// [PinnedTrackingStore].
+  final Set<String> _pinning = {};
+  final Set<int> _favoriting = {};
+
   Future<void> _togglePin(HistoryShipment item) async {
-    if (_pinStore.isPinned(item.id)) {
-      await _pinStore.unpin(item.id);
-    } else {
-      await _pinStore.pin(item.id);
+    if (_pinning.contains(item.id)) return;
+    setState(() => _pinning.add(item.id));
+    try {
+      if (_pinStore.isPinned(item.id)) {
+        await _pinStore.unpin(item.id);
+      } else {
+        await _pinStore.pin(item.id);
+      }
+    } finally {
+      if (mounted) setState(() => _pinning.remove(item.id));
     }
   }
 
   Future<void> _fetch() async {
-    if (!mounted) return;
+    if (!mounted || _loading) return;
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated ||
         !sl.isRegistered<CustomerApiService>()) {
@@ -192,8 +201,10 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
 
   Future<void> _toggleFavorite(int index) async {
     final item = _items[index];
+    if (_favoriting.contains(item.dbId)) return;
     final optimistic = !item.isFavorite;
     setState(() {
+      _favoriting.add(item.dbId);
       final copy = [..._items];
       copy[index] = item.copyWith(isFavorite: optimistic);
       _items = copy;
@@ -208,6 +219,8 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
         copy[index] = item;
         _items = copy;
       });
+    } finally {
+      if (mounted) setState(() => _favoriting.remove(item.dbId));
     }
   }
 
@@ -345,6 +358,10 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                                   shipment: shipment,
                                   isFavorite: shipment.isFavorite,
                                   isPinned: _pinStore.isPinned(shipment.id),
+                                  pinBusy: _pinning.contains(shipment.id),
+                                  favoriteBusy: _favoriting.contains(
+                                    shipment.dbId,
+                                  ),
                                   onTogglePin: () => _togglePin(shipment),
                                   onToggleFavorite: () => _toggleFavorite(i),
                                   onTap: () => Navigator.of(context).push(
@@ -419,6 +436,8 @@ class _ShipmentCard extends StatelessWidget {
     required this.shipment,
     required this.isFavorite,
     required this.isPinned,
+    required this.pinBusy,
+    required this.favoriteBusy,
     required this.onTogglePin,
     required this.onToggleFavorite,
     required this.onTap,
@@ -427,6 +446,8 @@ class _ShipmentCard extends StatelessWidget {
   final HistoryShipment shipment;
   final bool isFavorite;
   final bool isPinned;
+  final bool pinBusy;
+  final bool favoriteBusy;
   final VoidCallback onTogglePin;
   final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
@@ -483,30 +504,42 @@ class _ShipmentCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(
-                      isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                      color: isPinned
-                          ? AppColors.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                      size: 24,
-                    ),
+                    icon: pinBusy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                            color: isPinned
+                                ? AppColors.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                            size: 24,
+                          ),
                     tooltip: isPinned
                         ? context.l10n.untrackShipmentAction
                         : context.l10n.trackShipmentAction,
-                    onPressed: onTogglePin,
+                    onPressed: pinBusy ? null : onTogglePin,
                   ),
                   IconButton(
-                    icon: Icon(
-                      isFavorite
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
-                      color: isFavorite
-                          ? AppColors.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                      size: 26,
-                    ),
+                    icon: favoriteBusy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            isFavorite
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            color: isFavorite
+                                ? AppColors.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                            size: 26,
+                          ),
                     tooltip: context.l10n.histFavorites,
-                    onPressed: onToggleFavorite,
+                    onPressed: favoriteBusy ? null : onToggleFavorite,
                   ),
                 ],
               ),

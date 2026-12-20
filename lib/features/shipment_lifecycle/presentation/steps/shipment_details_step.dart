@@ -470,7 +470,7 @@ class _ParcelCardState extends State<ParcelCard> {
 /// قائمة الأنواع المتبقية — تظهر عند الضغط على بلاطة «أخرى»،
 /// وفيها فقط الأنواع غير المعروضة بلاطاتٍ في هذا الطرد، مع زر
 /// «طلب نوع جديد» الذي يرسل الطلب لمدير النظام.
-class _RemainingTypesSheet extends StatelessWidget {
+class _RemainingTypesSheet extends StatefulWidget {
   const _RemainingTypesSheet({
     required this.types,
     required this.currentCode,
@@ -480,6 +480,18 @@ class _RemainingTypesSheet extends StatelessWidget {
   final List<ParcelTypeRef> types;
   final String currentCode;
   final Future<bool> Function(String name, String? description)? onRequestType;
+
+  @override
+  State<_RemainingTypesSheet> createState() => _RemainingTypesSheetState();
+}
+
+class _RemainingTypesSheetState extends State<_RemainingTypesSheet> {
+  bool _requesting = false;
+
+  List<ParcelTypeRef> get types => widget.types;
+  String get currentCode => widget.currentCode;
+  Future<bool> Function(String name, String? description)? get onRequestType =>
+      widget.onRequestType;
 
   @override
   Widget build(BuildContext context) {
@@ -533,23 +545,43 @@ class _RemainingTypesSheet extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final requested = await _showRequestDialog(context);
-                    if (requested == null || !context.mounted) return;
-                    final ok = await onRequestType!(requested.$1, requested.$2);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          ok
-                              ? context.l10n.requestTypeSent
-                              : context.l10n.requestTypeFailed,
-                        ),
-                      ),
-                    );
-                    Navigator.of(context).pop();
-                  },
-                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: _requesting
+                      ? null
+                      : () async {
+                          setState(() => _requesting = true);
+                          try {
+                            final requested = await _showRequestDialog(context);
+                            if (requested == null || !context.mounted) {
+                              return;
+                            }
+                            final ok = await onRequestType!(
+                              requested.$1,
+                              requested.$2,
+                            );
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? context.l10n.requestTypeSent
+                                      : context.l10n.requestTypeFailed,
+                                ),
+                              ),
+                            );
+                            Navigator.of(context).pop();
+                          } finally {
+                            if (mounted) {
+                              setState(() => _requesting = false);
+                            }
+                          }
+                        },
+                  icon: _requesting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.add_circle_outline),
                   label: Text(context.l10n.requestNewType),
                 ),
               ),

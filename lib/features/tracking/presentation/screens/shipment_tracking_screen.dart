@@ -160,7 +160,9 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   Future<void> _track(String trackingNumber) async {
     final code = trackingNumber.trim();
-    if (code.isEmpty || !sl.isRegistered<CustomerApiService>()) return;
+    if (code.isEmpty || _loading || !sl.isRegistered<CustomerApiService>()) {
+      return;
+    }
     setState(() {
       _loading = true;
       _searchError = null;
@@ -182,11 +184,21 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
     }
   }
 
+  final Set<String> _pinning = {};
+
   Future<void> _togglePin(RemoteShipment shipment) async {
-    if (_pinStore.isPinned(shipment.trackingNumber)) {
-      await _pinStore.unpin(shipment.trackingNumber);
-    } else {
-      await _pinStore.pin(shipment.trackingNumber);
+    if (_pinning.contains(shipment.trackingNumber)) return;
+    setState(() => _pinning.add(shipment.trackingNumber));
+    try {
+      if (_pinStore.isPinned(shipment.trackingNumber)) {
+        await _pinStore.unpin(shipment.trackingNumber);
+      } else {
+        await _pinStore.pin(shipment.trackingNumber);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _pinning.remove(shipment.trackingNumber));
+      }
     }
     // The pins listener reloads the tab / refreshes this view.
   }
@@ -253,7 +265,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       InkWell(
-                        onTap: () => _track(_searchCtrl.text),
+                        onTap: _loading ? null : () => _track(_searchCtrl.text),
                         borderRadius: AppRadius.borderLg,
                         child: Container(
                           width: 52,
@@ -324,6 +336,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
           child: _ShipmentDetails(
             shipment: shipment,
             headerAction: _PinActionButton(
+              busy: _pinning.contains(shipment.trackingNumber),
               pinned: _pinStore.isPinned(shipment.trackingNumber),
               onPressed: () => _togglePin(shipment),
             ),
@@ -346,7 +359,8 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
             return _PinnedShipmentCard(
               shipment: shipment,
               initiallyExpanded: i == 0,
-              onUnpin: () => _pinStore.unpin(shipment.trackingNumber),
+              unpinBusy: _pinning.contains(shipment.trackingNumber),
+              onUnpin: () => _togglePin(shipment),
               onRefresh: _load,
             );
           },
@@ -432,9 +446,14 @@ class _ErrorState extends StatelessWidget {
 }
 
 class _PinActionButton extends StatelessWidget {
-  const _PinActionButton({required this.pinned, required this.onPressed});
+  const _PinActionButton({
+    required this.pinned,
+    required this.busy,
+    required this.onPressed,
+  });
 
   final bool pinned;
+  final bool busy;
   final VoidCallback onPressed;
 
   @override
@@ -443,8 +462,14 @@ class _PinActionButton extends StatelessWidget {
       return SizedBox(
         width: double.infinity,
         child: OutlinedButton.icon(
-          onPressed: onPressed,
-          icon: const Icon(Icons.push_pin),
+          onPressed: busy ? null : onPressed,
+          icon: busy
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.push_pin),
           label: Text(context.l10n.untrackShipmentAction),
         ),
       );
@@ -452,8 +477,14 @@ class _PinActionButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.push_pin_outlined),
+        onPressed: busy ? null : onPressed,
+        icon: busy
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.push_pin_outlined),
         label: Text(context.l10n.trackShipmentAction),
       ),
     );
@@ -469,12 +500,14 @@ class _PinnedShipmentCard extends StatelessWidget {
     required this.shipment,
     required this.initiallyExpanded,
     required this.onUnpin,
+    required this.unpinBusy,
     this.onRefresh,
   });
 
   final RemoteShipment shipment;
   final bool initiallyExpanded;
   final VoidCallback onUnpin;
+  final bool unpinBusy;
   final VoidCallback? onRefresh;
 
   @override
@@ -506,8 +539,14 @@ class _PinnedShipmentCard extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
-                    onPressed: onUnpin,
-                    icon: const Icon(Icons.push_pin_outlined),
+                    onPressed: unpinBusy ? null : onUnpin,
+                    icon: unpinBusy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.push_pin_outlined),
                     label: Text(context.l10n.untrackShipmentAction),
                   ),
                 ),
@@ -530,7 +569,7 @@ String _routeLabel(RemoteShipment shipment) {
 /// recipient / parcels / weight info, the 8-state journey timeline
 /// driven by the backend status, and the customer actions allowed
 /// for the current state.
-class _ShipmentDetails extends StatelessWidget {
+class _ShipmentDetails extends StatefulWidget {
   const _ShipmentDetails({
     required this.shipment,
     this.headerAction,
@@ -540,6 +579,38 @@ class _ShipmentDetails extends StatelessWidget {
   final RemoteShipment shipment;
   final Widget? headerAction;
   final VoidCallback? onRefresh;
+
+  @override
+  State<_ShipmentDetails> createState() => _ShipmentDetailsState();
+}
+
+class _ShipmentDetailsState extends State<_ShipmentDetails> {
+  /// The action currently running ('edit', 'cancel', ...): every
+  /// action button disables from the first press and the pressed
+  /// one shows a spinner; cleared on success, cancel and error.
+  String? _busyAction;
+
+  RemoteShipment get shipment => widget.shipment;
+  Widget? get headerAction => widget.headerAction;
+  VoidCallback? get onRefresh => widget.onRefresh;
+
+  Widget _actionIcon(String action, IconData icon) => _busyAction == action
+      ? const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        )
+      : Icon(icon);
+
+  Future<void> _runBusy(String action, Future<void> Function() fn) async {
+    if (_busyAction != null) return;
+    setState(() => _busyAction = action);
+    try {
+      await fn();
+    } finally {
+      if (mounted) setState(() => _busyAction = null);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -778,30 +849,35 @@ class _ShipmentDetails extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () async {
-                  final changed = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(
-                      builder: (_) => EditShipmentScreen(shipment: s),
-                    ),
-                  );
-                  if (changed == true) onRefresh?.call();
-                },
-                icon: const Icon(Icons.edit_outlined),
+                onPressed: _busyAction != null
+                    ? null
+                    : () => _runBusy('edit', () async {
+                        final changed = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (_) => EditShipmentScreen(shipment: s),
+                          ),
+                        );
+                        if (changed == true) onRefresh?.call();
+                      }),
+                icon: _actionIcon('edit', Icons.edit_outlined),
                 label: Text(l10n.shipmentEditAction),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => _confirmAndRun(
-                  context,
-                  title: l10n.shipmentCancelConfirmTitle,
-                  body: l10n.shipmentCancelConfirmBody,
-                  confirmLabel: l10n.shipmentCancelAction,
-                  successMessage: l10n.shipmentCancelledMsg,
-                  run: (api) async => api.cancelShipment(s.id),
-                ),
-                icon: const Icon(Icons.cancel_outlined),
+                onPressed: _busyAction != null
+                    ? null
+                    : () => _confirmAndRun(
+                        context,
+                        action: 'cancel',
+                        title: l10n.shipmentCancelConfirmTitle,
+                        body: l10n.shipmentCancelConfirmBody,
+                        confirmLabel: l10n.shipmentCancelAction,
+                        successMessage: l10n.shipmentCancelledMsg,
+                        run: (api) async => api.cancelShipment(s.id),
+                      ),
+                icon: _actionIcon('cancel', Icons.cancel_outlined),
                 label: Text(l10n.shipmentCancelAction),
               ),
             ),
@@ -811,16 +887,19 @@ class _ShipmentDetails extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: () => _confirmAndRun(
-              context,
-              title: l10n.shipmentDeleteConfirmTitle,
-              body: l10n.shipmentDeleteConfirmBody,
-              confirmLabel: l10n.shipmentDeleteAction,
-              successMessage: l10n.shipmentDeletedMsg,
-              destructive: true,
-              run: (api) async => api.deleteShipment(s.id),
-            ),
-            icon: const Icon(Icons.delete_outline),
+            onPressed: _busyAction != null
+                ? null
+                : () => _confirmAndRun(
+                    context,
+                    action: 'delete',
+                    title: l10n.shipmentDeleteConfirmTitle,
+                    body: l10n.shipmentDeleteConfirmBody,
+                    confirmLabel: l10n.shipmentDeleteAction,
+                    successMessage: l10n.shipmentDeletedMsg,
+                    destructive: true,
+                    run: (api) async => api.deleteShipment(s.id),
+                  ),
+            icon: _actionIcon('delete', Icons.delete_outline),
             label: Text(l10n.shipmentDeleteAction),
             style: OutlinedButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
@@ -834,15 +913,18 @@ class _ShipmentDetails extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () => _confirmAndRun(
-              context,
-              title: l10n.shipmentReactivateConfirmTitle,
-              body: l10n.shipmentReactivateConfirmBody,
-              confirmLabel: l10n.shipmentReactivateAction,
-              successMessage: l10n.shipmentReactivatedMsg,
-              run: (api) async => api.uncancelShipment(s.id),
-            ),
-            icon: const Icon(Icons.restart_alt),
+            onPressed: _busyAction != null
+                ? null
+                : () => _confirmAndRun(
+                    context,
+                    action: 'reactivate',
+                    title: l10n.shipmentReactivateConfirmTitle,
+                    body: l10n.shipmentReactivateConfirmBody,
+                    confirmLabel: l10n.shipmentReactivateAction,
+                    successMessage: l10n.shipmentReactivatedMsg,
+                    run: (api) async => api.uncancelShipment(s.id),
+                  ),
+            icon: _actionIcon('reactivate', Icons.restart_alt),
             label: Text(l10n.shipmentReactivateAction),
           ),
         ),
@@ -854,21 +936,25 @@ class _ShipmentDetails extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () async {
-                if (!sl.isRegistered<CustomerApiService>()) return;
-                try {
-                  await sl<CustomerApiService>().cancelHomeDelivery(s.id);
-                  if (context.mounted) {
-                    context.showSnackBar(l10n.homeDeliveryCancelledMsg);
-                  }
-                  onRefresh?.call();
-                } catch (e) {
-                  if (context.mounted) {
-                    context.showSnackBar(mapExceptionToFailure(e).message);
-                  }
-                }
-              },
-              icon: const Icon(Icons.cancel_outlined),
+              onPressed: _busyAction != null
+                  ? null
+                  : () => _runBusy('cancelHomeDelivery', () async {
+                      if (!sl.isRegistered<CustomerApiService>()) return;
+                      try {
+                        await sl<CustomerApiService>().cancelHomeDelivery(s.id);
+                        if (context.mounted) {
+                          context.showSnackBar(l10n.homeDeliveryCancelledMsg);
+                        }
+                        onRefresh?.call();
+                      } catch (e) {
+                        if (context.mounted) {
+                          context.showSnackBar(
+                            mapExceptionToFailure(e).message,
+                          );
+                        }
+                      }
+                    }),
+              icon: _actionIcon('cancelHomeDelivery', Icons.cancel_outlined),
               label: Text(l10n.homeDeliveryCancel),
             ),
           ),
@@ -878,15 +964,17 @@ class _ShipmentDetails extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () async {
-              final changed = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(
-                  builder: (_) => HomeDeliveryScreen(shipment: s),
-                ),
-              );
-              if (changed == true) onRefresh?.call();
-            },
-            icon: const Icon(Icons.home_outlined),
+            onPressed: _busyAction != null
+                ? null
+                : () => _runBusy('homeDelivery', () async {
+                    final changed = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => HomeDeliveryScreen(shipment: s),
+                      ),
+                    );
+                    if (changed == true) onRefresh?.call();
+                  }),
+            icon: _actionIcon('homeDelivery', Icons.home_outlined),
             label: Text(l10n.homeDeliveryTitle),
           ),
         ),
@@ -897,20 +985,24 @@ class _ShipmentDetails extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => VerifyReceiptScreen(
-                  outcome: ShipmentOutcome(
-                    shipmentId: s.id,
-                    parcelsCount: s.parcelsCount,
-                    totalWeightKg: s.totalWeight,
-                    finalPriceRial: s.totalPrice.round(),
-                    branchConfirmationCode: '',
-                  ),
-                ),
-              ),
-            ),
-            icon: const Icon(Icons.verified_outlined),
+            onPressed: _busyAction != null
+                ? null
+                : () => _runBusy('verifyReceipt', () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => VerifyReceiptScreen(
+                          outcome: ShipmentOutcome(
+                            shipmentId: s.id,
+                            parcelsCount: s.parcelsCount,
+                            totalWeightKg: s.totalWeight,
+                            finalPriceRial: s.totalPrice.round(),
+                            branchConfirmationCode: '',
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+            icon: _actionIcon('verifyReceipt', Icons.verified_outlined),
             label: Text(l10n.verifyReceiptTitle),
           ),
         ),
@@ -922,6 +1014,33 @@ class _ShipmentDetails extends StatelessWidget {
   /// Confirmation dialog, then the real API call; the details
   /// view refreshes on success so the new status shows at once.
   Future<void> _confirmAndRun(
+    BuildContext context, {
+    required String action,
+    required String title,
+    required String body,
+    required String confirmLabel,
+    required String successMessage,
+    required Future<void> Function(CustomerApiService api) run,
+    bool destructive = false,
+  }) async {
+    if (_busyAction != null) return;
+    setState(() => _busyAction = action);
+    try {
+      await _confirmAndRunInner(
+        context,
+        title: title,
+        body: body,
+        confirmLabel: confirmLabel,
+        successMessage: successMessage,
+        run: run,
+        destructive: destructive,
+      );
+    } finally {
+      if (mounted) setState(() => _busyAction = null);
+    }
+  }
+
+  Future<void> _confirmAndRunInner(
     BuildContext context, {
     required String title,
     required String body,

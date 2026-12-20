@@ -15,8 +15,25 @@ import 'saved_addresses_screen.dart';
 
 /// The account tab — user/guest header, settings cards, language
 /// and appearance pickers, and logout/login CTA.
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _authBusy = false;
+
+  Future<void> _runAuth(Future<void> Function() fn) async {
+    if (_authBusy) return;
+    setState(() => _authBusy = true);
+    try {
+      await fn();
+    } finally {
+      if (mounted) setState(() => _authBusy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,13 +141,22 @@ class ProfileScreen extends StatelessWidget {
                 if (isGuest)
                   AppButton(
                     label: l10n.loginButton,
-                    onPressed: () =>
-                        context.read<AuthCubit>().exitGuestToLogin(),
+                    isLoading: _authBusy,
+                    onPressed: _authBusy
+                        ? null
+                        : () => _runAuth(
+                            () => context.read<AuthCubit>().exitGuestToLogin(),
+                          ),
                   )
                 else
                   AppButton(
                     label: l10n.logout,
-                    onPressed: () => context.read<AuthCubit>().logout(),
+                    isLoading: _authBusy,
+                    onPressed: _authBusy
+                        ? null
+                        : () => _runAuth(
+                            () => context.read<AuthCubit>().logout(),
+                          ),
                   ),
               ],
             ),

@@ -593,8 +593,26 @@ abstract class AppLocalizations {
   /// No description provided for @savedAddresses.
   ///
   /// In ar, this message translates to:
-  /// **'العناوين المحفوظة'**
+  /// **'العنوان'**
   String get savedAddresses;
+
+  /// No description provided for @addAddressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة العنوان'**
+  String get addAddressTitle;
+
+  /// No description provided for @editAddressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العنوان'**
+  String get editAddressTitle;
+
+  /// No description provided for @editAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get editAction;
 
   /// No description provided for @language.
   ///
@@ -665,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedAddressesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد عناوين محفوظة بعد'**
+  /// **'لا يوجد عنوان محفوظ بعد'**
   String get savedAddressesEmpty;
 
   /// No description provided for @statusActive.
@@ -1109,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @revPriceCitiesHint.
   ///
   /// In ar, this message translates to:
-  /// **'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من إدارة العناوين قبل التأكيد.'**
+  /// **'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من «العنوان» قبل التأكيد.'**
   String get revPriceCitiesHint;
 
   /// No description provided for @revResponsibility.
@@ -1715,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeDeliveryUseSaved.
   ///
   /// In ar, this message translates to:
-  /// **'استخدام عنوان محفوظ'**
+  /// **'استخدام العنوان المحفوظ'**
   String get homeDeliveryUseSaved;
 
   /// No description provided for @homeDeliveryNewAddress.
