@@ -96,6 +96,20 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         .where((d) => d.id == existing?.districtId)
         .firstOrNull;
     var saving = false;
+    // Ahmed's rule: grey disabled until the form is filled
+    // (first address) or actually changed (editing), then orange.
+    bool canSave() {
+      final filled =
+          labelCtrl.text.trim().isNotEmpty &&
+          sheetCity != null &&
+          lineCtrl.text.trim().isNotEmpty;
+      if (!filled) return false;
+      if (existing == null) return true;
+      return labelCtrl.text.trim() != existing.label.trim() ||
+          sheetCity!.id != existing.cityId ||
+          sheetDistrict?.id != existing.districtId ||
+          lineCtrl.text.trim() != existing.addressLine.trim();
+    }
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -124,6 +138,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 AppTextField(
                   label: 'التسمية (المنزل / العمل)',
                   controller: labelCtrl,
+                  onChanged: (_) => setSheetState(() {}),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<int>(
@@ -181,6 +196,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 AppTextField(
                   label: ctx.l10n.addressLineLabel,
                   controller: lineCtrl,
+                  onChanged: (_) => setSheetState(() {}),
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? ctx.l10n.addressLineRequired
                       : null,
@@ -189,7 +205,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 AppButton(
                   label: 'حفظ العنوان',
                   isLoading: saving,
-                  onPressed: saving
+                  onPressed: (saving || !canSave())
                       ? null
                       : () async {
                           if (!(formKey.currentState?.validate() ?? false)) {

@@ -238,6 +238,13 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
         _backError == null;
   }
 
+  bool get _filled =>
+      _idType != null &&
+      _idNumber.text.trim().isNotEmpty &&
+      _date.text.trim().isNotEmpty &&
+      _frontFile != null &&
+      _backFile != null;
+
   void _next() {
     if (!_validate()) return;
     final cubit = context.read<RegisterCubit>();
@@ -288,11 +295,7 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
           controller: _idNumber,
           keyboardType: TextInputType.number,
           errorText: _idNumberError,
-          onChanged: (_) {
-            if (_idNumberError != null) {
-              setState(() => _idNumberError = null);
-            }
-          },
+          onChanged: (_) => setState(() => _idNumberError = null),
         ),
         const SizedBox(height: AppSpacing.md),
         BuildInput(
@@ -325,7 +328,7 @@ class _VerifyIdScreenState extends State<VerifyIdScreen> {
           onRemove: () => _removeImage(false),
         ),
         const SizedBox(height: AppSpacing.xl),
-        FormButton(buttonName: l10n.next, functionName: _next),
+        FormButton(buttonName: l10n.next, functionName: _filled ? _next : null),
       ],
     );
   }

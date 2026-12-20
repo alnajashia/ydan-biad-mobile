@@ -82,15 +82,31 @@ class AppButton extends StatelessWidget {
           );
 
     final size = Size(expanded ? double.infinity : 0, height);
+    // While loading the button is disabled too, but it must keep
+    // its brand colour so «جارٍ الحفظ» never looks like the grey
+    // «nothing to save yet» state.
+    final loadingBg = isLoading
+        ? (variant == AppButtonVariant.turquoise
+              ? AppColors.secondary
+              : AppColors.primary)
+        : null;
     final button = switch (variant) {
       AppButtonVariant.primary => ElevatedButton(
         onPressed: effectiveOnPressed,
-        style: ElevatedButton.styleFrom(minimumSize: size),
+        style: ElevatedButton.styleFrom(
+          minimumSize: size,
+          disabledBackgroundColor: loadingBg,
+          disabledForegroundColor: isLoading ? AppColors.white : null,
+        ),
         child: child,
       ),
       AppButtonVariant.turquoise => FilledButton(
         onPressed: effectiveOnPressed,
-        style: FilledButton.styleFrom(minimumSize: size),
+        style: FilledButton.styleFrom(
+          minimumSize: size,
+          disabledBackgroundColor: loadingBg,
+          disabledForegroundColor: isLoading ? AppColors.white : null,
+        ),
         child: child,
       ),
       AppButtonVariant.secondary => OutlinedButton(

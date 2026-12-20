@@ -81,6 +81,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _termsError == null;
   }
 
+  bool get _filled =>
+      _name.text.trim().isNotEmpty &&
+      _phone.text.trim().isNotEmpty &&
+      _password.text.isNotEmpty &&
+      _gender != null &&
+      _agreeTerms;
+
   void _next() {
     if (!_validate()) return;
     final cubit = context.read<RegisterCubit>();
@@ -116,9 +123,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           label: l10n.fullNameLabel,
           controller: _name,
           errorText: _nameError,
-          onChanged: (_) {
-            if (_nameError != null) setState(() => _nameError = null);
-          },
+          onChanged: (_) => setState(() => _nameError = null),
         ),
         const SizedBox(height: AppSpacing.md),
         BuildInput(
@@ -126,9 +131,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _phone,
           keyboardType: TextInputType.phone,
           errorText: _phoneError,
-          onChanged: (_) {
-            if (_phoneError != null) setState(() => _phoneError = null);
-          },
+          onChanged: (_) => setState(() => _phoneError = null),
         ),
         const SizedBox(height: AppSpacing.md),
         BuildInput(
@@ -136,11 +139,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _password,
           isPassword: true,
           errorText: _passwordError,
-          onChanged: (_) {
-            if (_passwordError != null) {
-              setState(() => _passwordError = null);
-            }
-          },
+          onChanged: (_) => setState(() => _passwordError = null),
         ),
         const SizedBox(height: AppSpacing.lg),
         Row(
@@ -183,9 +182,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             Expanded(
               child: GestureDetector(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const TermsScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const TermsScreen())),
                 child: RichText(
                   text: TextSpan(
                     style: context.textTheme.bodyLarge,
@@ -213,7 +212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
         const SizedBox(height: AppSpacing.lg),
-        FormButton(buttonName: l10n.next, functionName: _next),
+        FormButton(buttonName: l10n.next, functionName: _filled ? _next : null),
       ],
     );
   }
