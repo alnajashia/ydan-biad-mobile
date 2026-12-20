@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import '../../../../core/constants/api_endpoints.dart';
@@ -69,28 +71,37 @@ class AuthRemoteDataSource {
     return PhoneVerificationToken.fromJson(_asMap(response));
   }
 
-  /// POST /register → multipart with identity images + the
-  /// phone-verification token + the normalized address
-  /// (`city_id`/`district_id` must match; `residence_address`
-  /// is stored in the customer's `current_address`). IDs only —
-  /// no city/district name strings are sent.
+  /// POST /register with the phone-verification token + the
+  /// normalized address (`city_id`/`district_id` must match;
+  /// `residence_address` is stored in the customer's
+  /// `current_address`). IDs only — no city/district name
+  /// strings are sent.
+  ///
+  /// Identity images go DIRECTLY to Cloudflare R2 (INT-003):
+  /// for each image, POST /uploads/presign-registration
+  /// `{phone, phone_verification_token, content_type,
+  /// file_size}`, PUT the raw bytes to the returned presigned
+  /// `upload_url` with its `headers`, then submit only the
+  /// returned `path` strings as `identity_front_image` /
+  /// `identity_back_image` in the JSON register body — image
+  /// bytes never pass through the backend. The multipart
+  /// FormData body is kept ONLY as the fallback for the one
+  /// signal the backend sends when direct upload is
+  /// unavailable: `direct_upload: false` (HTTP 400, uploads
+  /// disk is not R2/S3). Every other presign/PUT failure
+  /// propagates — it never silently re-uploads via FormData.
   Future<AppUser> register(RegistrationData data) async {
+    final phone =
+        AppValidators.normalizeYemeniPhone(data.phone) ?? data.phone.trim();
     final payload = <String, dynamic>{
       UserKeys.fullName: data.fullName.trim(),
-      UserKeys.phone:
-          AppValidators.normalizeYemeniPhone(data.phone) ?? data.phone.trim(),
+      UserKeys.phone: phone,
       UserKeys.password: data.password,
       UserKeys.passwordConfirmation: data.password,
       UserKeys.gender: data.gender?.value,
       UserKeys.identityType: data.identityType?.value,
       UserKeys.identityNumber: data.identityNumber.trim(),
       UserKeys.identityExpiryDate: data.identityExpiryDate,
-      UserKeys.identityFrontImage: await MultipartFile.fromFile(
-        data.identityFrontImagePath!,
-      ),
-      UserKeys.identityBackImage: await MultipartFile.fromFile(
-        data.identityBackImagePath!,
-      ),
       'phone_verification_token': data.phoneVerificationToken,
     };
     if (data.cityId != null) payload['city_id'] = data.cityId;
@@ -103,18 +114,49 @@ class AuthRemoteDataSource {
     }
 
     // Fingerprint from the scalar fields + image paths (the
-    // MultipartFile objects themselves are rebuilt per attempt).
-    final fingerprint = {
-      for (final e in payload.entries)
-        e.key: e.value is MultipartFile
-            ? (e.value as MultipartFile).filename
-            : e.value,
+    // uploaded objects / MultipartFiles are rebuilt per attempt,
+    // so the same registration retry reuses its key either way).
+    final fingerprint = <String, dynamic>{
+      ...payload,
+      UserKeys.identityFrontImage: data.identityFrontImagePath,
+      UserKeys.identityBackImage: data.identityBackImagePath,
     };
+    final idempotencyKey = _idempotency.keyFor('register', fingerprint);
+
+    Object body;
+    try {
+      final frontPath = await _uploadIdentityImageDirect(
+        data.identityFrontImagePath!,
+        phone: phone,
+        phoneVerificationToken: data.phoneVerificationToken,
+      );
+      final backPath = await _uploadIdentityImageDirect(
+        data.identityBackImagePath!,
+        phone: phone,
+        phoneVerificationToken: data.phoneVerificationToken,
+      );
+      body = <String, dynamic>{
+        ...payload,
+        UserKeys.identityFrontImage: frontPath,
+        UserKeys.identityBackImage: backPath,
+      };
+    } on _DirectUploadUnavailable {
+      body = FormData.fromMap(<String, dynamic>{
+        ...payload,
+        UserKeys.identityFrontImage: await MultipartFile.fromFile(
+          data.identityFrontImagePath!,
+        ),
+        UserKeys.identityBackImage: await MultipartFile.fromFile(
+          data.identityBackImagePath!,
+        ),
+      });
+    }
+
     final response = await _client.post(
       ApiEndpoints.register,
       public: true,
-      data: FormData.fromMap(payload),
-      idempotencyKey: _idempotency.keyFor('register', fingerprint),
+      data: body,
+      idempotencyKey: idempotencyKey,
     );
     _idempotency.complete('register');
     final map = _asMap(response);
@@ -125,6 +167,85 @@ class AuthRemoteDataSource {
       );
     }
     return UserModel.fromJson(Map<String, dynamic>.from(user));
+  }
+
+  /// Presigns + PUTs one identity image straight to R2 and
+  /// returns the object `path` to submit to /register.
+  /// Throws [_DirectUploadUnavailable] only when the backend
+  /// answers `direct_upload: false`; any other failure (bad
+  /// token, unsupported type, PUT refusal, malformed presign
+  /// body) propagates as-is.
+  Future<String> _uploadIdentityImageDirect(
+    String filePath, {
+    required String phone,
+    required String? phoneVerificationToken,
+  }) async {
+    final file = File(filePath);
+    final fileSize = await file.length();
+    final Object? response;
+    try {
+      response = await _client.post(
+        ApiEndpoints.presignRegistrationUpload,
+        public: true,
+        data: {
+          UserKeys.phone: phone,
+          'phone_verification_token': phoneVerificationToken,
+          'content_type': _identityContentType(filePath),
+          'file_size': fileSize,
+        },
+      );
+    } on ServerException catch (e) {
+      // The backend sends `direct_upload: false` with HTTP 400
+      // when UPLOADS_DISK is not r2/s3 — the sole FormData
+      // fallback signal.
+      if (e.errorModel.directUpload == false) {
+        throw const _DirectUploadUnavailable();
+      }
+      rethrow;
+    }
+    final map = _asMap(response);
+    if (map['direct_upload'] == false) {
+      throw const _DirectUploadUnavailable();
+    }
+    final uploadUrl = map['upload_url'];
+    final path = map['path'];
+    if (map['direct_upload'] != true ||
+        uploadUrl is! String ||
+        uploadUrl.isEmpty ||
+        path is! String ||
+        path.isEmpty) {
+      throw ServerException(
+        const ErrorModel(statusCode: 0, message: 'حدث خطأ، حاول مجدداً.'),
+      );
+    }
+    final rawHeaders = map['headers'];
+    final headers = <String, String>{
+      if (rawHeaders is Map)
+        for (final e in rawHeaders.entries)
+          e.key.toString(): e.value.toString(),
+    };
+    await _client.putFileToPresignedUrl(
+      uploadUrl,
+      filePath: filePath,
+      headers: headers,
+    );
+    return path;
+  }
+
+  /// The backend presigns only jpeg/png/webp identity images.
+  String _identityContentType(String filePath) {
+    final name = filePath.split(RegExp(r'[/\\]')).last.toLowerCase();
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+      return 'image/jpeg';
+    }
+    if (name.endsWith('.png')) return 'image/png';
+    if (name.endsWith('.webp')) return 'image/webp';
+    throw ServerException(
+      const ErrorModel(
+        statusCode: 0,
+        message: 'صيغة صورة الهوية غير مدعومة، اختر صورة JPG أو PNG.',
+      ),
+    );
   }
 
   /// POST /auth/forgot-password {phone} → `{message}`. Public:
@@ -211,4 +332,11 @@ class AuthRemoteDataSource {
       const ErrorModel(statusCode: 0, message: 'حدث خطأ، حاول مجدداً.'),
     );
   }
+}
+
+/// Internal signal: the backend answered `direct_upload:
+/// false`, so registration falls back to multipart FormData.
+/// Never escapes [AuthRemoteDataSource.register].
+class _DirectUploadUnavailable implements Exception {
+  const _DirectUploadUnavailable();
 }

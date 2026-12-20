@@ -46,6 +46,20 @@ abstract interface class ApiClient {
     CancelToken? cancelToken,
   });
 
+  /// PUTs the raw bytes of [filePath] to an absolute presigned
+  /// [url] (direct-to-R2 identity upload, INT-003) with exactly
+  /// the [headers] the presign response returned. This bypasses
+  /// the API base URL and every interceptor — no Authorization
+  /// or Accept-Language header may leak to the storage host, and
+  /// the signed Content-Type/Content-Length must match the
+  /// presign request.
+  Future<void> putFileToPresignedUrl(
+    String url, {
+    required String filePath,
+    required Map<String, String> headers,
+    CancelToken? cancelToken,
+  });
+
   /// Multipart upload (identity images, attachments) with progress.
   Future<Object?> uploadFile(
     String path, {

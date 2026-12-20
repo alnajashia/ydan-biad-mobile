@@ -74,6 +74,14 @@ class FakeApiClient implements ApiClient {
   }) async => _call('DELETE', path, data);
 
   @override
+  Future<void> putFileToPresignedUrl(
+    String url, {
+    required String filePath,
+    required Map<String, String> headers,
+    CancelToken? cancelToken,
+  }) async => throw UnimplementedError('putFileToPresignedUrl');
+
+  @override
   Future<Object?> uploadFile(
     String path, {
     required String filePath,
