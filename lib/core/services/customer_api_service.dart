@@ -923,7 +923,7 @@ class CustomerApiService {
   }
 
   Future<void> markAllNotificationsRead() async {
-    await _client.patch(ApiEndpoints.markAllNotificationsRead);
+    await _client.post(ApiEndpoints.markAllNotificationsRead);
   }
 
   /// The customer's ONE saved address, or null when none is saved
