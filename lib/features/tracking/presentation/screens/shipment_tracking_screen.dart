@@ -6,6 +6,7 @@ import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -714,7 +715,9 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
                   s.expectedDeliveryAt!.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  context.l10n.trackExpectedDelivery(s.expectedDeliveryAt!),
+                  context.l10n.trackExpectedDelivery(
+                    Formatters.arabicDateTime(s.expectedDeliveryAt),
+                  ),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.white.withValues(alpha: 0.88),
                   ),
@@ -822,7 +825,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
           for (var i = 0; i < s.trackingEvents.length; i++)
             _TimelineEvent(
               title: s.trackingEvents[i].title,
-              date: s.trackingEvents[i].occurredAt,
+              date: Formatters.arabicDateTime(s.trackingEvents[i].occurredAt),
               state: i == s.trackingEvents.length - 1
                   ? _EventState.current
                   : _EventState.done,

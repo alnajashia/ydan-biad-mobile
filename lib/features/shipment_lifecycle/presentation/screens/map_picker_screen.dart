@@ -66,6 +66,38 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   bool _resolving = false;
   int _requestId = 0;
 
+  /// Tile source state: OpenStreetMap first; if its tiles fail
+  /// (blocked/unreachable on the user's network — the map showed
+  /// blank white), fall back once to CARTO's OSM basemap, and
+  /// only then tell the user plainly with a retry.
+  int _tileSource = 0;
+  int _tileErrors = 0;
+  bool _tilesFailed = false;
+
+  static const _tileTemplates = [
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+  ];
+
+  void _onTileError() {
+    _tileErrors++;
+    if (_tileErrors < 4 || !mounted) return;
+    _tileErrors = 0;
+    if (_tileSource + 1 < _tileTemplates.length) {
+      setState(() => _tileSource++);
+    } else if (!_tilesFailed) {
+      setState(() => _tilesFailed = true);
+    }
+  }
+
+  void _retryTiles() {
+    setState(() {
+      _tileSource = 0;
+      _tileErrors = 0;
+      _tilesFailed = false;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -193,36 +225,76 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           // Maps are LTR surfaces: inside the app's RTL directionality
           // flutter_map offsets its tile layer and leaves part of the
           // screen white, so the map is pinned to LTR here.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: _selected,
-                initialZoom: 14,
-                onTap: (tapPosition, point) => _onTap(point),
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'ydan_biad',
+          Positioned.fill(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: _selected,
+                  initialZoom: 14,
+                  onTap: (tapPosition, point) => _onTap(point),
                 ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: _selected,
-                      width: 44,
-                      height: 44,
-                      child: const Icon(
-                        Icons.location_on,
-                        color: AppColors.primary,
-                        size: 44,
+                children: [
+                  TileLayer(
+                    // Keyed by source so a fallback/retry rebuilds
+                    // the layer instead of keeping failed tiles.
+                    key: ValueKey('tiles-$_tileSource-$_tilesFailed'),
+                    urlTemplate: _tileTemplates[_tileSource],
+                    subdomains: const ['a', 'b', 'c', 'd'],
+                    // The real applicationId: tile servers reject
+                    // generic/unknown user agents with blank tiles.
+                    userAgentPackageName: 'com.ydanbiad.app',
+                    maxNativeZoom: 19,
+                    errorTileCallback: (tile, error, stackTrace) =>
+                        _onTileError(),
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: _selected,
+                        width: 44,
+                        height: 44,
+                        child: const Icon(
+                          Icons.location_on,
+                          color: AppColors.primary,
+                          size: 44,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
+          if (_tilesFailed)
+            PositionedDirectional(
+              start: AppSpacing.page,
+              end: AppSpacing.page,
+              top: AppSpacing.page,
+              child: Card(
+                child: Padding(
+                  padding: AppSpacing.cardPadding,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.wifi_off_outlined,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      const Expanded(
+                        child: Text(
+                          'تعذر تحميل الخريطة، تحقق من الاتصال بالإنترنت ثم حاول مجدداً',
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _retryTiles,
+                        child: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           PositionedDirectional(
             start: AppSpacing.page,
             end: AppSpacing.page,

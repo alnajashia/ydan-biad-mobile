@@ -286,7 +286,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                       title: context.l10n.homeDeliveryUseSaved,
                       subtitle: _saved == null
                           ? context.l10n.savedAddressesEmpty
-                          : '${_saved!.label} — ${_saved!.addressLine}',
+                          : '${_saved!.label} — ${_saved!.fullAddress(_cities)}',
                       selected: _choice == _AddressChoice.saved,
                       onTap: () =>
                           setState(() => _choice = _AddressChoice.saved),

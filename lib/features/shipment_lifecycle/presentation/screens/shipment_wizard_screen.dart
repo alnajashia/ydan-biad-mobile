@@ -112,6 +112,8 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   /// The customer's registered address (saved-address pickup).
   String? _registeredAddress;
+  SavedAddress? _savedAddress;
+  String? _profileAddress;
 
   // Live city/district catalog (another-address dropdowns).
   List<ReferenceCity> _cities = const [];
@@ -185,24 +187,26 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   bool _branchesInFlight = false;
 
-  Future<void> _loadBranches() async {
+  Future<void> _loadBranches({bool silent = false}) async {
     if (_branchesInFlight) return;
     _branchesInFlight = true;
     try {
-      await _loadBranchesInner();
+      await _loadBranchesInner(silent: silent);
     } finally {
       _branchesInFlight = false;
     }
   }
 
-  Future<void> _loadBranchesInner() async {
-    if (mounted) setState(() => _branchesLoading = true);
+  Future<void> _loadBranchesInner({bool silent = false}) async {
+    if (!silent && mounted) setState(() => _branchesLoading = true);
     final api = _api;
     if (api == null) {
-      setState(() {
-        _branchesLoading = false;
-        _branchesError = context.l10n.branchesLoadError;
-      });
+      if (!silent) {
+        setState(() {
+          _branchesLoading = false;
+          _branchesError = context.l10n.branchesLoadError;
+        });
+      }
       return;
     }
     try {
@@ -215,7 +219,9 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       });
       _syncBranchId();
     } catch (_) {
-      if (!mounted) return;
+      // A silent refresh keeps the branches already on screen;
+      // the offline cache is only for a first, empty load.
+      if (!mounted || silent) return;
       final cached = await api.getCachedBranches();
       if (!mounted) return;
       setState(() {
@@ -291,35 +297,53 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   /// approved appears without leaving create-shipment.
   void _onStepEntered(int step) {
     _catalogTimer?.cancel();
-    if (step != 1) return;
-    _loadCatalog(silent: true);
-    _catalogTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (mounted && _cubit.state.step == 1) {
+    // Every step entry refetches its live reference data, and
+    // keeps it fresh while the user stays there: a branch/city
+    // the admin just added (recipient + pickup steps) or a
+    // parcel type just approved (parcel step) appears without
+    // leaving create-shipment. No stale cache is ever shown
+    // when the live call succeeds.
+    void refresh() {
+      if (!mounted || _cubit.state.step != step) return;
+      if (step == 1) {
         _loadCatalog(silent: true);
+      } else if (step == 0 || step == 2) {
+        _loadBranches(silent: true);
+        _loadCities(silent: true);
       }
-    });
+    }
+
+    refresh();
+    if (step == 0 || step == 1 || step == 2) {
+      _catalogTimer = Timer.periodic(
+        const Duration(seconds: 20),
+        (_) => refresh(),
+      );
+    }
   }
 
   bool _citiesInFlight = false;
 
-  Future<void> _loadCities() async {
+  Future<void> _loadCities({bool silent = false}) async {
     if (_citiesInFlight) return;
     _citiesInFlight = true;
     try {
-      await _loadCitiesInner();
+      await _loadCitiesInner(silent: silent);
     } finally {
       _citiesInFlight = false;
     }
   }
 
-  Future<void> _loadCitiesInner() async {
-    if (mounted) setState(() => _citiesLoading = true);
+  Future<void> _loadCitiesInner({bool silent = false}) async {
+    if (!silent && mounted) setState(() => _citiesLoading = true);
     final api = _api;
     if (api == null) {
-      setState(() {
-        _citiesLoading = false;
-        _citiesError = context.l10n.citiesLoadError;
-      });
+      if (!silent) {
+        setState(() {
+          _citiesLoading = false;
+          _citiesError = context.l10n.citiesLoadError;
+        });
+      }
       return;
     }
     try {
@@ -331,7 +355,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
         _citiesError = null;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || silent) return;
       final cached = await api.getCachedCities();
       if (!mounted) return;
       setState(() {
@@ -341,6 +365,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       });
     }
     _syncRegisteredCityName();
+    _refreshRegisteredAddress();
   }
 
   Future<void> _loadProfile() async {
@@ -358,9 +383,9 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
         saved = null;
       }
       if (!mounted) return;
-      setState(
-        () => _registeredAddress = saved?.addressLine ?? profile.currentAddress,
-      );
+      _savedAddress = saved;
+      _profileAddress = profile.currentAddress;
+      setState(() => _registeredAddress = _fullRegisteredAddress());
       // The registered city/district price saved-address pickup
       // and branch dropoff (source city) and locate the pickup
       // for the assignment queue.
@@ -379,6 +404,27 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   /// Resolves the registered city name from the catalog once both
   /// the profile and the cities have arrived (either order).
+  /// Full saved address for «استخدام عنواني المسجل»: city -
+  /// district - neighbourhood/street line, recomputed once the
+  /// city catalog arrives (profile and cities load in parallel).
+  String? _fullRegisteredAddress() {
+    final saved = _savedAddress;
+    if (saved != null) {
+      final full = saved.fullAddress(_cities);
+      if (full.isNotEmpty) return full;
+    }
+    return _profileAddress;
+  }
+
+  void _refreshRegisteredAddress() {
+    final full = _fullRegisteredAddress();
+    if (full == null || full == _registeredAddress) return;
+    setState(() => _registeredAddress = full);
+    if (_cubit.state.draft.pickupMethod == PickupMethod.savedAddress) {
+      _address.text = full;
+    }
+  }
+
   void _syncRegisteredCityName() {
     final draft = _cubit.state.draft;
     if (draft.registeredCityId == null || _cities.isEmpty) return;
@@ -438,8 +484,8 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Back in the app while on the parcel step: an admin-approved
     // type must appear without leaving the wizard.
-    if (state == AppLifecycleState.resumed && _cubit.state.step == 1) {
-      _loadCatalog(silent: true);
+    if (state == AppLifecycleState.resumed) {
+      _onStepEntered(_cubit.state.step);
     }
   }
 
