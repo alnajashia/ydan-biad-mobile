@@ -41,6 +41,7 @@ class _UnusedApiClient implements ApiClient {
     bool isFormData = false,
     bool public = false,
     CancelToken? cancelToken,
+    String? idempotencyKey,
   }) => throw UnimplementedError();
 
   @override
