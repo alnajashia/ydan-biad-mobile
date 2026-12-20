@@ -85,11 +85,15 @@ class AuthRemoteDataSource {
   /// returned `path` strings as `identity_front_image` /
   /// `identity_back_image` in the JSON register body — image
   /// bytes never pass through the backend. The multipart
-  /// FormData body is kept ONLY as the fallback for the one
-  /// signal the backend sends when direct upload is
-  /// unavailable: `direct_upload: false` (HTTP 400, uploads
-  /// disk is not R2/S3). Every other presign/PUT failure
-  /// propagates — it never silently re-uploads via FormData.
+  /// FormData body is the fallback whenever the direct path
+  /// cannot complete: the backend's `direct_upload: false`
+  /// signal, a malformed presign body, a presign 5xx/network
+  /// failure, or ANY failure of the direct PUT to storage
+  /// (refused signature, unreachable host, timeout — the PUT
+  /// never touches the backend, so its failure must not kill
+  /// registration with a generic error). Only a named refusal
+  /// the user must act on propagates: unverified phone,
+  /// oversized/unsupported image, or a rate limit.
   Future<AppUser> register(RegistrationData data) async {
     final phone =
         AppValidators.normalizeYemeniPhone(data.phone) ?? data.phone.trim();
@@ -171,10 +175,10 @@ class AuthRemoteDataSource {
 
   /// Presigns + PUTs one identity image straight to R2 and
   /// returns the object `path` to submit to /register.
-  /// Throws [_DirectUploadUnavailable] only when the backend
-  /// answers `direct_upload: false`; any other failure (bad
-  /// token, unsupported type, PUT refusal, malformed presign
-  /// body) propagates as-is.
+  /// Throws [_DirectUploadUnavailable] when the direct path
+  /// cannot complete (see [register]); a named refusal the
+  /// user must act on (bad token, oversized image, rate
+  /// limit) propagates as-is.
   Future<String> _uploadIdentityImageDirect(
     String filePath, {
     required String phone,
@@ -209,7 +213,18 @@ class AuthRemoteDataSource {
           ),
         );
       }
+      // A presign 5xx is a storage/config failure, not the
+      // user's fault: fall back to uploading through the
+      // backend. Named 4xx refusals (unverified phone, rate
+      // limit) still propagate with their specific message.
+      if (e.statusCode >= 500) {
+        throw const _DirectUploadUnavailable();
+      }
       rethrow;
+    } on NoInternetException {
+      throw const _DirectUploadUnavailable();
+    } on RequestTimeoutException {
+      throw const _DirectUploadUnavailable();
     }
     final map = _asMap(response);
     if (map['direct_upload'] == false) {
@@ -222,9 +237,9 @@ class AuthRemoteDataSource {
         uploadUrl.isEmpty ||
         path is! String ||
         path.isEmpty) {
-      throw ServerException(
-        const ErrorModel(statusCode: 0, message: 'حدث خطأ، حاول مجدداً.'),
-      );
+      // Malformed presign body: never a generic dead end —
+      // upload through the backend instead.
+      throw const _DirectUploadUnavailable();
     }
     final rawHeaders = map['headers'];
     final headers = <String, String>{
@@ -238,15 +253,13 @@ class AuthRemoteDataSource {
         filePath: filePath,
         headers: headers,
       );
-    } on ServerException {
-      // Storage refused the direct PUT (its XML/403 body must
-      // never reach the user as a generic server error).
-      throw ServerException(
-        const ErrorModel(
-          statusCode: 0,
-          message: 'تعذر رفع صورة الهوية، تحقق من الاتصال وحاول مجدداً.',
-        ),
-      );
+    } on AppException {
+      // Storage refused/unreachable/timed out on the direct
+      // PUT (its XML/403 body must never reach the user, and
+      // the backend never saw this request): fall back to
+      // uploading both images through the backend. If that
+      // also fails, its specific Arabic error is shown.
+      throw const _DirectUploadUnavailable();
     }
     return path;
   }

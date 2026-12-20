@@ -12,8 +12,10 @@ import 'package:ydan_biad/features/auth/domain/entities/registration_data.dart';
 /// Cloudflare R2 — presign-registration (with `file_size`) →
 /// presigned PUT of the raw bytes → JSON /register carrying
 /// only the returned `path` strings. Multipart FormData is
-/// the fallback ONLY for `direct_upload: false`; every other
-/// presign/PUT failure propagates without a register call.
+/// the fallback whenever the direct path cannot complete
+/// (`direct_upload: false`, malformed presign, presign 5xx,
+/// any PUT failure); only named user-actionable refusals
+/// (unverified phone, oversized image, rate limit) propagate.
 
 class _Call {
   _Call(this.method, this.path, this.data, {this.public, this.headers});
@@ -275,7 +277,7 @@ void main() {
     expect(client.calls.where((c) => c.path == '/register'), isEmpty);
   });
 
-  test('PUT failure propagates — no register call', () async {
+  test('PUT failure falls back to FormData register', () async {
     final client = _FakeApiClient();
     client.on('POST', '/uploads/presign-registration', (_) {
       return {
@@ -288,19 +290,51 @@ void main() {
     client.putError = ServerException(
       const ErrorModel(statusCode: 403, message: 'Signature mismatch'),
     );
-    client.on('POST', '/register', (_) => userJson());
+    client.on('POST', '/register', (data) {
+      expect(data, isA<FormData>());
+      final form = data as FormData;
+      expect(
+        form.files.map((f) => f.key),
+        containsAll(['identity_front_image', 'identity_back_image']),
+      );
+      return userJson();
+    });
 
-    await expectLater(
-      AuthRemoteDataSource(client).register(data()),
-      throwsA(
-        isA<ServerException>().having(
-          (e) => e.message,
-          'message',
-          'تعذر رفع صورة الهوية، تحقق من الاتصال وحاول مجدداً.',
-        ),
-      ),
+    final user = await AuthRemoteDataSource(client).register(data());
+    expect(user.id, 2);
+  });
+
+  test('presign 5xx falls back to FormData register', () async {
+    final client = _FakeApiClient();
+    client.on('POST', '/uploads/presign-registration', (_) {
+      throw ServerException(
+        const ErrorModel(statusCode: 500, message: 'Server Error'),
+      );
+    });
+    client.on('POST', '/register', (data) {
+      expect(data, isA<FormData>());
+      return userJson();
+    });
+
+    final user = await AuthRemoteDataSource(client).register(data());
+    expect(user.id, 2);
+    expect(client.calls.where((c) => c.method == 'PUT_FILE'), isEmpty);
+  });
+
+  test('malformed presign body falls back to FormData', () async {
+    final client = _FakeApiClient();
+    client.on(
+      'POST',
+      '/uploads/presign-registration',
+      (_) => {'direct_upload': true},
     );
-    expect(client.calls.where((c) => c.path == '/register'), isEmpty);
+    client.on('POST', '/register', (data) {
+      expect(data, isA<FormData>());
+      return userJson();
+    });
+
+    final user = await AuthRemoteDataSource(client).register(data());
+    expect(user.id, 2);
   });
 
   test('oversized identity image gets a clear Arabic message', () async {
