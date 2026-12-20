@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/errors/retry_block_store.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
@@ -13,6 +14,7 @@ import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
+import '../../widgets/retry_countdown.dart';
 import 'verify_success_screen.dart';
 
 /// Registration step 2 (Phase 8): the phone verification code.
@@ -40,12 +42,26 @@ class _VerifyScreenState extends State<VerifyScreen> {
   @override
   void initState() {
     super.initState();
-    // Request the first code as soon as the screen opens.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // Request the first code as soon as the screen opens —
+    // unless a persisted block (resend cooldown or a 429) is
+    // still running for this phone, in which case its countdown
+    // resumes and no new send-code call is fired.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _sent) return;
       _sent = true;
       final phone = context.read<RegisterCubit>().state.data.phone;
-      context.read<PhoneVerificationCubit>().sendCode(phone);
+      final cubit = context.read<PhoneVerificationCubit>();
+      final resendUntil = await RetryBlockStore.load('otp_resend', phone);
+      final verifyUntil = await RetryBlockStore.load('otp_verify', phone);
+      if (!mounted) return;
+      if (resendUntil != null || verifyUntil != null) {
+        cubit.restoreBlocks(
+          resendUntil: resendUntil,
+          verifyUntil: verifyUntil,
+        );
+        return;
+      }
+      cubit.sendCode(phone);
     });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
@@ -114,10 +130,15 @@ class _VerifyScreenState extends State<VerifyScreen> {
         final verifying = state.status == PhoneVerificationStatus.verifying;
         final canResend = state.canResend && !sending;
         final delay = state.resendDelaySeconds(DateTime.now());
+        final verifyDelay = state.verifyDelaySeconds(DateTime.now());
         final attemptsLeft =
             PhoneVerificationCubit.maxWrongAttempts - state.wrongAttempts;
-        final codeError =
-            _localCodeError ?? state.errorFor('code') ?? state.error;
+        // While a 429 block counts down, the live countdown
+        // text below replaces the static error (its number
+        // would go stale within a second).
+        final codeError = verifyDelay > 0
+            ? _localCodeError
+            : _localCodeError ?? state.errorFor('code') ?? state.error;
         return AuthCard(
           title: l10n.phoneVerifyTitle,
           children: [
@@ -162,7 +183,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 }
               },
             ),
-            if (state.wrongAttempts > 0 && !state.codeLocked) ...[
+            if (state.wrongAttempts > 0 &&
+                !state.codeLocked &&
+                verifyDelay == 0) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.phoneAttemptsLeft(attemptsLeft),
@@ -180,10 +203,21 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 ),
               ),
             ],
+            if (verifyDelay > 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              RetryCountdownText(remainingSeconds: verifyDelay),
+            ] else if (state.resendBlockedByLimit && delay > 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              RetryCountdownText(remainingSeconds: delay),
+            ],
             const SizedBox(height: AppSpacing.xl),
             FormButton(
               buttonName: verifying ? l10n.phoneVerifying : l10n.confirm,
-              functionName: verifying ? () {} : _confirm,
+              // Grey while verifying or while the 429 block on
+              // confirming counts down; re-enabled at zero.
+              functionName: (verifying || verifyDelay > 0)
+                  ? null
+                  : _confirm,
               isLoading: verifying,
             ),
             const SizedBox(height: AppSpacing.md),

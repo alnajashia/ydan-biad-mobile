@@ -9,6 +9,7 @@ import '../widgets/auth_card.dart';
 import '../widgets/build_input.dart';
 import '../widgets/form_button.dart';
 import '../widgets/password_form_widgets.dart';
+import '../widgets/retry_countdown.dart';
 
 /// «نسيت كلمة المرور؟» — two steps on one screen, in the same
 /// card style as login/registration:
@@ -30,7 +31,8 @@ class ForgotPasswordScreen extends StatefulWidget {
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
+    with RetryCountdownMixin {
   late final _phone = TextEditingController(text: widget.initialPhone ?? '');
   final _code = TextEditingController();
   final _newPassword = TextEditingController();
@@ -48,6 +50,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final Map<String, String> _fieldErrors = {};
 
   AuthRepository get _repository => widget.repository ?? sl<AuthRepository>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Blocks imposed in an earlier visit resume counting down.
+    restoreRetryCountdown('forgot_send', _phone.text);
+    restoreRetryCountdown('forgot_reset', _phone.text);
+  }
 
   @override
   void dispose() {
@@ -69,7 +79,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _newPassword.text.isNotEmpty &&
       _confirmPassword.text.isNotEmpty;
 
-  void _showFailure(String message, Map<String, List<String>> fieldErrors) {
+  void _showFailure(
+    String message,
+    Map<String, List<String>> fieldErrors, {
+    String? retryAction,
+    int? retryAfterSeconds,
+  }) {
+    if (retryAction != null) {
+      startRetryCountdown(retryAction, _phone.text, retryAfterSeconds);
+    }
     setState(() {
       _submitting = false;
       _fieldErrors
@@ -85,7 +103,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _sendCode() async {
-    if (_submitting) return;
+    if (_submitting || retryBlocked('forgot_send', _phone.text)) return;
     final l10n = context.l10n;
     final phone = _phone.text.trim();
     final phoneError = phone.isEmpty
@@ -108,7 +126,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final result = await _repository.forgotPassword(phone: phone);
     if (!mounted) return;
     result.fold(
-      (failure) => _showFailure(failure.message, failure.fieldErrors),
+      (failure) => _showFailure(
+        failure.message,
+        failure.fieldErrors,
+        retryAction: 'forgot_send',
+        retryAfterSeconds: failure.retryAfterSeconds,
+      ),
       (message) {
         setState(() {
           _submitting = false;
@@ -120,7 +143,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _resetPassword() async {
-    if (_submitting) return;
+    if (_submitting || retryBlocked('forgot_reset', _phone.text)) return;
     final l10n = context.l10n;
     final code = _code.text.trim();
     final errors = <String, String>{};
@@ -160,7 +183,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
     if (!mounted) return;
     await result.fold(
-      (failure) async => _showFailure(failure.message, failure.fieldErrors),
+      (failure) async => _showFailure(
+        failure.message,
+        failure.fieldErrors,
+        retryAction: 'forgot_reset',
+        retryAfterSeconds: failure.retryAfterSeconds,
+      ),
       (message) async {
         setState(() => _submitting = false);
         await showPasswordSuccessAndPop(
@@ -183,6 +211,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final sendRetryRemaining = retryRemaining('forgot_send', _phone.text);
+    final resetRetryRemaining = retryRemaining('forgot_reset', _phone.text);
     return AuthCard(
       title: l10n.forgotPasswordTitle,
       children: [
@@ -208,16 +238,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             controller: _phone,
             keyboardType: TextInputType.phone,
             errorText: _fieldErrors['phone'],
-            onChanged: (_) => _clearFieldError('phone'),
+            onChanged: (value) {
+              _clearFieldError('phone');
+              restoreRetryCountdown('forgot_send', value);
+              restoreRetryCountdown('forgot_reset', value);
+            },
           ),
-          if (_generalError != null) ...[
+          if (sendRetryRemaining > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            RetryCountdownText(remainingSeconds: sendRetryRemaining),
+          ] else if (_generalError != null) ...[
             const SizedBox(height: AppSpacing.md),
             PasswordMessageBanner(message: _generalError!),
           ],
           const SizedBox(height: AppSpacing.xl),
           FormButton(
             buttonName: l10n.sendCodeButton,
-            functionName: (_submitting || !_phoneFilled) ? null : _sendCode,
+            functionName:
+                (_submitting || !_phoneFilled || sendRetryRemaining > 0)
+                ? null
+                : _sendCode,
             isLoading: _submitting,
           ),
         ] else ...[
@@ -281,21 +321,30 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   setState(() => _showConfirmPassword = !_showConfirmPassword),
             ),
           ),
-          if (_generalError != null) ...[
+          if (resetRetryRemaining > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            RetryCountdownText(remainingSeconds: resetRetryRemaining),
+          ] else if (sendRetryRemaining > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            RetryCountdownText(remainingSeconds: sendRetryRemaining),
+          ] else if (_generalError != null) ...[
             const SizedBox(height: AppSpacing.md),
             PasswordMessageBanner(message: _generalError!),
           ],
           const SizedBox(height: AppSpacing.xl),
           FormButton(
             buttonName: l10n.resetPasswordButton,
-            functionName: (_submitting || !_resetFilled)
+            functionName:
+                (_submitting || !_resetFilled || resetRetryRemaining > 0)
                 ? null
                 : _resetPassword,
             isLoading: _submitting,
           ),
           const SizedBox(height: AppSpacing.sm),
           TextButton(
-            onPressed: _submitting ? null : _sendCode,
+            onPressed: (_submitting || sendRetryRemaining > 0)
+                ? null
+                : _sendCode,
             child: Text(l10n.resendCodeButton),
           ),
         ],

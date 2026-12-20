@@ -12,6 +12,7 @@ import '../../widgets/auth_card.dart';
 import '../../widgets/build_dropdown.dart';
 import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
+import '../../widgets/retry_countdown.dart';
 import 'register_waiting_screen.dart';
 
 /// Registration step 4: city (from `GET /customer/reference/cities`),
@@ -26,7 +27,8 @@ class AddressScreen extends StatefulWidget {
   State<AddressScreen> createState() => _AddressScreenState();
 }
 
-class _AddressScreenState extends State<AddressScreen> {
+class _AddressScreenState extends State<AddressScreen>
+    with RetryCountdownMixin {
   List<ReferenceCity> _cities = const [];
   ReferenceCity? _city;
   ReferenceDistrict? _district;
@@ -43,6 +45,12 @@ class _AddressScreenState extends State<AddressScreen> {
   @override
   void initState() {
     super.initState();
+    // A registration block imposed before leaving this screen
+    // resumes its countdown instead of resetting.
+    restoreRetryCountdown(
+      'register',
+      context.read<RegisterCubit>().state.data.phone,
+    );
     _loadCities();
   }
 
@@ -120,6 +128,12 @@ class _AddressScreenState extends State<AddressScreen> {
   }
 
   Future<void> _submit() async {
+    if (retryBlocked(
+      'register',
+      context.read<RegisterCubit>().state.data.phone,
+    )) {
+      return;
+    }
     if (!_validate()) return;
     final cubit = context.read<RegisterCubit>();
     cubit.update(
@@ -139,6 +153,17 @@ class _AddressScreenState extends State<AddressScreen> {
         (route) => route.isFirst,
       );
     } else if (state.submission == RegisterSubmission.failure) {
+      if ((state.retryAfterSeconds ?? 0) > 0) {
+        // Temporary block: stay on this screen with the live
+        // countdown and grey button — no dialog, no bounce back
+        // to step 1.
+        startRetryCountdown(
+          'register',
+          state.data.phone,
+          state.retryAfterSeconds,
+        );
+        return;
+      }
       final lines = <String>[
         if (state.error != null) state.error!,
         for (final entry in state.fieldErrors.entries)
@@ -171,6 +196,10 @@ class _AddressScreenState extends State<AddressScreen> {
     return BlocBuilder<RegisterCubit, RegisterState>(
       builder: (context, state) {
         final submitting = state.submission == RegisterSubmission.submitting;
+        final retryRemainingSeconds = retryRemaining(
+          'register',
+          state.data.phone,
+        );
         return AuthCard(
           title: l10n.addressTitle,
           children: [
@@ -219,12 +248,21 @@ class _AddressScreenState extends State<AddressScreen> {
                 errorText: _addressError,
                 onChanged: (_) => setState(() => _addressError = null),
               ),
+              if (retryRemainingSeconds > 0) ...[
+                const SizedBox(height: AppSpacing.md),
+                RetryCountdownText(
+                  remainingSeconds: retryRemainingSeconds,
+                ),
+              ],
               const SizedBox(height: AppSpacing.xl),
               FormButton(
                 buttonName: submitting
                     ? l10n.submitting
                     : l10n.createAccountButton,
-                functionName: (submitting || !_filled) ? null : _submit,
+                functionName:
+                    (submitting || !_filled || retryRemainingSeconds > 0)
+                    ? null
+                    : _submit,
                 isLoading: submitting,
               ),
             ],

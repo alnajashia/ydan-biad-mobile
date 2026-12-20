@@ -23,6 +23,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       state.copyWith(
         submission: RegisterSubmission.submitting,
         fieldErrors: const {},
+        retryAfterSeconds: 0,
       ),
     );
     final result = await _register(state.data);
@@ -32,6 +33,7 @@ class RegisterCubit extends Cubit<RegisterState> {
           submission: RegisterSubmission.failure,
           error: failure.message,
           fieldErrors: failure.fieldErrors,
+          retryAfterSeconds: failure.retryAfterSeconds ?? 0,
         ),
       ),
       (user) => emit(

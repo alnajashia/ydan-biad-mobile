@@ -17,6 +17,8 @@ class PhoneVerificationState extends Equatable {
     this.wrongAttempts = 0,
     this.codeLocked = false,
     this.resendAvailableAt,
+    this.resendBlockedByLimit = false,
+    this.retryAvailableAt,
     this.codeExpiresInSeconds,
     this.token,
   });
@@ -29,6 +31,15 @@ class PhoneVerificationState extends Equatable {
 
   /// When the resend button turns green again.
   final DateTime? resendAvailableAt;
+
+  /// True when the resend wait came from a backend 429 (shown
+  /// as the plain «تم إيقاف المحاولات مؤقتاً…» countdown), as
+  /// opposed to the normal cooldown after a successful send.
+  final bool resendBlockedByLimit;
+
+  /// When confirming the code is allowed again after a backend
+  /// 429 on verify; the confirm button stays grey until then.
+  final DateTime? retryAvailableAt;
 
   /// How long the current code stays valid (seconds, from the
   /// backend — 15 minutes).
@@ -54,6 +65,14 @@ class PhoneVerificationState extends Equatable {
   bool get canResend =>
       codeLocked || resendDelaySeconds(DateTime.now()) == 0;
 
+  /// Seconds left before confirming is allowed (0 = allowed).
+  int verifyDelaySeconds(DateTime now) {
+    final at = retryAvailableAt;
+    if (at == null) return 0;
+    final ms = at.difference(now).inMilliseconds;
+    return ms <= 0 ? 0 : (ms + 999) ~/ 1000;
+  }
+
   PhoneVerificationState copyWith({
     PhoneVerificationStatus? status,
     String? error,
@@ -61,6 +80,8 @@ class PhoneVerificationState extends Equatable {
     int? wrongAttempts,
     bool? codeLocked,
     DateTime? resendAvailableAt,
+    bool? resendBlockedByLimit,
+    DateTime? retryAvailableAt,
     int? codeExpiresInSeconds,
     PhoneVerificationToken? token,
   }) => PhoneVerificationState(
@@ -70,6 +91,9 @@ class PhoneVerificationState extends Equatable {
     wrongAttempts: wrongAttempts ?? this.wrongAttempts,
     codeLocked: codeLocked ?? this.codeLocked,
     resendAvailableAt: resendAvailableAt ?? this.resendAvailableAt,
+    resendBlockedByLimit:
+        resendBlockedByLimit ?? this.resendBlockedByLimit,
+    retryAvailableAt: retryAvailableAt ?? this.retryAvailableAt,
     codeExpiresInSeconds:
         codeExpiresInSeconds ?? this.codeExpiresInSeconds,
     token: token ?? this.token,
@@ -83,6 +107,8 @@ class PhoneVerificationState extends Equatable {
     wrongAttempts,
     codeLocked,
     resendAvailableAt,
+    resendBlockedByLimit,
+    retryAvailableAt,
     codeExpiresInSeconds,
     token,
   ];

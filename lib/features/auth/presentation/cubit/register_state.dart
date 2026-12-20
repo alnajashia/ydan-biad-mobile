@@ -9,6 +9,7 @@ class RegisterState extends Equatable {
     this.error,
     this.fieldErrors = const {},
     this.createdUser,
+    this.retryAfterSeconds,
   });
 
   final RegistrationData data;
@@ -16,6 +17,10 @@ class RegisterState extends Equatable {
   final String? error;
   final Map<String, List<String>> fieldErrors;
   final AppUser? createdUser;
+
+  /// Backend 429 wait (`retry_after_seconds`); the final
+  /// registration screen counts it down live, button grey.
+  final int? retryAfterSeconds;
 
   String? errorFor(String field) {
     final list = fieldErrors[field];
@@ -28,12 +33,14 @@ class RegisterState extends Equatable {
     String? error,
     Map<String, List<String>>? fieldErrors,
     AppUser? createdUser,
+    int? retryAfterSeconds,
   }) => RegisterState(
     data: data ?? this.data,
     submission: submission ?? this.submission,
     error: error,
     fieldErrors: fieldErrors ?? this.fieldErrors,
     createdUser: createdUser ?? this.createdUser,
+    retryAfterSeconds: retryAfterSeconds ?? this.retryAfterSeconds,
   );
 
   @override
@@ -43,5 +50,6 @@ class RegisterState extends Equatable {
     error,
     fieldErrors,
     createdUser,
+    retryAfterSeconds,
   ];
 }

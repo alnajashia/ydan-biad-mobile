@@ -31,11 +31,16 @@ class AuthUnauthenticated extends AuthState {
     this.submitting = false,
     this.error,
     this.fieldErrors = const {},
+    this.retryAfterSeconds,
   });
 
   final bool submitting;
   final String? error;
   final Map<String, List<String>> fieldErrors;
+
+  /// Backend 429 wait (`retry_after_seconds`); the login screen
+  /// counts it down live and keeps the button grey until zero.
+  final int? retryAfterSeconds;
 
   String? errorFor(String field) {
     final list = fieldErrors[field];
@@ -43,5 +48,5 @@ class AuthUnauthenticated extends AuthState {
   }
 
   @override
-  List<Object?> get props => [submitting, error, fieldErrors];
+  List<Object?> get props => [submitting, error, fieldErrors, retryAfterSeconds];
 }

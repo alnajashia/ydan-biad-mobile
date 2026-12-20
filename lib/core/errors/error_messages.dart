@@ -77,18 +77,24 @@ abstract final class ErrorMessages {
 
   /// The exact wait the backend asked for, in plain words a
   /// non-programmer understands: seconds, or minutes + seconds.
+  /// Screens re-render this every second as a live countdown.
   static String tooManyRequestsWait(int seconds) {
     final wait = seconds < 1 ? 1 : seconds;
     if (ErrorMessageLocale.isEnglish) {
       final when = wait < 60
           ? '$wait seconds'
+          : wait % 60 == 0
+          ? '${wait ~/ 60} min'
           : '${wait ~/ 60} min ${wait % 60} sec';
-      return 'Too many attempts in a short time. Please wait $when, then try again.';
+      return 'Attempts are temporarily paused to protect your '
+          'account. Try again in $when.';
     }
     final when = wait < 60
         ? '$wait ثانية'
+        : wait % 60 == 0
+        ? '${wait ~/ 60} دقيقة'
         : '${wait ~/ 60} دقيقة و${wait % 60} ثانية';
-    return 'حاولت مرات كثيرة في وقت قصير. انتظر $when ثم حاول مجدداً.';
+    return 'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد $when';
   }
 
   static String get validation => ErrorMessageLocale.pick(
