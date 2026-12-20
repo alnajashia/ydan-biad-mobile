@@ -61,8 +61,14 @@ Failure _map(Object error, {required bool login}) {
     return ServerFailure(_backendMessage(error) ?? ErrorMessages.conflict);
   }
   if (error is TooManyRequestsException) {
+    // Tell the user exactly how long to wait when the backend
+    // said so; never a vague «wait a minute» guess.
+    final wait = error.errorModel.retryAfterSeconds;
     return ServerFailure(
-      _backendMessage(error) ?? ErrorMessages.tooManyRequests,
+      wait != null && wait > 0
+          ? ErrorMessages.tooManyRequestsWait(wait)
+          : (_backendMessage(error) ?? ErrorMessages.tooManyRequests),
+      retryAfterSeconds: wait,
     );
   }
   if (error is ServerException) {
