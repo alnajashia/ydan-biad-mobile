@@ -43,6 +43,11 @@ class TooManyRequestsException extends ServerException {
   TooManyRequestsException(super.errorModel);
 }
 
+/// HTTP 502/503/504 — backend temporarily unavailable / restarting.
+class ServiceUnavailableException extends ServerException {
+  ServiceUnavailableException(super.errorModel);
+}
+
 /// No internet connection (checked locally or a socket-level failure).
 class NoInternetException extends AppException {
   const NoInternetException() : super('No internet connection');

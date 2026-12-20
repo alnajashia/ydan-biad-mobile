@@ -39,6 +39,7 @@ AppException mapDioError(DioException e) {
         409 => ConflictException(model),
         422 => ValidationException(model),
         429 => TooManyRequestsException(model),
+        502 || 503 || 504 => ServiceUnavailableException(model),
         _ => ServerException(model),
       };
   }

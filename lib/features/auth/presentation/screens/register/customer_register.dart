@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_enums.dart';
+import '../../../../../core/errors/error_messages.dart';
+import '../../../../../core/errors/retry_block_store.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
@@ -17,8 +19,11 @@ import 'terms_screen.dart';
 
 /// Registration step 1 (Ahmed's screen): full name, phone,
 /// password, gender and the terms checkbox. «التالي» stores the
-/// values in the [RegisterCubit] and moves to the code step —
-/// nothing is sent to the server until the last step submits.
+/// values in the [RegisterCubit], asks the backend to send the
+/// phone code, and only then moves to the code step — so a
+/// number that already has an account is refused here, on the
+/// phone field, instead of after the user waits for a code that
+/// will never come.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -44,6 +49,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _passwordError;
   String? _genderError;
   String? _termsError;
+  bool _checkingPhone = false;
+  bool _phoneAlreadyRegistered = false;
 
   @override
   void initState() {
@@ -88,29 +95,96 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _gender != null &&
       _agreeTerms;
 
-  void _next() {
-    if (!_validate()) return;
+  Future<void> _next() async {
+    if (_checkingPhone || !_validate()) return;
     final cubit = context.read<RegisterCubit>();
+    final phone = _phone.text.trim();
+    final previousPhone = cubit.state.data.phone;
     cubit.update(
       cubit.state.data.copyWith(
         fullName: _name.text.trim(),
-        phone: _phone.text.trim(),
+        phone: phone,
         password: _password.text,
         gender: _gender,
       ),
     );
     final phoneCubit = context.read<PhoneVerificationCubit>();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: cubit),
-            BlocProvider.value(value: phoneCubit),
-          ],
-          child: const VerifyScreen(),
+
+    void openVerify() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cubit),
+              BlocProvider.value(value: phoneCubit),
+            ],
+            child: const VerifyScreen(initialCodeSent: true),
+          ),
         ),
-      ),
-    );
+      );
+    }
+
+    final samePhone =
+        previousPhone.isNotEmpty &&
+        RetryBlockStore.normalizePhone(previousPhone) ==
+            RetryBlockStore.normalizePhone(phone);
+    if (previousPhone.isNotEmpty && !samePhone) {
+      // A different number starts a fresh verification: the old
+      // number's code, attempts and resend wait do not apply.
+      phoneCubit.reset();
+    } else if (samePhone &&
+        !phoneCubit.state.codeLocked &&
+        phoneCubit.state.resendDelaySeconds(DateTime.now()) > 0) {
+      // The code for this number was already sent (or a 429 wait
+      // is running): return to the code screen, where the live
+      // countdown runs, instead of firing another send-code call.
+      openVerify();
+      return;
+    }
+
+    setState(() {
+      _checkingPhone = true;
+      _phoneAlreadyRegistered = false;
+    });
+    // A wait persisted from an earlier session (the normal
+    // resend cooldown or a 429) resumes on the code screen; no
+    // new send-code call is fired while it runs.
+    final persistedBlock = await RetryBlockStore.load('otp_resend', phone);
+    if (!mounted) return;
+    if (persistedBlock != null && !phoneCubit.state.codeLocked) {
+      setState(() => _checkingPhone = false);
+      openVerify();
+      return;
+    }
+    await phoneCubit.sendCode(phone);
+    if (!mounted) return;
+    final verifyState = phoneCubit.state;
+    setState(() => _checkingPhone = false);
+
+    if (verifyState.status != PhoneVerificationStatus.codeSent) {
+      // A 429 wait belongs on the code screen, where its live
+      // countdown and grey resend button run — never as a static
+      // message here that goes stale within a second.
+      if (verifyState.resendBlockedByLimit &&
+          verifyState.resendDelaySeconds(DateTime.now()) > 0) {
+        openVerify();
+        return;
+      }
+      final msg = verifyState.errorFor('phone') ?? verifyState.error;
+      final alreadyRegistered =
+          msg != null &&
+          (msg.contains('مسجّل مسبقاً') ||
+              msg.contains('مسجل مسبقاً') ||
+              msg.toLowerCase().contains('already registered') ||
+              msg.toLowerCase().contains('already been taken'));
+      setState(() {
+        _phoneError = msg;
+        _phoneAlreadyRegistered = alreadyRegistered;
+      });
+      return;
+    }
+
+    openVerify();
   }
 
   @override
@@ -131,8 +205,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _phone,
           keyboardType: TextInputType.phone,
           errorText: _phoneError,
-          onChanged: (_) => setState(() => _phoneError = null),
+          onChanged: (_) => setState(() {
+            _phoneError = null;
+            _phoneAlreadyRegistered = false;
+          }),
         ),
+        if (_phoneAlreadyRegistered)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                ErrorMessageLocale.pick(
+                  'تسجيل الدخول بهذا الرقم',
+                  'Log in with this number',
+                ),
+              ),
+            ),
+          ),
         const SizedBox(height: AppSpacing.md),
         BuildInput(
           label: l10n.passwordLabel,
@@ -212,7 +302,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
         const SizedBox(height: AppSpacing.lg),
-        FormButton(buttonName: l10n.next, functionName: _filled ? _next : null),
+        FormButton(
+          buttonName: l10n.next,
+          functionName: (_filled && !_checkingPhone) ? _next : null,
+          isLoading: _checkingPhone,
+        ),
       ],
     );
   }
