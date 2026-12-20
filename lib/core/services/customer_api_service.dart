@@ -29,10 +29,20 @@ class RemoteTrackingEvent {
       RemoteTrackingEvent(
         id: (json['id'] as num?)?.toInt() ?? 0,
         status: json['status']?.toString() ?? 'awaiting_pickup',
-        title: json['title']?.toString() ?? '',
+        // Ahmed 2026-12-20: the un-cancel event must read
+        // «أقرت الشحنة», not the backend's «ألغي إلغاء الشحنة».
+        title: _trackingTitle(json['title']?.toString() ?? ''),
         description: json['description']?.toString(),
         occurredAt: json['occurred_at']?.toString() ?? '',
       );
+}
+
+String _trackingTitle(String title) {
+  final t = title.trim();
+  if (t == 'ألغي إلغاء الشحنة' || t == 'أُلغي إلغاء الشحنة') {
+    return 'أقرت الشحنة';
+  }
+  return title;
 }
 
 /// One parcel row of a shipment (`parcels` in ShipmentResource).
@@ -307,6 +317,8 @@ class SavedAddress {
     this.districtId,
     this.cityCode,
     this.districtCode,
+    this.cityNameFromApi,
+    this.districtNameFromApi,
     required this.addressLine,
     this.isDefault = false,
   });
@@ -317,10 +329,33 @@ class SavedAddress {
   final int? districtId;
   final String? cityCode;
   final String? districtCode;
+
+  /// Names as sent by the API (nested `city`/`district` objects
+  /// or flat `city_name`/`district_name`), when present.
+  final String? cityNameFromApi;
+  final String? districtNameFromApi;
   final String addressLine;
   final bool isDefault;
 
+  /// Full human address: city - district - neighbourhood/street
+  /// line, e.g. «تعز - المعافر - حي الجمهوري، شارع 26». Parts the
+  /// data does not have are omitted, never shown as raw ids.
+  String fullAddress(List<ReferenceCity> cities) {
+    final parts = <String>[
+      ?cityName(cities),
+      ?districtName(cities),
+      if (addressLine.trim().isNotEmpty) addressLine.trim(),
+    ];
+    // De-duplicate while keeping order (address_line sometimes
+    // repeats the city/district names).
+    final seen = <String>{};
+    return parts.where(seen.add).join(' - ');
+  }
+
   String? cityName(List<ReferenceCity> cities) {
+    if (cityNameFromApi != null && cityNameFromApi!.trim().isNotEmpty) {
+      return cityNameFromApi!.trim();
+    }
     for (final c in cities) {
       if (c.id == cityId) return c.nameAr;
     }
@@ -333,6 +368,9 @@ class SavedAddress {
   }
 
   String? districtName(List<ReferenceCity> cities) {
+    if (districtNameFromApi != null && districtNameFromApi!.trim().isNotEmpty) {
+      return districtNameFromApi!.trim();
+    }
     for (final c in cities) {
       for (final d in c.districts) {
         if (d.id == districtId) return d.nameAr;
@@ -348,16 +386,34 @@ class SavedAddress {
     return null;
   }
 
-  factory SavedAddress.fromJson(Map<String, dynamic> json) => SavedAddress(
-    id: (json['id'] as num?)?.toInt() ?? 0,
-    label: json['label']?.toString() ?? 'المنزل',
-    cityId: (json['city_id'] as num?)?.toInt(),
-    districtId: (json['district_id'] as num?)?.toInt(),
-    cityCode: json['city_code']?.toString(),
-    districtCode: json['district_code']?.toString(),
-    addressLine: json['address_line']?.toString() ?? '',
-    isDefault: json['is_default'] == true,
-  );
+  factory SavedAddress.fromJson(Map<String, dynamic> json) {
+    String? nestedName(Object? rel, String? flat) {
+      if (flat != null && flat.trim().isNotEmpty) return flat;
+      if (rel is Map) {
+        for (final k in ['name_ar', 'name', 'name_en']) {
+          final v = rel[k]?.toString();
+          if (v != null && v.trim().isNotEmpty) return v;
+        }
+      }
+      return null;
+    }
+
+    return SavedAddress(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      label: json['label']?.toString() ?? 'المنزل',
+      cityId: (json['city_id'] as num?)?.toInt(),
+      districtId: (json['district_id'] as num?)?.toInt(),
+      cityCode: json['city_code']?.toString(),
+      districtCode: json['district_code']?.toString(),
+      cityNameFromApi: nestedName(json['city'], json['city_name']?.toString()),
+      districtNameFromApi: nestedName(
+        json['district'],
+        json['district_name']?.toString(),
+      ),
+      addressLine: json['address_line']?.toString() ?? '',
+      isDefault: json['is_default'] == true,
+    );
+  }
 }
 
 /// Unified customer API service wired to `ydan-biad-backend`.
@@ -381,7 +437,13 @@ class CustomerApiService {
   // --- Reference data (live only; cached as offline fallback) ---
 
   Future<List<ReferenceCity>> getCities() async {
-    final raw = await _client.get(ApiEndpoints.refCities, public: true);
+    final raw = await _client.get(
+      ApiEndpoints.refCities,
+      public: true,
+      // Cache-buster: a branch/city the admin just added must
+      // appear on the next screen entry, never a stale copy.
+      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
+    );
     final cities = _dataList(
       raw,
     ).map((e) => ReferenceCity.fromJson(Map<String, dynamic>.from(e))).toList();
@@ -393,7 +455,13 @@ class CustomerApiService {
       _cachedList(StorageKeys.cachedCities, (m) => ReferenceCity.fromJson(m));
 
   Future<List<ReferenceBranch>> getBranches() async {
-    final raw = await _client.get(ApiEndpoints.refBranches, public: true);
+    final raw = await _client.get(
+      ApiEndpoints.refBranches,
+      public: true,
+      // Cache-buster: a branch/city the admin just added must
+      // appear on the next screen entry, never a stale copy.
+      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
+    );
     final branches = _dataList(raw)
         .map((e) => ReferenceBranch.fromJson(Map<String, dynamic>.from(e)))
         .toList();
@@ -413,7 +481,13 @@ class CustomerApiService {
   /// source the prices page renders. Falls back to the cached copy
   /// when offline; never to hard-coded numbers.
   Future<List<ShippingPriceRow>> getPrices() async {
-    final raw = await _client.get(ApiEndpoints.refPrices, public: true);
+    final raw = await _client.get(
+      ApiEndpoints.refPrices,
+      public: true,
+      // Cache-buster: a branch/city the admin just added must
+      // appear on the next screen entry, never a stale copy.
+      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
+    );
     final prices = _dataList(raw)
         .map((e) => ShippingPriceRow.fromJson(Map<String, dynamic>.from(e)))
         .toList();
@@ -427,7 +501,13 @@ class CustomerApiService {
   );
 
   Future<List<ParcelTypeRef>> getParcelTypes() async {
-    final raw = await _client.get(ApiEndpoints.refParcelTypes, public: true);
+    final raw = await _client.get(
+      ApiEndpoints.refParcelTypes,
+      public: true,
+      // Cache-buster: a branch/city the admin just added must
+      // appear on the next screen entry, never a stale copy.
+      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
+    );
     final types = _dataList(
       raw,
     ).map((e) => ParcelTypeRef.fromJson(Map<String, dynamic>.from(e))).toList();

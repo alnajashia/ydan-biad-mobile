@@ -49,6 +49,11 @@ class AppButton extends StatelessWidget {
   final bool expanded;
   final double height;
 
+  bool get _iconAtEnd =>
+      icon == Icons.arrow_forward ||
+      icon == Icons.arrow_forward_rounded ||
+      icon == Icons.chevron_right;
+
   @override
   Widget build(BuildContext context) {
     final effectiveOnPressed = isLoading ? null : onPressed;
@@ -67,7 +72,13 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[
+              // Directional icons sit on the side they point to:
+              // «التالي»'s forward arrow goes at the END of the
+              // label (left in Arabic, pointing left; right in
+              // English, pointing right), «رجوع»'s back arrow at
+              // the START. A forward arrow before the label in RTL
+              // sat on the right pointing back across the text.
+              if (icon != null && !_iconAtEnd) ...[
                 Icon(icon, size: 20),
                 const SizedBox(width: AppSpacing.sm),
               ],
@@ -78,6 +89,10 @@ class AppButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (icon != null && _iconAtEnd) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Icon(icon, size: 20),
+              ],
             ],
           );
 
