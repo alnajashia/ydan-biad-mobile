@@ -69,7 +69,7 @@ class HistoryShipment {
     required this.dbId,
     required this.id,
     required this.route,
-    required this.weightKg,
+    this.weightKg,
     required this.parcels,
     required this.status,
     this.phone = '',
@@ -79,7 +79,7 @@ class HistoryShipment {
   final int dbId;
   final String id;
   final String route;
-  final double weightKg;
+  final double? weightKg;
   final int parcels;
   final ShipmentStatus status;
   final String phone;
@@ -177,7 +177,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
               (s) => HistoryShipment(
                 dbId: s.id,
                 id: s.trackingNumber,
-                route: s.routeLabel,
+                route: s.routeLabelFor(context.l10n.senderBranchPending),
                 weightKg: s.totalWeight,
                 parcels: s.parcelsCount,
                 status: ShipmentStatus.fromApi(s.status),
@@ -497,7 +497,7 @@ class _ShipmentCard extends StatelessWidget {
                         Text(shipment.route, style: theme.textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          '${context.l10n.weightKg('${shipment.weightKg}')}  ·  ${context.l10n.parcelsCountLabel(shipment.parcels)}',
+                          '${shipment.weightKg == null ? context.l10n.weightPending : context.l10n.weightKg('${shipment.weightKg}')}  ·  ${context.l10n.parcelsCountLabel(shipment.parcels)}',
                           style: theme.textTheme.bodyMedium,
                         ),
                       ],

@@ -231,10 +231,14 @@ void main() {
       // صنعاء also reads as the governorate row above.
       expect(find.text('صنعاء'), findsWidgets);
       expect(
-        find.textContaining('السعر محتسب من هاتين المدينتين'),
+        find.textContaining('يحسب السعر بعد الوزن الفعلي من هاتين المدينتين'),
         findsOneWidget,
       );
       expect(find.textContaining('غيّر عنوانك من «العنوان»'), findsOneWidget);
+      // Pre-receipt: no sender branch / weight / price yet.
+      expect(find.text('لم تصل إلى فرع الإرسال بعد'), findsOneWidget);
+      expect(find.text('لم يوزن بعد'), findsOneWidget);
+      expect(find.text('لم يحسب بعد'), findsOneWidget);
       // Dropoff: no appointment row.
       expect(find.text('الموعد'), findsNothing);
     });

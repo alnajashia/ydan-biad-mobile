@@ -530,7 +530,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revPriceCitiesHint =>
-      'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من «العنوان» قبل التأكيد.';
+      'يحسب السعر بعد الوزن الفعلي من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من «العنوان» قبل التأكيد.';
 
   @override
   String get revResponsibility =>
@@ -541,6 +541,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get finalPrice => 'السعر النهائي';
+
+  @override
+  String get senderBranch => 'فرع الإرسال';
+
+  @override
+  String get senderBranchPending => 'لم تصل إلى فرع الإرسال بعد';
+
+  @override
+  String get weightPending => 'لم يوزن بعد';
+
+  @override
+  String get pricePending => 'لم يحسب بعد';
 
   @override
   String get totalWeight => 'الوزن الإجمالي';
