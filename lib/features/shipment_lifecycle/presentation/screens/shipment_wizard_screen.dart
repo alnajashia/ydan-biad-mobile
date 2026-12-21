@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -124,8 +122,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   /// temporarily fills the field.
   String _typedAddress = '';
 
-  Timer? _catalogTimer;
-
   @override
   void initState() {
     super.initState();
@@ -187,17 +183,20 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   bool _branchesInFlight = false;
 
-  Future<void> _loadBranches({bool silent = false}) async {
+  Future<void> _loadBranches({bool silent = false, bool force = false}) async {
     if (_branchesInFlight) return;
     _branchesInFlight = true;
     try {
-      await _loadBranchesInner(silent: silent);
+      await _loadBranchesInner(silent: silent, force: force);
     } finally {
       _branchesInFlight = false;
     }
   }
 
-  Future<void> _loadBranchesInner({bool silent = false}) async {
+  Future<void> _loadBranchesInner({
+    bool silent = false,
+    bool force = false,
+  }) async {
     if (!silent && mounted) setState(() => _branchesLoading = true);
     final api = _api;
     if (api == null) {
@@ -210,7 +209,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       return;
     }
     try {
-      final branches = await api.getBranches();
+      final branches = await api.getBranches(forceRefresh: force);
       if (!mounted) return;
       setState(() {
         _branches = branches;
@@ -248,17 +247,20 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   bool _catalogInFlight = false;
 
-  Future<void> _loadCatalog({bool silent = false}) async {
+  Future<void> _loadCatalog({bool silent = false, bool force = false}) async {
     if (_catalogInFlight) return;
     _catalogInFlight = true;
     try {
-      await _loadCatalogInner(silent: silent);
+      await _loadCatalogInner(silent: silent, force: force);
     } finally {
       _catalogInFlight = false;
     }
   }
 
-  Future<void> _loadCatalogInner({bool silent = false}) async {
+  Future<void> _loadCatalogInner({
+    bool silent = false,
+    bool force = false,
+  }) async {
     if (!silent && mounted) setState(() => _catalogLoading = true);
     final api = _api;
     if (api == null) {
@@ -271,7 +273,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       return;
     }
     try {
-      final types = await api.getParcelTypes();
+      final types = await api.getParcelTypes(forceRefresh: force);
       if (!mounted) return;
       setState(() {
         _catalogTypes = types;
@@ -292,49 +294,40 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     }
   }
 
-  /// Parcel step (re)entered: refetch the catalog and keep it
-  /// fresh while the user stays there, so a type the admin just
+  /// Step (re)entered or app resumed: one cache-busting forced
+  /// refresh of that step's reference data (no polling — the
+  /// service de-duplicates and TTL-caches ordinary reads), so a
+  /// branch/city the admin just added or a parcel type just
   /// approved appears without leaving create-shipment.
   void _onStepEntered(int step) {
-    _catalogTimer?.cancel();
-    // Every step entry refetches its live reference data, and
-    // keeps it fresh while the user stays there: a branch/city
-    // the admin just added (recipient + pickup steps) or a
-    // parcel type just approved (parcel step) appears without
-    // leaving create-shipment. No stale cache is ever shown
-    // when the live call succeeds.
-    void refresh() {
-      if (!mounted || _cubit.state.step != step) return;
-      if (step == 1) {
-        _loadCatalog(silent: true);
-      } else if (step == 0 || step == 2) {
-        _loadBranches(silent: true);
-        _loadCities(silent: true);
-      }
-    }
-
-    refresh();
-    if (step == 0 || step == 1 || step == 2) {
-      _catalogTimer = Timer.periodic(
-        const Duration(seconds: 20),
-        (_) => refresh(),
-      );
+    if (!mounted || _cubit.state.step != step) return;
+    if (step == 1) {
+      _loadCatalog(silent: true, force: true);
+    } else if (step == 0 || step == 2) {
+      _loadBranches(silent: true, force: true);
+      _loadCities(silent: true, force: true);
+      // The parcel step is next: warm its catalog too, so an
+      // approved custom type is already there on entry.
+      _loadCatalog(silent: true, force: true);
     }
   }
 
   bool _citiesInFlight = false;
 
-  Future<void> _loadCities({bool silent = false}) async {
+  Future<void> _loadCities({bool silent = false, bool force = false}) async {
     if (_citiesInFlight) return;
     _citiesInFlight = true;
     try {
-      await _loadCitiesInner(silent: silent);
+      await _loadCitiesInner(silent: silent, force: force);
     } finally {
       _citiesInFlight = false;
     }
   }
 
-  Future<void> _loadCitiesInner({bool silent = false}) async {
+  Future<void> _loadCitiesInner({
+    bool silent = false,
+    bool force = false,
+  }) async {
     if (!silent && mounted) setState(() => _citiesLoading = true);
     final api = _api;
     if (api == null) {
@@ -347,7 +340,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       return;
     }
     try {
-      final cities = await api.getCities();
+      final cities = await api.getCities(forceRefresh: force);
       if (!mounted) return;
       setState(() {
         _cities = cities;
@@ -491,7 +484,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _catalogTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     for (final c in [
       _name,

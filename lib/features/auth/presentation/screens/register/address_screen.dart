@@ -74,7 +74,7 @@ class _AddressScreenState extends State<AddressScreen>
     }
     final api = sl<CustomerApiService>();
     try {
-      final cities = await api.getCities();
+      final cities = await api.getCities(forceRefresh: true);
       if (!mounted) return;
       setState(() {
         _cities = cities;
@@ -250,9 +250,7 @@ class _AddressScreenState extends State<AddressScreen>
               ),
               if (retryRemainingSeconds > 0) ...[
                 const SizedBox(height: AppSpacing.md),
-                RetryCountdownText(
-                  remainingSeconds: retryRemainingSeconds,
-                ),
+                RetryCountdownText(remainingSeconds: retryRemainingSeconds),
               ],
               const SizedBox(height: AppSpacing.xl),
               FormButton(

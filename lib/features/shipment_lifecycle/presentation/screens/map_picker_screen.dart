@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -67,27 +69,69 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   int _requestId = 0;
 
   /// Tile source state: OpenStreetMap first; if its tiles fail
-  /// (blocked/unreachable on the user's network — the map showed
-  /// blank white), fall back once to CARTO's OSM basemap, and
-  /// only then tell the user plainly with a retry.
+  /// or none arrive (blocked/slow on the user's network — the
+  /// map showed blank white, Ahmed item 27), fall through the
+  /// other public OSM-based sources, and only then tell the
+  /// user plainly in Arabic with a retry. The marker and tap
+  /// selection keep working throughout.
   int _tileSource = 0;
   int _tileErrors = 0;
   bool _tilesFailed = false;
+  bool _anyTileLoaded = false;
+  int _tileGeneration = 0;
+  Timer? _tileWatchdog;
 
   static const _tileTemplates = [
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+    'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+    // Esri World Street Map (note the {z}/{y}/{x} order).
+    'https://server.arcgisonline.com/ArcGIS/rest/services/'
+        'World_Street_Map/MapServer/tile/{z}/{y}/{x}',
   ];
 
-  void _onTileError() {
-    _tileErrors++;
-    if (_tileErrors < 4 || !mounted) return;
+  void _armTileWatchdog() {
+    _tileWatchdog?.cancel();
+    // Blank-but-no-error tiles (a blocked host answering empty)
+    // never fire the error callback, so time is the only signal.
+    _tileWatchdog = Timer(const Duration(seconds: 9), () {
+      if (!mounted || _anyTileLoaded || _tilesFailed) return;
+      _advanceTileSource();
+    });
+  }
+
+  void _advanceTileSource() {
     _tileErrors = 0;
     if (_tileSource + 1 < _tileTemplates.length) {
-      setState(() => _tileSource++);
+      setState(() {
+        _tileSource++;
+        _tileGeneration++;
+      });
+      _armTileWatchdog();
     } else if (!_tilesFailed) {
       setState(() => _tilesFailed = true);
     }
+  }
+
+  void _onTileError() {
+    if (_anyTileLoaded) return;
+    _tileErrors++;
+    if (_tileErrors < 3 || !mounted) return;
+    _advanceTileSource();
+  }
+
+  void _onTileLoaded() {
+    if (_anyTileLoaded || !mounted) return;
+    _tileWatchdog?.cancel();
+    // Called during build (tileBuilder): defer the setState.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_anyTileLoaded) {
+        setState(() {
+          _anyTileLoaded = true;
+          _tilesFailed = false;
+        });
+      }
+    });
   }
 
   void _retryTiles() {
@@ -95,7 +139,10 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
       _tileSource = 0;
       _tileErrors = 0;
       _tilesFailed = false;
+      _anyTileLoaded = false;
+      _tileGeneration++;
     });
+    _armTileWatchdog();
   }
 
   @override
@@ -107,10 +154,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
         : MapPickerScreen.defaultCenter;
     _areaName = widget.initialAreaName;
     if (_areaName == null) _resolveArea(_selected);
+    _armTileWatchdog();
   }
 
   @override
   void dispose() {
+    _tileWatchdog?.cancel();
     _dio.close();
     super.dispose();
   }
@@ -232,15 +281,28 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                 options: MapOptions(
                   initialCenter: _selected,
                   initialZoom: 14,
+                  // A calm placeholder colour instead of blank
+                  // white while tiles load or if they fail.
+                  backgroundColor: const Color(0xFFE6EBE6),
                   onTap: (tapPosition, point) => _onTap(point),
                 ),
                 children: [
                   TileLayer(
                     // Keyed by source so a fallback/retry rebuilds
                     // the layer instead of keeping failed tiles.
-                    key: ValueKey('tiles-$_tileSource-$_tilesFailed'),
+                    key: ValueKey('tiles-$_tileSource-$_tileGeneration'),
                     urlTemplate: _tileTemplates[_tileSource],
                     subdomains: const ['a', 'b', 'c', 'd'],
+                    // Failed tiles are evicted, never kept as
+                    // permanent blank squares after a retry.
+                    evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
+                    tileBuilder: (context, tileWidget, tile) {
+                      if (tile.loadFinishedAt != null &&
+                          !tile.loadError) {
+                        _onTileLoaded();
+                      }
+                      return tileWidget;
+                    },
                     // The real applicationId: tile servers reject
                     // generic/unknown user agents with blank tiles.
                     userAgentPackageName: 'com.ydanbiad.app',
@@ -266,6 +328,30 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
               ),
             ),
           ),
+          if (!_anyTileLoaded && !_tilesFailed)
+            PositionedDirectional(
+              start: AppSpacing.page,
+              end: AppSpacing.page,
+              top: AppSpacing.page,
+              child: IgnorePointer(
+                child: Card(
+                  child: Padding(
+                    padding: AppSpacing.cardPadding,
+                    child: Row(
+                      children: const [
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(width: AppSpacing.sm),
+                        Expanded(child: Text('جارٍ تحميل الخريطة…')),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (_tilesFailed)
             PositionedDirectional(
               start: AppSpacing.page,
@@ -337,9 +423,20 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                         ],
                       )
                     else
-                      Text(
-                        _areaName ?? context.l10n.mapAreaFailed,
-                        style: theme.textTheme.bodyLarge,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _areaName ?? context.l10n.mapAreaFailed,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ),
+                          if (_areaName == null)
+                            TextButton(
+                              onPressed: () => _resolveArea(_selected),
+                              child: const Text('إعادة المحاولة'),
+                            ),
+                        ],
                       ),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(

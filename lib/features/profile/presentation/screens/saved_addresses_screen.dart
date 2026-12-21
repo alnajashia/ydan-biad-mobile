@@ -65,7 +65,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
       }
       List<ReferenceCity> cities;
       try {
-        cities = await api.getCities();
+        cities = await api.getCities(forceRefresh: true);
       } catch (_) {
         cities = await api.getCachedCities();
       }
@@ -100,8 +100,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     // Ahmed's rule: grey disabled until the form is filled
     // (first address) or actually changed (editing), then orange.
     bool canSave() {
-      final filled =
-          sheetCity != null && lineCtrl.text.trim().isNotEmpty;
+      final filled = sheetCity != null && lineCtrl.text.trim().isNotEmpty;
       if (!filled) return false;
       if (existing == null) return true;
       return sheetCity!.id != existing.cityId ||
