@@ -21,7 +21,8 @@ class PricesScreen extends StatefulWidget {
   State<PricesScreen> createState() => _PricesScreenState();
 }
 
-class _PricesScreenState extends State<PricesScreen> {
+class _PricesScreenState extends State<PricesScreen>
+    with WidgetsBindingObserver {
   List<ShippingPriceRow> _prices = const [];
   bool _loading = true;
   bool _fromCache = false;
@@ -30,24 +31,38 @@ class _PricesScreenState extends State<PricesScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back in the app: prices the admin just changed must show.
+    if (state == AppLifecycleState.resumed) _load(force: true);
   }
 
   bool _loadInFlight = false;
 
-  Future<void> _load() async {
+  Future<void> _load({bool force = false}) async {
     if (_loadInFlight) return;
     _loadInFlight = true;
     try {
-      await _loadInner();
+      await _loadInner(force: force);
     } finally {
       _loadInFlight = false;
     }
   }
 
-  Future<void> _loadInner() async {
+  Future<void> _loadInner({bool force = false}) async {
+    // A resume/pull refresh keeps the list on screen.
+    if (_prices.isEmpty) setState(() => _loading = true);
     setState(() {
-      _loading = true;
       _error = null;
       _fromCache = false;
     });
@@ -60,7 +75,7 @@ class _PricesScreenState extends State<PricesScreen> {
     }
     final api = sl<CustomerApiService>();
     try {
-      final prices = await api.getPrices();
+      final prices = await api.getPrices(forceRefresh: force);
       if (!mounted) return;
       setState(() {
         _prices = prices;
@@ -68,6 +83,11 @@ class _PricesScreenState extends State<PricesScreen> {
       });
     } catch (_) {
       if (!mounted) return;
+      // A failed silent refresh keeps the prices already shown.
+      if (_prices.isNotEmpty) {
+        setState(() => _loading = false);
+        return;
+      }
       final cached = await api.getCachedPrices();
       if (!mounted) return;
       setState(() {
@@ -91,7 +111,7 @@ class _PricesScreenState extends State<PricesScreen> {
             : _error != null && _prices.isEmpty
             ? AppErrorView(message: _error!, onRetry: _load)
             : RefreshIndicator(
-                onRefresh: _load,
+                onRefresh: () => _load(force: true),
                 child: _prices.isEmpty
                     ? ListView(
                         children: [

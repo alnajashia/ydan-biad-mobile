@@ -79,7 +79,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
       final results = await Future.wait([
         api.getProfile(),
         api.getAddress(),
-        api.getCities(),
+        api.getCities(forceRefresh: true),
       ]);
       if (!mounted) return;
       final profile = results[0] as CustomerProfile;

@@ -60,8 +60,7 @@ class RemoteParcel {
   final String description;
   final int itemCount;
 
-  /// Actual weighed weight only; null until the shipment is
-  /// really weighed (pre-receipt model, Ahmed 2026-12-20/21).
+  /// Actual weighed weight — null until courier/branch weighs it.
   final double? weight;
   final bool isFragile;
   final bool hasChemicals;
@@ -153,9 +152,7 @@ class RemoteShipment {
   final String? notes;
   final List<RemoteParcel> parcels;
 
-  /// Null until the shipment is actually weighed; the price is
-  /// null until it is calculated from that actual weight.
-  /// Never default these to 0 (pre-receipt model).
+  /// Null before branch receipt: not weighed / not priced yet.
   final double? totalWeight;
   final double? totalPrice;
   final int parcelsCount;
@@ -175,6 +172,17 @@ class RemoteShipment {
   final String? scheduleDate;
   final String? scheduleSlot;
 
+  /// Sender branch only exists once the shipment actually
+  /// arrives there — before that say so plainly, never invent one.
+  String get senderBranchLabel =>
+      senderBranchName ?? 'لم تصل إلى فرع الإرسال بعد';
+
+  String get weightLabel =>
+      totalWeight == null ? 'لم يوزن بعد' : '$totalWeight كجم';
+
+  String get priceLabel =>
+      totalPrice == null ? 'لم يحسب بعد' : '${totalPrice!.round()} ريال';
+
   /// Route for list cards. Before branch receipt there is NO
   /// sender branch — never fall back to the pickup address or a
   /// guessed city; say so plainly instead.
@@ -184,7 +192,7 @@ class RemoteShipment {
     return '$from ← $to';
   }
 
-  String get routeLabel => routeLabelFor('لم تصل إلى فرع الإرسال بعد');
+  String get routeLabel => routeLabelFor(senderBranchLabel);
 
   static String? _formatDeliveryAddress(Object? raw) {
     if (raw == null) return null;
@@ -448,42 +456,79 @@ class CustomerApiService {
   final CacheHelper? _cache;
 
   // --- Reference data (live only; cached as offline fallback) ---
+  //
+  // The backend sends no ETag/version for reference lists
+  // (verified live 2026-12-21: Cache-Control: no-cache, no ETag),
+  // so freshness is: short in-memory TTL + in-flight de-duplication
+  // for ordinary reads, and a cache-busting forced refresh when a
+  // screen/step is (re)entered or the app resumes. No polling.
 
-  Future<List<ReferenceCity>> getCities() async {
-    final raw = await _client.get(
-      ApiEndpoints.refCities,
-      public: true,
-      // Cache-buster: a branch/city the admin just added must
-      // appear on the next screen entry, never a stale copy.
-      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
-    );
-    final cities = _dataList(
-      raw,
-    ).map((e) => ReferenceCity.fromJson(Map<String, dynamic>.from(e))).toList();
-    await _cacheList(StorageKeys.cachedCities, cities.map((c) => c.toJson()));
-    return cities;
+  static const referenceTtl = Duration(seconds: 60);
+
+  final Map<String, (DateTime, Object)> _referenceMemory = {};
+  final Map<String, Future<Object>> _referenceInFlight = {};
+
+  Future<List<T>> _reference<T>(
+    String kind,
+    String endpoint,
+    String cacheKey,
+    T Function(Map<String, dynamic>) fromJson,
+    Map<String, dynamic> Function(T) toJson, {
+    bool forceRefresh = false,
+  }) async {
+    final hit = _referenceMemory[kind];
+    if (!forceRefresh &&
+        hit != null &&
+        DateTime.now().difference(hit.$1) < referenceTtl) {
+      return hit.$2 as List<T>;
+    }
+    final running = _referenceInFlight[kind];
+    if (running != null) return (await running) as List<T>;
+    final future = () async {
+      final raw = await _client.get(
+        endpoint,
+        public: true,
+        // Cache-buster: a branch/type/price the admin just added
+        // must appear on the next refresh, never a stale copy.
+        queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
+      );
+      final items = _dataList(
+        raw,
+      ).map((e) => fromJson(Map<String, dynamic>.from(e))).toList();
+      _referenceMemory[kind] = (DateTime.now(), items);
+      await _cacheList(cacheKey, items.map(toJson));
+      return items as Object;
+    }();
+    _referenceInFlight[kind] = future;
+    try {
+      return (await future) as List<T>;
+    } finally {
+      _referenceInFlight.remove(kind);
+    }
   }
+
+  Future<List<ReferenceCity>> getCities({bool forceRefresh = false}) =>
+      _reference(
+        'cities',
+        ApiEndpoints.refCities,
+        StorageKeys.cachedCities,
+        ReferenceCity.fromJson,
+        (c) => c.toJson(),
+        forceRefresh: forceRefresh,
+      );
 
   Future<List<ReferenceCity>> getCachedCities() async =>
       _cachedList(StorageKeys.cachedCities, (m) => ReferenceCity.fromJson(m));
 
-  Future<List<ReferenceBranch>> getBranches() async {
-    final raw = await _client.get(
-      ApiEndpoints.refBranches,
-      public: true,
-      // Cache-buster: a branch/city the admin just added must
-      // appear on the next screen entry, never a stale copy.
-      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
-    );
-    final branches = _dataList(raw)
-        .map((e) => ReferenceBranch.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-    await _cacheList(
-      StorageKeys.cachedBranches,
-      branches.map((b) => b.toJson()),
-    );
-    return branches;
-  }
+  Future<List<ReferenceBranch>> getBranches({bool forceRefresh = false}) =>
+      _reference(
+        'branches',
+        ApiEndpoints.refBranches,
+        StorageKeys.cachedBranches,
+        ReferenceBranch.fromJson,
+        (b) => b.toJson(),
+        forceRefresh: forceRefresh,
+      );
 
   Future<List<ReferenceBranch>> getCachedBranches() async => _cachedList(
     StorageKeys.cachedBranches,
@@ -493,43 +538,30 @@ class CustomerApiService {
   /// Shipping prices from the `shipping_prices` table — the only
   /// source the prices page renders. Falls back to the cached copy
   /// when offline; never to hard-coded numbers.
-  Future<List<ShippingPriceRow>> getPrices() async {
-    final raw = await _client.get(
-      ApiEndpoints.refPrices,
-      public: true,
-      // Cache-buster: a branch/city the admin just added must
-      // appear on the next screen entry, never a stale copy.
-      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
-    );
-    final prices = _dataList(raw)
-        .map((e) => ShippingPriceRow.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-    await _cacheList(StorageKeys.cachedPrices, prices.map((p) => p.toJson()));
-    return prices;
-  }
+  Future<List<ShippingPriceRow>> getPrices({bool forceRefresh = false}) =>
+      _reference(
+        'prices',
+        ApiEndpoints.refPrices,
+        StorageKeys.cachedPrices,
+        ShippingPriceRow.fromJson,
+        (p) => p.toJson(),
+        forceRefresh: forceRefresh,
+      );
 
   Future<List<ShippingPriceRow>> getCachedPrices() async => _cachedList(
     StorageKeys.cachedPrices,
     (m) => ShippingPriceRow.fromJson(m),
   );
 
-  Future<List<ParcelTypeRef>> getParcelTypes() async {
-    final raw = await _client.get(
-      ApiEndpoints.refParcelTypes,
-      public: true,
-      // Cache-buster: a branch/city the admin just added must
-      // appear on the next screen entry, never a stale copy.
-      queryParameters: {'_': DateTime.now().millisecondsSinceEpoch},
-    );
-    final types = _dataList(
-      raw,
-    ).map((e) => ParcelTypeRef.fromJson(Map<String, dynamic>.from(e))).toList();
-    await _cacheList(
-      StorageKeys.cachedParcelTypes,
-      types.map((t) => t.toJson()),
-    );
-    return types;
-  }
+  Future<List<ParcelTypeRef>> getParcelTypes({bool forceRefresh = false}) =>
+      _reference(
+        'parcel-types',
+        ApiEndpoints.refParcelTypes,
+        StorageKeys.cachedParcelTypes,
+        ParcelTypeRef.fromJson,
+        (t) => t.toJson(),
+        forceRefresh: forceRefresh,
+      );
 
   Future<List<ParcelTypeRef>> getCachedParcelTypes() async => _cachedList(
     StorageKeys.cachedParcelTypes,
@@ -847,8 +879,9 @@ class CustomerApiService {
               'type': p.type.name,
             'description': p.description.trim(),
             'item_count': p.itemCount,
-            // No fabricated parcel weight: weight stays null
-            // until the shipment is actually weighed.
+            // No weight: the customer never enters it; courier/
+            // branch records the actual weight at receipt and
+            // only then is the price calculated.
             'is_fragile': p.isFragile,
             'has_chemicals': p.hasChemicals,
           },
@@ -869,9 +902,8 @@ class CustomerApiService {
   }
 
   /// Sender edit while `awaiting_pickup` — full payload, same
-  /// shape as create (`StoreCustomerShipmentRequest`); sender
-  /// branch / weight / price stay null pre-receipt, and the
-  /// server keeps tracking number / pickup code / status.
+  /// shape as create (`StoreCustomerShipmentRequest`); the server
+  /// reprices and keeps tracking number / pickup code / status.
   Future<RemoteShipment> updateShipment(
     int shipmentId,
     Map<String, dynamic> body,
