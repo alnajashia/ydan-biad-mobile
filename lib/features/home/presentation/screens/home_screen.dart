@@ -362,7 +362,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     for (final s in stats.latestShipments) ...[
                       ShipmentCard(
                         id: s.trackingNumber,
-                        route: s.routeLabel,
+                        route: s.routeLabelFor(l10n.senderBranchPending),
                         status: _localizedStatus(context, s.status),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(

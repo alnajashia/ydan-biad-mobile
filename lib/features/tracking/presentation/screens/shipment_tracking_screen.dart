@@ -523,7 +523,10 @@ class _PinnedShipmentCard extends StatelessWidget {
           shipment.trackingNumber,
           style: theme.textTheme.titleMedium,
         ),
-        subtitle: Text(_routeLabel(shipment), style: theme.textTheme.bodySmall),
+        subtitle: Text(
+          _routeLabel(context, shipment),
+          style: theme.textTheme.bodySmall,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -560,8 +563,10 @@ class _PinnedShipmentCard extends StatelessWidget {
   }
 }
 
-String _routeLabel(RemoteShipment shipment) {
-  final from = shipment.senderBranchName ?? shipment.pickupAddress ?? '—';
+String _routeLabel(BuildContext context, RemoteShipment shipment) {
+  // No sender branch before branch receipt — never the pickup
+  // address dressed up as a branch.
+  final from = shipment.senderBranchName ?? context.l10n.senderBranchPending;
   final to = shipment.receiverBranchName ?? shipment.pickupBranchName ?? '—';
   return '$from ← $to';
 }
@@ -619,7 +624,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
     final isDark = theme.brightness == Brightness.dark;
     final s = shipment;
     final journey = shipmentJourneySteps(s.status, context.l10n);
-    final fromCity = s.senderBranchName ?? s.pickupAddress ?? '—';
+    final fromCity = s.senderBranchName ?? context.l10n.senderBranchPending;
     final toCity = s.receiverBranchName ?? s.pickupBranchName ?? '—';
 
     return Column(
@@ -761,7 +766,29 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
             Expanded(
               child: _InfoCard(
                 label: context.l10n.totalWeight,
-                value: context.l10n.weightKg('${s.totalWeight}'),
+                value: s.totalWeight == null
+                    ? context.l10n.weightPending
+                    : context.l10n.weightKg('${s.totalWeight}'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: _InfoCard(
+                label: context.l10n.senderBranch,
+                value: s.senderBranchName ?? context.l10n.senderBranchPending,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: _InfoCard(
+                label: context.l10n.finalPrice,
+                value: s.totalPrice == null
+                    ? context.l10n.pricePending
+                    : context.l10n.priceRial('${s.totalPrice!.round()}'),
               ),
             ),
           ],
@@ -998,7 +1025,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
                             shipmentId: s.id,
                             parcelsCount: s.parcelsCount,
                             totalWeightKg: s.totalWeight,
-                            finalPriceRial: s.totalPrice.round(),
+                            finalPriceRial: s.totalPrice?.round(),
                             branchConfirmationCode: '',
                           ),
                         ),

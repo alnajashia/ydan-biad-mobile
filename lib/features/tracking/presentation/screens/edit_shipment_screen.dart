@@ -14,7 +14,8 @@ import '../../../../core/widgets/app_text_field.dart';
 
 /// Sender edit while the shipment is still with him
 /// (`awaiting_pickup`). The backend takes the full create payload
-/// and reprices; parcels are carried over unchanged (shown as a
+/// and keeps sender branch / weight / price null pre-receipt;
+/// parcels are carried over unchanged (shown as a
 /// summary), everything else is editable here. Pops `true` after
 /// a successful save so the details view refreshes.
 class EditShipmentScreen extends StatefulWidget {
@@ -160,7 +161,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
               AppValidators.normalizeYemeniPhone(_altPhone.text) ??
               _altPhone.text.trim(),
         if (_branchId != null) 'receiver_branch_id': _branchId,
-        'pickup_branch': branchName ?? s.pickupBranchName ?? '',
+        'pickup_branch': branchName ?? s.receiverBranchName ?? '',
         'pickup_method': s.pickupMethod ?? 'another_address',
         if (s.pickupCityId != null) 'pickup_city_id': s.pickupCityId,
         if (s.pickupDistrictId != null)
@@ -180,7 +181,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                   'type': 'other',
                   'description': '',
                   'item_count': s.parcelsCount,
-                  'weight': s.totalWeight > 0 ? s.totalWeight : 1.0,
+                  // No fabricated weight on edit either.
                   'is_fragile': false,
                   'has_chemicals': false,
                 },
@@ -290,8 +291,12 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 Text(
                   '${context.l10n.trackParcelsCount}: '
                   '${context.l10n.parcelsCountLabel(s.parcelsCount)} — '
+                  '${context.l10n.senderBranch}: '
+                  '${s.senderBranchName ?? context.l10n.senderBranchPending} — '
                   '${context.l10n.totalWeight}: '
-                  '${context.l10n.weightKg('${s.totalWeight}')}',
+                  '${s.totalWeight == null ? context.l10n.weightPending : context.l10n.weightKg('${s.totalWeight}')} — '
+                  '${context.l10n.finalPrice}: '
+                  '${s.totalPrice == null ? context.l10n.pricePending : context.l10n.priceRial('${s.totalPrice!.round()}')}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

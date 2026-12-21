@@ -51,7 +51,7 @@ class RemoteParcel {
     this.typeCode,
     this.description = '',
     this.itemCount = 1,
-    this.weight = 1,
+    this.weight,
     this.isFragile = false,
     this.hasChemicals = false,
   });
@@ -59,7 +59,10 @@ class RemoteParcel {
   final String? typeCode;
   final String description;
   final int itemCount;
-  final double weight;
+
+  /// Actual weighed weight only; null until the shipment is
+  /// really weighed (pre-receipt model, Ahmed 2026-12-20/21).
+  final double? weight;
   final bool isFragile;
   final bool hasChemicals;
 
@@ -67,7 +70,7 @@ class RemoteParcel {
     typeCode: json['type_code']?.toString(),
     description: json['description']?.toString() ?? '',
     itemCount: (json['item_count'] as num?)?.toInt() ?? 1,
-    weight: (json['weight'] as num?)?.toDouble() ?? 1,
+    weight: (json['weight'] as num?)?.toDouble(),
     isFragile: json['is_fragile'] == true,
     hasChemicals: json['has_chemicals'] == true,
   );
@@ -79,7 +82,8 @@ class RemoteParcel {
       'type': 'other',
     'description': description,
     'item_count': itemCount,
-    'weight': weight,
+    // No weight is ever sent by the customer: the actual weight
+    // is entered later by the courier / branch employee.
     'is_fragile': isFragile,
     'has_chemicals': hasChemicals,
   };
@@ -108,8 +112,8 @@ class RemoteShipment {
     this.pickupAreaName,
     this.notes,
     this.parcels = const [],
-    this.totalWeight = 0,
-    this.totalPrice = 0,
+    this.totalWeight,
+    this.totalPrice,
     this.parcelsCount = 1,
     this.isFavorite = false,
     this.expectedDeliveryAt,
@@ -148,8 +152,12 @@ class RemoteShipment {
   final String? pickupAreaName;
   final String? notes;
   final List<RemoteParcel> parcels;
-  final double totalWeight;
-  final double totalPrice;
+
+  /// Null until the shipment is actually weighed; the price is
+  /// null until it is calculated from that actual weight.
+  /// Never default these to 0 (pre-receipt model).
+  final double? totalWeight;
+  final double? totalPrice;
   final int parcelsCount;
   final bool isFavorite;
   final String? expectedDeliveryAt;
@@ -167,11 +175,16 @@ class RemoteShipment {
   final String? scheduleDate;
   final String? scheduleSlot;
 
-  String get routeLabel {
-    final from = senderBranchName ?? pickupAddress ?? 'صنعاء';
-    final to = receiverBranchName ?? pickupBranchName ?? 'تعز';
+  /// Route for list cards. Before branch receipt there is NO
+  /// sender branch — never fall back to the pickup address or a
+  /// guessed city; say so plainly instead.
+  String routeLabelFor(String senderBranchPending) {
+    final from = senderBranchName ?? senderBranchPending;
+    final to = receiverBranchName ?? pickupBranchName ?? '—';
     return '$from ← $to';
   }
+
+  String get routeLabel => routeLabelFor('لم تصل إلى فرع الإرسال بعد');
 
   static String? _formatDeliveryAddress(Object? raw) {
     if (raw == null) return null;
@@ -240,8 +253,8 @@ class RemoteShipment {
                 .map((e) => RemoteParcel.fromJson(Map<String, dynamic>.from(e)))
                 .toList()
           : const [],
-      totalWeight: (json['total_weight'] as num?)?.toDouble() ?? 0,
-      totalPrice: (json['total_price'] as num?)?.toDouble() ?? 0,
+      totalWeight: (json['total_weight'] as num?)?.toDouble(),
+      totalPrice: (json['total_price'] as num?)?.toDouble(),
       parcelsCount: (json['parcels_count'] as num?)?.toInt() ?? 1,
       isFavorite: json['is_favorite'] == true,
       expectedDeliveryAt: json['expected_delivery_at']?.toString(),
@@ -834,7 +847,8 @@ class CustomerApiService {
               'type': p.type.name,
             'description': p.description.trim(),
             'item_count': p.itemCount,
-            'weight': 1.0,
+            // No fabricated parcel weight: weight stays null
+            // until the shipment is actually weighed.
             'is_fragile': p.isFragile,
             'has_chemicals': p.hasChemicals,
           },
@@ -855,8 +869,9 @@ class CustomerApiService {
   }
 
   /// Sender edit while `awaiting_pickup` — full payload, same
-  /// shape as create (`StoreCustomerShipmentRequest`); the server
-  /// reprices and keeps tracking number / pickup code / status.
+  /// shape as create (`StoreCustomerShipmentRequest`); sender
+  /// branch / weight / price stay null pre-receipt, and the
+  /// server keeps tracking number / pickup code / status.
   Future<RemoteShipment> updateShipment(
     int shipmentId,
     Map<String, dynamic> body,
@@ -918,8 +933,8 @@ class CustomerApiService {
     return ShipmentOutcome(
       shipmentId: shipment?.id ?? shipmentId,
       parcelsCount: shipment?.parcelsCount ?? 1,
-      totalWeightKg: shipment?.totalWeight ?? 0,
-      finalPriceRial: shipment?.totalPrice.round() ?? 0,
+      totalWeightKg: shipment?.totalWeight,
+      finalPriceRial: shipment?.totalPrice?.round(),
       // Phase 8: verify-receipt returns the SAME pickup code the
       // customer gave the courier (no `BR-` prefix anymore); an
       // absent code stays empty rather than an invented placeholder.

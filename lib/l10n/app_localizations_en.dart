@@ -532,7 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revPriceCitiesHint =>
-      'The price is calculated from these two cities: the source city and the destination city. If you are not at this address, change your address under Address before confirming.';
+      'The price is calculated after the actual weighing, from these two cities: the source city and the destination city. If you are not at this address, change your address under Address before confirming.';
 
   @override
   String get revResponsibility =>
@@ -543,6 +543,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finalPrice => 'Final price';
+
+  @override
+  String get senderBranch => 'Sender branch';
+
+  @override
+  String get senderBranchPending => 'Not yet received at the sender branch';
+
+  @override
+  String get weightPending => 'Not weighed yet';
+
+  @override
+  String get pricePending => 'Not calculated yet';
 
   @override
   String get totalWeight => 'Total weight';

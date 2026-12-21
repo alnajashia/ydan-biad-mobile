@@ -55,10 +55,21 @@ void main() {
 
   group('ShipmentOutcome', () {
     test('labels match the designs', () {
-      const outcome = ShipmentOutcome();
+      const outcome = ShipmentOutcome(
+        totalWeightKg: 6.80,
+        finalPriceRial: 4500,
+      );
       expect(outcome.trackingLabel, '#12525');
       expect(outcome.weightLabel, '6.80 كجم');
       expect(outcome.priceLabel, '4,500 ريال');
+    });
+
+    test('pre-receipt outcome shows pending, never sample values', () {
+      const outcome = ShipmentOutcome();
+      expect(outcome.totalWeightKg, isNull);
+      expect(outcome.finalPriceRial, isNull);
+      expect(outcome.weightLabel, 'لم يوزن بعد');
+      expect(outcome.priceLabel, 'لم يحسب بعد');
     });
   });
 

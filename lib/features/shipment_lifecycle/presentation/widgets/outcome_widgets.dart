@@ -40,12 +40,16 @@ class OutcomeSummaryCard extends StatelessWidget {
         children: [
           _Row(
             label: context.l10n.totalWeight,
-            value: context.l10n.weightKg(outcome.weightValue),
+            value: outcome.weightValue == null
+                ? context.l10n.weightPending
+                : context.l10n.weightKg(outcome.weightValue!),
           ),
           const SizedBox(height: AppSpacing.md),
           _Row(
             label: context.l10n.finalPrice,
-            value: context.l10n.priceRial(outcome.priceValue),
+            value: outcome.priceValue == null
+                ? context.l10n.pricePending
+                : context.l10n.priceRial(outcome.priceValue!),
           ),
         ],
       ),

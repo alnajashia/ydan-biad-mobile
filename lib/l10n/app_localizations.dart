@@ -1127,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @revPriceCitiesHint.
   ///
   /// In ar, this message translates to:
-  /// **'السعر محتسب من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من «العنوان» قبل التأكيد.'**
+  /// **'يحسب السعر بعد الوزن الفعلي من هاتين المدينتين: مدينة المصدر ومدينة الوجهة. إن لم تكن في هذا العنوان، غيّر عنوانك من «العنوان» قبل التأكيد.'**
   String get revPriceCitiesHint;
 
   /// No description provided for @revResponsibility.
@@ -1147,6 +1147,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السعر النهائي'**
   String get finalPrice;
+
+  /// No description provided for @senderBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرع الإرسال'**
+  String get senderBranch;
+
+  /// No description provided for @senderBranchPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تصل إلى فرع الإرسال بعد'**
+  String get senderBranchPending;
+
+  /// No description provided for @weightPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يوزن بعد'**
+  String get weightPending;
+
+  /// No description provided for @pricePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحسب بعد'**
+  String get pricePending;
 
   /// No description provided for @totalWeight.
   ///

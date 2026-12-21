@@ -50,6 +50,19 @@ class ReviewStep extends StatelessWidget {
             label: context.l10n.revDeliveryAddress,
             value: draft.pickupAddress,
           ),
+        // Pre-receipt: no sender branch, no weight, no price yet.
+        ReviewRow(
+          label: context.l10n.senderBranch,
+          value: context.l10n.senderBranchPending,
+        ),
+        ReviewRow(
+          label: context.l10n.totalWeight,
+          value: context.l10n.weightPending,
+        ),
+        ReviewRow(
+          label: context.l10n.finalPrice,
+          value: context.l10n.pricePending,
+        ),
         ReviewRow(
           label: context.l10n.revParcels,
           value: '${draft.totalParcels}',
