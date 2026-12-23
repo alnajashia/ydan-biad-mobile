@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'الشخص الموجود عند الاستلام'**
   String get pickupPerson;
 
+  /// No description provided for @pickupPersonIdHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: يجب أن يكون الشخص الموجود عند الاستلام بنفس الاسم المدوّن في البطاقة.'**
+  String get pickupPersonIdHint;
+
   /// No description provided for @pickupAddress.
   ///
   /// In ar, this message translates to:

@@ -144,6 +144,7 @@
   "ptOther": "Other",
   "pickupSection": "Pickup details",
   "pickupPerson": "Person present at pickup",
+  "pickupPersonIdHint": "Note: The person present at pickup must have the same name as shown on their ID card.",
   "pickupAddress": "Detailed address",
   "pickupAddressHint": "e.g. Capital market",
   "addOptional": "Add (optional)",

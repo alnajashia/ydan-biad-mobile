@@ -447,6 +447,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupPerson => 'Person present at pickup';
 
   @override
+  String get pickupPersonIdHint =>
+      'Note: The person present at pickup must have the same name as shown on their ID card.';
+
+  @override
   String get pickupAddress => 'Detailed address';
 
   @override
