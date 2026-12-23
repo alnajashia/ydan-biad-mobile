@@ -446,6 +446,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickupPerson => 'الشخص الموجود عند الاستلام';
 
   @override
+  String get pickupPersonIdHint =>
+      'تنبيه: يجب أن يكون الشخص الموجود عند الاستلام بنفس الاسم المدوّن في البطاقة.';
+
+  @override
   String get pickupAddress => 'العنوان بالتفصيل';
 
   @override

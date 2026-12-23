@@ -11,6 +11,7 @@ import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/pickup_person_id_hint.dart';
 
 /// Sender edit while the shipment is still with him
 /// (`awaiting_pickup`). The backend takes the full create payload
@@ -264,6 +265,8 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                   onChanged: (_) => setState(() {}),
                   prefixIcon: Icons.person_outline,
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                const PickupPersonIdHint(),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: context.l10n.pickupAddress,

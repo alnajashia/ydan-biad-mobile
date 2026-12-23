@@ -144,6 +144,7 @@
   "ptOther": "أخرى",
   "pickupSection": "بيانات الاستلام",
   "pickupPerson": "الشخص الموجود عند الاستلام",
+  "pickupPersonIdHint": "تنبيه: يجب أن يكون الشخص الموجود عند الاستلام بنفس الاسم المدوّن في البطاقة.",
   "pickupAddress": "العنوان بالتفصيل",
   "pickupAddressHint": "مثال: سوق العاصمة",
   "addOptional": "إضافة (اختياري)",

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/pickup_person_id_hint.dart';
 import '../../domain/entities/shipment_draft.dart';
 import '../widgets/pickup_widgets.dart';
 import '../widgets/wizard_chrome.dart';
@@ -22,6 +23,12 @@ import '../widgets/wizard_chrome.dart';
 ///   decide which branches see the shipment), address details
 ///   and the map point for the courier. The map may suggest the
 ///   city/district; the dropdown choice is authoritative.
+/// Under the pickup-person field a fixed notice says the
+/// person present at pickup must have the same name as on
+/// their ID card (Ahmed, 2026-12-23, item 4); it shows for
+/// both home-pickup methods and is hidden with the rest of
+/// the form on branch dropoff, where no pickup person is
+/// asked for.
 /// The pickup date is home-pickup only, and there is no time
 /// slot — the system has one period only. The date picker only
 /// offers available dates (`GET /branches/{id}/available-dates`);
@@ -135,6 +142,8 @@ class PickupStep extends StatelessWidget {
             validator: AppValidators.fullName,
             textInputAction: TextInputAction.next,
           ),
+          const SizedBox(height: AppSpacing.sm),
+          const PickupPersonIdHint(),
           if (senderName != null && senderName!.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Align(
