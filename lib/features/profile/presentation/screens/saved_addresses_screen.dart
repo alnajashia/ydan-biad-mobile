@@ -9,6 +9,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../shipment_lifecycle/presentation/screens/map_picker_screen.dart';
+import '../../../shipment_lifecycle/presentation/widgets/pickup_widgets.dart';
 
 /// «العنوان» — the customer has ONE saved address, wired to
 /// `/api/customer/addresses`. View + edit only: no list, no
@@ -97,6 +99,13 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         .where((d) => d.id == existing?.districtId)
         .firstOrNull;
     var saving = false;
+    // The home map point: prefilled from the saved address,
+    // picked/changed on the same map «عنوان آخر» uses, so the
+    // courier gets a pin for saved-address pickup too.
+    double? sheetLatitude = existing?.latitude;
+    double? sheetLongitude = existing?.longitude;
+    String? sheetAreaName;
+    var pickingLocation = false;
     // Ahmed's rule: grey disabled until the form is filled
     // (first address) or actually changed (editing), then orange.
     bool canSave() {
@@ -105,7 +114,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
       if (existing == null) return true;
       return sheetCity!.id != existing.cityId ||
           sheetDistrict?.id != existing.districtId ||
-          lineCtrl.text.trim() != existing.addressLine.trim();
+          lineCtrl.text.trim() != existing.addressLine.trim() ||
+          sheetLatitude != existing.latitude ||
+          sheetLongitude != existing.longitude;
     }
 
     final saved = await showModalBottomSheet<bool>(
@@ -198,6 +209,36 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                       ? ctx.l10n.addressLineRequired
                       : null,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                MapPlaceholder(
+                  latitude: sheetLatitude,
+                  areaName: sheetAreaName,
+                  onPickLocation: () async {
+                    if (pickingLocation || saving) return;
+                    pickingLocation = true;
+                    try {
+                      final picked = await Navigator.of(ctx)
+                          .push<MapPickResult>(
+                            MaterialPageRoute(
+                              builder: (_) => MapPickerScreen(
+                                initialLatitude: sheetLatitude,
+                                initialLongitude: sheetLongitude,
+                                initialAreaName: sheetAreaName,
+                              ),
+                            ),
+                          );
+                      if (picked != null && ctx.mounted) {
+                        setSheetState(() {
+                          sheetLatitude = picked.point.latitude;
+                          sheetLongitude = picked.point.longitude;
+                          sheetAreaName = picked.areaName;
+                        });
+                      }
+                    } finally {
+                      pickingLocation = false;
+                    }
+                  },
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 AppButton(
                   label: 'حفظ العنوان',
@@ -217,6 +258,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                               cityId: sheetCity!.id,
                               districtId: sheetDistrict?.id,
                               addressLine: lineCtrl.text,
+                              latitude: sheetLatitude,
+                              longitude: sheetLongitude,
                             );
                             if (ctx.mounted) Navigator.of(ctx).pop(true);
                           } catch (e) {
@@ -301,9 +344,13 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           style: theme.textTheme.titleMedium,
                         ),
                         subtitle: Text(
-                          _place(address).isEmpty
-                              ? address.addressLine
-                              : '${_place(address)}\n${address.addressLine}',
+                          [
+                            if (_place(address).isNotEmpty) _place(address),
+                            address.addressLine,
+                            address.latitude != null
+                                ? 'تم تحديد الموقع على الخريطة'
+                                : 'لم يُحدد الموقع على الخريطة بعد',
+                          ].join('\n'),
                           style: theme.textTheme.bodyMedium,
                         ),
                       ),

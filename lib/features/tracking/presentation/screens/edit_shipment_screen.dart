@@ -12,6 +12,8 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/pickup_person_id_hint.dart';
+import '../../../shipment_lifecycle/presentation/screens/map_picker_screen.dart';
+import '../../../shipment_lifecycle/presentation/widgets/pickup_widgets.dart';
 
 /// Sender edit while the shipment is still with him
 /// (`awaiting_pickup`). The backend takes the full create payload
@@ -66,10 +68,20 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
       _address.text != _initial.address ||
       _note.text != _initial.note ||
       _branchId != _initial.branchId ||
-      _date != _initial.date;
+      _date != _initial.date ||
+      _pickupLatitude != widget.shipment.pickupLatitude ||
+      _pickupLongitude != widget.shipment.pickupLongitude;
 
   bool get _canSave =>
       _changed && _name.text.trim().isNotEmpty && _phone.text.trim().isNotEmpty;
+
+  // The courier's map pin, carried over from the shipment and
+  // changeable here; it is re-sent on save so an edit can never
+  // erase the location the courier navigates to.
+  late double? _pickupLatitude = widget.shipment.pickupLatitude;
+  late double? _pickupLongitude = widget.shipment.pickupLongitude;
+  late String? _pickupAreaName = widget.shipment.pickupAreaName;
+  bool _pickingLocation = false;
 
   List<ReferenceBranch> _branches = const [];
   int? _branchId;
@@ -141,6 +153,31 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     if (picked != null) setState(() => _date = picked);
   }
 
+  Future<void> _pickLocation() async {
+    if (_pickingLocation) return;
+    _pickingLocation = true;
+    try {
+      final picked = await Navigator.of(context).push<MapPickResult>(
+        MaterialPageRoute(
+          builder: (_) => MapPickerScreen(
+            initialLatitude: _pickupLatitude,
+            initialLongitude: _pickupLongitude,
+            initialAreaName: _pickupAreaName,
+          ),
+        ),
+      );
+      if (picked != null && mounted) {
+        setState(() {
+          _pickupLatitude = picked.point.latitude;
+          _pickupLongitude = picked.point.longitude;
+          _pickupAreaName = picked.areaName;
+        });
+      }
+    } finally {
+      _pickingLocation = false;
+    }
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     if (!(_form.currentState?.validate() ?? false)) return;
@@ -171,7 +208,11 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
           'pickup_person': _person.text.trim(),
         if (_address.text.trim().isNotEmpty)
           'pickup_address': _address.text.trim(),
-        if (s.pickupAreaName != null) 'pickup_area_name': s.pickupAreaName,
+        if (_pickupAreaName != null) 'pickup_area_name': _pickupAreaName,
+        if (!_isDropOff && _pickupLatitude != null)
+          'pickup_latitude': _pickupLatitude,
+        if (!_isDropOff && _pickupLongitude != null)
+          'pickup_longitude': _pickupLongitude,
         if (!_isDropOff)
           'pickup_date':
               '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
@@ -275,6 +316,12 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                   prefixIcon: Icons.location_on_outlined,
                 ),
                 if (!_isDropOff) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  MapPlaceholder(
+                    onPickLocation: _pickLocation,
+                    latitude: _pickupLatitude,
+                    areaName: _pickupAreaName,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
                     label: context.l10n.pickupDate,

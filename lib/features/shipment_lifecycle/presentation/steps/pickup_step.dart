@@ -156,13 +156,23 @@ class PickupStep extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
-          if (_isSavedAddress)
+          if (_isSavedAddress) ...[
             AppTextField(
               label: context.l10n.registeredAddressLabel,
               controller: addressController,
               readOnly: true,
               prefixIcon: Icons.home_outlined,
-            )
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            // The courier needs a pin for the registered address
+            // too — prefilled from the saved address when it has
+            // one, adjustable here for this shipment.
+            MapPlaceholder(
+              onPickLocation: onPickLocation,
+              latitude: draft.pickupLatitude,
+              areaName: draft.pickupAreaName,
+            ),
+          ]
           else ...[
             if (citiesLoading)
               const Center(child: CircularProgressIndicator())
