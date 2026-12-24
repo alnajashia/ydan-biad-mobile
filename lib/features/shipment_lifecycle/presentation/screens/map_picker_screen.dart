@@ -36,10 +36,15 @@ class MapPickResult {
   final String? districtName;
 }
 
-/// Full-screen map picker (OpenStreetMap via flutter_map — no API
-/// key needed). Tap the map to choose the pickup location; the
-/// bottom card names the area (from OpenStreetMap's reverse
-/// geocoder) and confirming pops with a [MapPickResult].
+/// Full-screen map picker in the Google Maps style Ahmed asked
+/// for: Google road-map tiles first (the same look as the
+/// courier's Google Maps), OpenStreetMap-based sources as
+/// fallback, a pin fixed at the screen centre — drag the map
+/// under the pin (or tap to jump there) and the selected point
+/// is always the map centre. The bottom card names the area
+/// (reverse-geocoded after movement stops) and confirming pops
+/// with a [MapPickResult]; confirming is never blocked waiting
+/// for the area name.
 class MapPickerScreen extends StatefulWidget {
   const MapPickerScreen({
     super.key,
@@ -55,12 +60,40 @@ class MapPickerScreen extends StatefulWidget {
   /// Taiz — the default branch's city — used until the user picks.
   static const defaultCenter = LatLng(13.5782, 44.0216);
 
+  /// Tile sources in order: Google road map first (fast CDN,
+  /// the look Ahmed asked for), then the public OSM-based
+  /// sources if Google is unreachable on his network.
+  static const tileTemplates = [
+    'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+    'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+    // Esri World Street Map (note the {z}/{y}/{x} order).
+    'https://server.arcgisonline.com/ArcGIS/rest/services/'
+        'World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  ];
+
+  static const tileSubdomains = [
+    ['0', '1', '2', '3'],
+    ['a', 'b', 'c', 'd'],
+    ['a', 'b', 'c', 'd'],
+    ['a', 'b', 'c', 'd'],
+    ['a', 'b', 'c', 'd'],
+  ];
+
+  /// Area name resolves this long after the map stops moving,
+  /// never on every drag frame.
+  static const resolveDebounce = Duration(milliseconds: 600);
+
   @override
   State<MapPickerScreen> createState() => _MapPickerScreenState();
 }
 
 class _MapPickerScreenState extends State<MapPickerScreen> {
   final _dio = Dio();
+  final _mapController = MapController();
+  Timer? _resolveDebounce;
+  CancelToken? _resolveCancel;
   late LatLng _selected;
   String? _areaName;
   String? _cityName;
@@ -81,15 +114,6 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   int _tileGeneration = 0;
   Timer? _tileWatchdog;
 
-  static const _tileTemplates = [
-    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-    'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
-    // Esri World Street Map (note the {z}/{y}/{x} order).
-    'https://server.arcgisonline.com/ArcGIS/rest/services/'
-        'World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-  ];
-
   void _armTileWatchdog() {
     _tileWatchdog?.cancel();
     // Blank-but-no-error tiles (a blocked host answering empty)
@@ -107,7 +131,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
 
   void _advanceTileSource() {
     _tileErrors = 0;
-    if (_tileSource + 1 < _tileTemplates.length) {
+    if (_tileSource + 1 < MapPickerScreen.tileTemplates.length) {
       setState(() {
         _tileSource++;
         _tileGeneration++;
@@ -167,20 +191,25 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   @override
   void dispose() {
     _tileWatchdog?.cancel();
+    _resolveDebounce?.cancel();
+    _resolveCancel?.cancel();
+    _mapController.dispose();
     _dio.close();
     super.dispose();
   }
 
   /// Reverse-geocodes [point] via Nominatim and keeps the area
-  /// name (neighbourhood/district + city) for display.
+  /// name (neighbourhood/district + city) for display. The last
+  /// known name stays on screen while resolving — clearing it
+  /// made the card flicker to «جارٍ تحديد المنطقة…» on every
+  /// move (Ahmed's screenshot). A newer request cancels and
+  /// supersedes any stale one.
   Future<void> _resolveArea(LatLng point) async {
     final id = ++_requestId;
-    setState(() {
-      _resolving = true;
-      _areaName = null;
-      _cityName = null;
-      _districtName = null;
-    });
+    _resolveCancel?.cancel();
+    final cancel = CancelToken();
+    _resolveCancel = cancel;
+    if (mounted) setState(() => _resolving = true);
     String? name;
     String? cityName;
     String? districtName;
@@ -194,9 +223,11 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           'accept-language': 'ar',
           'zoom': 16,
         },
+        cancelToken: cancel,
         options: Options(
           headers: {'User-Agent': 'ydan_biad/1.0 (hand-in-hand delivery app)'},
-          receiveTimeout: const Duration(seconds: 10),
+          connectTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 6),
         ),
       );
       name = _areaNameFrom(response.data);
@@ -209,10 +240,26 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     if (!mounted || id != _requestId) return;
     setState(() {
       _resolving = false;
-      _areaName = name;
-      _cityName = cityName;
-      _districtName = districtName;
+      // Keep the last known name/suggestion if this lookup
+      // failed; a successful one replaces them.
+      if (name != null) {
+        _areaName = name;
+        _cityName = cityName;
+        _districtName = districtName;
+      }
     });
+  }
+
+  /// Map moved: the selected point is the centre under the
+  /// fixed pin. Resolve the area name only once movement has
+  /// stopped for [MapPickerScreen.resolveDebounce].
+  void _onPositionChanged(MapCamera camera, bool hasGesture) {
+    _selected = camera.center;
+    _resolveDebounce?.cancel();
+    _resolveDebounce = Timer(
+      MapPickerScreen.resolveDebounce,
+      () => _resolveArea(_selected),
+    );
   }
 
   String? _areaNameFrom(Map<String, dynamic>? data) {
@@ -267,8 +314,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   }
 
   void _onTap(LatLng point) {
-    setState(() => _selected = point);
-    _resolveArea(point);
+    // Tap-to-move: jump the centre (and the fixed pin) to the
+    // tapped point; onPositionChanged debounces the lookup.
+    _mapController.move(point, _mapController.camera.zoom);
   }
 
   @override
@@ -285,27 +333,34 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: FlutterMap(
+                mapController: _mapController,
                 options: MapOptions(
                   initialCenter: _selected,
-                  initialZoom: 14,
+                  // Street level when reopening on a saved pin,
+                  // city level for a first pick in Taiz.
+                  initialZoom:
+                      (widget.initialLatitude != null &&
+                          widget.initialLongitude != null)
+                      ? 16
+                      : 14,
                   // A calm placeholder colour instead of blank
                   // white while tiles load or if they fail.
                   backgroundColor: const Color(0xFFE6EBE6),
                   onTap: (tapPosition, point) => _onTap(point),
+                  onPositionChanged: _onPositionChanged,
                 ),
                 children: [
                   TileLayer(
                     // Keyed by source so a fallback/retry rebuilds
                     // the layer instead of keeping failed tiles.
                     key: ValueKey('tiles-$_tileSource-$_tileGeneration'),
-                    urlTemplate: _tileTemplates[_tileSource],
-                    subdomains: const ['a', 'b', 'c', 'd'],
+                    urlTemplate: MapPickerScreen.tileTemplates[_tileSource],
+                    subdomains: MapPickerScreen.tileSubdomains[_tileSource],
                     // Failed tiles are evicted, never kept as
                     // permanent blank squares after a retry.
                     evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
                     tileBuilder: (context, tileWidget, tile) {
-                      if (tile.loadFinishedAt != null &&
-                          !tile.loadError) {
+                      if (tile.loadFinishedAt != null && !tile.loadError) {
                         _onTileLoaded();
                       }
                       return tileWidget;
@@ -314,24 +369,33 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                     // generic/unknown user agents with blank tiles.
                     userAgentPackageName: 'com.ydanbiad.app',
                     maxNativeZoom: 19,
+                    // Prefetch a ring around the viewport and
+                    // keep recent tiles, so dragging under the
+                    // centre pin does not chase blank squares;
+                    // short fade so loaded tiles appear fast.
+                    keepBuffer: 3,
+                    panBuffer: 2,
+                    tileDisplay: const TileDisplay.fadeIn(
+                      duration: Duration(milliseconds: 150),
+                    ),
                     errorTileCallback: (tile, error, stackTrace) =>
                         _onTileError(),
                   ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: _selected,
-                        width: 44,
-                        height: 44,
-                        child: const Icon(
-                          Icons.location_on,
-                          color: AppColors.primary,
-                          size: 44,
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
+              ),
+            ),
+          ),
+          // Fixed centre pin (Google Maps picking style): the
+          // map drags under it, its tip marks the centre.
+          IgnorePointer(
+            child: Center(
+              child: Transform.translate(
+                offset: Offset(0, -22),
+                child: Icon(
+                  Icons.location_on,
+                  color: AppColors.primary,
+                  size: 44,
+                ),
               ),
             ),
           ),
@@ -423,9 +487,11 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            context.l10n.mapLocating,
-                            style: theme.textTheme.bodyLarge,
+                          Expanded(
+                            child: Text(
+                              _areaName ?? context.l10n.mapLocating,
+                              style: theme.textTheme.bodyLarge,
+                            ),
                           ),
                         ],
                       )
