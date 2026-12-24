@@ -382,10 +382,16 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       // The registered city/district price saved-address pickup
       // and branch dropoff (source city) and locate the pickup
       // for the assignment queue.
+      final draftNow = _cubit.state.draft;
       _cubit.updateDraft(
-        _cubit.state.draft.copyWith(
+        draftNow.copyWith(
           registeredCityId: saved?.cityId ?? profile.cityId,
           registeredDistrictId: saved?.districtId ?? profile.districtId,
+          // Saved-address pickup carries the home map point to
+          // the courier, exactly like «عنوان آخر» — seed it
+          // unless the customer already picked a point here.
+          pickupLatitude: draftNow.pickupLatitude ?? saved?.latitude,
+          pickupLongitude: draftNow.pickupLongitude ?? saved?.longitude,
         ),
       );
       _syncRegisteredCityName();
@@ -977,6 +983,18 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       _typedAddress = _address.text;
       if (_registeredAddress != null) {
         _address.text = _registeredAddress!;
+      }
+      // The pin must be the registered address's, not a stale
+      // point picked earlier for «عنوان آخر».
+      final saved = _savedAddress;
+      if (saved?.latitude != null && saved?.longitude != null) {
+        _cubit.updateDraft(
+          _cubit.state.draft.copyWith(
+            pickupLatitude: saved!.latitude,
+            pickupLongitude: saved.longitude,
+            clearPickupAreaName: true,
+          ),
+        );
       }
     } else if (draft.pickupMethod != PickupMethod.savedAddress &&
         previous.pickupMethod == PickupMethod.savedAddress) {

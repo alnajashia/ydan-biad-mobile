@@ -155,10 +155,12 @@ void main() {
     expect(find.text('جارٍ تحميل الخريطة…'), findsOneWidget);
 
     // No tile ever loads in the test environment: the watchdog
-    // walks every source (4 × 9s) and lands on the Arabic
-    // failure card with a retry, never a silent blank map.
+    // walks every source (4 × 25s — generous, so a slow network
+    // is not churned off the first source like the courier map
+    // never is) and lands on the Arabic failure card with a
+    // retry, never a silent blank map.
     for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 26));
     }
     expect(
       find.text('تعذر تحميل الخريطة، تحقق من الاتصال بالإنترنت ثم حاول مجدداً'),

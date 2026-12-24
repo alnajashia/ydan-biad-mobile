@@ -94,7 +94,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     _tileWatchdog?.cancel();
     // Blank-but-no-error tiles (a blocked host answering empty)
     // never fire the error callback, so time is the only signal.
-    _tileWatchdog = Timer(const Duration(seconds: 9), () {
+    // The wait is generous on purpose: on a slow connection the
+    // first source (the same one the courier map uses) is still
+    // loading at 9s, and switching sources discards those
+    // in-flight tiles — the customer map then never finished
+    // loading while the courier's plain map did (Ahmed item 12).
+    _tileWatchdog = Timer(const Duration(seconds: 25), () {
       if (!mounted || _anyTileLoaded || _tilesFailed) return;
       _advanceTileSource();
     });
@@ -116,7 +121,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   void _onTileError() {
     if (_anyTileLoaded) return;
     _tileErrors++;
-    if (_tileErrors < 3 || !mounted) return;
+    // A few failed edge tiles are normal; only a sustained
+    // failure means this source is unreachable.
+    if (_tileErrors < 8 || !mounted) return;
     _advanceTileSource();
   }
 

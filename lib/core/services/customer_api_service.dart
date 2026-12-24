@@ -109,6 +109,8 @@ class RemoteShipment {
     this.pickupPerson,
     this.pickupAddress,
     this.pickupAreaName,
+    this.pickupLatitude,
+    this.pickupLongitude,
     this.notes,
     this.parcels = const [],
     this.totalWeight,
@@ -149,6 +151,12 @@ class RemoteShipment {
   final String? pickupPerson;
   final String? pickupAddress;
   final String? pickupAreaName;
+
+  /// Map point the courier navigates to (null when the sender
+  /// never picked one). Parsed and re-sent on edit so editing a
+  /// shipment can never silently erase the courier's location.
+  final double? pickupLatitude;
+  final double? pickupLongitude;
   final String? notes;
   final List<RemoteParcel> parcels;
 
@@ -216,6 +224,11 @@ class RemoteShipment {
     return raw.toString();
   }
 
+  /// Coordinates arrive as numbers or numeric strings
+  /// (decimal columns); anything else means "no point picked".
+  static double? _asDouble(Object? raw) =>
+      raw is num ? raw.toDouble() : double.tryParse(raw?.toString() ?? '');
+
   factory RemoteShipment.fromJson(Map<String, dynamic> json) {
     final sender = json['sender_branch'];
     final receiver = json['receiver_branch'];
@@ -254,6 +267,8 @@ class RemoteShipment {
       pickupPerson: json['pickup_person']?.toString(),
       pickupAddress: json['pickup_address']?.toString(),
       pickupAreaName: json['pickup_area_name']?.toString(),
+      pickupLatitude: _asDouble(json['pickup_latitude']),
+      pickupLongitude: _asDouble(json['pickup_longitude']),
       notes: json['notes']?.toString(),
       parcels: rawParcels is List
           ? rawParcels
@@ -341,6 +356,8 @@ class SavedAddress {
     this.cityNameFromApi,
     this.districtNameFromApi,
     required this.addressLine,
+    this.latitude,
+    this.longitude,
     this.isDefault = false,
   });
 
@@ -356,6 +373,11 @@ class SavedAddress {
   final String? cityNameFromApi;
   final String? districtNameFromApi;
   final String addressLine;
+
+  /// Map point of the home address, when the customer picked
+  /// one — the courier's pin for saved-address pickup.
+  final double? latitude;
+  final double? longitude;
   final bool isDefault;
 
   /// Full human address: city - district - neighbourhood/street
@@ -432,6 +454,8 @@ class SavedAddress {
         json['district_name']?.toString(),
       ),
       addressLine: json['address_line']?.toString() ?? '',
+      latitude: RemoteShipment._asDouble(json['latitude']),
+      longitude: RemoteShipment._asDouble(json['longitude']),
       isDefault: json['is_default'] == true,
     );
   }
@@ -1080,12 +1104,18 @@ class CustomerApiService {
     required int cityId,
     int? districtId,
     required String addressLine,
+    double? latitude,
+    double? longitude,
   }) async {
     final data = {
       'label': label.trim(),
       'city_id': cityId,
       'district_id': ?districtId,
       'address_line': addressLine.trim(),
+      // The map point travels with the address so saved-address
+      // pickup gives the courier a pin, like «عنوان آخر» does.
+      'latitude': ?latitude,
+      'longitude': ?longitude,
       'is_default': true,
     };
     final raw = await _client.post(

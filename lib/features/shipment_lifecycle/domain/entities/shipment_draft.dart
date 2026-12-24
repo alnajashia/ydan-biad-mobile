@@ -140,6 +140,7 @@ class ShipmentDraft extends Equatable {
     double? pickupLatitude,
     double? pickupLongitude,
     String? pickupAreaName,
+    bool clearPickupAreaName = false,
     DateTime? pickupDate,
     String? pickupNote,
   }) {
@@ -166,7 +167,9 @@ class ShipmentDraft extends Equatable {
       registeredCityName: registeredCityName ?? this.registeredCityName,
       pickupLatitude: pickupLatitude ?? this.pickupLatitude,
       pickupLongitude: pickupLongitude ?? this.pickupLongitude,
-      pickupAreaName: pickupAreaName ?? this.pickupAreaName,
+      pickupAreaName: clearPickupAreaName
+          ? null
+          : pickupAreaName ?? this.pickupAreaName,
       pickupDate: pickupDate ?? this.pickupDate,
       pickupNote: pickupNote ?? this.pickupNote,
     );
