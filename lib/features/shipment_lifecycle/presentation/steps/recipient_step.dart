@@ -86,43 +86,79 @@ class RecipientStep extends StatelessWidget {
           textInputAction: TextInputAction.done,
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(context.l10n.pickupBranch, style: theme.textTheme.titleSmall),
+        // «فرع التسليم» is mandatory (Ahmed, 2026-12-27): starred
+        // label, validator blocks the wizard, and the field stays
+        // in the form while branches load / fail / come back empty
+        // so validation can never pass without a chosen branch.
+        Text(
+          '${context.l10n.pickupBranch} *',
+          style: theme.textTheme.titleSmall,
+        ),
         const SizedBox(height: AppSpacing.sm),
         if (branchesLoading)
-          const Center(child: CircularProgressIndicator())
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Center(child: CircularProgressIndicator()),
+          )
         else if (branchesError != null && branches.isEmpty)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  branchesError!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    branchesError!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                   ),
                 ),
-              ),
-              TextButton(
-                onPressed: onRetryBranches,
-                child: Text(context.l10n.retryAction),
-              ),
-            ],
-          )
-        else
-          DropdownButtonFormField<String>(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.location_on_outlined),
+                TextButton(
+                  onPressed: onRetryBranches,
+                  child: Text(context.l10n.retryAction),
+                ),
+              ],
             ),
-            initialValue: branchValue,
-            hint: Text(context.l10n.chooseBranch),
-            items: branchNames
-                .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                .toList(),
-            onChanged: (v) {
-              if (v == null) return;
-              final branch = branches.where((b) => b.name == v).firstOrNull;
-              if (branch != null) onBranchChanged(branch);
-            },
+          )
+        else if (branches.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'لا توجد فروع تسليم متاحة حالياً، حاول مجدداً',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onRetryBranches,
+                  child: Text(context.l10n.retryAction),
+                ),
+              ],
+            ),
           ),
+        DropdownButtonFormField<String>(
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.location_on_outlined),
+          ),
+          initialValue: branchValue,
+          hint: Text(context.l10n.chooseBranch),
+          validator: (v) =>
+              (v == null || v.isEmpty) ? 'اختر فرع التسليم' : null,
+          items: branchNames
+              .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+              .toList(),
+          onChanged: branches.isEmpty
+              ? null
+              : (v) {
+                  if (v == null) return;
+                  final branch = branches.where((b) => b.name == v).firstOrNull;
+                  if (branch != null) onBranchChanged(branch);
+                },
+        ),
       ],
     );
   }

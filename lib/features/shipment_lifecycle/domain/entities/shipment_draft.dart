@@ -31,7 +31,10 @@ class ShipmentDraft extends Equatable {
     this.recipientName = '',
     this.recipientPhone = '',
     this.recipientAltPhone = '',
-    this.pickupBranch = 'فرع تعز - المدينة',
+    // No default delivery branch: «فرع التسليم» is mandatory and
+    // the customer must choose it himself (Ahmed, 2026-12-27) —
+    // a prefilled branch would silently decide the destination.
+    this.pickupBranch = '',
     this.pickupBranchId,
     this.parcels = const [Parcel(id: 1)],
     this.pickupMethod = PickupMethod.anotherAddress,

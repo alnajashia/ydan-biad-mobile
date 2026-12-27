@@ -151,7 +151,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('فرع التسليم'), findsOneWidget);
+      expect(find.text('فرع التسليم *'), findsOneWidget);
       expect(find.text('فرع الاستلام'), findsNothing);
     });
   });
