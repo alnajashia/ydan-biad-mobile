@@ -769,7 +769,10 @@ void main() {
       await tester.tap(find.text('تخطي'));
       await tester.pumpAndSettle();
       expect(find.text('الاسم الكامل'), findsOneWidget);
-      expect(find.text('فرع تعز - المدينة'), findsOneWidget);
+      // «فرع التسليم» mandatory with no default (Ahmed, 2026-12-27):
+      // the customer chooses it, nothing is preselected for him.
+      expect(find.text('فرع التسليم *'), findsOneWidget);
+      expect(find.text('فرع تعز - المدينة'), findsNothing);
     });
 
     testWidgets('prices page renders the live route price', (tester) async {

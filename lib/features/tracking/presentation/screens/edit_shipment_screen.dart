@@ -72,8 +72,14 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
       _pickupLatitude != widget.shipment.pickupLatitude ||
       _pickupLongitude != widget.shipment.pickupLongitude;
 
+  // «فرع التسليم» mandatory (Ahmed, 2026-12-27): a legacy
+  // shipment without one cannot be saved until the sender
+  // chooses — choosing it is itself the change that enables save.
   bool get _canSave =>
-      _changed && _name.text.trim().isNotEmpty && _phone.text.trim().isNotEmpty;
+      _changed &&
+      _branchId != null &&
+      _name.text.trim().isNotEmpty &&
+      _phone.text.trim().isNotEmpty;
 
   // The courier's map pin, carried over from the shipment and
   // changeable here; it is re-sent on save so an edit can never
@@ -198,7 +204,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
           'recipient_alt_phone':
               AppValidators.normalizeYemeniPhone(_altPhone.text) ??
               _altPhone.text.trim(),
-        if (_branchId != null) 'receiver_branch_id': _branchId,
+        'receiver_branch_id': _branchId,
         'pickup_branch': branchName ?? s.receiverBranchName ?? '',
         'pickup_method': s.pickupMethod ?? 'another_address',
         if (s.pickupCityId != null) 'pickup_city_id': s.pickupCityId,
@@ -283,11 +289,16 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 DropdownButtonFormField<int>(
                   decoration: InputDecoration(
-                    labelText: context.l10n.pickupBranch,
+                    labelText: '${context.l10n.pickupBranch} *',
                   ),
                   initialValue: _branches.any((b) => b.id == _branchId)
                       ? _branchId
                       : null,
+                  // Validates the held id, not the dropdown value:
+                  // an existing branch stays valid even while the
+                  // branches list is still loading.
+                  validator: (_) =>
+                      _branchId == null ? 'اختر فرع التسليم' : null,
                   hint: Text(
                     s.receiverBranchName ?? context.l10n.choosePlaceholder,
                   ),

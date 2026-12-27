@@ -696,6 +696,14 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   Future<void> _confirm() async {
     if (_submitting) return;
+    // «فرع التسليم» mandatory (Ahmed, 2026-12-27): step 1's
+    // validator already blocks, this is the last gate so a
+    // shipment can never be submitted without a destination.
+    if (_cubit.state.draft.pickupBranchId == null) {
+      context.showSnackBar('اختر فرع التسليم');
+      _cubit.goTo(0);
+      return;
+    }
     if (!_validatePickupDate()) return;
     _syncTextFields();
     setState(() => _submitting = true);
