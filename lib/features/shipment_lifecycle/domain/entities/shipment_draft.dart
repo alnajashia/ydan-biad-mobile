@@ -23,6 +23,13 @@ enum PickupMethod {
   bool get isHomePickup => this != PickupMethod.dropOffAtBranch;
 }
 
+/// Ahmed's same-district rule (2026-12-27): the delivery branch
+/// («فرع التسليم») may not sit in the pickup district itself —
+/// a shipment inside one district needs no branch. This exact
+/// wording is shown wherever the rule blocks a choice.
+const String sameDistrictDeliveryBranchMessage =
+    'فرع التسليم في مديرية الاستلام نفسها، اختر فرعاً في مديرية أخرى';
+
 /// كل ما يجمعه معالج «طلب شحنة جديدة» عبر خطواته الأربع.
 /// Text fields start EMPTY — the designs' sample names are hints
 /// (placeholders), never prefilled values.
@@ -36,6 +43,7 @@ class ShipmentDraft extends Equatable {
     // a prefilled branch would silently decide the destination.
     this.pickupBranch = '',
     this.pickupBranchId,
+    this.receiverBranchDistrictId,
     this.parcels = const [Parcel(id: 1)],
     this.pickupMethod = PickupMethod.anotherAddress,
     this.pickupPerson = '',
@@ -66,6 +74,12 @@ class ShipmentDraft extends Equatable {
   /// when a branch employee confirms receipt of the shipment.
   final String pickupBranch;
   final int? pickupBranchId;
+
+  /// District of the chosen delivery branch (from the branches
+  /// payload), kept in the draft so the same-district gate still
+  /// works if the branches list later reloads or fails. Null when
+  /// the branch has no district assigned on the backend.
+  final int? receiverBranchDistrictId;
 
   // Step 2 — one or more parcels
   final List<Parcel> parcels;
@@ -109,6 +123,30 @@ class ShipmentDraft extends Equatable {
 
   int get totalItems => parcels.fold(0, (sum, p) => sum + p.itemCount);
 
+  /// The pickup district once the pickup choice determines it:
+  /// the another-address dropdown district, or the registered
+  /// (saved-address / registration) district for saved-address
+  /// pickup and branch dropoff — the sender hands the parcel over
+  /// from his own district in both. Null while the customer has
+  /// not chosen a pickup district yet (step 1 comes first), so no
+  /// branch is blocked before the pickup district is known.
+  int? get effectivePickupDistrictId => switch (pickupMethod) {
+    PickupMethod.anotherAddress => pickupDistrictId,
+    PickupMethod.savedAddress ||
+    PickupMethod.dropOffAtBranch => registeredDistrictId,
+  };
+
+  /// True when the chosen delivery branch is known to sit in the
+  /// pickup district — the choice Ahmed's rule forbids. Unknown
+  /// on either side never blocks here; the server validation is
+  /// the last word and its error is shown plainly.
+  bool get deliveryBranchInPickupDistrict {
+    final pickupDistrict = effectivePickupDistrictId;
+    return pickupDistrict != null &&
+        receiverBranchDistrictId != null &&
+        receiverBranchDistrictId == pickupDistrict;
+  }
+
   /// Governorate shown on the review step, derived from the branch.
   String get governorate {
     final parts = pickupBranch.replaceFirst('فرع ', '').split(' - ');
@@ -128,6 +166,8 @@ class ShipmentDraft extends Equatable {
     String? recipientAltPhone,
     String? pickupBranch,
     int? pickupBranchId,
+    int? receiverBranchDistrictId,
+    bool clearReceiverBranchDistrict = false,
     List<Parcel>? parcels,
     PickupMethod? pickupMethod,
     String? pickupPerson,
@@ -153,6 +193,9 @@ class ShipmentDraft extends Equatable {
       recipientAltPhone: recipientAltPhone ?? this.recipientAltPhone,
       pickupBranch: pickupBranch ?? this.pickupBranch,
       pickupBranchId: pickupBranchId ?? this.pickupBranchId,
+      receiverBranchDistrictId: clearReceiverBranchDistrict
+          ? null
+          : receiverBranchDistrictId ?? this.receiverBranchDistrictId,
       parcels: parcels ?? this.parcels,
       pickupMethod: pickupMethod ?? this.pickupMethod,
       pickupPerson: pickupPerson ?? this.pickupPerson,
@@ -185,6 +228,7 @@ class ShipmentDraft extends Equatable {
     recipientAltPhone,
     pickupBranch,
     pickupBranchId,
+    receiverBranchDistrictId,
     parcels,
     pickupMethod,
     pickupPerson,

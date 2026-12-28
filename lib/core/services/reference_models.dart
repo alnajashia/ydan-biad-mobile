@@ -77,7 +77,8 @@ class ReferenceCity {
         : const <ReferenceDistrict>[];
     return ReferenceCity(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      nameAr: json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
+      nameAr:
+        json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
       nameEn: json['name_en']?.toString(),
       code: json['code']?.toString(),
       districts: districts,
@@ -97,6 +98,8 @@ class ReferenceBranch {
   const ReferenceBranch({
     required this.id,
     required this.name,
+    this.cityId,
+    this.districtId,
     this.cityName,
     this.districtName,
     this.deliveryPrice,
@@ -104,16 +107,38 @@ class ReferenceBranch {
 
   final int id;
   final String name;
+
+  /// Catalog ids from the live payload (`city_id` / `district_id`,
+  /// also nested under `city` / `district`). The district id is
+  /// what the same-district delivery-branch rule compares against
+  /// the pickup district — names alone cannot decide it (the same
+  /// district name can exist in more than one city). Null when the
+  /// backend has not assigned the branch a district yet.
+  final int? cityId;
+  final int? districtId;
   final String? cityName;
   final String? districtName;
   final double? deliveryPrice;
 
+  /// True only when both districts are known and equal: an
+  /// unknown branch district never blocks a choice on the client
+  /// (the server validation remains the last word).
+  bool isInDistrict(int? districtId) =>
+      districtId != null &&
+      this.districtId != null &&
+      this.districtId == districtId;
+
   factory ReferenceBranch.fromJson(Map<String, dynamic> json) {
     final city = json['city'];
     final district = json['district'];
+    int? idOf(Object? flat, Object? nested) =>
+        (flat as num?)?.toInt() ??
+        (nested is Map ? (nested['id'] as num?)?.toInt() : null);
     return ReferenceBranch(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name']?.toString() ?? '',
+      cityId: idOf(json['city_id'], city),
+      districtId: idOf(json['district_id'], district),
       cityName: city is Map
           ? (city['name_ar']?.toString() ?? city['name']?.toString())
           : json['city_name']?.toString(),
@@ -127,6 +152,8 @@ class ReferenceBranch {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
+    if (cityId != null) 'city_id': cityId,
+    if (districtId != null) 'district_id': districtId,
     if (cityName != null) 'city_name': cityName,
     if (districtName != null) 'district_name': districtName,
     if (deliveryPrice != null) 'delivery_price': deliveryPrice,

@@ -100,6 +100,7 @@ class RemoteShipment {
     this.recipientAltPhone,
     this.senderBranchId,
     this.receiverBranchId,
+    this.receiverBranchDistrictId,
     this.senderBranchName,
     this.receiverBranchName,
     this.pickupBranchName,
@@ -139,6 +140,12 @@ class RemoteShipment {
   final String? recipientAltPhone;
   final int? senderBranchId;
   final int? receiverBranchId;
+
+  /// District of the delivery branch, when the backend exposes
+  /// it on `receiver_branch` (`district_id` / nested `district`)
+  /// — the edit screen's same-district check before the branches
+  /// list arrives.
+  final int? receiverBranchDistrictId;
   final String? senderBranchName;
   final String? receiverBranchName;
   final String? pickupBranchName;
@@ -257,6 +264,12 @@ class RemoteShipment {
       senderBranchId: sender is Map ? (sender['id'] as num?)?.toInt() : null,
       receiverBranchId: receiver is Map
           ? (receiver['id'] as num?)?.toInt()
+          : null,
+      receiverBranchDistrictId: receiver is Map
+          ? (receiver['district_id'] as num?)?.toInt() ??
+                (receiver['district'] is Map
+                    ? ((receiver['district'] as Map)['id'] as num?)?.toInt()
+                    : null)
           : null,
       senderBranchName: sender is Map ? sender['name']?.toString() : null,
       receiverBranchName: receiver is Map ? receiver['name']?.toString() : null,

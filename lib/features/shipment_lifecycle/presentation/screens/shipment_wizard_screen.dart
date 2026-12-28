@@ -704,6 +704,24 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       _cubit.goTo(0);
       return;
     }
+    // Same-district rule (Ahmed, 2026-12-27): the delivery
+    // branch may not sit in the pickup district. The branch was
+    // chosen in step 1 before the pickup district was known, so
+    // this final gate is what catches the conflict — it sends
+    // the customer back to the recipient step to choose another
+    // branch. The branches list is consulted too, in case the
+    // draft was filled before branch districts were known.
+    final draftNow = _cubit.state.draft;
+    final chosenBranch = _branches
+        .where((b) => b.id == draftNow.pickupBranchId)
+        .firstOrNull;
+    if (draftNow.deliveryBranchInPickupDistrict ||
+        (chosenBranch?.isInDistrict(draftNow.effectivePickupDistrictId) ??
+            false)) {
+      context.showSnackBar(sameDistrictDeliveryBranchMessage);
+      _cubit.goTo(0);
+      return;
+    }
     if (!_validatePickupDate()) return;
     _syncTextFields();
     setState(() => _submitting = true);
@@ -800,7 +818,16 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
         Navigator.of(context).pop(true);
       }
     } catch (e) {
-      failureMessage = mapExceptionToFailure(e).message;
+      final failure = mapExceptionToFailure(e);
+      failureMessage = failure.message;
+      // A server refusal on the delivery branch (e.g. the
+      // same-district rule, when the client could not know the
+      // branch district) is shown plainly in the dialog below,
+      // then the customer is taken back to the recipient step
+      // to choose another branch.
+      final branchRefused =
+          failure.fieldErrors.containsKey('receiver_branch_id') ||
+          failure.message == sameDistrictDeliveryBranchMessage;
       if (mounted) {
         setState(() => _submitting = false);
         await showDialog<void>(
@@ -818,6 +845,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
             ],
           ),
         );
+        if (branchRefused && mounted) _cubit.goTo(0);
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -976,6 +1004,8 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       _cubit.state.draft.copyWith(
         pickupBranch: branch.name,
         pickupBranchId: branch.id,
+        receiverBranchDistrictId: branch.districtId,
+        clearReceiverBranchDistrict: branch.districtId == null,
       ),
     );
     _loadAvailableDates(branch.id);
