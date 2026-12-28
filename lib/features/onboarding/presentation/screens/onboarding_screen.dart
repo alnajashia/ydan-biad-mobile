@@ -44,16 +44,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final theme = Theme.of(context);
     // One brand animation per page: the delivery truck, tracking
     // the shipment on the phone, then the confirmed handover.
-    final pages = <(Widget, String, String)>[
+    final pages = <(Widget, String)>[
       (
         const AppLottie(asset: AppLottieAssets.onboardingDelivery, size: 220),
         l10n.onb1Title,
-        l10n.onb1Body,
       ),
       (
         const AppLottie(asset: AppLottieAssets.phoneVerification, size: 220),
         l10n.onb2Title,
-        l10n.onb2Body,
       ),
       (
         const AppLottie(
@@ -62,7 +60,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           repeat: false,
         ),
         l10n.onb3Title,
-        l10n.onb3Body,
       ),
     ];
     return Scaffold(
@@ -92,14 +89,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         pages[i].$2,
                         textAlign: TextAlign.center,
                         style: context.textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        pages[i].$3,
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.bodyLarge?.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                        ),
                       ),
                     ],
                   ),

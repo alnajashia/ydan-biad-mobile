@@ -15,9 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTitle => 'Log in';
 
   @override
-  String get loginWelcome => 'Welcome back';
-
-  @override
   String get phoneLabel => 'Phone number';
 
   @override
@@ -182,22 +179,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb1Title => 'Your shipments, safe and fast';
 
   @override
-  String get onb1Body =>
-      'Send and receive parcels between all Yemeni governorates, easily, from one place.';
-
-  @override
   String get onb2Title => 'Track your shipment live';
 
   @override
-  String get onb2Body =>
-      'Know where your shipment is and when it arrives, from pickup to delivery.';
-
-  @override
   String get onb3Title => 'Pay and receive with confidence';
-
-  @override
-  String get onb3Body =>
-      'Verification codes protect your shipment until it reaches its owner.';
 
   @override
   String get onbStart => 'Get started';
@@ -216,9 +201,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeHeroTitle => 'Your shipments, safe and fast';
-
-  @override
-  String get homeHeroBody => 'Send and receive easily between all governorates';
 
   @override
   String get homeCreateShipment => 'New shipment';
@@ -316,10 +298,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountEditRequest => 'Request account edit';
 
   @override
-  String get accountEditRequestHint =>
-      'Your personal data never changes directly; submit an edit request and the admin will review it.';
-
-  @override
   String get accountEditSubmit => 'Submit edit request';
 
   @override
@@ -372,18 +350,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizStep4 => 'Review';
 
   @override
-  String get wizSub1 => 'Enter the recipient\'s details to send the shipment';
-
-  @override
-  String get wizSub2 => 'Enter the shipment details and contents';
-
-  @override
-  String get wizSub3 => 'Enter the pickup details and time';
-
-  @override
-  String get wizSub4 => 'Review the shipment details and confirm the order';
-
-  @override
   String get wizConfirm => 'Confirm order';
 
   @override
@@ -391,10 +357,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizConfirmed => 'Order confirmed';
-
-  @override
-  String get wizConfirmedBody =>
-      'Your shipment request was received successfully. Our team will contact you to pick it up.';
 
   @override
   String get wizSavedLocation => 'Location saved';
@@ -492,14 +454,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupDate => 'Requested pickup date';
-
-  @override
-  String get pickupTransportNote =>
-      'A vehicle will be sent to the address you enter';
-
-  @override
-  String get pickupRegisteredHint =>
-      'The courier will come to your registered address to pick up the shipment';
 
   @override
   String get pmFromAddress => 'From the address';
@@ -878,9 +832,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Do you want to fill in the recipient details automatically?';
 
   @override
-  String get recipientAutofillBody => 'Registered recipient found:';
-
-  @override
   String get recipientAutofillYes => 'Fill automatically';
 
   @override
@@ -934,10 +885,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeDeliveryTitle => 'Home delivery';
-
-  @override
-  String get homeDeliveryHint =>
-      'The order will be delivered to your address registered in the app.';
 
   @override
   String get homeDeliveryNoAddress => 'I have no address in the app';
@@ -1164,10 +1111,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupDatePast => 'You cannot pick a date in the past.';
 
   @override
-  String get registeredAddressSavedMsg =>
-      'Your registration address is saved here.';
-
-  @override
   String get cancel => 'Cancel';
 
   @override
@@ -1178,9 +1121,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadPhotoHint => 'Tap to upload the photo';
-
-  @override
-  String get uploadPhotoSubHint => 'From the camera or photo gallery';
 
   @override
   String get changePhoto => 'Tap to change the photo';
@@ -1249,10 +1189,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changePasswordTitle => 'Change password';
-
-  @override
-  String get changePasswordHint =>
-      'Enter your current password, then choose a new password for your account.';
 
   @override
   String get currentPasswordLabel => 'Current password';

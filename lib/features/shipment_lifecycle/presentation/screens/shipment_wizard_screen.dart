@@ -66,12 +66,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     context.l10n.wizStep3,
     context.l10n.wizStep4,
   ];
-  List<String> get _stepSubtitles => [
-    context.l10n.wizSub1,
-    context.l10n.wizSub2,
-    context.l10n.wizSub3,
-    context.l10n.wizSub4,
-  ];
   static const _stepNumbers = [1, 2, 3, 4];
 
   final _step1Form = GlobalKey<FormState>();
@@ -627,7 +621,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
         builder: (dialogContext) => AlertDialog(
           title: Text(dialogContext.l10n.recipientAutofillTitle),
           content: Text(
-            '${dialogContext.l10n.recipientAutofillBody}\n'
             '${found.name} — ${found.phone}'
             '${found.city != null ? '\n${found.city}' : ''}'
             '${found.district != null ? ' — ${found.district}' : ''}',
@@ -755,11 +748,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                trackingNumber != null
-                    ? '${dialogContext.l10n.wizConfirmedBody}\nرقم التتبع: $trackingNumber'
-                    : dialogContext.l10n.wizConfirmedBody,
-              ),
+              if (trackingNumber != null) Text('رقم التتبع: $trackingNumber'),
               if (pickupCode != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Text(
@@ -1086,13 +1075,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
                                   Text(
                                     context.l10n.wizTitle,
                                     style: theme.textTheme.headlineSmall,
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    _stepSubtitles[state.step],
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
                                   ),
                                 ],
                               ),

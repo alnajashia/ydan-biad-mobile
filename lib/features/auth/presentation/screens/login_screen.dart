@@ -96,12 +96,6 @@ class _LoginScreenState extends State<LoginScreen> with RetryCountdownMixin {
         return AuthCard(
           title: l10n.loginTitle,
           children: [
-            Text(
-              l10n.loginWelcome,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyLarge,
-            ),
-            const SizedBox(height: AppSpacing.xl),
             BuildInput(
               label: l10n.phoneLabel,
               controller: _phone,

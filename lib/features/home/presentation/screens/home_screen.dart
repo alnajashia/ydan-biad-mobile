@@ -253,16 +253,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                         style: context.textTheme.headlineSmall
                                             ?.copyWith(color: AppColors.white),
                                       ),
-                                      const SizedBox(height: AppSpacing.sm),
-                                      Text(
-                                        l10n.homeHeroBody,
-                                        style: context.textTheme.bodyMedium
-                                            ?.copyWith(
-                                              color: AppColors.white.withValues(
-                                                alpha: 0.92,
-                                              ),
-                                            ),
-                                      ),
                                       const SizedBox(height: AppSpacing.xl),
                                       SizedBox(
                                         width: double.infinity,

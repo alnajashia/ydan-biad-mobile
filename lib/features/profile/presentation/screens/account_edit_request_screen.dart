@@ -217,13 +217,6 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.accountEditRequestHint,
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        color: context.colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
                     _StatusCard(request: _request, loadFailed: _loadFailed),
                     const SizedBox(height: AppSpacing.xl),
                     AppTextField(
