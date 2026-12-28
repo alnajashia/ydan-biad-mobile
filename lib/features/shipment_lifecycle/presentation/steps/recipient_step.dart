@@ -47,6 +47,18 @@ class RecipientStep extends StatelessWidget {
     final branchValue = branchNames.contains(draft.pickupBranch)
         ? draft.pickupBranch
         : null;
+    // Same-district rule (Ahmed, 2026-12-27): once the pickup
+    // district is known (chosen in the pickup step, or the
+    // registered district for saved-address / dropoff), the
+    // branch in that district is marked and unchoosable, with
+    // the reason written on the item itself. Returning here
+    // after choosing pickup therefore shows the block at once.
+    final pickupDistrictId = draft.effectivePickupDistrictId;
+    bool isBlocked(ReferenceBranch branch) =>
+        branch.isInDistrict(pickupDistrictId);
+    final selectedBlocked =
+        draft.deliveryBranchInPickupDistrict ||
+        branches.any((b) => b.id == draft.pickupBranchId && isBlocked(b));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -141,15 +153,39 @@ class RecipientStep extends StatelessWidget {
             ),
           ),
         DropdownButtonFormField<String>(
+          // Keyed so returning to this step (or the branches
+          // arriving) rebuilds the field with the draft's branch
+          // and the current same-district block applied.
+          key: ValueKey(
+            'delivery-branch-${draft.pickupBranchId}-'
+            '$pickupDistrictId-${branches.length}',
+          ),
+          isExpanded: true,
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.location_on_outlined),
           ),
           initialValue: branchValue,
           hint: Text(context.l10n.chooseBranch),
-          validator: (v) =>
-              (v == null || v.isEmpty) ? 'اختر فرع التسليم' : null,
-          items: branchNames
-              .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+          validator: (v) {
+            if (v == null || v.isEmpty) return 'اختر فرع التسليم';
+            if (selectedBlocked) {
+              return sameDistrictDeliveryBranchMessage;
+            }
+            return null;
+          },
+          items: branches
+              .map(
+                (b) => DropdownMenuItem(
+                  value: b.name,
+                  enabled: !isBlocked(b),
+                  child: Text(
+                    isBlocked(b)
+                        ? '${b.name} — في مديرية الاستلام نفسها، '
+                              'لا يمكن اختياره'
+                        : b.name,
+                  ),
+                ),
+              )
               .toList(),
           onChanged: branches.isEmpty
               ? null
@@ -159,6 +195,15 @@ class RecipientStep extends StatelessWidget {
                   if (branch != null) onBranchChanged(branch);
                 },
         ),
+        if (selectedBlocked) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            sameDistrictDeliveryBranchMessage,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+        ],
       ],
     );
   }

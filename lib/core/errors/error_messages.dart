@@ -139,6 +139,15 @@ abstract final class ErrorMessages {
     'The identity image could not be saved. Check the image and your connection, then try again.',
   );
 
+  /// Ahmed's same-district rule (2026-12-27), exact approved
+  /// wording: the delivery branch may not sit in the pickup
+  /// district itself.
+  static String get sameDistrictDeliveryBranch => ErrorMessageLocale.pick(
+    'فرع التسليم في مديرية الاستلام نفسها، اختر فرعاً في مديرية أخرى',
+    'The delivery branch is in the pickup district itself; '
+        'choose a branch in another district.',
+  );
+
   static String get validation => ErrorMessageLocale.pick(
     'البيانات المدخلة غير صحيحة، راجع الحقول وحاول مجدداً.',
     'The data you entered is invalid. Please check the fields and try again.',
@@ -310,6 +319,24 @@ abstract final class ErrorMessages {
         'تحقق من تاريخ انتهاء الهوية المدخل',
         'Check the identity expiry date you entered',
       ),
+      'receiver_branch_id' =>
+        // The server's same-district refusal (and any other
+        // delivery-branch refusal) is shown in plain words,
+        // never as the raw field message.
+        (lower.contains('same district') ||
+                lower.contains('pickup district') ||
+                rawMessage.contains('مديرية الاستلام') ||
+                rawMessage.contains('نفس المديرية'))
+            ? sameDistrictDeliveryBranch
+            : required
+            ? ErrorMessageLocale.pick(
+                'اختر فرع التسليم',
+                'Choose the delivery branch',
+              )
+            : ErrorMessageLocale.pick(
+                'تحقق من فرع التسليم المختار، أو اختر فرعاً آخر',
+                'Check the chosen delivery branch, or choose another branch',
+              ),
       'city_id' || 'district_id' => ErrorMessageLocale.pick(
         'اختر المدينة والمديرية من القائمة',
         'Choose the city and district from the list',

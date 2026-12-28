@@ -12,6 +12,8 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/pickup_person_id_hint.dart';
+import '../../../shipment_lifecycle/domain/entities/shipment_draft.dart'
+    show sameDistrictDeliveryBranchMessage;
 import '../../../shipment_lifecycle/presentation/screens/map_picker_screen.dart';
 import '../../../shipment_lifecycle/presentation/widgets/pickup_widgets.dart';
 
@@ -78,8 +80,43 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
   bool get _canSave =>
       _changed &&
       _branchId != null &&
+      !_selectedBranchBlocked &&
       _name.text.trim().isNotEmpty &&
       _phone.text.trim().isNotEmpty;
+
+  /// Registered (saved-address / registration) district, loaded
+  /// for shipments whose pickup district is not on the shipment
+  /// itself (saved-address pickup, branch dropoff).
+  int? _registeredDistrictId;
+
+  /// The pickup district the same-district rule compares
+  /// against: the shipment's own pickup district, or — for
+  /// saved-address pickup and branch dropoff — the sender's
+  /// registered district. An another-address shipment without a
+  /// stored district stays unknown (never guessed from the
+  /// registration); the server validation is then the last word.
+  int? get _effectivePickupDistrictId {
+    final s = widget.shipment;
+    if (s.pickupDistrictId != null) return s.pickupDistrictId;
+    if (s.pickupMethod == 'another_address') return null;
+    return _registeredDistrictId;
+  }
+
+  bool _branchBlocked(ReferenceBranch branch) =>
+      branch.isInDistrict(_effectivePickupDistrictId);
+
+  /// True when the currently held delivery branch is known to
+  /// sit in the pickup district (from the branches list, or from
+  /// the shipment's own receiver-branch district before it
+  /// loads) — saving is blocked until another branch is chosen.
+  bool get _selectedBranchBlocked {
+    final pickupDistrict = _effectivePickupDistrictId;
+    if (pickupDistrict == null || _branchId == null) return false;
+    final branch = _branches.where((b) => b.id == _branchId).firstOrNull;
+    if (branch != null) return branch.isInDistrict(pickupDistrict);
+    return _branchId == widget.shipment.receiverBranchId &&
+        widget.shipment.receiverBranchDistrictId == pickupDistrict;
+  }
 
   // The courier's map pin, carried over from the shipment and
   // changeable here; it is re-sent on save so an edit can never
@@ -121,6 +158,21 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     } catch (_) {
       final cached = await api.getCachedBranches();
       if (mounted) setState(() => _branches = cached);
+    }
+    // The registered district decides the same-district rule for
+    // saved-address pickup and branch dropoff, whose shipments
+    // may carry no pickup district of their own.
+    try {
+      final saved = await api.getAddress();
+      final profile = await api.getProfile();
+      if (mounted) {
+        setState(
+          () => _registeredDistrictId = saved?.districtId ?? profile.districtId,
+        );
+      }
+    } catch (_) {
+      // Unknown registered district: the rule then rests on the
+      // shipment's own pickup district and the server check.
     }
   }
 
@@ -187,6 +239,10 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
   Future<void> _save() async {
     if (_saving) return;
     if (!(_form.currentState?.validate() ?? false)) return;
+    if (_selectedBranchBlocked) {
+      context.showSnackBar(sameDistrictDeliveryBranchMessage);
+      return;
+    }
     if (!sl.isRegistered<CustomerApiService>()) return;
     final s = widget.shipment;
     final branchName = _branches
@@ -288,6 +344,14 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 DropdownButtonFormField<int>(
+                  // Keyed so the field rebuilds with the held
+                  // branch once the branches (and the registered
+                  // district) arrive.
+                  key: ValueKey(
+                    'edit-delivery-branch-${_branches.length}-'
+                    '$_branchId-$_effectivePickupDistrictId',
+                  ),
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: '${context.l10n.pickupBranch} *',
                   ),
@@ -296,20 +360,44 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                       : null,
                   // Validates the held id, not the dropdown value:
                   // an existing branch stays valid even while the
-                  // branches list is still loading.
-                  validator: (_) =>
-                      _branchId == null ? 'اختر فرع التسليم' : null,
+                  // branches list is still loading. A branch in
+                  // the pickup district itself is refused with
+                  // the plain reason (Ahmed, 2026-12-27).
+                  validator: (_) {
+                    if (_branchId == null) return 'اختر فرع التسليم';
+                    if (_selectedBranchBlocked) {
+                      return sameDistrictDeliveryBranchMessage;
+                    }
+                    return null;
+                  },
                   hint: Text(
                     s.receiverBranchName ?? context.l10n.choosePlaceholder,
                   ),
                   items: _branches
                       .map(
-                        (b) =>
-                            DropdownMenuItem(value: b.id, child: Text(b.name)),
+                        (b) => DropdownMenuItem(
+                          value: b.id,
+                          enabled: !_branchBlocked(b),
+                          child: Text(
+                            _branchBlocked(b)
+                                ? '${b.name} — في مديرية الاستلام نفسها، '
+                                      'لا يمكن اختياره'
+                                : b.name,
+                          ),
+                        ),
                       )
                       .toList(),
                   onChanged: (v) => setState(() => _branchId = v),
                 ),
+                if (_selectedBranchBlocked) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    sameDistrictDeliveryBranchMessage,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: context.l10n.pickupPerson,

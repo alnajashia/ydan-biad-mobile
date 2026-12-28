@@ -122,6 +122,9 @@ Failure? _knownCodeFailure(ServerException error) {
     'account_suspended' => ErrorMessages.accountSuspended,
     'account_pending_activation' => ErrorMessages.accountPendingActivation,
     'account_not_active' => ErrorMessages.accountNotActive,
+    'receiver_branch_same_district' ||
+    'delivery_branch_same_district' ||
+    'same_district_delivery_branch' => ErrorMessages.sameDistrictDeliveryBranch,
     _ => null,
   };
   if (message == null) return null;
@@ -265,8 +268,18 @@ Failure _validationFailure(ValidationException error) {
     for (final entry in model.fieldErrors.entries)
       entry.key: [
         for (final message in entry.value)
-          ErrorMessages.backendInUiLanguage(message) ??
-              ErrorMessages.fieldFallback(entry.key, message),
+          // A delivery-branch refusal naming the pickup district
+          // is Ahmed's same-district rule: show its exact plain
+          // wording, whatever phrasing the backend used.
+          if (entry.key == 'receiver_branch_id' &&
+              (message.contains('مديرية الاستلام') ||
+                  message.contains('نفس المديرية') ||
+                  message.toLowerCase().contains('same district') ||
+                  message.toLowerCase().contains('pickup district')))
+            ErrorMessages.sameDistrictDeliveryBranch
+          else
+            ErrorMessages.backendInUiLanguage(message) ??
+                ErrorMessages.fieldFallback(entry.key, message),
       ],
   };
   final firstFieldMessage = fieldErrors.values
