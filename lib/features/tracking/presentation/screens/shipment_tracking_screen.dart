@@ -654,7 +654,6 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final s = shipment;
     final journey = shipmentJourneySteps(s.status, context.l10n);
     final fromCity = s.senderBranchName ?? context.l10n.senderBranchPending;
@@ -670,7 +669,6 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
           decoration: BoxDecoration(
             color: AppColors.primary,
             borderRadius: AppRadius.borderXl,
-            boxShadow: isDark ? AppShadows.none : AppShadows.brand,
           ),
           child: Column(
             children: [
@@ -1253,15 +1251,6 @@ class _TimelineEvent extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: dotColor,
                     shape: BoxShape.circle,
-                    boxShadow: state == _EventState.current
-                        ? [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.30),
-                              blurRadius: 8,
-                              spreadRadius: 2,
-                            ),
-                          ]
-                        : null,
                   ),
                 ),
                 if (!isLast)

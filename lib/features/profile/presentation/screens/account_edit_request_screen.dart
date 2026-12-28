@@ -345,6 +345,7 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
         Text(label, style: context.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<T>(
+          elevation: 0,
           initialValue: value,
           hint: hint == null ? null : Text(hint),
           items: items,

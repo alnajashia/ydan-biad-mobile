@@ -51,17 +51,3 @@ abstract final class AppDurations {
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration slow = Duration(milliseconds: 400);
 }
-
-abstract final class AppShadows {
-  static const List<BoxShadow> card = [
-    BoxShadow(color: Color(0x0A111827), blurRadius: 14, offset: Offset(0, 4)),
-    BoxShadow(color: Color(0x05111827), blurRadius: 4, offset: Offset(0, 1)),
-  ];
-  static const List<BoxShadow> raised = [
-    BoxShadow(color: Color(0x14111827), blurRadius: 24, offset: Offset(0, 8)),
-  ];
-  static const List<BoxShadow> brand = [
-    BoxShadow(color: Color(0x33F05A1A), blurRadius: 20, offset: Offset(0, 8)),
-  ];
-  static const List<BoxShadow> none = [];
-}

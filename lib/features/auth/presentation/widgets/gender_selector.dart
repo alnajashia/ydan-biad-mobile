@@ -5,11 +5,15 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
-/// «ذكر / أنثى» as two large selectable cards: icon + label,
-/// the chosen card highlighted with the brand-orange border
-/// and tint (turquoise check badge), the other muted. Nothing
-/// is selected until the user taps a card; the caller shows
-/// «اختر الجنس» when a required selection is missing.
+/// «ذكر / أنثى» as two selectable cards in the style Ahmed
+/// picked: the label at the top, the male/female symbol in
+/// white inside a filled circle at the bottom corner —
+/// brand orange on the chosen card, grey on the other —
+/// a thick brand-orange border on the chosen card and a
+/// light border on the other. No check badge, no third
+/// option. Nothing is selected until the user taps a card;
+/// the caller shows «اختر الجنس» when a required selection
+/// is missing.
 ///
 /// Shared by registration and any other customer gender
 /// selector (profile is read-only today).
@@ -40,7 +44,7 @@ class GenderSelector extends StatelessWidget {
               Expanded(
                 child: _GenderCard(
                   label: l10n.genderMale,
-                  icon: Icons.male_rounded,
+                  icon: Icons.male,
                   isSelected: value == Gender.male,
                   onTap: enabled ? () => onChanged(Gender.male) : () {},
                 ),
@@ -49,13 +53,33 @@ class GenderSelector extends StatelessWidget {
               Expanded(
                 child: _GenderCard(
                   label: l10n.genderFemale,
-                  icon: Icons.female_rounded,
+                  icon: Icons.female,
                   isSelected: value == Gender.female,
                   onTap: enabled ? () => onChanged(Gender.female) : () {},
                 ),
               ),
             ],
           ),
+          if (value == Gender.female) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                const Icon(
+                  Icons.verified_user_outlined,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  'يتوفر فريق نسائي للتحقق',
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (errorText != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -87,68 +111,54 @@ class _GenderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final isDark = theme.brightness == Brightness.dark;
     return Semantics(
       button: true,
       selected: isSelected,
       label: label,
       child: Material(
-        color: isSelected
-            ? AppColors.primaryTint(theme.brightness)
-            : theme.colorScheme.surfaceContainerLow,
+        color: theme.colorScheme.surface,
         borderRadius: AppRadius.borderLg,
         child: InkWell(
           onTap: onTap,
           borderRadius: AppRadius.borderLg,
           child: Container(
-            height: 96,
+            height: 118,
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               borderRadius: AppRadius.borderLg,
               border: Border.all(
                 color: isSelected ? AppColors.primary : theme.dividerColor,
-                width: isSelected ? 2.2 : 1.2,
+                width: isSelected ? 3 : 1.2,
               ),
             ),
-            child: Stack(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        icon,
-                        size: 34,
-                        color: isSelected ? AppColors.primary : muted,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        label,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: isSelected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          color: isSelected
-                              ? theme.colorScheme.onSurface
-                              : muted,
-                        ),
-                      ),
-                    ],
+                Text(
+                  label,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
-                if (isSelected)
-                  const PositionedDirectional(
-                    top: AppSpacing.sm,
-                    end: AppSpacing.sm,
-                    child: CircleAvatar(
-                      radius: 11,
-                      backgroundColor: AppColors.secondary,
-                      child: Icon(
-                        Icons.check_rounded,
-                        size: 14,
-                        color: AppColors.white,
-                      ),
+                const Spacer(),
+                Align(
+                  alignment: AlignmentDirectional.bottomEnd,
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected
+                          ? AppColors.primary
+                          : (isDark
+                                ? const Color(0xFF6B7280)
+                                : const Color(0xFF9AA3B2)),
                     ),
+                    child: Icon(icon, size: 24, color: Colors.white),
                   ),
+                ),
               ],
             ),
           ),

@@ -13,7 +13,6 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
@@ -23,7 +22,6 @@ class StatCard extends StatelessWidget {
         color: context.colors.surface,
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: context.theme.dividerColor),
-        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Column(
         children: [

@@ -8,7 +8,8 @@ import '../theme/app_spacing.dart';
 /// حسابي) with a separate circular action button beside it
 /// (Ahmed's reference): the selected tab is an orange pill
 /// with icon + label, the rest are quiet icons with small
-/// labels, on a rounded surface bar with a soft shadow. The
+/// labels, on a rounded surface bar with a flat border
+/// and no shadow anywhere (Ahmed). The
 /// round action button (create on Home, search on Shipments /
 /// Tracking, none on Account) floats next to the bar in the
 /// same surface style; disabled it greys out and ignores taps
@@ -56,7 +57,6 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final labels = [
       context.l10n.navHome,
       context.l10n.navShipments,
@@ -70,7 +70,6 @@ class AppBottomNav extends StatelessWidget {
         color: theme.colorScheme.surface,
         borderRadius: AppRadius.borderPill,
         border: Border.all(color: theme.colorScheme.outlineVariant),
-        boxShadow: isDark ? AppShadows.none : AppShadows.raised,
       ),
       child: Row(
         children: [
@@ -92,9 +91,6 @@ class AppBottomNav extends StatelessWidget {
                         ? AppColors.primary
                         : AppColors.transparent,
                     borderRadius: AppRadius.borderPill,
-                    boxShadow: i == currentIndex
-                        ? AppShadows.brand
-                        : AppShadows.none,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,

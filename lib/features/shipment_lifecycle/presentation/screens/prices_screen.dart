@@ -354,7 +354,6 @@ class _IntraCityCard extends StatelessWidget {
         border: Border.all(
           color: highlighted ? AppColors.primary : theme.dividerColor,
         ),
-        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Row(
         children: [
@@ -456,14 +455,12 @@ class _PriceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Container(
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: theme.dividerColor),
-        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

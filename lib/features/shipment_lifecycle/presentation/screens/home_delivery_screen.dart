@@ -251,7 +251,6 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final profile = _profile;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.homeDeliveryTitle)),
@@ -277,7 +276,6 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                         color: theme.colorScheme.surface,
                         borderRadius: AppRadius.borderLg,
                         border: Border.all(color: theme.dividerColor),
-                        boxShadow: isDark ? AppShadows.none : AppShadows.card,
                       ),
                       child: Row(
                         children: [
@@ -342,6 +340,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                     if (_choice == _AddressChoice.fresh) ...[
                       const SizedBox(height: AppSpacing.md),
                       DropdownButtonFormField<String>(
+                        elevation: 0,
                         decoration: InputDecoration(
                           labelText: context.l10n.cityLabel,
                         ),
@@ -364,6 +363,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       DropdownButtonFormField<String>(
+                        elevation: 0,
                         decoration: InputDecoration(
                           labelText: context.l10n.districtLabel,
                         ),
@@ -440,7 +440,6 @@ class _ChoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
         color: selected
@@ -451,7 +450,6 @@ class _ChoiceTile extends StatelessWidget {
           color: selected ? AppColors.primary : theme.dividerColor,
           width: selected ? 1.6 : 1,
         ),
-        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Material(
         color: AppColors.transparent,
@@ -513,7 +511,6 @@ class _FeeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = context.l10n;
     final value = Formatters.priceValue(amount);
     return Container(
@@ -522,7 +519,6 @@ class _FeeCard extends StatelessWidget {
         color: AppColors.primaryTint(theme.brightness),
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: AppColors.primary, width: 1.4),
-        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
