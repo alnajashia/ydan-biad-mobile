@@ -95,20 +95,16 @@ class BuildImageField extends StatelessWidget {
                               color: hasFile ? null : AppColors.textHint,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.xxs),
-                          Text(
-                            hasFile
-                                ? l10n.changePhoto
-                                : l10n.uploadPhotoSubHint,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: hasFile
-                                  ? AppColors.primary
-                                  : context.colors.onSurfaceVariant,
-                              fontWeight: hasFile
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
+                          if (hasFile) ...[
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(
+                              l10n.changePhoto,
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),

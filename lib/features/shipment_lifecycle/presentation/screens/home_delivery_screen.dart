@@ -303,11 +303,6 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                                   widget.shipment.trackingNumber,
                                   style: theme.textTheme.titleLarge,
                                 ),
-                                const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  context.l10n.homeDeliveryHint,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
                               ],
                             ),
                           ),

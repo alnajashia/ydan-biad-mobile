@@ -15,9 +15,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginTitle => 'تسجيل الدخول';
 
   @override
-  String get loginWelcome => 'مرحباً بعودتك';
-
-  @override
   String get phoneLabel => 'رقم الهاتف';
 
   @override
@@ -181,22 +178,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onb1Title => 'شحناتك بأمان وسرعة';
 
   @override
-  String get onb1Body =>
-      'أرسل واستلم الطرود بين جميع المحافظات اليمنية بسهولة ومن مكان واحد.';
-
-  @override
   String get onb2Title => 'تتبّع شحنتك لحظة بلحظة';
 
   @override
-  String get onb2Body =>
-      'اعرف أين شحنتك الآن ومتى تصل، من الاستلام حتى التسليم.';
-
-  @override
   String get onb3Title => 'ادفع واستلم بثقة';
-
-  @override
-  String get onb3Body =>
-      'رموز تحقق وأكواد استلام تحمي شحنتك حتى تصل إلى يد صاحبها.';
 
   @override
   String get onbStart => 'ابدأ الآن';
@@ -215,9 +200,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeHeroTitle => 'شحناتك بأمان وسرعة';
-
-  @override
-  String get homeHeroBody => 'أرسل واستلم بسهولة بين جميع المحافظات';
 
   @override
   String get homeCreateShipment => 'إنشاء شحنة جديدة';
@@ -314,10 +296,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountEditRequest => 'طلب تعديل الحساب';
 
   @override
-  String get accountEditRequestHint =>
-      'بياناتك الشخصية لا تتغير مباشرة؛ أرسل طلب التعديل وسيُراجع من مدير النظام.';
-
-  @override
   String get accountEditSubmit => 'إرسال طلب التعديل';
 
   @override
@@ -368,18 +346,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wizStep4 => 'المراجعة';
 
   @override
-  String get wizSub1 => 'أدخل بيانات المستلم لإرسال الشحنة';
-
-  @override
-  String get wizSub2 => 'أدخل تفاصيل ومحتوى الشحنة لإرسالها';
-
-  @override
-  String get wizSub3 => 'أدخل تفاصيل الاستلام والموعد لإرسال الشحنة';
-
-  @override
-  String get wizSub4 => 'مراجعة تفاصيل الشحنة وتأكيد الطلب';
-
-  @override
   String get wizConfirm => 'تأكيد الطلب';
 
   @override
@@ -387,10 +353,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wizConfirmed => 'تم تأكيد الطلب';
-
-  @override
-  String get wizConfirmedBody =>
-      'تم استلام طلب الشحنة بنجاح، وسيتواصل معك فريقنا لاستلامها.';
 
   @override
   String get wizSavedLocation => 'تم حفظ الموقع';
@@ -488,14 +450,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickupDate => 'التاريخ المطلوب للاستلام';
-
-  @override
-  String get pickupTransportNote =>
-      'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله';
-
-  @override
-  String get pickupRegisteredHint =>
-      'سيأتي الموصل إلى عنوانك المسجل لاستلام الشحنة';
 
   @override
   String get pmFromAddress => 'من العنوان';
@@ -871,9 +825,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recipientAutofillTitle => 'هل تريد تعبئة بيانات المستلم تلقائياً؟';
 
   @override
-  String get recipientAutofillBody => 'تم العثور على المستلم المسجل:';
-
-  @override
   String get recipientAutofillYes => 'تعبئة تلقائياً';
 
   @override
@@ -925,9 +876,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeDeliveryTitle => 'توصيل للمنزل';
-
-  @override
-  String get homeDeliveryHint => 'سيتم توصيل الطلب لعنوانك المسجل في التطبيق.';
 
   @override
   String get homeDeliveryNoAddress => 'ليس لدي عنوان في التطبيق';
@@ -1146,10 +1094,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickupDatePast => 'لا يمكن اختيار تاريخ في الماضي.';
 
   @override
-  String get registeredAddressSavedMsg =>
-      'عنوانك المسجل عند إنشاء الحساب محفوظ هنا.';
-
-  @override
   String get cancel => 'إلغاء';
 
   @override
@@ -1160,9 +1104,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uploadPhotoHint => 'اضغط لرفع الصورة';
-
-  @override
-  String get uploadPhotoSubHint => 'من الكاميرا أو معرض الصور';
 
   @override
   String get changePhoto => 'اضغط لتغيير الصورة';
@@ -1231,10 +1172,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changePasswordTitle => 'تغيير كلمة المرور';
-
-  @override
-  String get changePasswordHint =>
-      'أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة لحسابك.';
 
   @override
   String get currentPasswordLabel => 'كلمة المرور الحالية';

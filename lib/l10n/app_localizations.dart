@@ -110,12 +110,6 @@ abstract class AppLocalizations {
   /// **'تسجيل الدخول'**
   String get loginTitle;
 
-  /// No description provided for @loginWelcome.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرحباً بعودتك'**
-  String get loginWelcome;
-
   /// No description provided for @phoneLabel.
   ///
   /// In ar, this message translates to:
@@ -440,35 +434,17 @@ abstract class AppLocalizations {
   /// **'شحناتك بأمان وسرعة'**
   String get onb1Title;
 
-  /// No description provided for @onb1Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرسل واستلم الطرود بين جميع المحافظات اليمنية بسهولة ومن مكان واحد.'**
-  String get onb1Body;
-
   /// No description provided for @onb2Title.
   ///
   /// In ar, this message translates to:
   /// **'تتبّع شحنتك لحظة بلحظة'**
   String get onb2Title;
 
-  /// No description provided for @onb2Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعرف أين شحنتك الآن ومتى تصل، من الاستلام حتى التسليم.'**
-  String get onb2Body;
-
   /// No description provided for @onb3Title.
   ///
   /// In ar, this message translates to:
   /// **'ادفع واستلم بثقة'**
   String get onb3Title;
-
-  /// No description provided for @onb3Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'رموز تحقق وأكواد استلام تحمي شحنتك حتى تصل إلى يد صاحبها.'**
-  String get onb3Body;
 
   /// No description provided for @onbStart.
   ///
@@ -505,12 +481,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شحناتك بأمان وسرعة'**
   String get homeHeroTitle;
-
-  /// No description provided for @homeHeroBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرسل واستلم بسهولة بين جميع المحافظات'**
-  String get homeHeroBody;
 
   /// No description provided for @homeCreateShipment.
   ///
@@ -698,12 +668,6 @@ abstract class AppLocalizations {
   /// **'طلب تعديل الحساب'**
   String get accountEditRequest;
 
-  /// No description provided for @accountEditRequestHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'بياناتك الشخصية لا تتغير مباشرة؛ أرسل طلب التعديل وسيُراجع من مدير النظام.'**
-  String get accountEditRequestHint;
-
   /// No description provided for @accountEditSubmit.
   ///
   /// In ar, this message translates to:
@@ -800,30 +764,6 @@ abstract class AppLocalizations {
   /// **'المراجعة'**
   String get wizStep4;
 
-  /// No description provided for @wizSub1.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل بيانات المستلم لإرسال الشحنة'**
-  String get wizSub1;
-
-  /// No description provided for @wizSub2.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل تفاصيل ومحتوى الشحنة لإرسالها'**
-  String get wizSub2;
-
-  /// No description provided for @wizSub3.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل تفاصيل الاستلام والموعد لإرسال الشحنة'**
-  String get wizSub3;
-
-  /// No description provided for @wizSub4.
-  ///
-  /// In ar, this message translates to:
-  /// **'مراجعة تفاصيل الشحنة وتأكيد الطلب'**
-  String get wizSub4;
-
   /// No description provided for @wizConfirm.
   ///
   /// In ar, this message translates to:
@@ -841,12 +781,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم تأكيد الطلب'**
   String get wizConfirmed;
-
-  /// No description provided for @wizConfirmedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم استلام طلب الشحنة بنجاح، وسيتواصل معك فريقنا لاستلامها.'**
-  String get wizConfirmedBody;
 
   /// No description provided for @wizSavedLocation.
   ///
@@ -1039,18 +973,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التاريخ المطلوب للاستلام'**
   String get pickupDate;
-
-  /// No description provided for @pickupTransportNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيتم إرسال وسيلة نقل إلى العنوان الذي سيتم تسجيله'**
-  String get pickupTransportNote;
-
-  /// No description provided for @pickupRegisteredHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيأتي الموصل إلى عنوانك المسجل لاستلام الشحنة'**
-  String get pickupRegisteredHint;
 
   /// No description provided for @pmFromAddress.
   ///
@@ -1730,12 +1652,6 @@ abstract class AppLocalizations {
   /// **'هل تريد تعبئة بيانات المستلم تلقائياً؟'**
   String get recipientAutofillTitle;
 
-  /// No description provided for @recipientAutofillBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم العثور على المستلم المسجل:'**
-  String get recipientAutofillBody;
-
   /// No description provided for @recipientAutofillYes.
   ///
   /// In ar, this message translates to:
@@ -1837,12 +1753,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'توصيل للمنزل'**
   String get homeDeliveryTitle;
-
-  /// No description provided for @homeDeliveryHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيتم توصيل الطلب لعنوانك المسجل في التطبيق.'**
-  String get homeDeliveryHint;
 
   /// No description provided for @homeDeliveryNoAddress.
   ///
@@ -2246,12 +2156,6 @@ abstract class AppLocalizations {
   /// **'لا يمكن اختيار تاريخ في الماضي.'**
   String get pickupDatePast;
 
-  /// No description provided for @registeredAddressSavedMsg.
-  ///
-  /// In ar, this message translates to:
-  /// **'عنوانك المسجل عند إنشاء الحساب محفوظ هنا.'**
-  String get registeredAddressSavedMsg;
-
   /// No description provided for @cancel.
   ///
   /// In ar, this message translates to:
@@ -2275,12 +2179,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط لرفع الصورة'**
   String get uploadPhotoHint;
-
-  /// No description provided for @uploadPhotoSubHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'من الكاميرا أو معرض الصور'**
-  String get uploadPhotoSubHint;
 
   /// No description provided for @changePhoto.
   ///
@@ -2407,12 +2305,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تغيير كلمة المرور'**
   String get changePasswordTitle;
-
-  /// No description provided for @changePasswordHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة لحسابك.'**
-  String get changePasswordHint;
 
   /// No description provided for @currentPasswordLabel.
   ///

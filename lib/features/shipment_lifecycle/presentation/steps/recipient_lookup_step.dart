@@ -39,11 +39,6 @@ class RecipientLookupStep extends StatelessWidget {
           title: context.l10n.recipientLookupTitle,
         ),
         const SizedBox(height: AppSpacing.xl),
-        Text(
-          context.l10n.recipientLookupHint,
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: AppSpacing.lg),
         AppTextField(
           label: context.l10n.phoneLabel,
           controller: phoneController,

@@ -173,15 +173,13 @@ void main() {
       expect(find.text('الفترة الزمنية المناسبة'), findsNothing);
     });
 
-    testWidgets('registered address shows the courier-coming hint', (
-      tester,
-    ) async {
+    testWidgets('registered address shows no explanatory hint', (tester) async {
       await tester.pumpWidget(
         _host(_pickupStep(_draft(PickupMethod.savedAddress))),
       );
       expect(
         find.text('سيأتي الموصل إلى عنوانك المسجل لاستلام الشحنة'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('التاريخ المطلوب للاستلام'), findsOneWidget);
       expect(find.text('الفترة الزمنية المناسبة'), findsNothing);

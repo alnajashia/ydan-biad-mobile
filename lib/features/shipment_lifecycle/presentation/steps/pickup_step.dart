@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/reference_models.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -102,11 +101,6 @@ class PickupStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hintStyle = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.brightness == Brightness.dark
-          ? AppColors.secondaryLight
-          : AppColors.secondaryDark,
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -124,13 +118,6 @@ class PickupStep extends StatelessWidget {
         // Branch dropoff hides everything below: no hint, no
         // fields, no date, no note.
         if (!_isDropOff) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            _isSavedAddress
-                ? context.l10n.pickupRegisteredHint
-                : context.l10n.pickupTransportNote,
-            style: hintStyle,
-          ),
           const SizedBox(height: AppSpacing.xl),
           Text(context.l10n.pickupSection, style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.lg),
@@ -172,8 +159,7 @@ class PickupStep extends StatelessWidget {
               latitude: draft.pickupLatitude,
               areaName: draft.pickupAreaName,
             ),
-          ]
-          else ...[
+          ] else ...[
             if (citiesLoading)
               const Center(child: CircularProgressIndicator())
             else if (citiesError != null && cities.isEmpty)
