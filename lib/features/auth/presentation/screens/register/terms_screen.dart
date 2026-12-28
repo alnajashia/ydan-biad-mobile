@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
@@ -91,9 +90,14 @@ class _TermsScreenState extends State<TermsScreen> {
                           ),
                         ],
                       ),
-                      SvgPicture.asset(
-                        'assets/images/logo_mark.svg',
-                        width: 76,
+                      ClipRRect(
+                        borderRadius: AppRadius.borderXl,
+                        child: Image.asset(
+                          'assets/images/logo_ydan_biad.png',
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(

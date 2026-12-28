@@ -16,6 +16,7 @@ import 'package:ydan_biad/features/auth/domain/usecases/send_phone_code_usecase.
 import 'package:ydan_biad/features/auth/domain/usecases/verify_phone_code_usecase.dart';
 import 'package:ydan_biad/features/auth/presentation/cubit/phone_verification_cubit.dart';
 import 'package:ydan_biad/features/auth/presentation/cubit/register_cubit.dart';
+import 'package:ydan_biad/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:ydan_biad/features/auth/presentation/screens/register/customer_register.dart';
 import 'package:ydan_biad/features/auth/presentation/widgets/gender_selector.dart';
 import 'package:ydan_biad/l10n/app_localizations.dart';
@@ -64,8 +65,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Result<void>> logout() async => const Success(null);
 
   @override
-  Future<Result<AppUser?>> refreshCurrentUser() async =>
-      const Success(null);
+  Future<Result<AppUser?>> refreshCurrentUser() async => const Success(null);
 
   @override
   Future<Result<AppUser?>> restoreSession() async => const Success(null);
@@ -258,8 +258,12 @@ void main() {
       // Gender starts unselected.
       expect(find.byIcon(Icons.check_rounded), findsNothing);
 
-      await tester.ensureVisible(find.textContaining('الشروط والأحكام', findRichText: true));
-      await tester.tap(find.textContaining('الشروط والأحكام', findRichText: true));
+      await tester.ensureVisible(
+        find.textContaining('الشروط والأحكام', findRichText: true),
+      );
+      await tester.tap(
+        find.textContaining('الشروط والأحكام', findRichText: true),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('اقرأ وأكد قبولك للشروط والأحكام'), findsOneWidget);
@@ -281,7 +285,9 @@ void main() {
     ) async {
       await pumpRegister(tester);
 
-      await tester.ensureVisible(find.textContaining('الشروط والأحكام', findRichText: true));
+      await tester.ensureVisible(
+        find.textContaining('الشروط والأحكام', findRichText: true),
+      );
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
       expect(find.text('اقرأ وأكد قبولك للشروط والأحكام'), findsOneWidget);
@@ -296,8 +302,12 @@ void main() {
       tester,
     ) async {
       await pumpRegister(tester);
-      await tester.ensureVisible(find.textContaining('الشروط والأحكام', findRichText: true));
-      await tester.tap(find.textContaining('الشروط والأحكام', findRichText: true));
+      await tester.ensureVisible(
+        find.textContaining('الشروط والأحكام', findRichText: true),
+      );
+      await tester.tap(
+        find.textContaining('الشروط والأحكام', findRichText: true),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('التواصل والشكاوى'), findsNothing);
@@ -305,5 +315,64 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('التواصل والشكاوى'), findsOneWidget);
     });
+  });
+
+  group('Reset password checklist', () {
+    testWidgets(
+      'only the 8-character rule; reset grey until valid, then orange',
+      (tester) async {
+        _phoneSurface(tester);
+        await tester.pumpWidget(
+          _host(
+            ForgotPasswordScreen(
+              initialPhone: '777555444',
+              repository: _FakeAuthRepository(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('إرسال رمز التحقق'));
+        await tester.pumpAndSettle();
+
+        ElevatedButton resetButton() => tester.widget<ElevatedButton>(
+          find.ancestor(
+            of: find.text('تعيين كلمة المرور الجديدة'),
+            matching: find.byType(ElevatedButton),
+          ),
+        );
+
+        // No code yet: no verified line, reset grey, cancel present.
+        expect(find.text('تم التحقق من الرمز'), findsNothing);
+        expect(find.text('إلغاء'), findsOneWidget);
+        expect(resetButton().onPressed, isNull);
+        // Checklist has ONLY the minimum-length rule — no
+        // uppercase/lowercase/number items.
+        expect(find.text('8 أحرف على الأقل'), findsOneWidget);
+        expect(find.textContaining('حرف كبير'), findsNothing);
+        expect(find.textContaining('حرف صغير'), findsNothing);
+        expect(find.textContaining('رقم واحد'), findsNothing);
+        expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField).at(0), '123456');
+        await tester.pump();
+        expect(find.text('تم التحقق من الرمز'), findsOneWidget);
+        expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+
+        // Short password: checklist still unmet, reset grey.
+        await tester.enterText(find.byType(TextField).at(6), 'abc');
+        await tester.enterText(find.byType(TextField).at(7), 'abc');
+        await tester.pump();
+        expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+        expect(resetButton().onPressed, isNull);
+
+        // A plain 8-letter lowercase password is valid — no
+        // forced strong-password rules.
+        await tester.enterText(find.byType(TextField).at(6), 'abcdefgh');
+        await tester.enterText(find.byType(TextField).at(7), 'abcdefgh');
+        await tester.pump();
+        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        expect(resetButton().onPressed, isNotNull);
+      },
+    );
   });
 }

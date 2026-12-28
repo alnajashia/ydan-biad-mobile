@@ -19,49 +19,54 @@ class GenderSelector extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.errorText,
+    this.enabled = true,
   });
 
   final Gender? value;
   final ValueChanged<Gender> onChanged;
   final String? errorText;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _GenderCard(
-                label: l10n.genderMale,
-                icon: Icons.male_rounded,
-                isSelected: value == Gender.male,
-                onTap: () => onChanged(Gender.male),
+    return Opacity(
+      opacity: enabled ? 1 : 0.55,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _GenderCard(
+                  label: l10n.genderMale,
+                  icon: Icons.male_rounded,
+                  isSelected: value == Gender.male,
+                  onTap: enabled ? () => onChanged(Gender.male) : () {},
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _GenderCard(
-                label: l10n.genderFemale,
-                icon: Icons.female_rounded,
-                isSelected: value == Gender.female,
-                onTap: () => onChanged(Gender.female),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _GenderCard(
+                  label: l10n.genderFemale,
+                  icon: Icons.female_rounded,
+                  isSelected: value == Gender.female,
+                  onTap: enabled ? () => onChanged(Gender.female) : () {},
+                ),
+              ),
+            ],
+          ),
+          if (errorText != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              errorText!,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: AppColors.error,
               ),
             ),
           ],
-        ),
-        if (errorText != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            errorText!,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: AppColors.error,
-            ),
-          ),
         ],
-      ],
+      ),
     );
   }
 }

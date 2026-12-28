@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/otp_code_field.dart';
@@ -76,10 +78,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   }
 
   bool get _phoneFilled => _phone.text.trim().isNotEmpty;
-  bool get _resetFilled =>
-      _code.text.trim().isNotEmpty &&
-      _newPassword.text.isNotEmpty &&
-      _confirmPassword.text.isNotEmpty;
+
+  /// The backend's only password rule is `min:8|confirmed`
+  /// (PasswordController) — no uppercase/lowercase/number
+  /// requirements are invented here. Reset is enabled when
+  /// the 6-digit code is entered, the new password is at
+  /// least 8 characters, and the confirmation matches.
+  bool get _codeComplete => _code.text.trim().length == 6;
+  bool get _passwordLongEnough => _newPassword.text.length >= 8;
+  bool get _resetValid =>
+      _codeComplete &&
+      _passwordLongEnough &&
+      _confirmPassword.text == _newPassword.text;
 
   void _showFailure(
     String message,
@@ -264,9 +274,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           ),
         ] else ...[
           OtpHeader(
+            showLogo: false,
             message: _infoMessage ?? l10n.otpSentToPhone,
             phone: Formatters.yemeniPhone(_phone.text.trim()),
-            logoWidth: 72,
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -298,7 +308,29 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             errorText: _fieldErrors['code'],
             onChanged: (_) => _clearFieldError('code'),
           ),
-          const SizedBox(height: AppSpacing.md),
+          if (_codeComplete) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.success,
+                  size: 20,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  l10n.codeVerified,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          const Divider(),
+          const SizedBox(height: AppSpacing.lg),
           BuildInput(
             label: l10n.newPasswordLabel,
             controller: _newPassword,
@@ -309,6 +341,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
               _showNewPassword,
               () => setState(() => _showNewPassword = !_showNewPassword),
             ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Live checklist with ONLY the backend's actual rule.
+          Row(
+            children: [
+              Icon(
+                _passwordLongEnough ? Icons.check_rounded : Icons.close_rounded,
+                size: 18,
+                color: _passwordLongEnough
+                    ? AppColors.success
+                    : context.colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                l10n.passwordRuleMin8,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: _passwordLongEnough
+                      ? AppColors.success
+                      : context.colors.onSurfaceVariant,
+                  fontWeight: _passwordLongEnough
+                      ? FontWeight.w700
+                      : FontWeight.w400,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
           BuildInput(
@@ -334,14 +391,34 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             PasswordMessageBanner(message: _generalError!),
           ],
           const SizedBox(height: AppSpacing.xl),
-          FormButton(
-            buttonName: l10n.resetPasswordButton,
-            height: 56,
-            functionName:
-                (_submitting || !_resetFilled || resetRetryRemaining > 0)
-                ? null
-                : _resetPassword,
-            isLoading: _submitting,
+          Row(
+            children: [
+              Expanded(
+                child: AppButton.secondary(
+                  label: l10n.cancel,
+                  height: 56,
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                flex: 2,
+                child: FormButton(
+                  buttonName: l10n.resetPasswordButton,
+                  height: 56,
+                  // Grey until the code is complete, the
+                  // password meets the 8-character minimum and
+                  // the confirmation matches; then orange.
+                  functionName:
+                      (_submitting || !_resetValid || resetRetryRemaining > 0)
+                      ? null
+                      : _resetPassword,
+                  isLoading: _submitting,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(

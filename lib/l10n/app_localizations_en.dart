@@ -1292,4 +1292,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get otpEnterShipmentCode =>
       'Enter the shipment verification code to complete receipt.';
+
+  @override
+  String get codeVerified => 'Code verified';
+
+  @override
+  String get passwordRuleMin8 => 'Minimum 8 characters';
 }
