@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/utils/arabic_count.dart';
 
 import '../../domain/entities/shipment_outcome.dart';
 import '../widgets/outcome_widgets.dart';
@@ -23,7 +24,13 @@ class ShipmentDeliveredScreen extends StatelessWidget {
       headline: context.l10n.deliveredTitle,
       subtitle: outcome.parcelsCount == null
           ? ''
-          : context.l10n.deliveredHeadline(outcome.parcelsCount!),
+          : context.l10n.deliveredHeadline(
+              context.countLabel(
+                outcome.parcelsCount!,
+                ArabicCount.parcel,
+                grammaticalCase: ArabicCountCase.accusative,
+              ),
+            ),
       onFinish: () => Navigator.of(context).popUntil((r) => r.isFirst),
       children: [OutcomeSummaryCard(outcome: outcome)],
     );

@@ -398,7 +398,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parcelDescription => 'Parcel contents description';
 
   @override
-  String get parcelDescHint => 'e.g. 2 laptops';
+  String get parcelDescHint => 'e.g. 3 laptops';
 
   @override
   String get ptDocuments => 'Documents';
@@ -701,18 +701,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String receivedHeadline(int n) {
-    return 'Received $n parcels from the customer';
+  String receivedHeadline(String label) {
+    return 'Received $label from the customer';
   }
 
   @override
-  String deliveredHeadline(int n) {
-    return 'Delivered $n parcels to the courier';
-  }
-
-  @override
-  String parcelsCountLabel(int n) {
-    return '$n parcels';
+  String deliveredHeadline(String label) {
+    return 'Delivered $label to the courier';
   }
 
   @override
@@ -738,8 +733,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many wrong attempts, request a new code.';
 
   @override
-  String phoneAttemptsLeft(int n) {
-    return 'Attempts left: $n';
+  String phoneAttemptsLeft(String label) {
+    return 'Attempts left: $label';
   }
 
   @override
@@ -1234,4 +1229,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordRuleMin8 => 'Minimum 8 characters';
+
+  @override
+  String get homeAddressTitle => 'Home address';
+
+  @override
+  String get homeAddressSubtitle => 'Your one saved address, directly editable';
+
+  @override
+  String get verifiedSince => 'Activated since';
+
+  @override
+  String get accountEditStatus => 'Edit request status';
+
+  @override
+  String get settingsFavoritesSuggestions => 'Favorites & suggestions';
+
+  @override
+  String get settingsManageFavorites => 'Manage favorites';
+
+  @override
+  String get settingsManageSuggestions => 'Manage suggestions';
+
+  @override
+  String get settingsPrivacySecurity => 'Privacy & security';
+
+  @override
+  String get settingsTerms => 'Terms & conditions';
+
+  @override
+  String get settingsAdditional => 'Additional settings';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsPrices => 'Shipping & delivery prices';
+
+  @override
+  String get settingsSupport => 'Support & help';
+
+  @override
+  String get settingsFaq => 'Frequently asked questions';
+
+  @override
+  String get settingsBranches => 'Our branches';
+
+  @override
+  String get branchesSearchHint => 'Search by branch, city or district';
+
+  @override
+  String get branchesNoResults => 'No branches match your search.';
+
+  @override
+  String get settingsSendReport => 'Send a report or suggestion';
+
+  @override
+  String get settingsCustomize => 'Customize the app';
+
+  @override
+  String get settingsAppearance => 'App appearance';
+
+  @override
+  String get settingsLanguage => 'App language';
+
+  @override
+  String get favoritesTitle => 'My favorite shipments';
+
+  @override
+  String get favoritesEmpty =>
+      'No favorite shipments yet. Mark a shipment with the heart in My Shipments to see it here.';
+
+  @override
+  String get favoritesRemove => 'Remove from favorites';
+
+  @override
+  String get suggestionsTitle => 'Suggestions & reports';
+
+  @override
+  String get suggestionCategory => 'Type';
+
+  @override
+  String get suggestionCategorySuggestion => 'Suggestion';
+
+  @override
+  String get suggestionCategoryReport => 'Report a problem';
+
+  @override
+  String get suggestionMessage => 'Write your suggestion or report';
+
+  @override
+  String get suggestionSend => 'Send';
+
+  @override
+  String get suggestionSent => 'We received your suggestion, thank you.';
+
+  @override
+  String get suggestionsMine => 'What you sent';
+
+  @override
+  String get suggestionsEmpty => 'You have not sent anything yet.';
+
+  @override
+  String get suggestionStatusNew => 'New';
+
+  @override
+  String get suggestionStatusRead => 'Seen by our team';
+
+  @override
+  String get faqQ1 => 'How are shipping prices calculated?';
+
+  @override
+  String get faqA1 =>
+      'Between two cities by the per-kilo price in the price table; within one city between two districts by the intra-city delivery price when no table price exists. See prices under Additional settings.';
+
+  @override
+  String get faqQ2 => 'When do my shipment weight and price appear?';
+
+  @override
+  String get faqA2 =>
+      'After it is actually weighed at home pickup or at the branch, not before.';
+
+  @override
+  String get faqQ3 => 'How does the recipient receive the shipment?';
+
+  @override
+  String get faqA3 =>
+      'From the delivery branch with the delivery code, or by requesting home delivery in the app if registered; the fee is the delivery price of their district or city.';
+
+  @override
+  String get faqQ4 => 'Why can I not edit my account data directly?';
+
+  @override
+  String get faqA4 =>
+      'Send an edit request from Personal information; the system admin reviews and approves it and your data updates automatically. Your address you can always edit yourself.';
+
+  @override
+  String get faqQ5 => 'My account is awaiting activation, what do I do?';
+
+  @override
+  String get faqA5 =>
+      'The system admin reviews your data and activates your account; you will get a notification. Meanwhile you can follow notifications, edit your address and request data edits.';
+
+  @override
+  String get supportBranchesEmpty => 'No branches registered yet.';
 }

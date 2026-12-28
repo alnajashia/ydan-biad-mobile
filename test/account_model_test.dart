@@ -24,6 +24,7 @@ import 'package:ydan_biad/features/auth/domain/usecases/restore_session_usecase.
 import 'package:ydan_biad/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:ydan_biad/features/home/presentation/screens/main_shell_screen.dart';
 import 'package:ydan_biad/features/locale/domain/repositories/locale_repository.dart';
+import 'package:ydan_biad/features/profile/presentation/widgets/profile_avatar.dart';
 import 'package:ydan_biad/features/locale/domain/usecases/load_locale_usecase.dart';
 import 'package:ydan_biad/features/locale/domain/usecases/save_locale_usecase.dart';
 import 'package:ydan_biad/features/locale/presentation/cubit/locale_cubit.dart';
@@ -380,9 +381,13 @@ void main() {
     // Normal shell: banner, four tabs, notifications bell.
     expect(find.text('حسابك قيد التفعيل'), findsOneWidget);
     expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
-    for (final tab in ['الرئيسية', 'شحناتي', 'تتبع', 'حسابي']) {
-      expect(find.text(tab), findsWidgets, reason: tab);
-    }
+    // Pill bar: selected tab labelled, the rest icons only,
+    // plus the separate circular action (disabled pending).
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.gps_fixed), findsWidgets);
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    expect(find.text('+'), findsOneWidget);
     // Home actions are inert while pending.
     final create = tester.widget<ElevatedButton>(
       find.ancestor(
@@ -412,16 +417,24 @@ void main() {
     }
 
     // Account tab: view-only profile, edit request + saved
-    // address live, password/language/appearance locked.
-    await tester.tap(find.text('حسابي').last);
+    // address live, password locked; theme/language stay live.
+    await tester.tap(find.byIcon(Icons.person_outline));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('المعلومات الشخصية'), findsOneWidget);
-    expect(find.text('طلب تعديل الحساب'), findsOneWidget);
+    // No prominent edit-request button on «حسابي» (Ahmed):
+    // it lives inside personal info; address is a row there.
+    expect(find.text('طلب تعديل الحساب'), findsNothing);
     expect(find.text('العنوان'), findsOneWidget);
+    expect(find.byType(ProfileAvatar), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
 
+    await tester.tap(find.byIcon(Icons.chevron_right).first);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('تعديل العنوان'), findsOneWidget);
     await tester.tap(find.text('طلب تعديل الحساب'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -435,7 +448,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    await tester.tap(find.text('العنوان'));
+    await tester.tap(find.text('تعديل العنوان'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

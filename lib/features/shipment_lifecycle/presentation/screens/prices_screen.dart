@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_back_button.dart';
 
 /// «أسعار الشحن» — two sections, both live from the server:
 /// «سعر التوصيل داخل المدينة» (the intra-city fee the sender
@@ -184,7 +185,10 @@ class _PricesScreenState extends State<PricesScreen>
     final myPlace = _myPlace;
     final visibleCities = _visibleCities;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.pricesTitle)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(l10n.pricesTitle),
+      ),
       body: SafeArea(
         child: _loading
             ? const AppLoading()

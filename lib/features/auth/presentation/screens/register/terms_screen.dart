@@ -94,8 +94,8 @@ class _TermsScreenState extends State<TermsScreen> {
                         borderRadius: AppRadius.borderXl,
                         child: Image.asset(
                           'assets/images/logo_ydan_biad.png',
-                          width: 84,
-                          height: 84,
+                          width: 76,
+                          height: 76,
                           fit: BoxFit.cover,
                         ),
                       ),

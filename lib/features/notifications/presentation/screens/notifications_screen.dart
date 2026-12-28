@@ -10,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/entities/app_notification.dart';
+import '../../../../core/widgets/app_back_button.dart';
 
 /// «الإشعارات» — always available, including while the account
 /// is pending activation; opening/refreshing it also re-reads
@@ -134,6 +135,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(context.l10n.notifTitle),
         actions: [
           IconButton(

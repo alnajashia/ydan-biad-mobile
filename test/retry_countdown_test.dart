@@ -18,26 +18,26 @@ void main() {
     test('seconds under a minute, exact plain Arabic', () {
       expect(
         ErrorMessages.tooManyRequestsWait(37),
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانية',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانيةً',
       );
       expect(
         ErrorMessages.tooManyRequestsWait(1),
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 1 ثانية',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد ثانية واحدة',
       );
     });
 
     test('minutes and seconds, whole minutes without a zero tail', () {
       expect(
         ErrorMessages.tooManyRequestsWait(125),
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 2 دقيقة و5 ثانية',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد دقيقتين و5 ثوانٍ',
       );
       expect(
         ErrorMessages.tooManyRequestsWait(60),
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 1 دقيقة',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد دقيقة واحدة',
       );
       expect(
         ErrorMessages.tooManyRequestsWait(900),
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 15 دقيقة',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 15 دقيقةً',
       );
     });
 
@@ -48,10 +48,7 @@ void main() {
         'Attempts are temporarily paused to protect your account. '
         'Try again in 37 seconds.',
       );
-      expect(
-        ErrorMessages.tooManyRequestsWait(125),
-        contains('2 min 5 sec'),
-      );
+      expect(ErrorMessages.tooManyRequestsWait(125), contains('2 min 5 sec'));
     });
   });
 
@@ -98,7 +95,7 @@ void main() {
       expect(failure.retryAfterSeconds, 37);
       expect(
         failure.message,
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانية',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانيةً',
       );
     });
   });
@@ -159,10 +156,7 @@ void main() {
       expect(remaining, inInclusiveRange(36, 37));
       // Another phone / another action is not blocked.
       expect(await RetryBlockStore.load('login', '711111111'), isNull);
-      expect(
-        await RetryBlockStore.load('forgot_send', '777000000'),
-        isNull,
-      );
+      expect(await RetryBlockStore.load('forgot_send', '777000000'), isNull);
     });
 
     test('expired blocks are cleared on load', () async {

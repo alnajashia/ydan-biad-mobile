@@ -1,29 +1,89 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_enums.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/customer_api_service.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../auth/domain/entities/app_user.dart';
+import '../widgets/orange_circles_background.dart';
+import '../widgets/profile_avatar.dart';
 import 'account_edit_request_screen.dart';
+import 'saved_addresses_screen.dart';
+import '../../../../core/widgets/app_back_button.dart';
 
-/// Read-only view of the signed-in user's data inside a clean
-/// surface card. There is no direct edit anywhere: changing
-/// personal data goes through the account-edit request.
-class PersonalInfoScreen extends StatelessWidget {
+/// «المعلومات الشخصية» — avatar ring, name and phone on top,
+/// then one clean card of label–value rows (real fields only:
+/// name, phone, gender, city, district, identity type/number,
+/// account status) with the edit-request action at the card's
+/// bottom. Read-only: changes go through the account-edit
+/// request, never a direct edit.
+class PersonalInfoScreen extends StatefulWidget {
   const PersonalInfoScreen({super.key, required this.user});
 
   final AppUser user;
 
   @override
+  State<PersonalInfoScreen> createState() => _PersonalInfoScreenState();
+}
+
+class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
+  String? _cityName;
+  String? _districtName;
+  String? _addressText;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolvePlace();
+    _loadAddress();
+  }
+
+  Future<void> _resolvePlace() async {
+    final user = widget.user;
+    if (user.cityId == null || !sl.isRegistered<CustomerApiService>()) return;
+    try {
+      final cities = await sl<CustomerApiService>().getCities();
+      for (final city in cities) {
+        if (city.id != user.cityId) continue;
+        String? district;
+        for (final d in city.districts) {
+          if (d.id == user.districtId) district = d.displayName;
+        }
+        if (mounted) {
+          setState(() {
+            _cityName = city.displayName;
+            _districtName = district;
+          });
+        }
+        return;
+      }
+    } catch (_) {
+      // Names stay unresolved; the rows are simply omitted.
+    }
+  }
+
+  Future<void> _loadAddress() async {
+    if (!sl.isRegistered<CustomerApiService>()) return;
+    try {
+      final api = sl<CustomerApiService>();
+      final address = await api.getAddress();
+      if (address == null) return;
+      var text = address.addressLine;
+      try {
+        text = address.fullAddress(await api.getCities());
+      } catch (_) {}
+      if (mounted) setState(() => _addressText = text);
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final statusLabel = switch (user.status) {
-      UserStatus.active => l10n.statusActive,
-      UserStatus.suspended => l10n.statusSuspended,
-      UserStatus.inactive => l10n.statusInactive,
-      null => '—',
-    };
+    final user = widget.user;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final verifiedDate = user.accountVerifiedAt?.split('T').first;
     final rows = <(String, String)>[
       (l10n.fullNameLabel, user.fullName),
       (l10n.phoneLabel, user.phone),
@@ -32,7 +92,8 @@ class PersonalInfoScreen extends StatelessWidget {
           l10n.genderLabel,
           user.gender == Gender.male ? l10n.genderMale : l10n.genderFemale,
         ),
-      (l10n.statusLabel, statusLabel),
+      if (_cityName != null) (l10n.cityLabel, _cityName!),
+      if (_districtName != null) (l10n.districtLabel, _districtName!),
       if (user.identityType != null)
         (
           l10n.identityTypeLabel,
@@ -44,66 +105,188 @@ class PersonalInfoScreen extends StatelessWidget {
         (l10n.identityNumberLabel, user.identityNumber!),
       if (user.identityExpiryDate != null)
         (l10n.identityExpiryLabel, user.identityExpiryDate!),
+      (l10n.addressTitle, _addressText ?? '—'),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.personalInfo)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
+      backgroundColor: isDark
+          ? AppColors.backgroundDark
+          : AppColors.primaryLight.withValues(alpha: 0.55),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(l10n.personalInfo),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: OrangeCirclesBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: AppSpacing.md),
+                Center(child: ProfileAvatar(user: user, radius: 48)),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  user.fullName,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  user.phone,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < rows.length; i++) ...[
-                        if (i > 0) const Divider(height: 1),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  rows[i].$1,
-                                  style: context.textTheme.bodyMedium?.copyWith(
-                                    color: context.colors.onSurfaceVariant,
+                ),
+                if (verifiedDate != null && verifiedDate.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    '${l10n.verifiedSince} $verifiedDate',
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xxl),
+                Text(l10n.personalInfo, style: context.textTheme.titleLarge),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.surfaceDark
+                        : context.colors.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.surfaceMutedDark
+                          : context.theme.dividerColor,
+                    ),
+                    boxShadow: isDark ? AppShadows.none : AppShadows.card,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < rows.length; i++) ...[
+                          if (i > 0) const Divider(height: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
+                            // Address reads city - district - street
+                            // from the start side (right in Arabic):
+                            // stacked full-width so it never renders
+                            // as an LTR line at the far end.
+                            child: rows[i].$1 == l10n.addressTitle
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        rows[i].$1,
+                                        style: context.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: context
+                                                  .colors
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                      const SizedBox(height: AppSpacing.xs),
+                                      Text(
+                                        rows[i].$2,
+                                        textDirection: Directionality.of(
+                                          context,
+                                        ),
+                                        textAlign: TextAlign.start,
+                                        style: context.textTheme.titleSmall,
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          rows[i].$1,
+                                          style: context.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: context
+                                                    .colors
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      Flexible(
+                                        child: Text(
+                                          rows[i].$2,
+                                          textAlign: TextAlign.end,
+                                          style: context.textTheme.titleSmall,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              Flexible(
-                                child: Text(
-                                  rows[i].$2,
-                                  textAlign: TextAlign.end,
-                                  style: context.textTheme.titleSmall,
-                                ),
-                              ),
-                            ],
+                          ),
+                        ],
+                        const Divider(height: 1),
+                        const SizedBox(height: AppSpacing.lg),
+                        FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  AccountEditRequestScreen(user: user),
+                            ),
+                          ),
+                          icon: const Icon(Icons.edit_outlined, size: 19),
+                          label: Text(l10n.accountEditRequest),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.onPrimary,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: AppRadius.borderPill,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        OutlinedButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const SavedAddressesScreen(),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.location_on_outlined,
+                            size: 19,
+                          ),
+                          label: Text(l10n.editAddressTitle),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: AppRadius.borderPill,
+                            ),
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              AppButton(
-                label: l10n.accountEditRequest,
-                icon: Icons.edit_note_outlined,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AccountEditRequestScreen(user: user),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

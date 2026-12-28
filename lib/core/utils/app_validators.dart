@@ -1,3 +1,5 @@
+import 'arabic_count.dart';
+
 /// Form validators matching the backend rules of ydan-biad
 /// (phone is the identity; Yemeni numbers are 9 digits starting
 /// with 7 after normalizing +967 / leading 0). Messages follow
@@ -115,7 +117,7 @@ abstract final class AppValidators {
   static String? otp(String? value, {int length = 6}) {
     if (value == null || value.trim().length != length) {
       return _t(
-        'أدخل رمز التحقق المكوّن من $length أرقام',
+        'أدخل رمز التحقق المكوّن من ${ArabicCount.digits(length, grammaticalCase: ArabicCountCase.genitive)}',
         'Enter the $length-digit verification code',
       );
     }

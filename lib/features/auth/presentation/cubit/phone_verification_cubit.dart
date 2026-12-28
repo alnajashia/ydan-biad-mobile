@@ -42,8 +42,7 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
     // A live resend block (normal cooldown or a 429) must not be
     // bypassed by re-entering the screen; a locked code may
     // always be re-requested.
-    if (!state.codeLocked &&
-        state.resendDelaySeconds(DateTime.now()) > 0) {
+    if (!state.codeLocked && state.resendDelaySeconds(DateTime.now()) > 0) {
       return;
     }
     emit(
@@ -68,7 +67,7 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
             error: failure.message,
             fieldErrors: failure.fieldErrors,
             resendAvailableAt: retry != null && retry > 0
-                ? DateTime.now().add(Duration(seconds: retry!))
+                ? DateTime.now().add(Duration(seconds: retry))
                 : state.resendAvailableAt,
             resendBlockedByLimit: retry != null && retry > 0
                 ? true
@@ -155,7 +154,7 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
             wrongAttempts: attempts,
             codeLocked: attempts >= maxWrongAttempts,
             retryAvailableAt: limited
-                ? DateTime.now().add(Duration(seconds: retry!))
+                ? DateTime.now().add(Duration(seconds: retry))
                 : state.retryAvailableAt,
           ),
         );

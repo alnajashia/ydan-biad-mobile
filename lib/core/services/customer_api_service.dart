@@ -8,6 +8,7 @@ import '../network/api_client.dart';
 import '../network/idempotency.dart';
 import '../storage/cache_helper.dart';
 import '../utils/app_validators.dart';
+import '../utils/arabic_count.dart';
 import '../utils/formatters.dart';
 import 'reference_models.dart';
 
@@ -551,7 +552,8 @@ class SavedAddress {
         json['district'],
         json['district_name']?.toString(),
       ),
-      addressLine: json['address_line']?.toString() ?? '',
+      addressLine:
+          json['address_line']?.toString() ?? json['address']?.toString() ?? '',
       latitude: RemoteShipment._asDouble(json['latitude']),
       longitude: RemoteShipment._asDouble(json['longitude']),
       isDefault: json['is_default'] == true,
@@ -618,6 +620,41 @@ class AccountEditRequest {
 }
 
 /// Unified customer API service wired to `ydan-biad-backend`.
+/// One suggestion/report the customer sent to the admin.
+class CustomerSuggestion {
+  const CustomerSuggestion({
+    required this.id,
+    required this.category,
+    required this.message,
+    required this.status,
+    this.createdAt,
+  });
+
+  final int id;
+
+  /// `suggestion` or `report`.
+  final String category;
+  final String message;
+
+  /// `new` until the admin reads it, then `read`.
+  final String status;
+  final DateTime? createdAt;
+
+  bool get isRead => status == 'read';
+
+  factory CustomerSuggestion.fromJson(Map<String, dynamic> json) =>
+      CustomerSuggestion(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        category: switch (json['category']?.toString()) {
+          'بلاغ' || 'شكوى' || 'report' => 'report',
+          _ => 'suggestion',
+        },
+        message: json['message']?.toString() ?? '',
+        status: json['status']?.toString() ?? 'new',
+        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+      );
+}
+
 class CustomerApiService {
   CustomerApiService(this._client, [this._cache]);
 
@@ -1141,6 +1178,33 @@ class CustomerApiService {
     return RemoteShipment.fromJson(shipmentMap);
   }
 
+  Future<List<CustomerSuggestion>> getMySuggestions() async {
+    final raw = await _client.get(ApiEndpoints.customerSuggestions);
+    final map = _asMap(raw);
+    final list = map['data'];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((e) => CustomerSuggestion.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  Future<CustomerSuggestion> submitSuggestion({
+    required String category,
+    required String message,
+  }) async {
+    final raw = await _client.post(
+      ApiEndpoints.customerSuggestions,
+      data: {
+        'category': category == 'report' ? 'بلاغ' : 'اقتراح',
+        'message': message.trim(),
+      },
+    );
+    final map = _asMap(raw);
+    final inner = map['suggestion'] ?? map['data'] ?? map;
+    return CustomerSuggestion.fromJson(Map<String, dynamic>.from(inner as Map));
+  }
+
   Future<bool> toggleFavorite(int shipmentId) async {
     final raw = await _client.post(
       ApiEndpoints.toggleFavoriteShipment(shipmentId),
@@ -1380,8 +1444,14 @@ class CustomerApiService {
     if (dt == null) return iso;
     final diff = DateTime.now().difference(dt);
     if (diff.inMinutes < 1) return 'الآن';
-    if (diff.inMinutes < 60) return 'قبل ${diff.inMinutes} دقيقة';
-    if (diff.inHours < 24) return 'قبل ${diff.inHours} ساعة';
+    // «قبل …» — genitive: قبل دقيقة واحدة / قبل دقيقتين /
+    // قبل 5 دقائق / قبل 11 دقيقةً, never «قبل 1 دقيقة».
+    if (diff.inMinutes < 60) {
+      return 'قبل ${ArabicCount.minutes(diff.inMinutes, grammaticalCase: ArabicCountCase.genitive)}';
+    }
+    if (diff.inHours < 24) {
+      return 'قبل ${ArabicCount.hours(diff.inHours, grammaticalCase: ArabicCountCase.genitive)}';
+    }
     return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
   }
 }

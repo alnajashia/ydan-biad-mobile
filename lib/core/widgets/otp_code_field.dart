@@ -326,7 +326,7 @@ class OtpHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        if (showLogo)
+        if (showLogo && logoWidth > 0)
           ClipRRect(
             borderRadius: AppRadius.borderXl,
             child: Image.asset(

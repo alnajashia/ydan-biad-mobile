@@ -226,6 +226,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     final sendRetryRemaining = retryRemaining('forgot_send', _phone.text);
     final resetRetryRemaining = retryRemaining('forgot_reset', _phone.text);
     return AuthCard(
+      logoSize: 0,
       title: l10n.forgotPasswordTitle,
       children: [
         Align(
@@ -237,13 +238,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 : () => Navigator.of(context).maybePop(),
           ),
         ),
-        Text(
-          l10n.forgotPasswordHint,
-          style: context.textTheme.bodyMedium?.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xl),
         if (!_codeSent) ...[
           BuildInput(
             label: l10n.phoneLabel,
@@ -277,6 +271,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             showLogo: false,
             message: _infoMessage ?? l10n.otpSentToPhone,
             phone: Formatters.yemeniPhone(_phone.text.trim()),
+            logoWidth: 0,
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,

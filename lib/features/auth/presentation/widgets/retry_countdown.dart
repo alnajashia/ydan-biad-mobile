@@ -85,7 +85,7 @@ mixin RetryCountdownMixin<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// «تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانية» —
+/// «تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانيةً» —
 /// updated by the parent every second; hidden at zero.
 class RetryCountdownText extends StatelessWidget {
   const RetryCountdownText({super.key, required this.remainingSeconds});

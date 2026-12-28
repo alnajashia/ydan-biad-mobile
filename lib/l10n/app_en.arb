@@ -127,7 +127,7 @@
   "fragile": "Fragile",
   "chemicals": "Chemical materials",
   "parcelDescription": "Parcel contents description",
-  "parcelDescHint": "e.g. 2 laptops",
+  "parcelDescHint": "e.g. 3 laptops",
   "ptDocuments": "Documents",
   "ptParcel": "General parcel",
   "ptElectronics": "Electronics",
@@ -264,27 +264,19 @@
       }
     }
   },
-  "receivedHeadline": "Received {n} parcels from the customer",
+  "receivedHeadline": "Received {label} from the customer",
   "@receivedHeadline": {
     "placeholders": {
-      "n": {
-        "type": "int"
+      "label": {
+        "type": "String"
       }
     }
   },
-  "deliveredHeadline": "Delivered {n} parcels to the courier",
+  "deliveredHeadline": "Delivered {label} to the courier",
   "@deliveredHeadline": {
     "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "parcelsCountLabel": "{n} parcels",
-  "@parcelsCountLabel": {
-    "placeholders": {
-      "n": {
-        "type": "int"
+      "label": {
+        "type": "String"
       }
     }
   },
@@ -294,7 +286,7 @@
   "phoneResendIn": "Resend in {time}",
   "phoneWrongCode": "Wrong verification code, try again.",
   "phoneTooManyAttempts": "Too many wrong attempts, request a new code.",
-  "phoneAttemptsLeft": "Attempts left: {n}",
+  "phoneAttemptsLeft": "Attempts left: {label}",
   "phoneCodeSending": "Sending the code…",
   "phoneVerifying": "Verifying…",
   "termsTitle": "Terms and conditions",
@@ -382,8 +374,8 @@
   },
   "@phoneAttemptsLeft": {
     "placeholders": {
-      "n": {
-        "type": "int"
+      "label": {
+        "type": "String"
       }
     }
   },
@@ -471,5 +463,51 @@
   "otpExpired": "The code has expired. Request a new one.",
   "otpEnterShipmentCode": "Enter the shipment verification code to complete receipt.",
   "codeVerified": "Code verified",
-  "passwordRuleMin8": "Minimum 8 characters"
+  "passwordRuleMin8": "Minimum 8 characters",
+  "homeAddressTitle": "Home address",
+  "homeAddressSubtitle": "Your one saved address, directly editable",
+  "verifiedSince": "Activated since",
+  "accountEditStatus": "Edit request status",
+  "settingsFavoritesSuggestions": "Favorites & suggestions",
+  "settingsManageFavorites": "Manage favorites",
+  "settingsManageSuggestions": "Manage suggestions",
+  "settingsPrivacySecurity": "Privacy & security",
+  "settingsTerms": "Terms & conditions",
+  "settingsAdditional": "Additional settings",
+  "settingsNotifications": "Notifications",
+  "settingsPrices": "Shipping & delivery prices",
+  "settingsSupport": "Support & help",
+  "settingsFaq": "Frequently asked questions",
+  "settingsBranches": "Our branches",
+  "branchesSearchHint": "Search by branch, city or district",
+  "branchesNoResults": "No branches match your search.",
+  "settingsSendReport": "Send a report or suggestion",
+  "settingsCustomize": "Customize the app",
+  "settingsAppearance": "App appearance",
+  "settingsLanguage": "App language",
+  "favoritesTitle": "My favorite shipments",
+  "favoritesEmpty": "No favorite shipments yet. Mark a shipment with the heart in My Shipments to see it here.",
+  "favoritesRemove": "Remove from favorites",
+  "suggestionsTitle": "Suggestions & reports",
+  "suggestionCategory": "Type",
+  "suggestionCategorySuggestion": "Suggestion",
+  "suggestionCategoryReport": "Report a problem",
+  "suggestionMessage": "Write your suggestion or report",
+  "suggestionSend": "Send",
+  "suggestionSent": "We received your suggestion, thank you.",
+  "suggestionsMine": "What you sent",
+  "suggestionsEmpty": "You have not sent anything yet.",
+  "suggestionStatusNew": "New",
+  "suggestionStatusRead": "Seen by our team",
+  "faqQ1": "How are shipping prices calculated?",
+  "faqA1": "Between two cities by the per-kilo price in the price table; within one city between two districts by the intra-city delivery price when no table price exists. See prices under Additional settings.",
+  "faqQ2": "When do my shipment weight and price appear?",
+  "faqA2": "After it is actually weighed at home pickup or at the branch, not before.",
+  "faqQ3": "How does the recipient receive the shipment?",
+  "faqA3": "From the delivery branch with the delivery code, or by requesting home delivery in the app if registered; the fee is the delivery price of their district or city.",
+  "faqQ4": "Why can I not edit my account data directly?",
+  "faqA4": "Send an edit request from Personal information; the system admin reviews and approves it and your data updates automatically. Your address you can always edit yourself.",
+  "faqQ5": "My account is awaiting activation, what do I do?",
+  "faqA5": "The system admin reviews your data and activates your account; you will get a notification. Meanwhile you can follow notifications, edit your address and request data edits.",
+  "supportBranchesEmpty": "No branches registered yet."
 }

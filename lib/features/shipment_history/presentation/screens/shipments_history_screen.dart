@@ -8,6 +8,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -117,11 +118,12 @@ class ShipmentsHistoryScreen extends StatefulWidget {
   final ValueChanged<int>? onNavTap;
 
   @override
-  State<ShipmentsHistoryScreen> createState() => _ShipmentsHistoryScreenState();
+  State<ShipmentsHistoryScreen> createState() => ShipmentsHistoryScreenState();
 }
 
-class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
+class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
   String _query = '';
   ShipmentStatus? _filter;
   bool _loading = false;
@@ -157,10 +159,14 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _searchFocus.dispose();
     _authSub?.cancel();
     _pinStore.pins.removeListener(_onPinsChanged);
     super.dispose();
   }
+
+  /// Bottom-nav search action: focus the search field.
+  void focusSearch() => _searchFocus.requestFocus();
 
   void _onPinsChanged() {
     if (mounted) setState(() {});
@@ -291,7 +297,14 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.histTitle)),
       bottomNavigationBar: widget.onNavTap == null
-          ? AppBottomNav(currentIndex: 1, onTap: _onNavTap)
+          ? AppBottomNav(
+              currentIndex: 1,
+              onTap: _onNavTap,
+              actionIcon: Icons.search,
+              actionTooltip: context.l10n.histSearch,
+              actionEnabled: !context.watch<AuthCubit>().isPendingActivation,
+              onAction: focusSearch,
+            )
           : null,
       body: SafeArea(
         child: Column(
@@ -308,6 +321,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                   Expanded(
                     child: TextField(
                       controller: _searchCtrl,
+                      focusNode: _searchFocus,
                       style: theme.textTheme.bodyLarge,
                       decoration: InputDecoration(
                         hintText: context.l10n.histSearch,
@@ -562,7 +576,10 @@ class _ShipmentCard extends StatelessWidget {
                                     Formatters.priceValue(shipment.priceRial)!,
                                   ),
                             if (shipment.parcels != null)
-                              context.l10n.parcelsCountLabel(shipment.parcels!),
+                              context.countLabel(
+                                shipment.parcels!,
+                                ArabicCount.parcel,
+                              ),
                           ].join('  ·  '),
                           style: theme.textTheme.bodyMedium,
                         ),

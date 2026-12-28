@@ -32,13 +32,13 @@ abstract final class AppColors {
   static const Color divider = Color(0xFFECEFF4);
 
   // Dark surfaces & text
-  static const Color backgroundDark = Color(0xFF0F1117);
-  static const Color surfaceDark = Color(0xFF191C24);
-  static const Color surfaceMutedDark = Color(0xFF232733);
+  static const Color backgroundDark = Color(0xFF252B3A);
+  static const Color surfaceDark = Color(0xFF30384B);
+  static const Color surfaceMutedDark = Color(0xFF3C455C);
   static const Color textPrimaryDark = Color(0xFFF9FAFB);
-  static const Color textSecondaryDark = Color(0xFF9CA3AF);
-  static const Color borderDark = Color(0xFF2E3340);
-  static const Color dividerDark = Color(0xFF262A36);
+  static const Color textSecondaryDark = Color(0xFFB6BECF);
+  static const Color borderDark = Color(0xFF4A536C);
+  static const Color dividerDark = Color(0xFF414A61);
 
   // Semantic — High-contrast foreground + soft tint pairs
   static const Color success = Color(0xFF15803D);

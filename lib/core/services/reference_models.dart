@@ -140,6 +140,8 @@ class ReferenceBranch {
     this.cityName,
     this.districtName,
     this.deliveryPrice,
+    this.addressDetails,
+    this.phone,
   });
 
   final int id;
@@ -156,6 +158,15 @@ class ReferenceBranch {
   final String? cityName;
   final String? districtName;
   final double? deliveryPrice;
+
+  /// Street address from `address_details` when the branch has
+  /// one recorded; null hides the address row (never invented).
+  final String? addressDetails;
+
+  /// Branch phone when the payload carries one (`phone` /
+  /// `contact_phone`); the branches table has no phone column
+  /// yet, so this is null today and the row stays hidden.
+  final String? phone;
 
   /// True only when both districts are known and equal: an
   /// unknown branch district never blocks a choice on the client
@@ -184,6 +195,10 @@ class ReferenceBranch {
           : json['district_name']?.toString(),
       // Decimal column may arrive as a string; zero = no fee set.
       deliveryPrice: Formatters.positiveDecimal(json['delivery_price']),
+      addressDetails: _textOrNull(
+        json['address_details'] ?? json['address'],
+      ),
+      phone: _textOrNull(json['phone'] ?? json['contact_phone']),
     );
   }
 
@@ -195,7 +210,14 @@ class ReferenceBranch {
     if (cityName != null) 'city_name': cityName,
     if (districtName != null) 'district_name': districtName,
     if (deliveryPrice != null) 'delivery_price': deliveryPrice,
+    if (addressDetails != null) 'address_details': addressDetails,
+    if (phone != null) 'phone': phone,
   };
+
+  static String? _textOrNull(Object? value) {
+    final text = value?.toString().trim();
+    return (text == null || text.isEmpty) ? null : text;
+  }
 }
 
 /// One row of `GET /customer/reference/prices` — the price of one

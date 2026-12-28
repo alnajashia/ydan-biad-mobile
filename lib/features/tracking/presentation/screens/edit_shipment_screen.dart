@@ -8,6 +8,7 @@ import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -488,7 +489,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   '${context.l10n.trackParcelsCount}: '
-                  '${s.parcelsCount == null ? '—' : context.l10n.parcelsCountLabel(s.parcelsCount!)} — '
+                  '${s.parcelsCount == null ? '—' : context.countLabel(s.parcelsCount!, ArabicCount.parcel)} — '
                   '${context.l10n.senderBranch}: '
                   '${s.senderBranchName ?? context.l10n.senderBranchPending} — '
                   '${context.l10n.totalWeight}: '

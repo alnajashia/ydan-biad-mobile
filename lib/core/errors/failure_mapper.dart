@@ -271,7 +271,19 @@ Failure _validationFailure(ValidationException error) {
           // A delivery-branch refusal naming the pickup district
           // is Ahmed's same-district rule: show its exact plain
           // wording, whatever phrasing the backend used.
-          if (entry.key == 'receiver_branch_id' &&
+          if (entry.key == 'phone' &&
+              (message.toLowerCase().contains('already been taken') ||
+                  message.toLowerCase().contains('already registered') ||
+                  message.contains('مسجل مسبقاً')))
+            // Duplicate phone without a backend code: still the
+            // exact plain reason, never the raw field text.
+            ErrorMessages.phoneAlreadyRegistered
+          else if (entry.key == 'identity_number' &&
+              (message.toLowerCase().contains('already been taken') ||
+                  message.toLowerCase().contains('already registered') ||
+                  message.contains('مسجل مسبقاً')))
+            ErrorMessages.identityAlreadyRegistered
+          else if (entry.key == 'receiver_branch_id' &&
               (message.contains('مديرية الاستلام') ||
                   message.contains('نفس المديرية') ||
                   message.toLowerCase().contains('same district') ||
