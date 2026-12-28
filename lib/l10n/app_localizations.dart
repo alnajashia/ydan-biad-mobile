@@ -2479,6 +2479,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.'**
   String get otpEnterShipmentCode;
+
+  /// No description provided for @homeAddressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان «المنزل»'**
+  String get homeAddressTitle;
+
+  /// No description provided for @homeAddressSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة'**
+  String get homeAddressSubtitle;
+
+  /// No description provided for @verifiedSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل منذ'**
+  String get verifiedSince;
+
+  /// No description provided for @accountEditStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة طلب التعديل'**
+  String get accountEditStatus;
 }
 
 class _AppLocalizationsDelegate

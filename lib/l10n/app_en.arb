@@ -487,5 +487,9 @@
     }
   },
   "otpExpired": "The code has expired. Request a new one.",
-  "otpEnterShipmentCode": "Enter the shipment verification code to complete receipt."
+  "otpEnterShipmentCode": "Enter the shipment verification code to complete receipt.",
+  "homeAddressTitle": "Home address",
+  "homeAddressSubtitle": "Your one saved address, directly editable",
+  "verifiedSince": "Activated since",
+  "accountEditStatus": "Edit request status"
 }

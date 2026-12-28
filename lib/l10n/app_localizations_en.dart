@@ -1292,4 +1292,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get otpEnterShipmentCode =>
       'Enter the shipment verification code to complete receipt.';
+
+  @override
+  String get homeAddressTitle => 'Home address';
+
+  @override
+  String get homeAddressSubtitle => 'Your one saved address, directly editable';
+
+  @override
+  String get verifiedSince => 'Activated since';
+
+  @override
+  String get accountEditStatus => 'Edit request status';
 }

@@ -24,6 +24,7 @@ import 'package:ydan_biad/features/auth/domain/usecases/restore_session_usecase.
 import 'package:ydan_biad/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:ydan_biad/features/home/presentation/screens/main_shell_screen.dart';
 import 'package:ydan_biad/features/locale/domain/repositories/locale_repository.dart';
+import 'package:ydan_biad/features/profile/presentation/widgets/profile_avatar.dart';
 import 'package:ydan_biad/features/locale/domain/usecases/load_locale_usecase.dart';
 import 'package:ydan_biad/features/locale/domain/usecases/save_locale_usecase.dart';
 import 'package:ydan_biad/features/locale/presentation/cubit/locale_cubit.dart';
@@ -419,7 +420,8 @@ void main() {
     }
     expect(find.text('المعلومات الشخصية'), findsOneWidget);
     expect(find.text('طلب تعديل الحساب'), findsOneWidget);
-    expect(find.text('العنوان'), findsOneWidget);
+    expect(find.text('عنوان «المنزل»'), findsOneWidget);
+    expect(find.byType(ProfileAvatar), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
 
     await tester.tap(find.text('طلب تعديل الحساب'));
@@ -435,7 +437,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    await tester.tap(find.text('العنوان'));
+    await tester.tap(find.text('عنوان «المنزل»'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

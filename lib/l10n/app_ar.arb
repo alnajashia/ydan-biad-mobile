@@ -487,5 +487,9 @@
     }
   },
   "otpExpired": "انتهت صلاحية الرمز، اطلب رمزاً جديداً.",
-  "otpEnterShipmentCode": "أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام."
+  "otpEnterShipmentCode": "أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.",
+  "homeAddressTitle": "عنوان «المنزل»",
+  "homeAddressSubtitle": "عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة",
+  "verifiedSince": "مفعّل منذ",
+  "accountEditStatus": "حالة طلب التعديل"
 }

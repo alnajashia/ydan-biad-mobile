@@ -1272,4 +1272,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get otpEnterShipmentCode =>
       'أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.';
+
+  @override
+  String get homeAddressTitle => 'عنوان «المنزل»';
+
+  @override
+  String get homeAddressSubtitle =>
+      'عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة';
+
+  @override
+  String get verifiedSince => 'مفعّل منذ';
+
+  @override
+  String get accountEditStatus => 'حالة طلب التعديل';
 }
