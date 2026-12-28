@@ -4,6 +4,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/otp_code_field.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../widgets/auth_card.dart';
 import '../widgets/build_input.dart';
@@ -149,7 +151,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     final errors = <String, String>{};
     if (code.isEmpty) {
       errors['code'] = l10n.smsCodeRequired;
-    } else if (!RegExp(r'^\d{4,8}$').hasMatch(code)) {
+    } else if (!RegExp(r'^\d{6}$').hasMatch(code)) {
       errors['code'] = l10n.smsCodeInvalid;
     }
     if (_newPassword.text.isEmpty) {
@@ -261,38 +263,38 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             isLoading: _submitting,
           ),
         ] else ...[
-          if (_infoMessage != null) ...[
-            PasswordMessageBanner(message: _infoMessage!, isError: false),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          Row(
-            children: [
-              const Icon(Icons.phone_outlined, size: 20),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  _phone.text.trim(),
-                  style: context.textTheme.titleSmall,
-                ),
-              ),
-              TextButton(
-                onPressed: _submitting
-                    ? null
-                    : () => setState(() {
-                        _codeSent = false;
-                        _infoMessage = null;
-                        _generalError = null;
-                        _fieldErrors.clear();
-                      }),
-                child: Text(l10n.changePhoneNumber),
-              ),
-            ],
+          OtpHeader(
+            message: _infoMessage ?? l10n.otpSentToPhone,
+            phone: Formatters.yemeniPhone(_phone.text.trim()),
+            logoWidth: 72,
           ),
-          const SizedBox(height: AppSpacing.md),
-          BuildInput(
-            label: l10n.smsCodeLabel,
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: _submitting
+                  ? null
+                  : () => setState(() {
+                      _codeSent = false;
+                      _infoMessage = null;
+                      _generalError = null;
+                      _fieldErrors.clear();
+                      _code.clear();
+                    }),
+              child: Text(l10n.changePhoneNumber),
+            ),
+          ),
+          Text(
+            l10n.smsCodeLabel,
+            style: context.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OtpCodeField(
             controller: _code,
-            keyboardType: TextInputType.number,
+            length: 6,
+            autofocus: true,
+            enabled: !_submitting,
             errorText: _fieldErrors['code'],
             onChanged: (_) => _clearFieldError('code'),
           ),
@@ -334,6 +336,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           const SizedBox(height: AppSpacing.xl),
           FormButton(
             buttonName: l10n.resetPasswordButton,
+            height: 56,
             functionName:
                 (_submitting || !_resetFilled || resetRetryRemaining > 0)
                 ? null
@@ -341,11 +344,29 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             isLoading: _submitting,
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextButton(
-            onPressed: (_submitting || sendRetryRemaining > 0)
-                ? null
-                : _sendCode,
-            child: Text(l10n.resendCodeButton),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                l10n.otpNotReceived,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
+              TextButton(
+                onPressed: (_submitting || sendRetryRemaining > 0)
+                    ? null
+                    : _sendCode,
+                child: Text(
+                  sendRetryRemaining > 0
+                      ? l10n.phoneResendIn(
+                          '${sendRetryRemaining ~/ 60}:${(sendRetryRemaining % 60).toString().padLeft(2, '0')}',
+                        )
+                      : l10n.resendCodeButton,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
           ),
         ],
       ],

@@ -92,6 +92,9 @@ class PhoneVerificationCubit extends Cubit<PhoneVerificationState> {
             ),
             resendBlockedByLimit: false,
             codeExpiresInSeconds: sent.expiresInSeconds,
+            codeExpiresAt: DateTime.now().add(
+              Duration(seconds: sent.expiresInSeconds),
+            ),
           ),
         );
       },

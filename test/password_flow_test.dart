@@ -253,16 +253,19 @@ void main() {
       // Both password fields carry the eye toggle.
       expect(find.byIcon(Icons.visibility_off), findsNWidgets(2));
 
+      // The code is six square boxes now: pasting the whole
+      // code into the first box distributes it, and the two
+      // password fields follow the boxes.
       await tester.enterText(find.byType(TextField).at(0), '123456');
-      await tester.enterText(find.byType(TextField).at(1), 'new-secret-1');
-      await tester.enterText(find.byType(TextField).at(2), 'different-1');
+      await tester.enterText(find.byType(TextField).at(6), 'new-secret-1');
+      await tester.enterText(find.byType(TextField).at(7), 'different-1');
       await tester.pump();
       await tester.tap(find.text('تعيين كلمة المرور الجديدة'));
       await tester.pumpAndSettle();
       expect(find.text('كلمتا المرور غير متطابقتين'), findsOneWidget);
       expect(repo.calls, hasLength(1));
 
-      await tester.enterText(find.byType(TextField).at(2), 'new-secret-1');
+      await tester.enterText(find.byType(TextField).at(7), 'new-secret-1');
       await tester.tap(find.text('تعيين كلمة المرور الجديدة'));
       await tester.pumpAndSettle();
       expect(repo.calls.last, 'reset:777555444:123456:new-secret-1');
