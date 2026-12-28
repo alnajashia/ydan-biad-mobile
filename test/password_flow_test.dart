@@ -142,13 +142,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Result<void>> logout() async => const Success(null);
 
   @override
-  Future<Result<void>> enterGuestMode() async => const Success(null);
-
-  @override
-  Future<bool> get isGuest async => false;
-
-  @override
-  Future<Result<void>> exitGuestMode() async => const Success(null);
+  Future<Result<AppUser?>> refreshCurrentUser() async => const Success(null);
 
   @override
   Future<Result<AppUser?>> restoreSession() async => const Success(null);

@@ -15,8 +15,10 @@ import '../../../tracking/presentation/screens/shipment_tracking_screen.dart';
 import '../widgets/shipment_card.dart';
 import '../widgets/stat_card.dart';
 
-/// The home tab — wired to `GET /api/customer/dashboard` for signed-in
-/// customers (with pull-to-refresh) and clean guest preview in guest mode.
+/// The home tab — wired to `GET /api/customer/dashboard` for
+/// signed-in customers (with pull-to-refresh). Pending
+/// activation: everything below the header is disabled; the
+/// notifications bell stays live.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onCreateShipment});
 
@@ -28,6 +30,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   CustomerDashboardData? _dashboard;
+  int _pendingUnread = 0;
   bool _loading = false;
 
   @override
@@ -53,6 +56,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated) return;
     if (!sl.isRegistered<CustomerApiService>()) return;
+    if (authState.user.isPendingActivation) {
+      // Dashboard is locked while pending; notifications are
+      // not — keep the bell badge honest from them.
+      try {
+        final items = await sl<CustomerApiService>().getNotifications();
+        if (mounted) {
+          setState(() => _pendingUnread = items.where((n) => !n.isRead).length);
+        }
+      } catch (_) {}
+      return;
+    }
 
     setState(() => _loading = true);
     try {
@@ -79,11 +93,12 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       builder: (context, authState) {
         final user = authState is AuthAuthenticated ? authState.user : null;
+        final pending = user?.isPendingActivation ?? false;
         final stats = _dashboard;
         final inTransitCount = stats != null ? '${stats.inTransit}' : '0';
         final atBranchCount = stats != null ? '${stats.atBranch}' : '0';
         final deliveredCount = stats != null ? '${stats.delivered}' : '0';
-        final unreadCount = stats?.unreadNotifications ?? 0;
+        final unreadCount = stats?.unreadNotifications ?? _pendingUnread;
 
         return SafeArea(
           child: RefreshIndicator(
@@ -104,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          user?.fullName ?? l10n.homeGuestGreeting,
+                          user?.fullName ?? '',
                           style: context.textTheme.headlineMedium,
                         ),
                       ),
@@ -131,12 +146,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                   size: 22,
                                 ),
                                 onPressed: () async {
+                                  final auth = context.read<AuthCubit>();
                                   await Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (_) =>
                                           const NotificationsScreen(),
                                     ),
                                   );
+                                  if (!mounted) return;
+                                  await auth.refreshProfile();
                                   _loadDashboard();
                                 },
                               ),
@@ -177,230 +195,269 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
-
-                  // High-contrast brand Hero Card
-                  Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: AppRadius.borderXl,
-                      boxShadow: isDark ? AppShadows.none : AppShadows.brand,
-                    ),
-                    child: Stack(
-                      children: [
-                        PositionedDirectional(
-                          end: -28,
-                          top: -28,
-                          child: Container(
-                            width: 120,
-                            height: 120,
+                  AbsorbPointer(
+                    absorbing: pending,
+                    child: Opacity(
+                      opacity: pending ? 0.45 : 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // High-contrast brand Hero Card
+                          Container(
+                            clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.white.withValues(alpha: 0.10),
+                              color: AppColors.primary,
+                              borderRadius: AppRadius.borderXl,
+                              boxShadow: isDark
+                                  ? AppShadows.none
+                                  : AppShadows.brand,
                             ),
-                          ),
-                        ),
-                        PositionedDirectional(
-                          start: -24,
-                          bottom: -36,
-                          child: Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.white.withValues(alpha: 0.08),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.homeHeroTitle,
-                                style: context.textTheme.headlineSmall
-                                    ?.copyWith(color: AppColors.white),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                l10n.homeHeroBody,
-                                style: context.textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.white.withValues(
-                                    alpha: 0.92,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xl),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: widget.onCreateShipment,
-                                  icon: const Icon(
-                                    Icons.add_box_outlined,
-                                    size: 20,
-                                  ),
-                                  label: Text(l10n.homeCreateShipment),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.white,
-                                    foregroundColor: AppColors.primaryDark,
-                                    elevation: 0,
-                                    minimumSize: const Size.fromHeight(50),
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: AppRadius.borderLg,
+                            child: Stack(
+                              children: [
+                                PositionedDirectional(
+                                  end: -28,
+                                  top: -28,
+                                  child: Container(
+                                    width: 120,
+                                    height: 120,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.white.withValues(
+                                        alpha: 0.10,
+                                      ),
                                     ),
-                                    textStyle: context.textTheme.labelLarge,
                                   ),
                                 ),
-                              ),
-                            ],
+                                PositionedDirectional(
+                                  start: -24,
+                                  bottom: -36,
+                                  child: Container(
+                                    width: 100,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.white.withValues(
+                                        alpha: 0.08,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(AppSpacing.xl),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.homeHeroTitle,
+                                        style: context.textTheme.headlineSmall
+                                            ?.copyWith(color: AppColors.white),
+                                      ),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      Text(
+                                        l10n.homeHeroBody,
+                                        style: context.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: AppColors.white.withValues(
+                                                alpha: 0.92,
+                                              ),
+                                            ),
+                                      ),
+                                      const SizedBox(height: AppSpacing.xl),
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child: ElevatedButton.icon(
+                                          onPressed: widget.onCreateShipment,
+                                          icon: const Icon(
+                                            Icons.add_box_outlined,
+                                            size: 20,
+                                          ),
+                                          label: Text(l10n.homeCreateShipment),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.white,
+                                            foregroundColor:
+                                                AppColors.primaryDark,
+                                            elevation: 0,
+                                            minimumSize: const Size.fromHeight(
+                                              50,
+                                            ),
+                                            shape: const RoundedRectangleBorder(
+                                              borderRadius: AppRadius.borderLg,
+                                            ),
+                                            textStyle:
+                                                context.textTheme.labelLarge,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
+                          const SizedBox(height: AppSpacing.xl),
 
-                  // Three elevated stat counters
-                  Row(
-                    children: [
-                      Expanded(
-                        child: StatCard(
-                          count: inTransitCount,
-                          label: l10n.homeStatShipping,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: StatCard(
-                          count: atBranchCount,
-                          label: l10n.homeStatAtBranch,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: StatCard(
-                          count: deliveredCount,
-                          label: l10n.homeStatDelivered,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-
-                  // Prices banner
-                  Container(
-                    decoration: BoxDecoration(
-                      color: context.colors.surface,
-                      borderRadius: AppRadius.borderLg,
-                      border: Border.all(color: context.theme.dividerColor),
-                      boxShadow: isDark ? AppShadows.none : AppShadows.card,
-                    ),
-                    child: Material(
-                      color: AppColors.transparent,
-                      borderRadius: AppRadius.borderLg,
-                      child: InkWell(
-                        onTap: () => _showPrices(context),
-                        borderRadius: AppRadius.borderLg,
-                        child: Padding(
-                          padding: AppSpacing.cardPadding,
-                          child: Row(
+                          // Three elevated stat counters
+                          Row(
                             children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryTint(
-                                    theme.brightness,
-                                  ),
-                                  borderRadius: AppRadius.borderMd,
-                                ),
-                                child: const Icon(
-                                  Icons.payments_outlined,
-                                  color: AppColors.primary,
-                                  size: 22,
+                              Expanded(
+                                child: StatCard(
+                                  count: inTransitCount,
+                                  label: l10n.homeStatShipping,
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
                               Expanded(
-                                child: Text(
-                                  l10n.homePrices,
-                                  style: context.textTheme.titleMedium,
+                                child: StatCard(
+                                  count: atBranchCount,
+                                  label: l10n.homeStatAtBranch,
                                 ),
                               ),
-                              const Icon(
-                                Icons.chevron_right,
-                                color: AppColors.primary,
-                                size: 26,
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: StatCard(
+                                  count: deliveredCount,
+                                  label: l10n.homeStatDelivered,
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
+                          const SizedBox(height: AppSpacing.lg),
 
-                  // Latest shipments section
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.homeLatest,
-                          style: context.textTheme.headlineSmall,
-                        ),
-                      ),
-                      if (_loading)
-                        const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  if (stats != null && stats.latestShipments.isNotEmpty)
-                    for (final s in stats.latestShipments) ...[
-                      ShipmentCard(
-                        id: s.trackingNumber,
-                        route: s.routeLabelFor(l10n.senderBranchPending),
-                        status: _localizedStatus(context, s.status),
-                        weightLabel:
-                            Formatters.weightValue(s.effectiveTotalWeight) ==
-                                null
-                            ? l10n.weightPending
-                            : l10n.weightKg(
-                                Formatters.weightValue(s.effectiveTotalWeight)!,
+                          // Prices banner
+                          Container(
+                            decoration: BoxDecoration(
+                              color: context.colors.surface,
+                              borderRadius: AppRadius.borderLg,
+                              border: Border.all(
+                                color: context.theme.dividerColor,
                               ),
-                        priceLabel:
-                            Formatters.priceValue(s.effectiveTotalPrice) == null
-                            ? l10n.pricePending
-                            : l10n.priceRial(
-                                Formatters.priceValue(s.effectiveTotalPrice)!,
+                              boxShadow: isDark
+                                  ? AppShadows.none
+                                  : AppShadows.card,
+                            ),
+                            child: Material(
+                              color: AppColors.transparent,
+                              borderRadius: AppRadius.borderLg,
+                              child: InkWell(
+                                onTap: () => _showPrices(context),
+                                borderRadius: AppRadius.borderLg,
+                                child: Padding(
+                                  padding: AppSpacing.cardPadding,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryTint(
+                                            theme.brightness,
+                                          ),
+                                          borderRadius: AppRadius.borderMd,
+                                        ),
+                                        child: const Icon(
+                                          Icons.payments_outlined,
+                                          color: AppColors.primary,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.homePrices,
+                                          style: context.textTheme.titleMedium,
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.chevron_right,
+                                        color: AppColors.primary,
+                                        size: 26,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ShipmentTrackingScreen(
-                              initialTrackingNumber: s.trackingNumber,
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ]
-                  else
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xl,
-                      ),
-                      child: Text(
-                        l10n.histEmpty,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                          const SizedBox(height: AppSpacing.xxl),
+
+                          // Latest shipments section
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.homeLatest,
+                                  style: context.textTheme.headlineSmall,
+                                ),
+                              ),
+                              if (_loading)
+                                const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          if (stats != null && stats.latestShipments.isNotEmpty)
+                            for (final s in stats.latestShipments) ...[
+                              ShipmentCard(
+                                id: s.trackingNumber,
+                                route: s.routeLabelFor(
+                                  l10n.senderBranchPending,
+                                ),
+                                status: _localizedStatus(context, s.status),
+                                weightLabel:
+                                    Formatters.weightValue(
+                                          s.effectiveTotalWeight,
+                                        ) ==
+                                        null
+                                    ? l10n.weightPending
+                                    : l10n.weightKg(
+                                        Formatters.weightValue(
+                                          s.effectiveTotalWeight,
+                                        )!,
+                                      ),
+                                priceLabel:
+                                    Formatters.priceValue(
+                                          s.effectiveTotalPrice,
+                                        ) ==
+                                        null
+                                    ? l10n.pricePending
+                                    : l10n.priceRial(
+                                        Formatters.priceValue(
+                                          s.effectiveTotalPrice,
+                                        )!,
+                                      ),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ShipmentTrackingScreen(
+                                      initialTrackingNumber: s.trackingNumber,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                            ]
+                          else
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.xl,
+                              ),
+                              child: Text(
+                                l10n.histEmpty,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                 ],
               ),
             ),

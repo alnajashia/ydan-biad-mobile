@@ -429,18 +429,21 @@ void main() {
             data: data,
           );
       expect(detect(403, {'code': 'account_suspended'}), isTrue);
+      // Pending activation is not suspension: the account stays
+      // signed in inside the disabled shell.
       expect(
         detect(403, {
           'error': {'code': 'account_not_active'},
         }),
-        isTrue,
+        isFalse,
       );
-      expect(detect(403, {'message': 'This account is not active.'}), isTrue);
+      expect(detect(403, {'code': 'account_pending_activation'}), isFalse);
+      expect(detect(403, {'message': 'This account is not active.'}), isFalse);
       expect(
         detect(403, {'message': 'حسابك موقوف. تواصل مع الإدارة.'}),
         isTrue,
       );
-      expect(detect(403, {'message': 'هذا الحساب غير مفعّل.'}), isTrue);
+      expect(detect(403, {'message': 'هذا الحساب غير مفعّل.'}), isFalse);
       // Ordinary refusals / validation never sign the user out.
       expect(
         detect(403, {'message': 'غير مصرّح لك بتنفيذ هذه العملية.'}),
@@ -478,7 +481,8 @@ void main() {
         });
         final adapter = _CapturingAdapter()
           ..statusCode = 403
-          ..body = '{"message":"This account is not active."}';
+          ..body =
+              '{"code":"account_suspended","message":"This account is suspended."}';
         final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid'))
           ..httpClientAdapter = adapter
           ..interceptors.add(

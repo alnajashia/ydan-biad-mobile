@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/failure_mapper.dart';
@@ -7,9 +8,13 @@ import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/entities/app_notification.dart';
 
-/// «الإشعارات» — real data only, from
+/// «الإشعارات» — always available, including while the account
+/// is pending activation; opening/refreshing it also re-reads
+/// the profile so an activation notice unlocks the shell.
+/// Real data only, from
 /// `GET /api/customer/notifications`, with the last successful
 /// fetch cached on-device (spec §3.1) and served when the live
 /// call fails. No sample data anywhere.
@@ -34,6 +39,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthCubit>().refreshProfile();
+    });
   }
 
   bool _loadInFlight = false;
@@ -131,7 +139,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'تحديث',
-            onPressed: _loading ? null : _load,
+            onPressed: _loading
+                ? null
+                : () async {
+                    await context.read<AuthCubit>().refreshProfile();
+                    await _load();
+                  },
           ),
           TextButton.icon(
             onPressed: _hasUnread && !_markingAll ? _markAllRead : null,

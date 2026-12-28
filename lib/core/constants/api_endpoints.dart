@@ -67,6 +67,13 @@ abstract final class ApiEndpoints {
   // The customer's ONE saved address (backend upserts on POST).
   static const String customerAddresses = '/customer/addresses';
 
+  // Account-edit requests: personal data is never changed
+  // directly — the customer submits a request and the admin
+  // approves or rejects it (with a reason).
+  static const String accountEditRequests = '/customer/account-edit-requests';
+  static const String myAccountEditRequest =
+      '/customer/account-edit-requests/mine';
+
   // Shipments lifecycle
   static const String customerShipments = '/customer/shipments';
   static String customerShipmentById(Object id) => '/customer/shipments/$id';

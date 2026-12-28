@@ -7,11 +7,10 @@ import 'data/datasources/auth_local_data_source.dart';
 import 'data/datasources/auth_remote_data_source.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'domain/repositories/auth_repository.dart';
-import 'domain/usecases/enter_guest_usecase.dart';
-import 'domain/usecases/exit_guest_usecase.dart';
 import 'domain/usecases/login_usecase.dart';
 import 'domain/usecases/logout_usecase.dart';
 import 'domain/usecases/register_usecase.dart';
+import 'domain/usecases/refresh_profile_usecase.dart';
 import 'domain/usecases/restore_session_usecase.dart';
 import 'domain/usecases/send_phone_code_usecase.dart';
 import 'domain/usecases/verify_phone_code_usecase.dart';
@@ -34,9 +33,8 @@ void registerAuthDependencies(GetIt sl) {
   sl.registerLazySingleton(() => VerifyPhoneCodeUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
   sl.registerLazySingleton(() => RestoreSessionUseCase(sl()));
-  sl.registerLazySingleton(() => EnterGuestUseCase(sl()));
-  sl.registerLazySingleton(() => ExitGuestUseCase(sl()));
-  sl.registerFactory(() => AuthCubit(sl(), sl(), sl(), sl(), sl()));
+  sl.registerLazySingleton(() => RefreshProfileUseCase(sl()));
+  sl.registerFactory(() => AuthCubit(sl(), sl(), sl(), sl()));
   sl.registerFactory(() => RegisterCubit(sl()));
   sl.registerFactory(() => PhoneVerificationCubit(sl(), sl()));
 }

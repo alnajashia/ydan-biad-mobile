@@ -12,8 +12,7 @@ import 'package:ydan_biad/features/auth/domain/entities/app_user.dart';
 import 'package:ydan_biad/features/auth/domain/entities/phone_verification.dart';
 import 'package:ydan_biad/features/auth/domain/entities/registration_data.dart';
 import 'package:ydan_biad/features/auth/domain/repositories/auth_repository.dart';
-import 'package:ydan_biad/features/auth/domain/usecases/enter_guest_usecase.dart';
-import 'package:ydan_biad/features/auth/domain/usecases/exit_guest_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/refresh_profile_usecase.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/login_usecase.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/restore_session_usecase.dart';
@@ -168,13 +167,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<Result<AppUser?>> restoreSession() async => const Success(null);
 
   @override
-  Future<Result<void>> enterGuestMode() async => const Success(null);
-
-  @override
-  Future<bool> get isGuest async => false;
-
-  @override
-  Future<Result<void>> exitGuestMode() async => const Success(null);
+  Future<Result<AppUser?>> refreshCurrentUser() async => const Success(null);
 }
 
 RemoteShipment makeShipment(
@@ -258,8 +251,7 @@ void main() {
       RestoreSessionUseCase(repo),
       LoginUseCase(repo),
       LogoutUseCase(repo),
-      EnterGuestUseCase(repo),
-      ExitGuestUseCase(repo),
+      RefreshProfileUseCase(repo),
     );
     await authCubit.login(phone: '771234567', password: 'secret123');
     expect(authCubit.state, isA<AuthAuthenticated>());

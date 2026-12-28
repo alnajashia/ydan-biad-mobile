@@ -36,9 +36,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skip => 'تخطي';
 
   @override
-  String get continueAsGuest => 'المتابعة كضيف';
-
-  @override
   String get phoneRequired => 'الرقم مطلوب';
 
   @override
@@ -172,7 +169,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waitingBody =>
-      'سيتم تأكيد حسابك من قبل مدير النظام، وستتمكن من تسجيل الدخول فور تفعيله.';
+      'تم إنشاء حسابك وهو بانتظار تفعيل مدير النظام. يمكنك تسجيل الدخول الآن ومتابعة إشعاراتك، وسيُفتح التطبيق كاملاً فور تفعيله.';
 
   @override
   String get waitingAction => 'العودة إلى تسجيل الدخول';
@@ -241,13 +238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeLatest => 'أحدث الشحنات';
 
   @override
-  String get homeGuestGreeting => 'مرحباً بك في يد بيد';
-
-  @override
   String get ok => 'حسناً';
-
-  @override
-  String get guestCreateShipmentBlocked => 'سجّل الدخول أولاً لإنشاء شحنة';
 
   @override
   String get profileTitle => 'الملف الشخصي';
@@ -295,12 +286,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout => 'تسجيل الخروج';
 
   @override
-  String get guestName => 'زائر';
-
-  @override
-  String get guestHint => 'تصفح كضيف — سجّل الدخول للاستفادة من كل المزايا';
-
-  @override
   String get statusLabel => 'حالة الحساب';
 
   @override
@@ -314,6 +299,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusInactive => 'غير مفعّل';
+
+  @override
+  String get pendingActivationTitle => 'حسابك قيد التفعيل';
+
+  @override
+  String get pendingActivationBody =>
+      'حسابك بانتظار تفعيل مدير النظام. يمكنك متابعة إشعاراتك وطلب تعديل بيانات حسابك وتعديل عنوان «المنزل» فقط حتى يتم تفعيله.';
+
+  @override
+  String get pendingTabDisabled => 'هذه الصفحة غير متاحة حتى يتم تفعيل حسابك';
+
+  @override
+  String get accountEditRequest => 'طلب تعديل الحساب';
+
+  @override
+  String get accountEditRequestHint =>
+      'بياناتك الشخصية لا تتغير مباشرة؛ أرسل طلب التعديل وسيُراجع من مدير النظام.';
+
+  @override
+  String get accountEditSubmit => 'إرسال طلب التعديل';
+
+  @override
+  String get accountEditSubmitted =>
+      'تم إرسال طلب تعديل الحساب، وهو قيد المراجعة';
+
+  @override
+  String get accountEditRequestPending => 'لديك طلب تعديل قيد المراجعة';
+
+  @override
+  String get accountEditRequestApproved =>
+      'تمت الموافقة على طلب التعديل الأخير';
+
+  @override
+  String get accountEditRequestRejected => 'تم رفض طلب التعديل الأخير';
+
+  @override
+  String get accountEditRejectionReason => 'سبب الرفض';
+
+  @override
+  String get accountEditNoRequest => 'لا يوجد طلب تعديل سابق';
+
+  @override
+  String get accountEditLoadFailed => 'تعذّر تحميل حالة طلب التعديل';
 
   @override
   String get genderLabel => 'الجنس';

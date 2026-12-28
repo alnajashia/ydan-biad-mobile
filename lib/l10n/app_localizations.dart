@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'تخطي'**
   String get skip;
 
-  /// No description provided for @continueAsGuest.
-  ///
-  /// In ar, this message translates to:
-  /// **'المتابعة كضيف'**
-  String get continueAsGuest;
-
   /// No description provided for @phoneRequired.
   ///
   /// In ar, this message translates to:
@@ -425,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @waitingBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيتم تأكيد حسابك من قبل مدير النظام، وستتمكن من تسجيل الدخول فور تفعيله.'**
+  /// **'تم إنشاء حسابك وهو بانتظار تفعيل مدير النظام. يمكنك تسجيل الدخول الآن ومتابعة إشعاراتك، وسيُفتح التطبيق كاملاً فور تفعيله.'**
   String get waitingBody;
 
   /// No description provided for @waitingAction.
@@ -554,23 +548,11 @@ abstract class AppLocalizations {
   /// **'أحدث الشحنات'**
   String get homeLatest;
 
-  /// No description provided for @homeGuestGreeting.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرحباً بك في يد بيد'**
-  String get homeGuestGreeting;
-
   /// No description provided for @ok.
   ///
   /// In ar, this message translates to:
   /// **'حسناً'**
   String get ok;
-
-  /// No description provided for @guestCreateShipmentBlocked.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل الدخول أولاً لإنشاء شحنة'**
-  String get guestCreateShipmentBlocked;
 
   /// No description provided for @profileTitle.
   ///
@@ -662,18 +644,6 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get logout;
 
-  /// No description provided for @guestName.
-  ///
-  /// In ar, this message translates to:
-  /// **'زائر'**
-  String get guestName;
-
-  /// No description provided for @guestHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'تصفح كضيف — سجّل الدخول للاستفادة من كل المزايا'**
-  String get guestHint;
-
   /// No description provided for @statusLabel.
   ///
   /// In ar, this message translates to:
@@ -703,6 +673,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غير مفعّل'**
   String get statusInactive;
+
+  /// No description provided for @pendingActivationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك قيد التفعيل'**
+  String get pendingActivationTitle;
+
+  /// No description provided for @pendingActivationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك بانتظار تفعيل مدير النظام. يمكنك متابعة إشعاراتك وطلب تعديل بيانات حسابك وتعديل عنوان «المنزل» فقط حتى يتم تفعيله.'**
+  String get pendingActivationBody;
+
+  /// No description provided for @pendingTabDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الصفحة غير متاحة حتى يتم تفعيل حسابك'**
+  String get pendingTabDisabled;
+
+  /// No description provided for @accountEditRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تعديل الحساب'**
+  String get accountEditRequest;
+
+  /// No description provided for @accountEditRequestHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك الشخصية لا تتغير مباشرة؛ أرسل طلب التعديل وسيُراجع من مدير النظام.'**
+  String get accountEditRequestHint;
+
+  /// No description provided for @accountEditSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال طلب التعديل'**
+  String get accountEditSubmit;
+
+  /// No description provided for @accountEditSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب تعديل الحساب، وهو قيد المراجعة'**
+  String get accountEditSubmitted;
+
+  /// No description provided for @accountEditRequestPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك طلب تعديل قيد المراجعة'**
+  String get accountEditRequestPending;
+
+  /// No description provided for @accountEditRequestApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الموافقة على طلب التعديل الأخير'**
+  String get accountEditRequestApproved;
+
+  /// No description provided for @accountEditRequestRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض طلب التعديل الأخير'**
+  String get accountEditRequestRejected;
+
+  /// No description provided for @accountEditRejectionReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض'**
+  String get accountEditRejectionReason;
+
+  /// No description provided for @accountEditNoRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلب تعديل سابق'**
+  String get accountEditNoRequest;
+
+  /// No description provided for @accountEditLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل حالة طلب التعديل'**
+  String get accountEditLoadFailed;
 
   /// No description provided for @genderLabel.
   ///

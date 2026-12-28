@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_enums.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../auth/domain/entities/app_user.dart';
+import 'account_edit_request_screen.dart';
 
-/// Read-only view of the signed-in user's data inside a clean surface card.
+/// Read-only view of the signed-in user's data inside a clean
+/// surface card. There is no direct edit anywhere: changing
+/// personal data goes through the account-edit request.
 class PersonalInfoScreen extends StatelessWidget {
   const PersonalInfoScreen({super.key, required this.user});
 
@@ -46,45 +50,60 @@ class PersonalInfoScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.page),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              child: Column(
-                children: [
-                  for (var i = 0; i < rows.length; i++) ...[
-                    if (i > 0) const Divider(height: 1),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              rows[i].$1,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: context.colors.onSurfaceVariant,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
+                  ),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < rows.length; i++) ...[
+                        if (i > 0) const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  rows[i].$1,
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    color: context.colors.onSurfaceVariant,
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: AppSpacing.md),
+                              Flexible(
+                                child: Text(
+                                  rows[i].$2,
+                                  textAlign: TextAlign.end,
+                                  style: context.textTheme.titleSmall,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: AppSpacing.md),
-                          Flexible(
-                            child: Text(
-                              rows[i].$2,
-                              textAlign: TextAlign.end,
-                              style: context.textTheme.titleSmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton(
+                label: l10n.accountEditRequest,
+                icon: Icons.edit_note_outlined,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => AccountEditRequestScreen(user: user),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

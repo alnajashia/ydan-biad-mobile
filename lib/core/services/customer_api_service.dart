@@ -537,6 +537,64 @@ class SavedAddress {
   }
 }
 
+/// The customer's latest account-edit request
+/// (`GET /customer/account-edit-requests/mine`). Personal data
+/// is never changed directly: the admin approves (the profile
+/// then carries the new values) or rejects with a reason.
+class AccountEditRequest {
+  const AccountEditRequest({
+    this.id,
+    required this.status,
+    this.rejectionReason,
+    this.name,
+    this.phone,
+    this.gender,
+    this.identityType,
+    this.identityNumber,
+    this.cityId,
+    this.districtId,
+  });
+
+  final int? id;
+
+  /// `pending` / `approved` / `rejected` (server values).
+  final String status;
+  final String? rejectionReason;
+  final String? name;
+  final String? phone;
+  final String? gender;
+  final String? identityType;
+  final String? identityNumber;
+  final int? cityId;
+  final int? districtId;
+
+  bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
+  bool get isRejected => status == 'rejected';
+
+  factory AccountEditRequest.fromJson(Map<String, dynamic> json) {
+    String? text(Object? v) {
+      final s = v?.toString().trim();
+      return (s == null || s.isEmpty) ? null : s;
+    }
+
+    return AccountEditRequest(
+      id: (json['id'] as num?)?.toInt(),
+      status: json['status']?.toString() ?? 'pending',
+      rejectionReason: text(
+        json['rejection_reason'] ?? json['reject_reason'] ?? json['reason'],
+      ),
+      name: text(json['name'] ?? json['full_name']),
+      phone: text(json['phone']),
+      gender: text(json['gender']),
+      identityType: text(json['identity_type']),
+      identityNumber: text(json['identity_number']),
+      cityId: (json['city_id'] as num?)?.toInt(),
+      districtId: (json['district_id'] as num?)?.toInt(),
+    );
+  }
+}
+
 /// Unified customer API service wired to `ydan-biad-backend`.
 class CustomerApiService {
   CustomerApiService(this._client, [this._cache]);
@@ -1210,6 +1268,63 @@ class CustomerApiService {
         ? Map<String, dynamic>.from(map['data'] as Map)
         : map;
     return SavedAddress.fromJson(addr);
+  }
+
+  // --- Account-edit requests (never a direct personal change) ---
+
+  /// `GET /customer/account-edit-requests/mine` — the latest
+  /// request and its status/rejection reason, or null when the
+  /// customer never submitted one.
+  Future<AccountEditRequest?> getMyAccountEditRequest() async {
+    final raw = await _client.get(ApiEndpoints.myAccountEditRequest);
+    return _parseAccountEditRequest(raw);
+  }
+
+  /// `POST /customer/account-edit-requests` with exactly the
+  /// requested personal fields. The profile itself does not
+  /// change until the admin approves.
+  Future<AccountEditRequest?> submitAccountEditRequest({
+    required String name,
+    required String phone,
+    required String gender,
+    required String identityType,
+    required String identityNumber,
+    required int cityId,
+    required int? districtId,
+  }) async {
+    final data = <String, dynamic>{
+      'name': name.trim(),
+      'phone': AppValidators.normalizeYemeniPhone(phone) ?? phone.trim(),
+      'gender': gender,
+      'identity_type': identityType,
+      'identity_number': identityNumber.trim(),
+      'city_id': cityId,
+      'district_id': districtId,
+    };
+    final raw = await _client.post(
+      ApiEndpoints.accountEditRequests,
+      data: data,
+      idempotencyKey: _idempotency.keyFor('account-edit-request', data),
+    );
+    _idempotency.complete('account-edit-request');
+    return _parseAccountEditRequest(raw);
+  }
+
+  AccountEditRequest? _parseAccountEditRequest(Object? raw) {
+    final map = _asMap(raw);
+    for (final key in ['request', 'data', 'account_edit_request']) {
+      final value = map[key];
+      if (value is Map) {
+        return AccountEditRequest.fromJson(Map<String, dynamic>.from(value));
+      }
+      if (value is List && value.isNotEmpty && value.first is Map) {
+        return AccountEditRequest.fromJson(
+          Map<String, dynamic>.from(value.first as Map),
+        );
+      }
+    }
+    if (map['status'] != null) return AccountEditRequest.fromJson(map);
+    return null;
   }
 
   Map<String, dynamic> _asMap(Object? raw) {

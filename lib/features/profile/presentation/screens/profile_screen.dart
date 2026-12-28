@@ -10,11 +10,14 @@ import '../../../auth/presentation/screens/change_password_screen.dart';
 import '../../../locale/presentation/cubit/locale_cubit.dart';
 import '../../../theme/presentation/cubit/theme_cubit.dart';
 import '../widgets/setting_row.dart';
+import 'account_edit_request_screen.dart';
 import 'personal_info_screen.dart';
 import 'saved_addresses_screen.dart';
 
-/// The account tab — user/guest header, settings cards, language
-/// and appearance pickers, and logout/login CTA.
+/// The account tab — user header, settings cards, language and
+/// appearance pickers, and logout. Pending activation: the
+/// profile is view-only; only the account-edit request and the
+/// saved «المنزل» address stay enabled (plus logout).
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -42,7 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
         final user = authState is AuthAuthenticated ? authState.user : null;
-        final isGuest = authState is AuthGuest;
+        final pending = user?.isPendingActivation ?? false;
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -65,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     radius: 48,
                     backgroundColor: AppColors.primaryTint(theme.brightness),
                     child: Text(
-                      user?.initial ?? l10n.guestName.characters.first,
+                      user?.initial ?? '؟',
                       style: context.textTheme.displayMedium?.copyWith(
                         color: AppColors.primary,
                       ),
@@ -74,13 +77,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  user?.fullName ?? l10n.guestName,
+                  user?.fullName ?? '',
                   textAlign: TextAlign.center,
                   style: context.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  user?.phone ?? l10n.guestHint,
+                  user?.phone ?? '',
                   textAlign: TextAlign.center,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: context.colors.onSurfaceVariant,
@@ -91,32 +94,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(
                   title: l10n.personalInfo,
-                  onTap: () {
-                    if (user == null) {
-                      context.showSnackBar(l10n.guestHint);
-                      return;
-                    }
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PersonalInfoScreen(user: user),
-                      ),
-                    );
-                  },
+                  onTap: user == null
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PersonalInfoScreen(user: user),
+                          ),
+                        ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                SettingsRow(
+                  title: l10n.accountEditRequest,
+                  onTap: user == null
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                AccountEditRequestScreen(user: user),
+                          ),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(
                   title: l10n.changePasswordTitle,
-                  onTap: () {
-                    if (user == null) {
-                      context.showSnackBar(l10n.guestHint);
-                      return;
-                    }
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const ChangePasswordScreen(),
-                      ),
-                    );
-                  },
+                  onTap: (user == null || pending)
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const ChangePasswordScreen(),
+                          ),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(
@@ -130,34 +137,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(
                   title: l10n.language,
-                  onTap: () => _pickLanguage(context),
+                  onTap: pending ? null : () => _pickLanguage(context),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SettingsRow(
                   title: l10n.appearance,
-                  onTap: () => _pickTheme(context),
+                  onTap: pending ? null : () => _pickTheme(context),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                if (isGuest)
-                  AppButton(
-                    label: l10n.loginButton,
-                    isLoading: _authBusy,
-                    onPressed: _authBusy
-                        ? null
-                        : () => _runAuth(
-                            () => context.read<AuthCubit>().exitGuestToLogin(),
-                          ),
-                  )
-                else
-                  AppButton(
-                    label: l10n.logout,
-                    isLoading: _authBusy,
-                    onPressed: _authBusy
-                        ? null
-                        : () => _runAuth(
-                            () => context.read<AuthCubit>().logout(),
-                          ),
-                  ),
+                AppButton(
+                  label: l10n.logout,
+                  isLoading: _authBusy,
+                  onPressed: _authBusy
+                      ? null
+                      : () =>
+                            _runAuth(() => context.read<AuthCubit>().logout()),
+                ),
               ],
             ),
           ),
