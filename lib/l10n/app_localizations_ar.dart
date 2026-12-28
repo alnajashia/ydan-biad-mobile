@@ -801,6 +801,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pricePerKgLabel => 'السعر لكل كيلو';
 
   @override
+  String get intraCityPriceTitle => 'سعر التوصيل داخل المدينة';
+
+  @override
+  String get intraCityPriceExplain =>
+      'هذا ما تدفعه عندما يأتي الموصل إليك ويستلم الشحنة من منزلك داخل مدينتك، ويُضاف إلى سعر الشحن عند طلب الاستلام من المنزل.';
+
+  @override
+  String get intraCityPriceSameCityNote =>
+      'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يوجد سعر لها في جدول الأسعار.';
+
+  @override
+  String get interCityPriceTitle => 'أسعار الشحن بين المدن';
+
+  @override
+  String get myCityPrice => 'مدينتك';
+
+  @override
+  String get priceNotSetYet => 'غير محدد بعد';
+
+  @override
+  String get intraCitySearchHint => 'ابحث عن مدينة أو مديرية';
+
+  @override
+  String get intraCityNoResults => 'لا توجد مدينة أو مديرية بهذا الاسم.';
+
+  @override
   String get recipientLookupTitle => 'رقم المستلم';
 
   @override

@@ -9,11 +9,18 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_states.dart';
 
-/// «أسعار الشحن» — every row comes from
-/// `GET /customer/reference/prices` (the `shipping_prices`
-/// table). No hard-coded prices anywhere: while loading a
-/// spinner, on failure an error with retry, and offline the last
-/// cached copy is shown with a note that it is cached.
+/// «أسعار الشحن» — two sections, both live from the server:
+/// «سعر التوصيل داخل المدينة» (the intra-city fee the sender
+/// pays when the courier collects from his home, from
+/// `GET /customer/reference/cities` city/district
+/// `delivery_price`) and the intercity route prices from
+/// `GET /customer/reference/prices`. No hard-coded prices
+/// anywhere: while loading a spinner, on failure an error with
+/// retry, and offline the last cached copy is shown with a note
+/// that it is cached. A fee the admin has not set shows
+/// «غير محدد بعد», never zero. This fee is the sender's home
+/// pickup — the recipient's app-requested home delivery is a
+/// separate, free rule and is not priced here.
 class PricesScreen extends StatefulWidget {
   const PricesScreen({super.key});
 
@@ -24,6 +31,9 @@ class PricesScreen extends StatefulWidget {
 class _PricesScreenState extends State<PricesScreen>
     with WidgetsBindingObserver {
   List<ShippingPriceRow> _prices = const [];
+  List<ReferenceCity> _cities = const [];
+  CustomerProfile? _profile;
+  String _query = '';
   bool _loading = true;
   bool _fromCache = false;
   String? _error;
@@ -61,7 +71,9 @@ class _PricesScreenState extends State<PricesScreen>
 
   Future<void> _loadInner({bool force = false}) async {
     // A resume/pull refresh keeps the list on screen.
-    if (_prices.isEmpty) setState(() => _loading = true);
+    if (_prices.isEmpty && _cities.isEmpty) {
+      setState(() => _loading = true);
+    }
     setState(() {
       _error = null;
       _fromCache = false;
@@ -74,110 +86,359 @@ class _PricesScreenState extends State<PricesScreen>
       return;
     }
     final api = sl<CustomerApiService>();
+    // The profile only decides which city is highlighted first;
+    // its failure must never hide the prices themselves.
+    CustomerProfile? profile;
     try {
-      final prices = await api.getPrices(forceRefresh: force);
+      profile = await api.getProfile();
+    } catch (_) {
+      profile = _profile;
+    }
+    try {
+      // Each section loads on its own: a cities failure must not
+      // hide the route prices, and vice versa.
+      List<ShippingPriceRow>? prices;
+      List<ReferenceCity>? cities;
+      Object? failure;
+      try {
+        prices = await api.getPrices(forceRefresh: force);
+      } catch (e) {
+        failure = e;
+      }
+      try {
+        cities = await api.getCities(forceRefresh: force);
+      } catch (e) {
+        failure ??= e;
+      }
+      if (prices == null && cities == null) {
+        throw failure ?? StateError('prices load failed');
+      }
       if (!mounted) return;
       setState(() {
-        _prices = prices;
+        if (prices != null) _prices = prices;
+        if (cities != null) _cities = cities;
+        _profile = profile;
         _loading = false;
       });
     } catch (_) {
       if (!mounted) return;
       // A failed silent refresh keeps the prices already shown.
-      if (_prices.isNotEmpty) {
-        setState(() => _loading = false);
+      if (_prices.isNotEmpty || _cities.isNotEmpty) {
+        setState(() {
+          _profile = profile;
+          _loading = false;
+        });
         return;
       }
-      final cached = await api.getCachedPrices();
+      final cachedPrices = await api.getCachedPrices();
+      final cachedCities = await api.getCachedCities();
       if (!mounted) return;
       setState(() {
-        _prices = cached;
+        _prices = cachedPrices;
+        _cities = cachedCities;
+        _profile = profile;
         _loading = false;
-        _fromCache = cached.isNotEmpty;
-        if (cached.isEmpty) _error = context.l10n.pricesLoadError;
+        _fromCache = cachedPrices.isNotEmpty || cachedCities.isNotEmpty;
+        if (cachedPrices.isEmpty && cachedCities.isEmpty) {
+          _error = context.l10n.pricesLoadError;
+        }
       });
     }
+  }
+
+  /// The customer's registered city/district, resolved against
+  /// the live reference list — shown first so he sees his own
+  /// intra-city fee without searching.
+  (ReferenceCity, ReferenceDistrict?)? get _myPlace {
+    final profile = _profile;
+    if (profile?.cityId == null) return null;
+    for (final city in _cities) {
+      if (city.id != profile!.cityId) continue;
+      ReferenceDistrict? district;
+      for (final d in city.districts) {
+        if (d.id == profile.districtId) district = d;
+      }
+      return (city, district);
+    }
+    return null;
+  }
+
+  List<ReferenceCity> get _visibleCities {
+    final q = _query.trim();
+    if (q.isEmpty) return _cities;
+    return _cities
+        .where(
+          (c) =>
+              c.nameAr.contains(q) ||
+              (c.nameEn?.contains(q) ?? false) ||
+              c.districts.any((d) => d.nameAr.contains(q)),
+        )
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
+    final myPlace = _myPlace;
+    final visibleCities = _visibleCities;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.pricesTitle)),
+      appBar: AppBar(title: Text(l10n.pricesTitle)),
       body: SafeArea(
         child: _loading
             ? const AppLoading()
-            : _error != null && _prices.isEmpty
+            : _error != null && _prices.isEmpty && _cities.isEmpty
             ? AppErrorView(message: _error!, onRetry: _load)
             : RefreshIndicator(
                 onRefresh: () => _load(force: true),
-                child: _prices.isEmpty
-                    ? ListView(
-                        children: [
-                          SizedBox(
-                            height: 260,
-                            child: AppEmptyView(
-                              message: context.l10n.pricesEmpty,
-                            ),
-                          ),
-                        ],
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.page,
-                          AppSpacing.lg,
-                          AppSpacing.page,
-                          AppSpacing.xxl,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    AppSpacing.lg,
+                    AppSpacing.page,
+                    AppSpacing.xxl,
+                  ),
+                  children: [
+                    if (_fromCache) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
                         ),
-                        itemCount: _prices.length + (_fromCache ? 1 : 0),
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: AppSpacing.md),
-                        itemBuilder: (context, i) {
-                          if (_fromCache && i == 0) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.lg,
-                                vertical: AppSpacing.md,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.infoTint(theme.brightness),
-                                borderRadius: AppRadius.borderMd,
-                                border: Border.all(
-                                  color: AppColors.info.withValues(alpha: 0.3),
+                        decoration: BoxDecoration(
+                          color: AppColors.infoTint(theme.brightness),
+                          borderRadius: AppRadius.borderMd,
+                          border: Border.all(
+                            color: AppColors.info.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.cloud_off_outlined,
+                              size: 20,
+                              color: isDark
+                                  ? AppColors.infoLight
+                                  : AppColors.info,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                l10n.pricesCachedNote,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: isDark
+                                      ? AppColors.infoLight
+                                      : AppColors.info,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.cloud_off_outlined,
-                                    size: 20,
-                                    color: isDark
-                                        ? AppColors.infoLight
-                                        : AppColors.info,
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Expanded(
-                                    child: Text(
-                                      context.l10n.pricesCachedNote,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: isDark
-                                                ? AppColors.infoLight
-                                                : AppColors.info,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-                          final row = _prices[i - (_fromCache ? 1 : 0)];
-                          return _PriceCard(row: row);
-                        },
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    // ── سعر التوصيل داخل المدينة ──────────────────
+                    Text(
+                      l10n.intraCityPriceTitle,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.intraCityPriceExplain,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.intraCityPriceSameCityNote,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (myPlace != null) ...[
+                      _IntraCityCard(
+                        title:
+                            '${l10n.myCityPrice}: ${myPlace.$1.nameAr}'
+                            '${myPlace.$2 == null ? '' : ' — ${myPlace.$2!.nameAr}'}',
+                        price:
+                            myPlace.$2?.deliveryPrice ??
+                            myPlace.$1.deliveryPrice,
+                        highlighted: true,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    TextField(
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: InputDecoration(
+                        hintText: l10n.intraCitySearchHint,
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderMd,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (visibleCities.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.lg,
+                        ),
+                        child: Text(
+                          l10n.intraCityNoResults,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      )
+                    else
+                      for (final city in visibleCities) ...[
+                        _CityDeliveryCard(
+                          city: city,
+                          query: _query.trim(),
+                          initiallyExpanded:
+                              _query.trim().isNotEmpty ||
+                              city.id == _profile?.cityId,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    const SizedBox(height: AppSpacing.lg),
+                    // ── أسعار الشحن بين المدن ─────────────────────
+                    Text(
+                      l10n.interCityPriceTitle,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (_prices.isEmpty)
+                      Text(l10n.pricesEmpty, style: theme.textTheme.bodyMedium)
+                    else
+                      for (final row in _prices) ...[
+                        _PriceCard(row: row),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                  ],
+                ),
               ),
+      ),
+    );
+  }
+}
+
+/// One intra-city fee line: a place and its fee, or
+/// «غير محدد بعد» when the admin has not set one — never zero.
+class _IntraCityCard extends StatelessWidget {
+  const _IntraCityCard({
+    required this.title,
+    required this.price,
+    this.highlighted = false,
+  });
+
+  final String title;
+  final double? price;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: BoxDecoration(
+        color: highlighted
+            ? AppColors.primaryTint(theme.brightness)
+            : theme.colorScheme.surface,
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(
+          color: highlighted ? AppColors.primary : theme.dividerColor,
+        ),
+        boxShadow: isDark ? AppShadows.none : AppShadows.card,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint(theme.brightness),
+              borderRadius: AppRadius.borderMd,
+            ),
+            child: const Icon(
+              Icons.delivery_dining_outlined,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            price == null
+                ? context.l10n.priceNotSetYet
+                : Formatters.money(price!),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: price == null
+                  ? theme.colorScheme.onSurfaceVariant
+                  : (isDark ? AppColors.primaryLight : AppColors.primaryDark),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A city and its districts' intra-city fees. The district fee
+/// wins; a district without its own fee shows the city's fee,
+/// exactly as the server charges it.
+class _CityDeliveryCard extends StatelessWidget {
+  const _CityDeliveryCard({
+    required this.city,
+    required this.query,
+    required this.initiallyExpanded,
+  });
+
+  final ReferenceCity city;
+  final String query;
+  final bool initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final districts = query.isEmpty || city.nameAr.contains(query)
+        ? city.districts
+        : city.districts.where((d) => d.nameAr.contains(query)).toList();
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: Text(city.nameAr, style: theme.textTheme.titleMedium),
+        subtitle: Text(
+          city.deliveryPrice == null
+              ? context.l10n.priceNotSetYet
+              : Formatters.money(city.deliveryPrice!),
+          style: theme.textTheme.bodySmall,
+        ),
+        children: [
+          for (final district in districts)
+            ListTile(
+              dense: true,
+              title: Text(district.nameAr),
+              trailing: Text(
+                (district.deliveryPrice ?? city.deliveryPrice) == null
+                    ? context.l10n.priceNotSetYet
+                    : Formatters.money(
+                        district.deliveryPrice ?? city.deliveryPrice!,
+                      ),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+        ],
       ),
     );
   }

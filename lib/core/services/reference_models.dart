@@ -13,6 +13,7 @@ class ReferenceDistrict {
     required this.nameAr,
     this.nameEn,
     this.code,
+    this.deliveryPrice,
   });
 
   final int id;
@@ -24,6 +25,10 @@ class ReferenceDistrict {
   /// `if` checks — names change and IDs differ per environment.
   final String? code;
 
+  /// Intra-city delivery fee for this district (ريال), when the
+  /// admin set one; null = fall back to the city's fee.
+  final double? deliveryPrice;
+
   String get displayName => nameAr;
 
   factory ReferenceDistrict.fromJson(Map<String, dynamic> json) =>
@@ -33,6 +38,8 @@ class ReferenceDistrict {
         nameAr: json['name_ar']?.toString() ?? '',
         nameEn: json['name_en']?.toString(),
         code: json['code']?.toString(),
+        // Decimal column may arrive as a string; zero = not set.
+        deliveryPrice: Formatters.positiveDecimal(json['delivery_price']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -41,6 +48,7 @@ class ReferenceDistrict {
     'name_ar': nameAr,
     if (nameEn != null) 'name_en': nameEn,
     if (code != null) 'code': code,
+    if (deliveryPrice != null) 'delivery_price': deliveryPrice,
   };
 }
 
@@ -50,6 +58,7 @@ class ReferenceCity {
     required this.nameAr,
     this.nameEn,
     this.code,
+    this.deliveryPrice,
     this.districts = const [],
   });
 
@@ -61,6 +70,10 @@ class ReferenceCity {
   /// for `if` checks — names change and IDs differ per environment.
   final String? code;
 
+  /// Intra-city delivery fee for the whole city (ريال), when the
+  /// admin set one; a district fee overrides it.
+  final double? deliveryPrice;
+
   final List<ReferenceDistrict> districts;
 
   String get displayName => nameAr;
@@ -71,18 +84,16 @@ class ReferenceCity {
         ? rawDistricts
               .whereType<Map>()
               .map(
-                (e) => ReferenceDistrict.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
+                (e) => ReferenceDistrict.fromJson(Map<String, dynamic>.from(e)),
               )
               .toList()
         : const <ReferenceDistrict>[];
     return ReferenceCity(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      nameAr:
-        json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
+      nameAr: json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
       nameEn: json['name_en']?.toString(),
       code: json['code']?.toString(),
+      deliveryPrice: Formatters.positiveDecimal(json['delivery_price']),
       districts: districts,
     );
   }
@@ -92,6 +103,7 @@ class ReferenceCity {
     'name_ar': nameAr,
     if (nameEn != null) 'name_en': nameEn,
     if (code != null) 'code': code,
+    if (deliveryPrice != null) 'delivery_price': deliveryPrice,
     'districts': districts.map((d) => d.toJson()).toList(),
   };
 }
@@ -231,11 +243,7 @@ class ShippingPriceRow {
 /// One row of `GET /customer/reference/parcel-types` — the catalog
 /// code is what the shipment endpoint accepts as `type_code`.
 class ParcelTypeRef {
-  const ParcelTypeRef({
-    required this.code,
-    required this.nameAr,
-    this.nameEn,
-  });
+  const ParcelTypeRef({required this.code, required this.nameAr, this.nameEn});
 
   final String code;
   final String nameAr;
@@ -243,8 +251,7 @@ class ParcelTypeRef {
 
   factory ParcelTypeRef.fromJson(Map<String, dynamic> json) => ParcelTypeRef(
     code: json['code']?.toString() ?? '',
-    nameAr:
-        json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
+    nameAr: json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
     nameEn: json['name_en']?.toString(),
   );
 
@@ -299,13 +306,12 @@ class AvailableDate {
 
   DateTime get asDateTime => DateTime.parse(date);
 
-  factory AvailableDate.fromJson(Map<String, dynamic> json) =>
-      AvailableDate(
-        date: json['date']?.toString() ?? '',
-        weekday: (json['weekday'] as num?)?.toInt() ?? 0,
-        openTime: json['open_time']?.toString(),
-        closeTime: json['close_time']?.toString(),
-      );
+  factory AvailableDate.fromJson(Map<String, dynamic> json) => AvailableDate(
+    date: json['date']?.toString() ?? '',
+    weekday: (json['weekday'] as num?)?.toInt() ?? 0,
+    openTime: json['open_time']?.toString(),
+    closeTime: json['close_time']?.toString(),
+  );
 }
 
 /// The customer's own profile (`GET /customer/profile`): the
@@ -339,9 +345,7 @@ class CustomerProfile {
 
   factory CustomerProfile.fromJson(Map<String, dynamic> json) {
     final customer = json['customer'];
-    final map = customer is Map
-        ? Map<String, dynamic>.from(customer)
-        : json;
+    final map = customer is Map ? Map<String, dynamic>.from(customer) : json;
     return CustomerProfile(
       cityId: (map['city_id'] as num?)?.toInt(),
       districtId: (map['district_id'] as num?)?.toInt(),

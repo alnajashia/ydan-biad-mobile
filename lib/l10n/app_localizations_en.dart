@@ -803,6 +803,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricePerKgLabel => 'Price per kg';
 
   @override
+  String get intraCityPriceTitle => 'Delivery price inside your city';
+
+  @override
+  String get intraCityPriceExplain =>
+      'This is what you pay when the courier comes to you and collects the shipment from your home inside your city. It is added to the shipping price when you request home pickup.';
+
+  @override
+  String get intraCityPriceSameCityNote =>
+      'It is also the shipping price between two branches in different districts of the same city when no price for it exists in the price table.';
+
+  @override
+  String get interCityPriceTitle => 'Shipping prices between cities';
+
+  @override
+  String get myCityPrice => 'Your city';
+
+  @override
+  String get priceNotSetYet => 'Not set yet';
+
+  @override
+  String get intraCitySearchHint => 'Search for a city or district';
+
+  @override
+  String get intraCityNoResults => 'No city or district with this name.';
+
+  @override
   String get recipientLookupTitle => 'Recipient phone number';
 
   @override
