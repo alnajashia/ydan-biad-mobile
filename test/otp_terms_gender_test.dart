@@ -330,9 +330,13 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
         await tester.tap(find.text('إرسال رمز التحقق'));
-        await tester.pumpAndSettle();
+        // Bounded pumps, not pumpAndSettle: the autofocused OTP
+        // box's blinking cursor schedules frames forever, so
+        // pumpAndSettle never settles on this screen.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
 
         ElevatedButton resetButton() => tester.widget<ElevatedButton>(
           find.ancestor(
