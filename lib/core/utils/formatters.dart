@@ -1,5 +1,49 @@
 /// Display formatters (Arabic-first UI).
 abstract final class Formatters {
+  /// Backend decimal columns (weight / price / fees) arrive as
+  /// numbers OR numeric strings (`"2.50"`) depending on the
+  /// serializer — parse both, never crash on a string, and treat
+  /// zero / negative / garbage as "not set yet" (null): a weight
+  /// or price of 0 means not weighed / not calculated, never a
+  /// real 0 shown to the customer.
+  static double? positiveDecimal(Object? raw) {
+    final value = raw is num
+        ? raw.toDouble()
+        : double.tryParse(raw?.toString().trim() ?? '');
+    if (value == null || !value.isFinite || value <= 0) return null;
+    return value;
+  }
+
+  /// Counts may also arrive as numeric strings; zero / negative /
+  /// missing means unknown (null) — never fabricate 0 or 1.
+  static int? positiveCount(Object? raw) {
+    final value = raw is num
+        ? raw.toInt()
+        : int.tryParse(raw?.toString().trim() ?? '') ??
+              double.tryParse(raw?.toString().trim() ?? '')?.toInt();
+    if (value == null || value <= 0) return null;
+    return value;
+  }
+
+  /// Weight always with two decimals: `2.5` -> `2.50`.
+  /// Null / zero / negative -> null (caller shows «لم يوزن بعد»).
+  static String? weightValue(double? kg) =>
+      (kg == null || !kg.isFinite || kg <= 0) ? null : kg.toStringAsFixed(2);
+
+  /// Price grouped, two decimals when fractional:
+  /// `2500` -> `2,500`, `2500.5` -> `2,500.50`.
+  /// Null / zero / negative -> null (caller shows «لم يحسب بعد»).
+  static String? priceValue(double? amount) {
+    if (amount == null || !amount.isFinite || amount <= 0) return null;
+    final raw = amount.toStringAsFixed(amount % 1 == 0 ? 0 : 2);
+    final parts = raw.split('.');
+    final grouped = parts[0].replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => ',',
+    );
+    return parts.length > 1 ? '$grouped.${parts[1]}' : grouped;
+  }
+
   /// `777123456` -> `777 123 456`
   static String yemeniPhone(String digits) {
     final d = digits.replaceAll(RegExp(r'[^0-9]'), '');

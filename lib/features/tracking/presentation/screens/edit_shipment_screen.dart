@@ -8,6 +8,7 @@ import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -284,7 +285,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 {
                   'type': 'other',
                   'description': '',
-                  'item_count': s.parcelsCount,
+                  'item_count': s.parcelsCount ?? 1,
                   // No fabricated weight on edit either.
                   'is_fragile': false,
                   'has_chemicals': false,
@@ -439,13 +440,13 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   '${context.l10n.trackParcelsCount}: '
-                  '${context.l10n.parcelsCountLabel(s.parcelsCount)} — '
+                  '${s.parcelsCount == null ? '—' : context.l10n.parcelsCountLabel(s.parcelsCount!)} — '
                   '${context.l10n.senderBranch}: '
                   '${s.senderBranchName ?? context.l10n.senderBranchPending} — '
                   '${context.l10n.totalWeight}: '
-                  '${s.totalWeight == null ? context.l10n.weightPending : context.l10n.weightKg('${s.totalWeight}')} — '
+                  '${Formatters.weightValue(s.effectiveTotalWeight) == null ? context.l10n.weightPending : context.l10n.weightKg(Formatters.weightValue(s.effectiveTotalWeight)!)} — '
                   '${context.l10n.finalPrice}: '
-                  '${s.totalPrice == null ? context.l10n.pricePending : context.l10n.priceRial('${s.totalPrice!.round()}')}',
+                  '${Formatters.priceValue(s.effectiveTotalPrice) == null ? context.l10n.pricePending : context.l10n.priceRial(Formatters.priceValue(s.effectiveTotalPrice)!)}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

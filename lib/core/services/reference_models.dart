@@ -4,6 +4,8 @@
 /// prices or parcel types anywhere in the app.
 library;
 
+import '../utils/formatters.dart';
+
 class ReferenceDistrict {
   const ReferenceDistrict({
     required this.id,
@@ -145,7 +147,8 @@ class ReferenceBranch {
       districtName: district is Map
           ? (district['name_ar']?.toString() ?? district['name']?.toString())
           : json['district_name']?.toString(),
-      deliveryPrice: (json['delivery_price'] as num?)?.toDouble(),
+      // Decimal column may arrive as a string; zero = no fee set.
+      deliveryPrice: Formatters.positiveDecimal(json['delivery_price']),
     );
   }
 
@@ -208,8 +211,9 @@ class ShippingPriceRow {
         destination,
         json['destination_city_name']?.toString(),
       ),
-      price: (json['price'] as num?)?.toDouble(),
-      pricePerKg: (json['price_per_kg'] as num?)?.toDouble(),
+      // Decimal columns may arrive as strings; zero = not priced.
+      price: Formatters.positiveDecimal(json['price']),
+      pricePerKg: Formatters.positiveDecimal(json['price_per_kg']),
     );
   }
 

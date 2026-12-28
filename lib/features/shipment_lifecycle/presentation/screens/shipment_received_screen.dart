@@ -27,75 +27,82 @@ class ShipmentReceivedScreen extends StatelessWidget {
       title: context.l10n.receivedScreenTitle,
       outcome: outcome,
       headline: context.l10n.receivedTitle,
-      subtitle: context.l10n.receivedHeadline(outcome.parcelsCount),
+      // Unknown count: omit the line, never invent a number.
+      subtitle: outcome.parcelsCount == null
+          ? ''
+          : context.l10n.receivedHeadline(outcome.parcelsCount!),
       onFinish: () => Navigator.of(context).popUntil((r) => r.isFirst),
       children: [
         OutcomeSummaryCard(outcome: outcome),
-        const SizedBox(height: AppSpacing.lg),
-        Container(
-          padding: AppSpacing.cardPadding,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: AppRadius.borderLg,
-            border: Border.all(color: theme.colorScheme.outlineVariant),
+        // No code returned by the backend: no code card at all,
+        // never a placeholder code.
+        if (outcome.branchConfirmationCode.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Container(
+            padding: AppSpacing.cardPadding,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: AppRadius.borderLg,
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryTint(theme.brightness),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.key_outlined, color: secondaryFg),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.l10n.branchCode,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            outcome.branchConfirmationCode,
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.copy_outlined,
+                        color: AppColors.secondary,
+                      ),
+                      onPressed: () async {
+                        await Clipboard.setData(
+                          ClipboardData(text: outcome.branchConfirmationCode),
+                        );
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(content: Text(context.l10n.codeCopied)),
+                            );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const Divider(height: AppSpacing.xl),
+                Text(
+                  context.l10n.giveCodeToBranch,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: AppColors.secondaryTint(theme.brightness),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.key_outlined, color: secondaryFg),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.branchCode,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        Text(
-                          outcome.branchConfirmationCode,
-                          style: theme.textTheme.titleLarge,
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.copy_outlined,
-                      color: AppColors.secondary,
-                    ),
-                    onPressed: () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: outcome.branchConfirmationCode),
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(content: Text(context.l10n.codeCopied)),
-                          );
-                      }
-                    },
-                  ),
-                ],
-              ),
-              const Divider(height: AppSpacing.xl),
-              Text(
-                context.l10n.giveCodeToBranch,
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
-        ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         Text(context.l10n.orderStatus, style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.md),

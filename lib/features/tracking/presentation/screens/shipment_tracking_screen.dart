@@ -759,16 +759,21 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
             Expanded(
               child: _InfoCard(
                 label: context.l10n.trackParcelsCount,
-                value: context.l10n.parcelsCountLabel(s.parcelsCount),
+                // Unknown count shows «—», never a fabricated 0/1.
+                value: s.parcelsCount == null
+                    ? '—'
+                    : context.l10n.parcelsCountLabel(s.parcelsCount!),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _InfoCard(
                 label: context.l10n.totalWeight,
-                value: s.totalWeight == null
+                value: Formatters.weightValue(s.effectiveTotalWeight) == null
                     ? context.l10n.weightPending
-                    : context.l10n.weightKg('${s.totalWeight}'),
+                    : context.l10n.weightKg(
+                        Formatters.weightValue(s.effectiveTotalWeight)!,
+                      ),
               ),
             ),
           ],
@@ -786,13 +791,39 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
             Expanded(
               child: _InfoCard(
                 label: context.l10n.finalPrice,
-                value: s.totalPrice == null
+                value: Formatters.priceValue(s.effectiveTotalPrice) == null
                     ? context.l10n.pricePending
-                    : context.l10n.priceRial('${s.totalPrice!.round()}'),
+                    : context.l10n.priceRial(
+                        Formatters.priceValue(s.effectiveTotalPrice)!,
+                      ),
               ),
             ),
           ],
         ),
+        if (s.parcels.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xxl),
+          Text(
+            context.l10n.trackParcelsCount,
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          for (var i = 0; i < s.parcels.length; i++) ...[
+            _InfoCard(
+              label: s.parcels[i].description.trim().isEmpty
+                  ? context.l10n.parcelNumber(i + 1)
+                  : '${context.l10n.parcelNumber(i + 1)} — '
+                        '${s.parcels[i].description.trim()}',
+              // Each parcel's real weighed weight (2dp) once the
+              // courier/branch weighs it; pending before that.
+              value: Formatters.weightValue(s.parcels[i].weight) == null
+                  ? context.l10n.weightPending
+                  : context.l10n.weightKg(
+                      Formatters.weightValue(s.parcels[i].weight)!,
+                    ),
+            ),
+            if (i < s.parcels.length - 1) const SizedBox(height: AppSpacing.md),
+          ],
+        ],
         const SizedBox(height: AppSpacing.xxl),
         Row(
           children: [
@@ -1024,8 +1055,8 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
                           outcome: ShipmentOutcome(
                             shipmentId: s.id,
                             parcelsCount: s.parcelsCount,
-                            totalWeightKg: s.totalWeight,
-                            finalPriceRial: s.totalPrice?.round(),
+                            totalWeightKg: s.effectiveTotalWeight,
+                            finalPriceRial: s.effectiveTotalPrice,
                             branchConfirmationCode: '',
                           ),
                         ),
