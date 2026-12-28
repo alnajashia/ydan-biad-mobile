@@ -1604,6 +1604,54 @@ abstract class AppLocalizations {
   /// **'السعر لكل كيلو'**
   String get pricePerKgLabel;
 
+  /// No description provided for @intraCityPriceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر التوصيل داخل المدينة'**
+  String get intraCityPriceTitle;
+
+  /// No description provided for @intraCityPriceExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا ما تدفعه عندما يأتي الموصل إليك ويستلم الشحنة من منزلك داخل مدينتك، ويُضاف إلى سعر الشحن عند طلب الاستلام من المنزل.'**
+  String get intraCityPriceExplain;
+
+  /// No description provided for @intraCityPriceSameCityNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يوجد سعر لها في جدول الأسعار.'**
+  String get intraCityPriceSameCityNote;
+
+  /// No description provided for @interCityPriceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الشحن بين المدن'**
+  String get interCityPriceTitle;
+
+  /// No description provided for @myCityPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينتك'**
+  String get myCityPrice;
+
+  /// No description provided for @priceNotSetYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد بعد'**
+  String get priceNotSetYet;
+
+  /// No description provided for @intraCitySearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مدينة أو مديرية'**
+  String get intraCitySearchHint;
+
+  /// No description provided for @intraCityNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مدينة أو مديرية بهذا الاسم.'**
+  String get intraCityNoResults;
+
   /// No description provided for @recipientLookupTitle.
   ///
   /// In ar, this message translates to:
