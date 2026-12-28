@@ -8,6 +8,7 @@ import '../network/api_client.dart';
 import '../network/idempotency.dart';
 import '../storage/cache_helper.dart';
 import '../utils/app_validators.dart';
+import '../utils/formatters.dart';
 import 'reference_models.dart';
 
 class RemoteTrackingEvent {
@@ -68,8 +69,9 @@ class RemoteParcel {
   factory RemoteParcel.fromJson(Map<String, dynamic> json) => RemoteParcel(
     typeCode: json['type_code']?.toString(),
     description: json['description']?.toString() ?? '',
-    itemCount: (json['item_count'] as num?)?.toInt() ?? 1,
-    weight: (json['weight'] as num?)?.toDouble(),
+    itemCount: Formatters.positiveCount(json['item_count']) ?? 1,
+    // Decimal column: may arrive as "1.25"; zero means not weighed.
+    weight: Formatters.positiveDecimal(json['weight']),
     isFragile: json['is_fragile'] == true,
     hasChemicals: json['has_chemicals'] == true,
   );
@@ -116,7 +118,7 @@ class RemoteShipment {
     this.parcels = const [],
     this.totalWeight,
     this.totalPrice,
-    this.parcelsCount = 1,
+    this.parcelsCount,
     this.isFavorite = false,
     this.expectedDeliveryAt,
     this.trackingEvents = const [],
@@ -168,9 +170,14 @@ class RemoteShipment {
   final List<RemoteParcel> parcels;
 
   /// Null before branch receipt: not weighed / not priced yet.
+  /// A stored 0 is normalized to null at parse time, and the
+  /// effective getters below guard hand-built instances too.
   final double? totalWeight;
   final double? totalPrice;
-  final int parcelsCount;
+
+  /// Null when the backend did not report a count and no parcel
+  /// rows came with the shipment — never fabricated as 0 or 1.
+  final int? parcelsCount;
   final bool isFavorite;
   final String? expectedDeliveryAt;
   final List<RemoteTrackingEvent> trackingEvents;
@@ -192,11 +199,37 @@ class RemoteShipment {
   String get senderBranchLabel =>
       senderBranchName ?? 'لم تصل إلى فرع الإرسال بعد';
 
-  String get weightLabel =>
-      totalWeight == null ? 'لم يوزن بعد' : '$totalWeight كجم';
+  /// Real total weight: the shipment total when weighed, else
+  /// the sum of the weighed parcel weights (courier weighing
+  /// fills parcels first), else null = «لم يوزن بعد». Zero is
+  /// never a real weight.
+  double? get effectiveTotalWeight {
+    final total = Formatters.positiveDecimal(totalWeight);
+    if (total != null) return total;
+    var sum = 0.0;
+    var any = false;
+    for (final parcel in parcels) {
+      final w = Formatters.positiveDecimal(parcel.weight);
+      if (w != null) {
+        sum += w;
+        any = true;
+      }
+    }
+    return any ? sum : null;
+  }
 
-  String get priceLabel =>
-      totalPrice == null ? 'لم يحسب بعد' : '${totalPrice!.round()} ريال';
+  /// Real total price, or null = «لم يحسب بعد» (zero included).
+  double? get effectiveTotalPrice => Formatters.positiveDecimal(totalPrice);
+
+  String get weightLabel {
+    final value = Formatters.weightValue(effectiveTotalWeight);
+    return value == null ? 'لم يوزن بعد' : '$value كجم';
+  }
+
+  String get priceLabel {
+    final value = Formatters.priceValue(effectiveTotalPrice);
+    return value == null ? 'لم يحسب بعد' : '$value ريال';
+  }
 
   /// Route for list cards. Before branch receipt there is NO
   /// sender branch — never fall back to the pickup address or a
@@ -252,6 +285,12 @@ class RemoteShipment {
     final schedule = json['schedule'];
 
     final rawParcels = json['parcels'];
+    final parcels = rawParcels is List
+        ? rawParcels
+              .whereType<Map>()
+              .map((e) => RemoteParcel.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
+        : const <RemoteParcel>[];
     return RemoteShipment(
       id: (json['id'] as num?)?.toInt() ?? 0,
       trackingNumber: json['tracking_number']?.toString() ?? '#${json['id']}',
@@ -283,21 +322,20 @@ class RemoteShipment {
       pickupLatitude: _asDouble(json['pickup_latitude']),
       pickupLongitude: _asDouble(json['pickup_longitude']),
       notes: json['notes']?.toString(),
-      parcels: rawParcels is List
-          ? rawParcels
-                .whereType<Map>()
-                .map((e) => RemoteParcel.fromJson(Map<String, dynamic>.from(e)))
-                .toList()
-          : const [],
-      totalWeight: (json['total_weight'] as num?)?.toDouble(),
-      totalPrice: (json['total_price'] as num?)?.toDouble(),
-      parcelsCount: (json['parcels_count'] as num?)?.toInt() ?? 1,
+      parcels: parcels,
+      // Decimal columns may arrive as strings ("2.50"); zero
+      // means not weighed / not calculated yet.
+      totalWeight: Formatters.positiveDecimal(json['total_weight']),
+      totalPrice: Formatters.positiveDecimal(json['total_price']),
+      parcelsCount:
+          Formatters.positiveCount(json['parcels_count']) ??
+          (parcels.isEmpty ? null : parcels.length),
       isFavorite: json['is_favorite'] == true,
       expectedDeliveryAt: json['expected_delivery_at']?.toString(),
       trackingEvents: events,
       warehouseState: json['warehouse_state']?.toString(),
       deliveryAddress: _formatDeliveryAddress(json['delivery_address']),
-      deliveryFee: (json['delivery_fee'] as num?)?.toDouble(),
+      deliveryFee: Formatters.positiveDecimal(json['delivery_fee']),
       homeDeliveryRequestedAt: json['home_delivery_requested_at']?.toString(),
       scheduleDate: schedule is Map
           ? schedule['scheduled_date']?.toString()
@@ -1001,9 +1039,9 @@ class CustomerApiService {
         : null;
     return ShipmentOutcome(
       shipmentId: shipment?.id ?? shipmentId,
-      parcelsCount: shipment?.parcelsCount ?? 1,
-      totalWeightKg: shipment?.totalWeight,
-      finalPriceRial: shipment?.totalPrice?.round(),
+      parcelsCount: shipment?.parcelsCount,
+      totalWeightKg: shipment?.effectiveTotalWeight,
+      finalPriceRial: shipment?.effectiveTotalPrice,
       // Phase 8: verify-receipt returns the SAME pickup code the
       // customer gave the courier (no `BR-` prefix anymore); an
       // absent code stays empty rather than an invented placeholder.

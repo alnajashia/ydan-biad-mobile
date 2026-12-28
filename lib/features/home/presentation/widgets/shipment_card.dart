@@ -12,12 +12,18 @@ class ShipmentCard extends StatelessWidget {
     required this.id,
     required this.route,
     required this.status,
+    this.weightLabel,
+    this.priceLabel,
     this.onTap,
   });
 
   final String id;
   final String route;
   final String status;
+
+  /// Real weight / price (or «لم يوزن بعد» / «لم يحسب بعد»).
+  final String? weightLabel;
+  final String? priceLabel;
   final VoidCallback? onTap;
 
   @override
@@ -70,6 +76,18 @@ class ShipmentCard extends StatelessWidget {
                           color: context.colors.onSurfaceVariant,
                         ),
                       ),
+                      if (weightLabel != null || priceLabel != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          [
+                            if (weightLabel != null) weightLabel!,
+                            if (priceLabel != null) priceLabel!,
+                          ].join('  ·  '),
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       // Status pill under the route, not beside it:
                       // long labels («بانتظار مندوب استلام الشحنة»)

@@ -43,9 +43,10 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
     setState(() => _submitting = true);
     try {
       var resultOutcome = widget.outcome;
-      if (sl.isRegistered<CustomerApiService>()) {
+      final shipmentId = widget.outcome.shipmentId;
+      if (shipmentId != null && sl.isRegistered<CustomerApiService>()) {
         resultOutcome = await sl<CustomerApiService>().verifyReceipt(
-          shipmentId: widget.outcome.shipmentId,
+          shipmentId: shipmentId,
           code: _code.text.trim(),
         );
       }

@@ -1,51 +1,52 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/formatters.dart';
+
 /// The measured result of a shipment once it is weighed and priced —
 /// what the received / delivered success screens display.
 /// Weight and price are null until actually weighed / calculated
-/// (pre-receipt model) — no sample values are ever shown.
+/// (pre-receipt model) — no sample values are ever shown: the
+/// defaults are empty (no invented shipment id, parcel count or
+/// branch code), and zero weight/price reads as not weighed /
+/// not calculated yet.
 class ShipmentOutcome extends Equatable {
   const ShipmentOutcome({
-    this.shipmentId = 12525,
-    this.parcelsCount = 3,
+    this.shipmentId,
+    this.parcelsCount,
     this.totalWeightKg,
     this.finalPriceRial,
-    this.branchConfirmationCode = '112248534',
+    this.branchConfirmationCode = '',
   });
 
-  final int shipmentId;
-  final int parcelsCount;
-  final double? totalWeightKg;
-  final int? finalPriceRial;
+  final int? shipmentId;
 
-  /// رمز تأكيد التسليم للفرع — shown only on the received screen.
+  /// Null when unknown — the screens omit the count instead of
+  /// inventing one.
+  final int? parcelsCount;
+  final double? totalWeightKg;
+  final double? finalPriceRial;
+
+  /// رمز تأكيد التسليم للفرع — shown only on the received screen,
+  /// and only when the backend actually returned one.
   final String branchConfirmationCode;
 
-  String get trackingLabel => '#$shipmentId';
+  String get trackingLabel => shipmentId == null ? '' : '#$shipmentId';
 
-  String get weightLabel => totalWeightKg == null
-      ? 'لم يوزن بعد'
-      : '${totalWeightKg!.toStringAsFixed(2)} كجم';
+  String get weightLabel {
+    final value = weightValue;
+    return value == null ? 'لم يوزن بعد' : '$value كجم';
+  }
 
   /// The formatted numbers without units, so the UI can attach
   /// its own localized unit (كجم / kg, ريال / YER). Null while
-  /// not weighed / not calculated — the UI shows the pending text.
-  String? get weightValue => totalWeightKg?.toStringAsFixed(2);
-  String? get priceValue =>
-      finalPriceRial == null ? null : _grouped(finalPriceRial!);
+  /// not weighed / not calculated (zero included) — the UI shows
+  /// the pending text. Weight is always two decimals.
+  String? get weightValue => Formatters.weightValue(totalWeightKg);
+  String? get priceValue => Formatters.priceValue(finalPriceRial);
 
-  String get priceLabel => finalPriceRial == null
-      ? 'لم يحسب بعد'
-      : '${_grouped(finalPriceRial!)} ريال';
-
-  static String _grouped(int value) {
-    final digits = value.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(digits[i]);
-    }
-    return buffer.toString();
+  String get priceLabel {
+    final value = priceValue;
+    return value == null ? 'لم يحسب بعد' : '$value ريال';
   }
 
   @override

@@ -6,6 +6,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
@@ -364,6 +365,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         id: s.trackingNumber,
                         route: s.routeLabelFor(l10n.senderBranchPending),
                         status: _localizedStatus(context, s.status),
+                        weightLabel:
+                            Formatters.weightValue(s.effectiveTotalWeight) ==
+                                null
+                            ? l10n.weightPending
+                            : l10n.weightKg(
+                                Formatters.weightValue(s.effectiveTotalWeight)!,
+                              ),
+                        priceLabel:
+                            Formatters.priceValue(s.effectiveTotalPrice) == null
+                            ? l10n.pricePending
+                            : l10n.priceRial(
+                                Formatters.priceValue(s.effectiveTotalPrice)!,
+                              ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => ShipmentTrackingScreen(

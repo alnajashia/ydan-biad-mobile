@@ -111,12 +111,14 @@ class OutcomeScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                outcome.trackingLabel,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.xxl),
+              if (outcome.trackingLabel.isNotEmpty) ...[
+                Text(
+                  outcome.trackingLabel,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+              ],
               const Center(child: SuccessBadge()),
               const SizedBox(height: AppSpacing.xxl),
               Text(
@@ -125,11 +127,12 @@ class OutcomeScaffold extends StatelessWidget {
                 style: theme.textTheme.headlineMedium,
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
+              if (subtitle.isNotEmpty)
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
               const SizedBox(height: AppSpacing.xxl),
               ...children,
               const SizedBox(height: AppSpacing.xxl),

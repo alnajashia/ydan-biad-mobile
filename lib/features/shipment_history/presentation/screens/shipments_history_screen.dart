@@ -6,6 +6,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -70,7 +71,8 @@ class HistoryShipment {
     required this.id,
     required this.route,
     this.weightKg,
-    required this.parcels,
+    this.priceRial,
+    this.parcels,
     required this.status,
     this.phone = '',
     this.isFavorite = false,
@@ -80,7 +82,10 @@ class HistoryShipment {
   final String id;
   final String route;
   final double? weightKg;
-  final int parcels;
+  final double? priceRial;
+
+  /// Null when unknown — omitted, never fabricated as 0/1.
+  final int? parcels;
   final ShipmentStatus status;
   final String phone;
   final bool isFavorite;
@@ -90,6 +95,7 @@ class HistoryShipment {
     id: id,
     route: route,
     weightKg: weightKg,
+    priceRial: priceRial,
     parcels: parcels,
     status: status,
     phone: phone,
@@ -178,7 +184,8 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                 dbId: s.id,
                 id: s.trackingNumber,
                 route: s.routeLabelFor(context.l10n.senderBranchPending),
-                weightKg: s.totalWeight,
+                weightKg: s.effectiveTotalWeight,
+                priceRial: s.effectiveTotalPrice,
                 parcels: s.parcelsCount,
                 status: ShipmentStatus.fromApi(s.status),
                 phone: s.recipientPhone,
@@ -497,7 +504,20 @@ class _ShipmentCard extends StatelessWidget {
                         Text(shipment.route, style: theme.textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          '${shipment.weightKg == null ? context.l10n.weightPending : context.l10n.weightKg('${shipment.weightKg}')}  ·  ${context.l10n.parcelsCountLabel(shipment.parcels)}',
+                          [
+                            Formatters.weightValue(shipment.weightKg) == null
+                                ? context.l10n.weightPending
+                                : context.l10n.weightKg(
+                                    Formatters.weightValue(shipment.weightKg)!,
+                                  ),
+                            Formatters.priceValue(shipment.priceRial) == null
+                                ? context.l10n.pricePending
+                                : context.l10n.priceRial(
+                                    Formatters.priceValue(shipment.priceRial)!,
+                                  ),
+                            if (shipment.parcels != null)
+                              context.l10n.parcelsCountLabel(shipment.parcels!),
+                          ].join('  ·  '),
                           style: theme.textTheme.bodyMedium,
                         ),
                       ],

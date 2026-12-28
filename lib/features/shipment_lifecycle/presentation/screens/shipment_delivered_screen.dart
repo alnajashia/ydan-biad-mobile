@@ -21,7 +21,9 @@ class ShipmentDeliveredScreen extends StatelessWidget {
       title: context.l10n.deliveredScreenTitle,
       outcome: outcome,
       headline: context.l10n.deliveredTitle,
-      subtitle: context.l10n.deliveredHeadline(outcome.parcelsCount),
+      subtitle: outcome.parcelsCount == null
+          ? ''
+          : context.l10n.deliveredHeadline(outcome.parcelsCount!),
       onFinish: () => Navigator.of(context).popUntil((r) => r.isFirst),
       children: [OutcomeSummaryCard(outcome: outcome)],
     );

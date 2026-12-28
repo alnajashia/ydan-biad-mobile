@@ -71,8 +71,8 @@ void main() {
         'total_price': 2500,
       });
       expect(s.senderBranchLabel, 'فرع صنعاء');
-      expect(s.weightLabel, '2.5 كجم');
-      expect(s.priceLabel, '2500 ريال');
+      expect(s.weightLabel, '2.50 كجم');
+      expect(s.priceLabel, '2,500 ريال');
     });
 
     test('create-shipment body carries no fabricated weight', () {
