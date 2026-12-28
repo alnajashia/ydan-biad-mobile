@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/shipment_draft.dart';
+import '../widgets/home_delivery_prepaid_toggle.dart';
 import '../widgets/wizard_chrome.dart';
 
 /// الخطوة 1 — بيانات المستلم. فرع التسليم (the branch the
@@ -22,6 +23,7 @@ class RecipientStep extends StatelessWidget {
     required this.phoneController,
     required this.altPhoneController,
     required this.onBranchChanged,
+    this.onPrepaidChanged,
     this.branches = const [],
     this.branchesLoading = false,
     this.branchesError,
@@ -33,6 +35,10 @@ class RecipientStep extends StatelessWidget {
   final TextEditingController phoneController;
   final TextEditingController altPhoneController;
   final ValueChanged<ReferenceBranch> onBranchChanged;
+
+  /// «أدفع رسوم توصيل المستلم إلى منزله» toggle; null hides it
+  /// (previews/tests that do not wire the draft).
+  final ValueChanged<bool>? onPrepaidChanged;
 
   /// Live branches; empty while loading or when the list failed.
   final List<ReferenceBranch> branches;
@@ -202,6 +208,20 @@ class RecipientStep extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.error,
             ),
+          ),
+        ],
+        if (onPrepaidChanged != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          HomeDeliveryPrepaidToggle(
+            value: draft.homeDeliveryPrepaidBySender,
+            // The fee the sender would prepay: the chosen delivery
+            // branch's resolved price (district, else city).
+            feeAmount: branches
+                .where((b) => b.id == draft.pickupBranchId)
+                .firstOrNull
+                ?.deliveryPrice,
+            branchChosen: draft.pickupBranchId != null,
+            onChanged: onPrepaidChanged!,
           ),
         ],
       ],

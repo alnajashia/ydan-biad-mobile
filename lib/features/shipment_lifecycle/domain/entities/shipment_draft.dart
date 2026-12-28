@@ -60,6 +60,7 @@ class ShipmentDraft extends Equatable {
     this.pickupAreaName,
     this.pickupDate,
     this.pickupNote = '',
+    this.homeDeliveryPrepaidBySender = false,
   });
 
   // Step 1 — recipient
@@ -118,6 +119,12 @@ class ShipmentDraft extends Equatable {
   /// period only (Ahmed, 2026-12-16).
   final DateTime? pickupDate;
   final String pickupNote;
+
+  /// «أدفع رسوم توصيل المستلم إلى منزله» (Ahmed, 2026-12-28):
+  /// the sender prepays «رسوم التوصيل إلى المنزل», so the
+  /// recipient's home-delivery request costs him 0
+  /// («مدفوعة من المرسل»). Off = the recipient pays the fee.
+  final bool homeDeliveryPrepaidBySender;
 
   int get totalParcels => parcels.length;
 
@@ -186,6 +193,7 @@ class ShipmentDraft extends Equatable {
     bool clearPickupAreaName = false,
     DateTime? pickupDate,
     String? pickupNote,
+    bool? homeDeliveryPrepaidBySender,
   }) {
     return ShipmentDraft(
       recipientName: recipientName ?? this.recipientName,
@@ -218,6 +226,8 @@ class ShipmentDraft extends Equatable {
           : pickupAreaName ?? this.pickupAreaName,
       pickupDate: pickupDate ?? this.pickupDate,
       pickupNote: pickupNote ?? this.pickupNote,
+      homeDeliveryPrepaidBySender:
+          homeDeliveryPrepaidBySender ?? this.homeDeliveryPrepaidBySender,
     );
   }
 
@@ -245,5 +255,6 @@ class ShipmentDraft extends Equatable {
     pickupAreaName,
     pickupDate,
     pickupNote,
+    homeDeliveryPrepaidBySender,
   ];
 }

@@ -1844,6 +1844,54 @@ abstract class AppLocalizations {
   /// **'تأكيد التوصيل للمنزل'**
   String get homeDeliveryRequest;
 
+  /// No description provided for @homeDeliveryFeeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل إلى المنزل'**
+  String get homeDeliveryFeeLabel;
+
+  /// No description provided for @homeDeliveryFeeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدفع المستلم هذه الرسوم فقط عند الاستلام، وهي منفصلة عن سعر الشحنة.'**
+  String get homeDeliveryFeeNote;
+
+  /// No description provided for @homeDeliveryFeeUnset.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحدد بعد'**
+  String get homeDeliveryFeeUnset;
+
+  /// No description provided for @homeDeliveryFeeChooseAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر العنوان لعرض الرسوم'**
+  String get homeDeliveryFeeChooseAddress;
+
+  /// No description provided for @homeDeliveryPrepaidToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدفع رسوم توصيل المستلم إلى منزله'**
+  String get homeDeliveryPrepaidToggle;
+
+  /// No description provided for @homeDeliveryPrepaidNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستدفع هذه الرسوم أنت، ولن يدفع المستلم شيئاً عند التوصيل إلى منزله.'**
+  String get homeDeliveryPrepaidNote;
+
+  /// No description provided for @homeDeliveryPaidBySender.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة من المرسل'**
+  String get homeDeliveryPaidBySender;
+
+  /// No description provided for @homeDeliveryFeeChooseBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فرع التسليم لعرض الرسوم'**
+  String get homeDeliveryFeeChooseBranch;
+
   /// No description provided for @shipmentEditAction.
   ///
   /// In ar, this message translates to:
