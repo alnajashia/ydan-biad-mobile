@@ -113,7 +113,7 @@ void main() {
   });
 
   group('total fallback = sum of parcel weights', () {
-    test('no total yet: weighed parcels sum up (2dp)', () {
+    test('partial parcel weights never dress as the total', () {
       final s = RemoteShipment.fromJson(
         shipmentJson({
           'total_weight': null,
@@ -121,6 +121,20 @@ void main() {
             {'description': 'أ', 'weight': '1.10'},
             {'description': 'ب', 'weight': 2.2},
             {'description': 'ج', 'weight': null},
+          ],
+        }),
+      );
+      expect(s.effectiveTotalWeight, isNull);
+      expect(s.weightLabel, 'لم يوزن بعد');
+    });
+
+    test('all parcels weighed: sum is the total (2dp)', () {
+      final s = RemoteShipment.fromJson(
+        shipmentJson({
+          'total_weight': null,
+          'parcels': [
+            {'description': 'أ', 'weight': '1.10'},
+            {'description': 'ب', 'weight': 2.2},
           ],
         }),
       );

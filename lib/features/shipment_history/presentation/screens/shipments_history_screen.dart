@@ -71,6 +71,7 @@ class HistoryShipment {
   const HistoryShipment({
     required this.dbId,
     required this.id,
+    required this.displayId,
     required this.route,
     this.weightKg,
     this.priceRial,
@@ -81,7 +82,11 @@ class HistoryShipment {
   });
 
   final int dbId;
+
+  /// Tracking number (pin/search key); [displayId] is what the
+  /// card shows — never the database id.
   final String id;
+  final String displayId;
   final String route;
   final double? weightKg;
   final double? priceRial;
@@ -95,6 +100,7 @@ class HistoryShipment {
   HistoryShipment copyWith({bool? isFavorite}) => HistoryShipment(
     dbId: dbId,
     id: id,
+    displayId: displayId,
     route: route,
     weightKg: weightKg,
     priceRial: priceRial,
@@ -115,6 +121,7 @@ class ShipmentsHistoryScreen extends StatefulWidget {
 }
 
 class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
+  final _searchCtrl = TextEditingController();
   String _query = '';
   ShipmentStatus? _filter;
   bool _loading = false;
@@ -149,6 +156,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
 
   @override
   void dispose() {
+    _searchCtrl.dispose();
     _authSub?.cancel();
     _pinStore.pins.removeListener(_onPinsChanged);
     super.dispose();
@@ -200,6 +208,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
               (s) => HistoryShipment(
                 dbId: s.id,
                 id: s.trackingNumber,
+                displayId: s.displayTrackingNumber,
                 route: s.routeLabelFor(context.l10n.senderBranchPending),
                 weightKg: s.effectiveTotalWeight,
                 priceRial: s.effectiveTotalPrice,
@@ -218,10 +227,18 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
     }
   }
 
-  int _count(ShipmentStatus? status) => status == null
-      ? (_counts['all'] ?? _items.length)
-      : (_counts[status.apiValue] ??
-            _items.where((s) => s.status == status).length);
+  /// Backend counts are the truth; without them a filtered /
+  /// searched list must not dress its own length as the total.
+  String _countLabel(ShipmentStatus? status) {
+    final backend = status == null ? _counts['all'] : _counts[status.apiValue];
+    if (backend != null) return '$backend';
+    if (_filter == null && _query.isEmpty) {
+      return status == null
+          ? '${_items.length}'
+          : '${_items.where((s) => s.status == status).length}';
+    }
+    return '—';
+  }
 
   Future<void> _toggleFavorite(int index) async {
     final item = _items[index];
@@ -290,15 +307,27 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                 children: [
                   Expanded(
                     child: TextField(
+                      controller: _searchCtrl,
                       style: theme.textTheme.bodyLarge,
                       decoration: InputDecoration(
                         hintText: context.l10n.histSearch,
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear),
+                                tooltip: 'مسح البحث',
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  setState(() => _query = '');
+                                  _fetch();
+                                },
+                              ),
                       ),
                       onSubmitted: (v) {
                         _query = v.trim();
                         _fetch();
                       },
-                      onChanged: (v) => _query = v.trim(),
+                      onChanged: (v) => setState(() => _query = v.trim()),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -334,7 +363,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                         ),
                         child: _FilterTab(
                           label:
-                              '${status?.labelFor(context.l10n) ?? context.l10n.histAll} (${_count(status)})',
+                              '${status?.labelFor(context.l10n) ?? context.l10n.histAll} (${_countLabel(status)})',
                           selected: _filter == status,
                           onTap: () {
                             setState(() => _filter = status);
@@ -491,7 +520,7 @@ class _ShipmentCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(shipment.id, style: theme.textTheme.titleLarge),
+                  Text(shipment.displayId, style: theme.textTheme.titleLarge),
                   const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(

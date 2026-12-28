@@ -251,7 +251,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
       appBar: AppBar(
         title: Text(
           single != null
-              ? context.l10n.trackingTitle(single.trackingNumber)
+              ? context.l10n.trackingTitle(single.displayTrackingNumber)
               : context.l10n.trackingTabTitle,
         ),
       ),
@@ -539,7 +539,7 @@ class _PinnedShipmentCard extends StatelessWidget {
         shape: const Border(),
         collapsedShape: const Border(),
         title: Text(
-          shipment.trackingNumber,
+          shipment.displayTrackingNumber,
           style: theme.textTheme.titleMedium,
         ),
         subtitle: Text(
@@ -1073,6 +1073,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
                         builder: (_) => VerifyReceiptScreen(
                           outcome: ShipmentOutcome(
                             shipmentId: s.id,
+                            trackingNumber: s.trackingNumber,
                             parcelsCount: s.parcelsCount,
                             totalWeightKg: s.effectiveTotalWeight,
                             finalPriceRial: s.effectiveTotalPrice,
