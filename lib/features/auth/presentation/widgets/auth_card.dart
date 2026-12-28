@@ -22,7 +22,6 @@ class AuthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -34,7 +33,6 @@ class AuthCard extends StatelessWidget {
                 color: context.colors.surface,
                 borderRadius: AppRadius.borderXl,
                 border: Border.all(color: context.theme.dividerColor),
-                boxShadow: isDark ? AppShadows.none : AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

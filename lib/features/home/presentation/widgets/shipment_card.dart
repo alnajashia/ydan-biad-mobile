@@ -29,13 +29,11 @@ class ShipmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: context.theme.dividerColor),
-        boxShadow: isDark ? AppShadows.none : AppShadows.card,
       ),
       child: Material(
         color: AppColors.transparent,

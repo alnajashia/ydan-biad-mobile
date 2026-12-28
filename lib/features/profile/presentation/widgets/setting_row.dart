@@ -28,7 +28,6 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final enabled = onTap != null;
     final row = Material(
       color: AppColors.transparent,
@@ -103,7 +102,6 @@ class SettingsRow extends StatelessWidget {
                 color: context.colors.surface,
                 borderRadius: AppRadius.borderXl,
                 border: Border.all(color: context.theme.dividerColor),
-                boxShadow: isDark ? AppShadows.none : AppShadows.card,
               ),
               child: row,
             ),

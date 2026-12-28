@@ -164,7 +164,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                           ? AppColors.surfaceMutedDark
                           : context.theme.dividerColor,
                     ),
-                    boxShadow: isDark ? AppShadows.none : AppShadows.card,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(

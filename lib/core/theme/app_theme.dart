@@ -6,7 +6,8 @@ import 'app_text_styles.dart';
 
 /// The single source of truth for the app's look — light and dark.
 /// Brand: vibrant orange primary, refined teal secondary, crisp Almarai
-/// typography, and clean elevated surfaces.
+/// typography, and flat bordered surfaces — no box
+/// shadows or elevation anywhere (Ahmed).
 abstract final class AppTheme {
   static ThemeData get light => _build(_Palette.light);
   static ThemeData get dark => _build(_Palette.dark);
@@ -68,6 +69,8 @@ abstract final class AppTheme {
         foregroundColor: p.textPrimary,
         surfaceTintColor: AppColors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        shadowColor: AppColors.transparent,
         centerTitle: true,
         toolbarHeight: 64,
         titleTextStyle: textTheme.headlineSmall,
@@ -87,6 +90,7 @@ abstract final class AppTheme {
               : const Color(0xFFD8DADE),
           disabledForegroundColor: p.textSecondary,
           elevation: 0,
+          shadowColor: AppColors.transparent,
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xxl,
@@ -105,6 +109,7 @@ abstract final class AppTheme {
               : AppColors.secondaryDark,
           disabledForegroundColor: p.textHint,
           elevation: 0,
+          shadowColor: AppColors.transparent,
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xxl,
@@ -119,6 +124,8 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
+          elevation: 0,
+          shadowColor: AppColors.transparent,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
@@ -135,6 +142,8 @@ abstract final class AppTheme {
               ? const Color(0xFF35363B)
               : const Color(0xFFD8DADE),
           disabledForegroundColor: p.textSecondary,
+          elevation: 0,
+          shadowColor: AppColors.transparent,
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xxl,
@@ -148,7 +157,11 @@ abstract final class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        elevation: 3,
+        elevation: 0,
+        disabledElevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.borderLg),
       ),
 
@@ -176,8 +189,8 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: p.surface,
         surfaceTintColor: AppColors.transparent,
-        elevation: isDark ? 0 : 1.5,
-        shadowColor: const Color(0x14111827),
+        elevation: 0,
+        shadowColor: AppColors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.borderXl,
@@ -188,8 +201,12 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: p.surface,
         surfaceTintColor: AppColors.transparent,
-        elevation: 8,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXl),
+        elevation: 0,
+        shadowColor: AppColors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.borderXl,
+          side: BorderSide(color: p.divider),
+        ),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyLarge,
       ),
@@ -198,6 +215,7 @@ abstract final class AppTheme {
         backgroundColor: p.surface,
         surfaceTintColor: AppColors.transparent,
         elevation: 0,
+        shadowColor: AppColors.transparent,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
@@ -210,11 +228,15 @@ abstract final class AppTheme {
         backgroundColor: p.textPrimary,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: p.surface),
         behavior: SnackBarBehavior.floating,
-        elevation: 2,
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
       ),
 
       chipTheme: ChipThemeData(
+        elevation: 0,
+        pressElevation: 0,
+        shadowColor: AppColors.transparent,
+        selectedShadowColor: AppColors.transparent,
         backgroundColor: p.surfaceMuted,
         selectedColor: AppColors.primaryTint(p.brightness),
         checkmarkColor: AppColors.primary,
@@ -278,6 +300,7 @@ abstract final class AppTheme {
         backgroundColor: p.surface,
         indicatorColor: AppColors.primaryTint(p.brightness),
         elevation: 0,
+        shadowColor: AppColors.transparent,
         height: 72,
         labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
         iconTheme: WidgetStateProperty.resolveWith(
@@ -311,14 +334,44 @@ abstract final class AppTheme {
         ),
         menuStyle: MenuStyle(
           backgroundColor: WidgetStatePropertyAll(p.surface),
-          elevation: const WidgetStatePropertyAll(4),
+          elevation: const WidgetStatePropertyAll(0),
+          shadowColor: const WidgetStatePropertyAll(AppColors.transparent),
+          side: WidgetStatePropertyAll(BorderSide(color: p.divider)),
           shape: const WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
           ),
         ),
       ),
 
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.surface,
+        surfaceTintColor: AppColors.transparent,
+        elevation: 0,
+        shadowColor: AppColors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.borderMd,
+          side: BorderSide(color: p.divider),
+        ),
+      ),
+
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          elevation: 0,
+          shadowColor: AppColors.transparent,
+          side: BorderSide(color: p.border),
+        ),
+      ),
+
+      drawerTheme: DrawerThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: AppColors.transparent,
+        elevation: 0,
+        shadowColor: AppColors.transparent,
+      ),
+
       datePickerTheme: DatePickerThemeData(
+        elevation: 0,
+        shadowColor: AppColors.transparent,
         backgroundColor: p.surface,
         headerBackgroundColor: AppColors.primary,
         headerForegroundColor: AppColors.onPrimary,

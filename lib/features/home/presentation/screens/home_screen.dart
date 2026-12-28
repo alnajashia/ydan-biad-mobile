@@ -101,7 +101,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthAuthenticated) _loadDashboard();
@@ -153,9 +152,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 border: Border.all(
                                   color: context.theme.dividerColor,
                                 ),
-                                boxShadow: isDark
-                                    ? AppShadows.none
-                                    : AppShadows.card,
                               ),
                               child: IconButton(
                                 icon: const Icon(
@@ -225,9 +221,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             decoration: BoxDecoration(
                               color: AppColors.primary,
                               borderRadius: AppRadius.borderXl,
-                              boxShadow: isDark
-                                  ? AppShadows.none
-                                  : AppShadows.brand,
                             ),
                             child: Stack(
                               children: [
@@ -339,9 +332,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               border: Border.all(
                                 color: context.theme.dividerColor,
                               ),
-                              boxShadow: isDark
-                                  ? AppShadows.none
-                                  : AppShadows.card,
                             ),
                             child: Material(
                               color: AppColors.transparent,

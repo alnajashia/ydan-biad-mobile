@@ -217,12 +217,14 @@ void main() {
       await tester.tap(find.text('أنثى'));
       await tester.pump();
       expect(selected, Gender.female);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      // Female selected shows the women-team verification note.
+      expect(find.text('يتوفر فريق نسائي للتحقق'), findsOneWidget);
 
       await tester.tap(find.text('ذكر'));
       await tester.pump();
       expect(selected, Gender.male);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
     });
   });
 

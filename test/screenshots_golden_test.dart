@@ -715,6 +715,16 @@ void main() {
     ),
   );
   testWidgets(
+    '28 register female selected',
+    (t) => shot(
+      t,
+      '28_register_female_selected',
+      const RegisterScreen(),
+      taps: const ['أنثى'],
+      scroll: 350,
+    ),
+  );
+  testWidgets(
     '25 profile settings expanded',
     (t) => shot(
       t,

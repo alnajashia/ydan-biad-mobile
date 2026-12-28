@@ -261,24 +261,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
           borderRadius: AppRadius.borderMd,
           child: Row(
             children: [
-              Checkbox(
-                value: _agreeTerms,
-                activeColor: AppColors.primary,
-                onChanged: (_) => _openTerms(),
+              Transform.scale(
+                scale: 1.4,
+                child: Checkbox(
+                  value: _agreeTerms,
+                  activeColor: AppColors.primary,
+                  onChanged: (_) => _openTerms(),
+                ),
               ),
               Expanded(
                 child: RichText(
                   text: TextSpan(
-                    style: context.textTheme.bodyLarge,
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Colors.black,
+                    ),
                     children: [
                       TextSpan(text: '${l10n.agreeTermsPrefix} '),
-                      TextSpan(
-                        text: l10n.termsWord,
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
+                      TextSpan(text: l10n.termsWord),
                     ],
                   ),
                 ),

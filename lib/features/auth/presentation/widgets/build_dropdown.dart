@@ -37,6 +37,7 @@ class BuildDropdown extends StatelessWidget {
         Text(label, style: context.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
+          elevation: 0,
           initialValue: value,
           style: context.textTheme.bodyLarge,
           icon: const Icon(Icons.keyboard_arrow_down),

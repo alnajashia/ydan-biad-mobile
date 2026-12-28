@@ -151,6 +151,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<int>(
+                  elevation: 0,
                   decoration: InputDecoration(labelText: ctx.l10n.cityLabel),
                   initialValue: sheetCity?.id,
                   hint: Text(ctx.l10n.choosePlaceholder),
@@ -174,6 +175,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<int>(
+                  elevation: 0,
                   decoration: InputDecoration(
                     labelText: ctx.l10n.districtLabel,
                   ),
