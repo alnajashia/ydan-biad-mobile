@@ -487,5 +487,7 @@
     }
   },
   "otpExpired": "The code has expired. Request a new one.",
-  "otpEnterShipmentCode": "Enter the shipment verification code to complete receipt."
+  "otpEnterShipmentCode": "Enter the shipment verification code to complete receipt.",
+  "codeVerified": "Code verified",
+  "passwordRuleMin8": "Minimum 8 characters"
 }

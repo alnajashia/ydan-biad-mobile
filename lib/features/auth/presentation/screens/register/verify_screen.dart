@@ -160,6 +160,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
           title: l10n.phoneVerifyTitle,
           children: [
             OtpHeader(
+              showLogo: false,
               message: l10n.otpSentToPhone,
               phone: Formatters.yemeniPhone(phone),
             ),

@@ -254,12 +254,27 @@ void main() {
       await tester.enterText(find.byType(TextField).at(6), 'new-secret-1');
       await tester.enterText(find.byType(TextField).at(7), 'different-1');
       await tester.pump();
+      // Code complete → green «تم التحقق من الرمز»; the only
+      // checklist rule is the backend minimum (8 characters).
+      expect(find.text('تم التحقق من الرمز'), findsOneWidget);
+      expect(find.text('8 أحرف على الأقل'), findsOneWidget);
+      // Confirmation mismatch keeps Reset grey/disabled — the
+      // tap cannot submit.
+      final resetButton = tester.widget<ElevatedButton>(
+        find.ancestor(
+          of: find.text('تعيين كلمة المرور الجديدة'),
+          matching: find.byType(ElevatedButton),
+        ),
+      );
+      expect(resetButton.onPressed, isNull);
       await tester.tap(find.text('تعيين كلمة المرور الجديدة'));
       await tester.pumpAndSettle();
-      expect(find.text('كلمتا المرور غير متطابقتين'), findsOneWidget);
       expect(repo.calls, hasLength(1));
 
       await tester.enterText(find.byType(TextField).at(7), 'new-secret-1');
+      await tester.pump();
+      await tester.ensureVisible(find.text('تعيين كلمة المرور الجديدة'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('تعيين كلمة المرور الجديدة'));
       await tester.pumpAndSettle();
       expect(repo.calls.last, 'reset:777555444:123456:new-secret-1');

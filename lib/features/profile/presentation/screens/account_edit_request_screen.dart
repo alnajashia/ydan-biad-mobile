@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/widgets/gender_selector.dart';
 
 /// «طلب تعديل الحساب» — personal data is never changed
 /// directly. The form is prefilled with the current profile;
@@ -240,20 +241,16 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    _dropdown<Gender>(
-                      label: l10n.genderLabel,
+                    Text(
+                      l10n.genderLabel,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    GenderSelector(
                       value: _gender,
                       enabled: formEnabled,
-                      items: [
-                        DropdownMenuItem(
-                          value: Gender.male,
-                          child: Text(l10n.genderMale),
-                        ),
-                        DropdownMenuItem(
-                          value: Gender.female,
-                          child: Text(l10n.genderFemale),
-                        ),
-                      ],
                       onChanged: (v) => setState(() => _gender = v),
                     ),
                     const SizedBox(height: AppSpacing.md),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -310,6 +309,7 @@ class OtpHeader extends StatelessWidget {
     required this.message,
     this.phone,
     this.logoWidth = 88,
+    this.showLogo = true,
   });
 
   final String? title;
@@ -317,12 +317,25 @@ class OtpHeader extends StatelessWidget {
   final String? phone;
   final double logoWidth;
 
+  /// False inside [AuthCard]-style screens that already head
+  /// the card with the logo.
+  final bool showLogo;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
       children: [
-        SvgPicture.asset('assets/images/logo_mark.svg', width: logoWidth),
+        if (showLogo)
+          ClipRRect(
+            borderRadius: AppRadius.borderXl,
+            child: Image.asset(
+              'assets/images/logo_ydan_biad.png',
+              width: logoWidth,
+              height: logoWidth,
+              fit: BoxFit.cover,
+            ),
+          ),
         if (title != null) ...[
           const SizedBox(height: AppSpacing.md),
           Text(

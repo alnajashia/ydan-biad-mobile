@@ -2479,6 +2479,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.'**
   String get otpEnterShipmentCode;
+
+  /// No description provided for @codeVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحقق من الرمز'**
+  String get codeVerified;
+
+  /// No description provided for @passwordRuleMin8.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل'**
+  String get passwordRuleMin8;
 }
 
 class _AppLocalizationsDelegate

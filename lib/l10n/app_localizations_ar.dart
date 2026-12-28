@@ -1272,4 +1272,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get otpEnterShipmentCode =>
       'أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.';
+
+  @override
+  String get codeVerified => 'تم التحقق من الرمز';
+
+  @override
+  String get passwordRuleMin8 => '8 أحرف على الأقل';
 }
