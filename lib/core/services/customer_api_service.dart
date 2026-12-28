@@ -125,6 +125,7 @@ class RemoteShipment {
     this.warehouseState,
     this.deliveryAddress,
     this.deliveryFee,
+    this.homeDeliveryPrepaidFee,
     this.homeDeliveryPrepaidBySender = false,
     this.homeDeliveryRequestedAt,
     this.scheduleDate,
@@ -192,6 +193,15 @@ class RemoteShipment {
   final String? deliveryAddress;
   final double? deliveryFee;
 
+  /// Amount the sender prepaid («رسوم التوصيل إلى المنزل»,
+  /// included in [totalPrice]); null until weighed/priced.
+  final double? homeDeliveryPrepaidFee;
+
+  /// Tracking number for display — never the database id.
+  String get displayTrackingNumber => trackingNumber.trim().isNotEmpty
+      ? trackingNumber.trim()
+      : 'رقم الشحنة غير متوفر بعد';
+
   /// Sender prepaid «رسوم التوصيل إلى المنزل» at creation/edit:
   /// the recipient's request then costs him 0
   /// («مدفوعة من المرسل»); otherwise he pays the fee himself.
@@ -214,16 +224,17 @@ class RemoteShipment {
   double? get effectiveTotalWeight {
     final total = Formatters.positiveDecimal(totalWeight);
     if (total != null) return total;
+    // Parcel sum only when EVERY parcel row is loaded and
+    // weighed — a partial sum is never dressed as the total.
+    if (parcels.isEmpty) return null;
+    if (parcelsCount != null && parcels.length < parcelsCount!) return null;
     var sum = 0.0;
-    var any = false;
     for (final parcel in parcels) {
       final w = Formatters.positiveDecimal(parcel.weight);
-      if (w != null) {
-        sum += w;
-        any = true;
-      }
+      if (w == null) return null;
+      sum += w;
     }
-    return any ? sum : null;
+    return sum;
   }
 
   /// Real total price, or null = «لم يحسب بعد» (zero included).
@@ -242,7 +253,12 @@ class RemoteShipment {
   /// «رسوم التوصيل إلى المنزل» once charged, else null (not
   /// requested yet) — never «مجاني» and never 0.
   String? get homeDeliveryFeeLabel {
-    if (homeDeliveryPrepaidBySender) return 'مدفوعة من المرسل';
+    if (homeDeliveryPrepaidBySender) {
+      final prepaid = Formatters.priceValue(homeDeliveryPrepaidFee);
+      return prepaid == null
+          ? 'مدفوعة من المرسل'
+          : '$prepaid ريال — مدفوعة من المرسل';
+    }
     final value = Formatters.priceValue(deliveryFee);
     return value == null ? null : '$value ريال';
   }
@@ -309,7 +325,7 @@ class RemoteShipment {
         : const <RemoteParcel>[];
     return RemoteShipment(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      trackingNumber: json['tracking_number']?.toString() ?? '#${json['id']}',
+      trackingNumber: json['tracking_number']?.toString().trim() ?? '',
       status: json['status']?.toString() ?? 'awaiting_pickup',
       statusLabel: json['status_label']?.toString(),
       statusDescription: json['status_description']?.toString(),
@@ -356,6 +372,9 @@ class RemoteShipment {
       deliveryFee: Formatters.positiveDecimal(
         json['home_delivery_fee'] ?? json['delivery_fee'],
       ),
+      homeDeliveryPrepaidFee: Formatters.positiveDecimal(
+        json['home_delivery_prepaid_fee'],
+      ),
       homeDeliveryPrepaidBySender:
           json['sender_pays_home_delivery'] == true ||
           json['home_delivery_paid_by_sender'] == true ||
@@ -400,7 +419,10 @@ class CustomerDashboardData {
         : const <RemoteShipment>[];
     int stat(String key) => (stats[key] as num?)?.toInt() ?? 0;
     return CustomerDashboardData(
-      inTransit: stat('in_transit') + stat('to_source_branch'),
+      inTransit:
+          stat('in_transit') +
+          stat('to_source_branch') +
+          stat('out_for_delivery'),
       atBranch: stat('at_source_branch') + stat('at_destination_branch'),
       delivered: stat('delivered'),
       pending: stat('awaiting_pickup'),
@@ -896,13 +918,15 @@ class CustomerApiService {
   /// code inside it) is not available yet.
   Future<String?> fetchPickupCode(String trackingNumber) async {
     final notifications = await getNotifications();
-    final match = RegExp(r'\d{6}');
+    // Anchored to the code label: a recipient name containing
+    // six digits must never be mistaken for the pickup code.
+    final match = RegExp(r'رمز التحقق عند الاستلام:\s*(\d{6})');
     for (final n in notifications) {
       if (!n.title.contains(trackingNumber) &&
           !n.body.contains(trackingNumber)) {
         continue;
       }
-      final code = match.firstMatch(n.body)?.group(0);
+      final code = match.firstMatch(n.body)?.group(1);
       if (code != null) return code;
     }
     return null;
@@ -923,24 +947,40 @@ class CustomerApiService {
     if (query != null && query.trim().isNotEmpty) params['q'] = query.trim();
     if (favoritesOnly) params['favorites_only'] = true;
 
-    final raw = await _client.get(
-      ApiEndpoints.customerShipments,
-      queryParameters: params.isEmpty ? null : params,
-    );
-    final map = _asMap(raw);
-    final rawList = map['data'];
-    final shipments = rawList is List
-        ? rawList
-              .whereType<Map>()
-              .map((e) => RemoteShipment.fromJson(Map<String, dynamic>.from(e)))
-              .toList()
-        : const <RemoteShipment>[];
-    final rawCounts = map['counts'];
+    // Every page: the backend paginates (15 by default), so a
+    // single fetch silently hid shipments beyond page one while
+    // the filter counts still claimed them.
+    final shipments = <RemoteShipment>[];
     final counts = <String, int>{};
-    if (rawCounts is Map) {
-      for (final entry in rawCounts.entries) {
-        counts[entry.key.toString()] = (entry.value as num?)?.toInt() ?? 0;
+    var page = 1;
+    while (true) {
+      final raw = await _client.get(
+        ApiEndpoints.customerShipments,
+        queryParameters: {...params, 'per_page': 100, 'page': page},
+      );
+      final map = _asMap(raw);
+      final rawList = map['data'];
+      if (rawList is List) {
+        shipments.addAll(
+          rawList.whereType<Map>().map(
+            (e) => RemoteShipment.fromJson(Map<String, dynamic>.from(e)),
+          ),
+        );
       }
+      if (page == 1) {
+        final rawCounts = map['counts'];
+        if (rawCounts is Map) {
+          for (final entry in rawCounts.entries) {
+            counts[entry.key.toString()] = (entry.value as num?)?.toInt() ?? 0;
+          }
+        }
+      }
+      final meta = map['meta'] is Map
+          ? Map<String, dynamic>.from(map['meta'] as Map)
+          : map;
+      final lastPage = (meta['last_page'] as num?)?.toInt() ?? page;
+      if (page >= lastPage) break;
+      page++;
     }
     return CustomerShipmentsPage(shipments: shipments, counts: counts);
   }
@@ -1125,6 +1165,7 @@ class CustomerApiService {
         : null;
     return ShipmentOutcome(
       shipmentId: shipment?.id ?? shipmentId,
+      trackingNumber: shipment?.trackingNumber,
       parcelsCount: shipment?.parcelsCount,
       totalWeightKg: shipment?.effectiveTotalWeight,
       finalPriceRial: shipment?.effectiveTotalPrice,

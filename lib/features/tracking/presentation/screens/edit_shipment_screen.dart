@@ -81,7 +81,17 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
   // «فرع التسليم» mandatory (Ahmed, 2026-12-27): a legacy
   // shipment without one cannot be saved until the sender
   // chooses — choosing it is itself the change that enables save.
+  /// Parcels as loaded for this edit (the detail fetch fills
+  /// them when the list copy carried none). Saving is blocked
+  /// while they are unknown: the backend replaces parcels
+  /// wholesale on edit, so inventing one would destroy the
+  /// real parcel rows.
+  List<RemoteParcel> _parcels = const [];
+  bool _parcelsLoaded = false;
+
   bool get _canSave =>
+      _parcelsLoaded &&
+      _parcels.isNotEmpty &&
       _changed &&
       _branchId != null &&
       !_selectedBranchBlocked &&
@@ -149,6 +159,9 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     super.initState();
     final s = widget.shipment;
     _branchId = s.receiverBranchId;
+    _parcels = s.parcels;
+    _parcelsLoaded = s.parcels.isNotEmpty;
+    if (!_parcelsLoaded) _loadParcels();
     _date =
         DateTime.tryParse(s.scheduleDate ?? '') ??
         DateTime.now().add(const Duration(days: 1));
@@ -156,6 +169,23 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
       _date = DateTime.now().add(const Duration(days: 1));
     }
     _loadBranches();
+  }
+
+  Future<void> _loadParcels() async {
+    if (!sl.isRegistered<CustomerApiService>()) return;
+    try {
+      final detail = await sl<CustomerApiService>().getShipment(
+        widget.shipment.id,
+      );
+      if (mounted && detail.parcels.isNotEmpty) {
+        setState(() {
+          _parcels = detail.parcels;
+          _parcelsLoaded = true;
+        });
+      }
+    } catch (_) {
+      // Parcels stay unknown and save stays blocked (see _canSave).
+    }
   }
 
   Future<void> _loadBranches() async {
@@ -252,6 +282,12 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
       context.showSnackBar(sameDistrictDeliveryBranchMessage);
       return;
     }
+    if (!_parcelsLoaded || _parcels.isEmpty) {
+      context.showSnackBar(
+        'تعذر تحميل طرود الشحنة، حدّث الصفحة وحاول مرة أخرى قبل الحفظ',
+      );
+      return;
+    }
     if (!sl.isRegistered<CustomerApiService>()) return;
     final s = widget.shipment;
     final branchName = _branches
@@ -289,18 +325,9 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
           'pickup_date':
               '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
         if (_note.text.trim().isNotEmpty) 'pickup_note': _note.text.trim(),
-        'parcels': s.parcels.isEmpty
-            ? [
-                {
-                  'type': 'other',
-                  'description': '',
-                  'item_count': s.parcelsCount ?? 1,
-                  // No fabricated weight on edit either.
-                  'is_fragile': false,
-                  'has_chemicals': false,
-                },
-              ]
-            : [for (final p in s.parcels) p.toUpdateJson()],
+        // Real parcels only, carried over unchanged — never a
+        // fabricated row (save is blocked while unknown).
+        'parcels': [for (final p in _parcels) p.toUpdateJson()],
       });
       if (!mounted) return;
       context.showSnackBar(context.l10n.shipmentUpdatedMsg);
@@ -318,7 +345,9 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     final s = widget.shipment;
     return Scaffold(
       appBar: AppBar(
-        title: Text('${context.l10n.editShipmentTitle} — ${s.trackingNumber}'),
+        title: Text(
+          '${context.l10n.editShipmentTitle} — ${s.displayTrackingNumber}',
+        ),
       ),
       body: SafeArea(
         child: Form(

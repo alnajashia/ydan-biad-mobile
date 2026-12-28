@@ -95,9 +95,11 @@ class _HomeScreenState extends State<HomeScreen> {
         final user = authState is AuthAuthenticated ? authState.user : null;
         final pending = user?.isPendingActivation ?? false;
         final stats = _dashboard;
-        final inTransitCount = stats != null ? '${stats.inTransit}' : '0';
-        final atBranchCount = stats != null ? '${stats.atBranch}' : '0';
-        final deliveredCount = stats != null ? '${stats.delivered}' : '0';
+        // Unknown (not loaded / load failed) reads «—», never a
+        // fabricated 0 that claims the customer has no shipments.
+        final inTransitCount = stats != null ? '${stats.inTransit}' : '—';
+        final atBranchCount = stats != null ? '${stats.atBranch}' : '—';
+        final deliveredCount = stats != null ? '${stats.delivered}' : '—';
         final unreadCount = stats?.unreadNotifications ?? _pendingUnread;
 
         return SafeArea(
@@ -394,7 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (stats != null && stats.latestShipments.isNotEmpty)
                             for (final s in stats.latestShipments) ...[
                               ShipmentCard(
-                                id: s.trackingNumber,
+                                id: s.displayTrackingNumber,
                                 route: s.routeLabelFor(
                                   l10n.senderBranchPending,
                                 ),

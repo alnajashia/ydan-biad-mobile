@@ -6,19 +6,22 @@ import '../../../../core/utils/formatters.dart';
 /// what the received / delivered success screens display.
 /// Weight and price are null until actually weighed / calculated
 /// (pre-receipt model) — no sample values are ever shown: the
-/// defaults are empty (no invented shipment id, parcel count or
+/// defaults are empty (no invented tracking number, parcel count or
 /// branch code), and zero weight/price reads as not weighed /
 /// not calculated yet.
 class ShipmentOutcome extends Equatable {
   const ShipmentOutcome({
     this.shipmentId,
+    this.trackingNumber,
     this.parcelsCount,
     this.totalWeightKg,
     this.finalPriceRial,
     this.branchConfirmationCode = '',
   });
 
+  /// Internal id for the verify-receipt call — never displayed.
   final int? shipmentId;
+  final String? trackingNumber;
 
   /// Null when unknown — the screens omit the count instead of
   /// inventing one.
@@ -30,7 +33,9 @@ class ShipmentOutcome extends Equatable {
   /// and only when the backend actually returned one.
   final String branchConfirmationCode;
 
-  String get trackingLabel => shipmentId == null ? '' : '#$shipmentId';
+  /// The shipment's tracking number as issued — never the
+  /// database id dressed as one.
+  String get trackingLabel => trackingNumber?.trim() ?? '';
 
   String get weightLabel {
     final value = weightValue;
@@ -52,6 +57,7 @@ class ShipmentOutcome extends Equatable {
   @override
   List<Object?> get props => [
     shipmentId,
+    trackingNumber,
     parcelsCount,
     totalWeightKg,
     finalPriceRial,

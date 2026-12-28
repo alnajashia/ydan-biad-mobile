@@ -56,11 +56,11 @@ void main() {
   group('ShipmentOutcome', () {
     test('labels match the designs', () {
       const outcome = ShipmentOutcome(
-        shipmentId: 42,
+        trackingNumber: 'YB-ABC123',
         totalWeightKg: 6.80,
         finalPriceRial: 4500,
       );
-      expect(outcome.trackingLabel, '#42');
+      expect(outcome.trackingLabel, 'YB-ABC123');
       expect(outcome.weightLabel, '6.80 كجم');
       expect(outcome.priceLabel, '4,500 ريال');
     });
@@ -68,7 +68,7 @@ void main() {
     test('pre-receipt outcome shows pending, never sample values', () {
       const outcome = ShipmentOutcome();
       // No fabricated defaults: no sample id, count or branch code.
-      expect(outcome.shipmentId, isNull);
+      expect(outcome.trackingNumber, isNull);
       expect(outcome.parcelsCount, isNull);
       expect(outcome.branchConfirmationCode, isEmpty);
       expect(outcome.trackingLabel, isEmpty);
