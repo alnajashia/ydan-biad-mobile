@@ -8,11 +8,10 @@ import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_lottie.dart';
+import '../../../../../core/widgets/otp_code_field.dart';
 import '../../cubit/phone_verification_cubit.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
-import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
 import '../../widgets/retry_countdown.dart';
 import 'verify_success_screen.dart';
@@ -61,10 +60,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
       final verifyUntil = await RetryBlockStore.load('otp_verify', phone);
       if (!mounted) return;
       if (resendUntil != null || verifyUntil != null) {
-        cubit.restoreBlocks(
-          resendUntil: resendUntil,
-          verifyUntil: verifyUntil,
-        );
+        cubit.restoreBlocks(resendUntil: resendUntil, verifyUntil: verifyUntil);
       }
       if (widget.initialCodeSent ||
           resendUntil != null ||
@@ -125,6 +121,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
 
   Future<void> _resend() async {
     setState(() => _localCodeError = null);
+    _code.clear();
     final phone = context.read<RegisterCubit>().state.data.phone;
     await context.read<PhoneVerificationCubit>().sendCode(phone);
   }
@@ -149,28 +146,22 @@ class _VerifyScreenState extends State<VerifyScreen> {
         final codeError = verifyDelay > 0
             ? _localCodeError
             : _localCodeError ?? state.errorFor('code') ?? state.error;
+        final expirySeconds =
+            state.codeExpirySeconds(DateTime.now()) ??
+            (!state.resendBlockedByLimit && state.resendAvailableAt != null
+                ? delay
+                : null);
+        final expired =
+            expirySeconds != null &&
+            expirySeconds == 0 &&
+            !state.codeLocked &&
+            state.status != PhoneVerificationStatus.sending;
         return AuthCard(
           title: l10n.phoneVerifyTitle,
           children: [
-            const Center(
-              child: AppLottie(
-                asset: AppLottieAssets.phoneVerification,
-                size: 120,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(l10n.phoneVerifyHint, style: context.textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              Formatters.yemeniPhone(phone),
-              textAlign: TextAlign.center,
-              // A phone number always reads left-to-right, even in
-              // this RTL screen — otherwise the spaced groups
-              // (`777 000 000`) visually swap places.
-              textDirection: TextDirection.ltr,
-              style: context.textTheme.titleMedium?.copyWith(
-                color: AppColors.primary,
-              ),
+            OtpHeader(
+              message: l10n.otpSentToPhone,
+              phone: Formatters.yemeniPhone(phone),
             ),
             const SizedBox(height: AppSpacing.xl),
             if (sending)
@@ -182,10 +173,11 @@ class _VerifyScreenState extends State<VerifyScreen> {
                   style: context.textTheme.bodyMedium,
                 ),
               ),
-            BuildInput(
-              label: l10n.verifyCodeLabel,
+            OtpCodeField(
               controller: _code,
-              keyboardType: TextInputType.number,
+              length: 6,
+              autofocus: true,
+              enabled: !verifying && !sending,
               errorText: codeError,
               onChanged: (_) {
                 if (_localCodeError != null || codeError != null) {
@@ -212,6 +204,26 @@ class _VerifyScreenState extends State<VerifyScreen> {
                   color: AppColors.error,
                 ),
               ),
+            ] else if (expired) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.otpExpired,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ] else if (expirySeconds != null && expirySeconds > 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.otpExpiresIn(_countdown(expirySeconds)),
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.secondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
             if (verifyDelay > 0) ...[
               const SizedBox(height: AppSpacing.md),
@@ -223,42 +235,39 @@ class _VerifyScreenState extends State<VerifyScreen> {
             const SizedBox(height: AppSpacing.xl),
             FormButton(
               buttonName: verifying ? l10n.phoneVerifying : l10n.confirm,
-              // Grey while verifying or while the 429 block on
-              // confirming counts down; re-enabled at zero.
-              functionName: (verifying || verifyDelay > 0)
+              height: 56,
+              // Grey while verifying, while the 429 block on
+              // confirming counts down, or once the code is
+              // known to have expired.
+              functionName: (verifying || verifyDelay > 0 || expired)
                   ? null
                   : _confirm,
               isLoading: verifying,
             ),
             const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: canResend ? _resend : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.success,
-                  foregroundColor: AppColors.white,
-                  disabledBackgroundColor:
-                      theme.colorScheme.surfaceContainerLow,
-                  disabledForegroundColor: theme.colorScheme.onSurfaceVariant,
-                  minimumSize: const Size.fromHeight(50),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadius.borderLg,
+            // Resend line: «لم يصلك الرمز؟ إعادة إرسال الكود»,
+            // with the live countdown while the wait runs.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  l10n.otpNotReceived,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                child: Text(
-                  // While a (re)send is in flight the button must
-                  // say so — never a frozen «إعادة الإرسال بعد
-                  // 0:00»: after a failed first send there is no
-                  // cooldown deadline yet, so the delay is 0 while
-                  // `sending` disables the button.
-                  sending
-                      ? l10n.phoneCodeSending
-                      : canResend
-                      ? l10n.phoneResend
-                      : l10n.phoneResendIn(_countdown(delay)),
+                TextButton(
+                  onPressed: canResend ? _resend : null,
+                  child: Text(
+                    sending
+                        ? l10n.phoneCodeSending
+                        : canResend
+                        ? l10n.phoneResend
+                        : l10n.phoneResendIn(_countdown(delay)),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         );

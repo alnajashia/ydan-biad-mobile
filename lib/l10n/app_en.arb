@@ -459,5 +459,17 @@
   "passwordSameAsCurrent": "The new password must differ from the current one",
   "changePasswordButton": "Save new password",
   "passwordChangedSuccess": "Your password was changed successfully.",
-  "okButton": "OK"
+  "okButton": "OK",
+  "otpSentToPhone": "Enter the verification code sent to your phone number",
+  "otpNotReceived": "Didn't receive the code?",
+  "otpExpiresIn": "The code expires in {time}",
+  "@otpExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpExpired": "The code has expired. Request a new one.",
+  "otpEnterShipmentCode": "Enter the shipment verification code to complete receipt."
 }

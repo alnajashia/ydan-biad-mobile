@@ -13,7 +13,7 @@ import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
-import '../../widgets/gender_option.dart';
+import '../../widgets/gender_selector.dart';
 import 'verify_screen.dart';
 import 'terms_screen.dart';
 
@@ -187,6 +187,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     openVerify();
   }
 
+  Future<void> _openTerms() async {
+    final agreed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const TermsScreen(requireAgreement: true),
+      ),
+    );
+    if (!mounted || agreed != true) return;
+    setState(() {
+      _agreeTerms = true;
+      _termsError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -232,49 +245,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onChanged: (_) => setState(() => _passwordError = null),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            GenderOption(
-              label: l10n.genderMale,
-              isSelected: _gender == Gender.male,
-              onTap: () => setState(() {
-                _gender = Gender.male;
-                _genderError = null;
-              }),
-            ),
-            const SizedBox(width: AppSpacing.xl),
-            GenderOption(
-              label: l10n.genderFemale,
-              isSelected: _gender == Gender.female,
-              onTap: () => setState(() {
-                _gender = Gender.female;
-                _genderError = null;
-              }),
-            ),
-          ],
+        GenderSelector(
+          value: _gender,
+          errorText: _genderError,
+          onChanged: (gender) => setState(() {
+            _gender = gender;
+            _genderError = null;
+          }),
         ),
-        if (_genderError != null)
-          Text(
-            _genderError!,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: AppColors.error,
-            ),
-          ),
-        Row(
-          children: [
-            Checkbox(
-              value: _agreeTerms,
-              activeColor: AppColors.primary,
-              onChanged: (value) => setState(() {
-                _agreeTerms = value ?? false;
-                _termsError = null;
-              }),
-            ),
-            Expanded(
-              child: GestureDetector(
-                onTap: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const TermsScreen())),
+        // The whole «أوافق على الشروط والأحكام» row (checkbox +
+        // text) opens the terms; agreeing there checks the box,
+        // going back leaves it as it was.
+        InkWell(
+          onTap: _openTerms,
+          borderRadius: AppRadius.borderMd,
+          child: Row(
+            children: [
+              Checkbox(
+                value: _agreeTerms,
+                activeColor: AppColors.primary,
+                onChanged: (_) => _openTerms(),
+              ),
+              Expanded(
                 child: RichText(
                   text: TextSpan(
                     style: context.textTheme.bodyLarge,
@@ -291,8 +283,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (_termsError != null)
           Text(
