@@ -16,6 +16,7 @@ import '../../../../core/widgets/pickup_person_id_hint.dart';
 import '../../../shipment_lifecycle/domain/entities/shipment_draft.dart'
     show sameDistrictDeliveryBranchMessage;
 import '../../../shipment_lifecycle/presentation/screens/map_picker_screen.dart';
+import '../../../shipment_lifecycle/presentation/widgets/home_delivery_prepaid_toggle.dart';
 import '../../../shipment_lifecycle/presentation/widgets/pickup_widgets.dart';
 
 /// Sender edit while the shipment is still with him
@@ -61,6 +62,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     note: _note.text,
     branchId: widget.shipment.receiverBranchId,
     date: _date,
+    prepaid: widget.shipment.homeDeliveryPrepaidBySender,
   );
 
   bool get _changed =>
@@ -71,6 +73,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
       _address.text != _initial.address ||
       _note.text != _initial.note ||
       _branchId != _initial.branchId ||
+      _prepaid != _initial.prepaid ||
       _date != _initial.date ||
       _pickupLatitude != widget.shipment.pickupLatitude ||
       _pickupLongitude != widget.shipment.pickupLongitude;
@@ -129,6 +132,11 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
 
   List<ReferenceBranch> _branches = const [];
   int? _branchId;
+
+  /// «أدفع رسوم توصيل المستلم إلى منزله» — starts from the
+  /// shipment's stored choice; toggling it is a change that
+  /// enables save (grey until edited, then orange).
+  late bool _prepaid = widget.shipment.homeDeliveryPrepaidBySender;
   late DateTime _date;
   bool _saving = false;
 
@@ -262,6 +270,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
               AppValidators.normalizeYemeniPhone(_altPhone.text) ??
               _altPhone.text.trim(),
         'receiver_branch_id': _branchId,
+        'sender_pays_home_delivery': _prepaid,
         'pickup_branch': branchName ?? s.receiverBranchName ?? '',
         'pickup_method': s.pickupMethod ?? 'another_address',
         if (s.pickupCityId != null) 'pickup_city_id': s.pickupCityId,
@@ -399,6 +408,16 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.lg),
+                HomeDeliveryPrepaidToggle(
+                  value: _prepaid,
+                  feeAmount: _branches
+                      .where((b) => b.id == _branchId)
+                      .firstOrNull
+                      ?.deliveryPrice,
+                  branchChosen: _branchId != null,
+                  onChanged: (v) => setState(() => _prepaid = v),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: context.l10n.pickupPerson,

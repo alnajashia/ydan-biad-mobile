@@ -125,6 +125,7 @@ class RemoteShipment {
     this.warehouseState,
     this.deliveryAddress,
     this.deliveryFee,
+    this.homeDeliveryPrepaidBySender = false,
     this.homeDeliveryRequestedAt,
     this.scheduleDate,
     this.scheduleSlot,
@@ -185,9 +186,16 @@ class RemoteShipment {
   /// `not_transferred` / `transferred` (Phase 8 warehouse step).
   final String? warehouseState;
 
-  /// Home-delivery fields (null until requested).
+  /// Home-delivery fields (null until requested). [deliveryFee]
+  /// is «رسوم التوصيل إلى المنزل» — paid by the recipient,
+  /// separate from the shipment price (Ahmed, 2026-12-28).
   final String? deliveryAddress;
   final double? deliveryFee;
+
+  /// Sender prepaid «رسوم التوصيل إلى المنزل» at creation/edit:
+  /// the recipient's request then costs him 0
+  /// («مدفوعة من المرسل»); otherwise he pays the fee himself.
+  final bool homeDeliveryPrepaidBySender;
   final String? homeDeliveryRequestedAt;
 
   /// The pickup schedule, when the backend loaded it.
@@ -229,6 +237,14 @@ class RemoteShipment {
   String get priceLabel {
     final value = Formatters.priceValue(effectiveTotalPrice);
     return value == null ? 'لم يحسب بعد' : '$value ريال';
+  }
+
+  /// «رسوم التوصيل إلى المنزل» once charged, else null (not
+  /// requested yet) — never «مجاني» and never 0.
+  String? get homeDeliveryFeeLabel {
+    if (homeDeliveryPrepaidBySender) return 'مدفوعة من المرسل';
+    final value = Formatters.priceValue(deliveryFee);
+    return value == null ? null : '$value ريال';
   }
 
   /// Route for list cards. Before branch receipt there is NO
@@ -335,7 +351,16 @@ class RemoteShipment {
       trackingEvents: events,
       warehouseState: json['warehouse_state']?.toString(),
       deliveryAddress: _formatDeliveryAddress(json['delivery_address']),
-      deliveryFee: Formatters.positiveDecimal(json['delivery_fee']),
+      // home_delivery_fee is the charged amount under its own
+      // name; delivery_fee is the same column's older alias.
+      deliveryFee: Formatters.positiveDecimal(
+        json['home_delivery_fee'] ?? json['delivery_fee'],
+      ),
+      homeDeliveryPrepaidBySender:
+          json['sender_pays_home_delivery'] == true ||
+          json['home_delivery_paid_by_sender'] == true ||
+          json['delivery_fee_prepaid_by_sender'] == true ||
+          json['home_delivery_prepaid'] == true,
       homeDeliveryRequestedAt: json['home_delivery_requested_at']?.toString(),
       scheduleDate: schedule is Map
           ? schedule['scheduled_date']?.toString()
@@ -983,6 +1008,9 @@ class CustomerApiService {
         'receiver_branch_id': draft.pickupBranchId,
       'pickup_branch': draft.pickupBranch,
       'pickup_method': pickupMethodApi,
+      // «أدفع رسوم توصيل المستلم إلى منزله»: sender prepays the
+      // recipient home-delivery fee; recipient request then 0.
+      'sender_pays_home_delivery': draft.homeDeliveryPrepaidBySender,
       'pickup_city_id': ?pickupCityId,
       'pickup_district_id': ?pickupDistrictId,
       if (isHomePickup && draft.pickupPerson.trim().isNotEmpty)

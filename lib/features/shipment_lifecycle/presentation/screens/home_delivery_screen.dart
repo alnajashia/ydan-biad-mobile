@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
@@ -21,6 +22,12 @@ import '../../../../core/widgets/app_text_field.dart';
 ///   `address_details`.
 /// Cancelling is offered while the shipment waits at the
 /// destination branch with a home-delivery request pending.
+///
+/// The fee is PAID, never free (Ahmed, 2026-12-28): «رسوم
+/// التوصيل إلى المنزل» is shown clearly BEFORE the request —
+/// the chosen district's delivery price, else the city's — as
+/// its own amount, separate from the shipment price; the
+/// recipient pays only this fee on delivery.
 class HomeDeliveryScreen extends StatefulWidget {
   const HomeDeliveryScreen({super.key, required this.shipment});
 
@@ -114,6 +121,44 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     // the user picks the address manually (see _confirm).
     return (profile.cityId, profile.districtId, profile.currentAddress?.trim());
   }
+
+  /// The fee for the currently chosen address, before any
+  /// request is sent. Null = no district/city price set (or no
+  /// address chosen yet) — shown as such, never «مجاني»/0. Once
+  /// requested, the server-charged amount on the shipment wins.
+  double? get _feeAmount {
+    final charged = widget.shipment.deliveryFee;
+    if (widget.shipment.homeDeliveryRequestedAt != null && charged != null) {
+      return charged;
+    }
+    switch (_choice) {
+      case _AddressChoice.registered:
+        final (cityId, districtId, _) = _resolveRegisteredAddress();
+        return homeDeliveryFeeFor(
+          _cities,
+          cityId: cityId,
+          districtId: districtId,
+        );
+      case _AddressChoice.saved:
+        return homeDeliveryFeeFor(
+          _cities,
+          cityId: _saved?.cityId,
+          districtId: _saved?.districtId,
+        );
+      case _AddressChoice.fresh:
+        return homeDeliveryFeeFor(
+          _cities,
+          cityId: _city?.id,
+          districtId: _district?.id,
+        );
+    }
+  }
+
+  bool get _feeAddressChosen => switch (_choice) {
+    _AddressChoice.registered => _resolveRegisteredAddress().$1 != null,
+    _AddressChoice.saved => _saved != null,
+    _AddressChoice.fresh => _city != null && _district != null,
+  };
 
   Future<void> _confirm() async {
     if (_submitting || _cancelling || !sl.isRegistered<CustomerApiService>()) {
@@ -355,6 +400,13 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                         controller: _addressDetails,
                       ),
                     ],
+                    const SizedBox(height: AppSpacing.xl),
+                    _FeeCard(
+                      amount: _feeAmount,
+                      addressChosen: _feeAddressChosen,
+                      prepaidBySender:
+                          widget.shipment.homeDeliveryPrepaidBySender,
+                    ),
                     const SizedBox(height: AppSpacing.xxl),
                     AppButton(
                       label: context.l10n.homeDeliveryRequest,
@@ -440,6 +492,87 @@ class _ChoiceTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «رسوم التوصيل إلى المنزل» — its own clear amount before the
+/// request, separate from the shipment price; the recipient
+/// pays only this fee. No price set / no address yet is said
+/// plainly, never dressed as free or 0.
+class _FeeCard extends StatelessWidget {
+  const _FeeCard({
+    required this.amount,
+    required this.addressChosen,
+    this.prepaidBySender = false,
+  });
+
+  final double? amount;
+  final bool addressChosen;
+
+  /// Sender prepaid at creation/edit: the recipient pays 0 —
+  /// «مدفوعة من المرسل» — whatever the district/city fee is.
+  final bool prepaidBySender;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
+    final value = Formatters.priceValue(amount);
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint(theme.brightness),
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: AppColors.primary, width: 1.4),
+        boxShadow: isDark ? AppShadows.none : AppShadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.payments_outlined,
+                color: AppColors.primary,
+                size: 24,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.homeDeliveryFeeLabel,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                prepaidBySender
+                    ? '0 ريال'
+                    : value == null
+                    ? (addressChosen
+                          ? l10n.homeDeliveryFeeUnset
+                          : l10n.homeDeliveryFeeChooseAddress)
+                    : '$value ريال',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            prepaidBySender
+                ? l10n.homeDeliveryPaidBySender
+                : l10n.homeDeliveryFeeNote,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: prepaidBySender ? FontWeight.w800 : null,
+            ),
+          ),
+        ],
       ),
     );
   }

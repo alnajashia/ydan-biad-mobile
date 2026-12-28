@@ -965,6 +965,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeDeliveryRequest => 'Confirm home delivery';
 
   @override
+  String get homeDeliveryFeeLabel => 'Home delivery fee';
+
+  @override
+  String get homeDeliveryFeeNote =>
+      'The recipient pays only this fee on delivery; it is separate from the shipment price.';
+
+  @override
+  String get homeDeliveryFeeUnset => 'Not set yet';
+
+  @override
+  String get homeDeliveryFeeChooseAddress =>
+      'Choose the address to see the fee';
+
+  @override
+  String get homeDeliveryPrepaidToggle =>
+      'I pay the recipient\'s home delivery fee';
+
+  @override
+  String get homeDeliveryPrepaidNote =>
+      'You pay this fee; the recipient pays nothing when delivered to his home.';
+
+  @override
+  String get homeDeliveryPaidBySender => 'Paid by the sender';
+
+  @override
+  String get homeDeliveryFeeChooseBranch =>
+      'Choose the delivery branch to see the fee';
+
+  @override
   String get shipmentEditAction => 'Edit shipment';
 
   @override

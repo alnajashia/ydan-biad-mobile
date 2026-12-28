@@ -954,6 +954,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeDeliveryRequest => 'تأكيد التوصيل للمنزل';
 
   @override
+  String get homeDeliveryFeeLabel => 'رسوم التوصيل إلى المنزل';
+
+  @override
+  String get homeDeliveryFeeNote =>
+      'يدفع المستلم هذه الرسوم فقط عند الاستلام، وهي منفصلة عن سعر الشحنة.';
+
+  @override
+  String get homeDeliveryFeeUnset => 'لم تحدد بعد';
+
+  @override
+  String get homeDeliveryFeeChooseAddress => 'اختر العنوان لعرض الرسوم';
+
+  @override
+  String get homeDeliveryPrepaidToggle => 'أدفع رسوم توصيل المستلم إلى منزله';
+
+  @override
+  String get homeDeliveryPrepaidNote =>
+      'ستدفع هذه الرسوم أنت، ولن يدفع المستلم شيئاً عند التوصيل إلى منزله.';
+
+  @override
+  String get homeDeliveryPaidBySender => 'مدفوعة من المرسل';
+
+  @override
+  String get homeDeliveryFeeChooseBranch => 'اختر فرع التسليم لعرض الرسوم';
+
+  @override
   String get shipmentEditAction => 'تعديل الشحنة';
 
   @override
