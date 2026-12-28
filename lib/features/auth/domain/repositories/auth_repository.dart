@@ -15,8 +15,9 @@ abstract interface class AuthRepository {
   });
 
   /// POST /register (identity images direct to R2, INT-003) — 201 `{user, message}`, NO
-  /// session: new accounts start suspended pending activation,
-  /// so a successful register leads to the waiting screen.
+  /// session: new accounts start pending activation,
+  /// so a successful register leads to the waiting screen;
+  /// signing in opens the shell in its disabled pending state.
   /// Requires the phone-verification token from
   /// [verifyPhoneCode] (Phase 8).
   Future<Result<AppUser>> register(RegistrationData data);
@@ -67,9 +68,8 @@ abstract interface class AuthRepository {
   /// cached copy first, refreshed from GET /user when possible.
   Future<Result<AppUser?>> restoreSession();
 
-  /// Guest mode: no account, the shell opens read-only-ish and
-  /// the account tab invites signing in.
-  Future<Result<void>> enterGuestMode();
-  Future<bool> get isGuest;
-  Future<Result<void>> exitGuestMode();
+  /// Re-reads the signed-in user from the server (GET /user) and
+  /// caches it — how a pending-activation account unlocks once
+  /// the admin activates it. Null when the session is gone.
+  Future<Result<AppUser?>> refreshCurrentUser();
 }

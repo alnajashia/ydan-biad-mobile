@@ -1,5 +1,10 @@
 /// Mid-session account-suspension guard.
 ///
+/// A pending-activation account is NOT suspended: it signs in
+/// and stays in the disabled shell, so pending refusals
+/// (`account_pending_activation`, «بانتظار تفعيل», «غير مفعّل»)
+/// never clear the session.
+///
 /// If any authenticated API request comes back saying the account
 /// is suspended / not active (the backend's account-active
 /// middleware answers 403, e.g. `account_suspended`,
@@ -84,37 +89,40 @@ abstract final class SessionGuard {
     }
 
     collect(data);
+    if (texts.any(_isPendingActivationText)) return false;
     if (texts.any((text) => text == 'account_suspended')) return true;
     if (statusCode != 401 && statusCode != 403) return false;
 
     for (final text in texts) {
       final lower = text.toLowerCase();
       if (lower.contains('account_suspended') ||
-          lower.contains('account_not_active') ||
           lower.contains('account is suspended') ||
           lower.contains('account has been suspended') ||
-          lower.contains('account is not active') ||
-          lower.contains('account not active') ||
-          lower.contains('account is inactive') ||
           lower.contains('account has been deactivated')) {
         return true;
       }
       final aboutAccount = text.contains('حساب');
       final suspendedArabic =
-          text.contains('موقوف') ||
-          text.contains('تم إيقاف') ||
-          text.contains('غير مفعّل') ||
-          text.contains('غير مفعل') ||
-          text.contains('بانتظار تأكيد');
+          text.contains('موقوف') || text.contains('تم إيقاف');
       if (aboutAccount && suspendedArabic) return true;
     }
     return false;
   }
 
-  static const _suspendedCodes = {
-    'account_suspended',
-    'account_not_active',
-    'account_inactive',
-    'suspended',
-  };
+  static const _suspendedCodes = {'account_suspended', 'suspended'};
+
+  static bool _isPendingActivationText(String text) {
+    final lower = text.toLowerCase();
+    return lower.contains('account_pending_activation') ||
+        lower.contains('account_not_active') ||
+        lower.contains('account_inactive') ||
+        lower.contains('pending activation') ||
+        lower.contains('awaiting activation') ||
+        lower.contains('awaiting admin confirmation') ||
+        text.contains('بانتظار تفعيل') ||
+        text.contains('بانتظار تأكيد') ||
+        text.contains('قيد التفعيل') ||
+        text.contains('غير مفعّل') ||
+        text.contains('غير مفعل');
+  }
 }

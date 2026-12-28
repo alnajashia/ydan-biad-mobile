@@ -46,8 +46,15 @@ enum UserStatus {
   final String value;
   final String label;
 
-  static UserStatus? fromValue(Object? v) =>
-      values.where((e) => e.value == v).firstOrNull;
+  static UserStatus? fromValue(Object? v) {
+    // Pending-activation spellings all mean the same state as
+    // `inactive`: registered, waiting for admin activation.
+    if (v == 'pending' || v == 'pending_activation') {
+      return UserStatus.inactive;
+    }
+    return values.where((e) => e.value == v).firstOrNull;
+  }
 
   bool get isActive => this == UserStatus.active;
+  bool get isPendingActivation => this == UserStatus.inactive;
 }

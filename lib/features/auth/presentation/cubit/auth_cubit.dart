@@ -5,37 +5,38 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/network/session_guard.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/app_user.dart';
-import '../../domain/usecases/enter_guest_usecase.dart';
-import '../../domain/usecases/exit_guest_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
+import '../../domain/usecases/refresh_profile_usecase.dart';
 import '../../domain/usecases/restore_session_usecase.dart';
 
 part 'auth_state.dart';
 
 /// Owns the session for the whole app: restore at start, login,
-/// guest mode, logout. The root gate listens to it.
+/// logout, and profile refresh (pending-activation unlock).
+/// There is no guest mode. The root gate listens to it.
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit(
     this._restoreSession,
     this._login,
     this._logout,
-    this._enterGuest,
-    this._exitGuest,
+    this._refreshProfile,
   ) : super(const AuthUnknown());
 
   final RestoreSessionUseCase _restoreSession;
   final LoginUseCase _login;
   final LogoutUseCase _logout;
-  final EnterGuestUseCase _enterGuest;
-  final ExitGuestUseCase _exitGuest;
+  final RefreshProfileUseCase _refreshProfile;
 
   AppUser? get currentUser => switch (state) {
     AuthAuthenticated(:final user) => user,
     _ => null,
   };
 
-  bool get isGuest => state is AuthGuest;
+  /// Registered, waiting for admin activation: the shell is
+  /// open but disabled except notifications, the account-edit
+  /// request and the saved «المنزل» address.
+  bool get isPendingActivation => currentUser?.isPendingActivation ?? false;
 
   /// Called once at app start (after the onboarding check).
   Future<void> appStarted() async {
@@ -59,12 +60,34 @@ class AuthCubit extends Cubit<AuthState> {
       emit(AuthUnauthenticated(error: ErrorMessages.accountSuspendedNotice));
       return;
     }
-    // No session: a remembered guest choice reopens as guest.
     emit(const AuthUnauthenticated());
   }
 
-  /// Used by the gate when a previous guest choice exists.
-  Future<void> restoreGuest() async => emit(const AuthGuest());
+  bool _refreshingProfile = false;
+
+  /// Re-reads the profile from the server. Called when the app
+  /// resumes and around notifications, so an account the admin
+  /// just activated unlocks without signing in again. A failed
+  /// refresh keeps the current state (offline must not lock or
+  /// unlock anyone by itself).
+  Future<void> refreshProfile() async {
+    if (state is! AuthAuthenticated || _refreshingProfile) return;
+    _refreshingProfile = true;
+    try {
+      final result = await _refreshProfile(const NoParams());
+      final user = result.valueOrNull;
+      if (user != null) {
+        SessionGuard.reset();
+        emit(AuthAuthenticated(user));
+      } else if (SessionGuard.isLatched) {
+        emit(AuthUnauthenticated(error: ErrorMessages.accountSuspendedNotice));
+      }
+    } catch (_) {
+      // Keep the current session state.
+    } finally {
+      _refreshingProfile = false;
+    }
+  }
 
   Future<void> login({required String phone, required String password}) async {
     final current = state;
@@ -107,11 +130,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> enterGuest() async {
-    await _enterGuest(const NoParams());
-    emit(const AuthGuest());
-  }
-
   bool _leaving = false;
 
   Future<void> logout() async {
@@ -119,19 +137,6 @@ class AuthCubit extends Cubit<AuthState> {
     _leaving = true;
     try {
       await _logout(const NoParams());
-    } finally {
-      _leaving = false;
-    }
-    emit(const AuthUnauthenticated());
-  }
-
-  /// Leaves guest mode back to the login flow (from the account
-  /// tab's «تسجيل الدخول» action).
-  Future<void> exitGuestToLogin() async {
-    if (_leaving) return;
-    _leaving = true;
-    try {
-      await _exitGuest(const NoParams());
     } finally {
       _leaving = false;
     }

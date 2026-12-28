@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -19,9 +18,9 @@ import 'register/customer_register.dart';
 import 'register/terms_screen.dart';
 
 /// The login screen — built in the same card style as Ahmed's
-/// registration screens: phone + password (with the eye toggle),
-/// a link into the registration flow, and «المتابعة كضيف» (skip)
-/// which opens the shell in guest mode.
+/// registration screens (modern logo on the card): phone +
+/// password (with the eye toggle) and a link into registration.
+/// There is no guest entry.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -29,8 +28,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen>
-    with RetryCountdownMixin {
+class _LoginScreenState extends State<LoginScreen> with RetryCountdownMixin {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   String? _phoneError;
@@ -87,11 +85,7 @@ class _LoginScreenState extends State<LoginScreen>
               previous.submitting),
       listener: (context, state) {
         if (state is AuthUnauthenticated) {
-          startRetryCountdown(
-            'login',
-            _phone.text,
-            state.retryAfterSeconds,
-          );
+          startRetryCountdown('login', _phone.text, state.retryAfterSeconds);
         }
       },
       builder: (context, state) {
@@ -102,13 +96,6 @@ class _LoginScreenState extends State<LoginScreen>
         return AuthCard(
           title: l10n.loginTitle,
           children: [
-            Center(
-              child: SvgPicture.asset(
-                'assets/images/logo_mark.svg',
-                width: 120,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
             Text(
               l10n.loginWelcome,
               textAlign: TextAlign.center,
@@ -176,8 +163,7 @@ class _LoginScreenState extends State<LoginScreen>
               // Grey and unpressable while the temporary block
               // counts down; re-enabled at zero.
               functionName:
-                  (unauthenticated.submitting ||
-                      retryRemainingSeconds > 0)
+                  (unauthenticated.submitting || retryRemainingSeconds > 0)
                   ? null
                   : _login,
               isLoading: unauthenticated.submitting,
@@ -198,11 +184,6 @@ class _LoginScreenState extends State<LoginScreen>
                 context,
               ).push(MaterialPageRoute(builder: (_) => const TermsScreen())),
               child: Text(l10n.termsWord),
-            ),
-            const Divider(),
-            TextButton(
-              onPressed: () => context.read<AuthCubit>().enterGuest(),
-              child: Text(l10n.continueAsGuest),
             ),
           ],
         );

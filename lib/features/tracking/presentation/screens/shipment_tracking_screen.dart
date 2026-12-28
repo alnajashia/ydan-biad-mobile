@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -59,10 +61,25 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   bool get _isDetailsView => widget.initialTrackingNumber != null;
 
+  StreamSubscription<AuthState>? _authSub;
+  bool _wasPending = false;
+
   @override
   void initState() {
     super.initState();
     _pinStore.pins.addListener(_onPinsChanged);
+    _wasPending = context.read<AuthCubit>().isPendingActivation;
+    _authSub = context.read<AuthCubit>().stream.listen((state) {
+      final pending =
+          state is AuthAuthenticated && state.user.isPendingActivation;
+      if (_wasPending &&
+          !pending &&
+          state is AuthAuthenticated &&
+          !_isDetailsView) {
+        _load();
+      }
+      _wasPending = pending;
+    });
     if (_isDetailsView) {
       _searchCtrl.text = widget.initialTrackingNumber!;
       _track(widget.initialTrackingNumber!);
@@ -73,6 +90,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _pinStore.pins.removeListener(_onPinsChanged);
     _searchCtrl.dispose();
     super.dispose();
@@ -100,8 +118,9 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
     if (!mounted) return;
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated ||
+        authState.user.isPendingActivation ||
         !sl.isRegistered<CustomerApiService>()) {
-      // Signed out / guest: there is nothing real to show.
+      // Signed out / pending activation: nothing real to show.
       setState(() {
         _mode = _TrackingMode.empty;
         _loading = false;

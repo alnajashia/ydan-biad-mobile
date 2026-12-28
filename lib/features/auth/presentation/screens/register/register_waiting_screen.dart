@@ -6,9 +6,8 @@ import '../../widgets/auth_card.dart';
 import '../../widgets/form_button.dart';
 
 /// The end of registration (Ahmed's screen): the account was
-/// created and is under review — new backend accounts start
-/// `suspended` until an admin activates them, so the only way
-/// forward is back to login.
+/// created pending activation. He can sign in right away into
+/// the disabled pending shell; activation unlocks it.
 class RegisterWaitingScreen extends StatelessWidget {
   const RegisterWaitingScreen({super.key});
 

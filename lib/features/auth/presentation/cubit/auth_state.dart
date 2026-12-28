@@ -1,7 +1,7 @@
 part of 'auth_cubit.dart';
 
 /// Where the app stands authentication-wise. The root gate maps
-/// these to: shell (authenticated/guest) or the login flow.
+/// these to: shell (authenticated, incl. pending activation) or the login flow.
 sealed class AuthState extends Equatable {
   const AuthState();
 
@@ -20,10 +20,6 @@ class AuthAuthenticated extends AuthState {
 
   @override
   List<Object?> get props => [user];
-}
-
-class AuthGuest extends AuthState {
-  const AuthGuest();
 }
 
 class AuthUnauthenticated extends AuthState {
@@ -48,5 +44,10 @@ class AuthUnauthenticated extends AuthState {
   }
 
   @override
-  List<Object?> get props => [submitting, error, fieldErrors, retryAfterSeconds];
+  List<Object?> get props => [
+    submitting,
+    error,
+    fieldErrors,
+    retryAfterSeconds,
+  ];
 }

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ydan_biad/core/constants/app_enums.dart';
 import 'package:ydan_biad/core/errors/failure.dart';
 import 'package:ydan_biad/core/utils/result.dart';
 import 'package:ydan_biad/features/auth/domain/entities/app_user.dart';
 import 'package:ydan_biad/features/auth/domain/entities/phone_verification.dart';
 import 'package:ydan_biad/features/auth/domain/entities/registration_data.dart';
 import 'package:ydan_biad/features/auth/domain/repositories/auth_repository.dart';
-import 'package:ydan_biad/features/auth/domain/usecases/enter_guest_usecase.dart';
-import 'package:ydan_biad/features/auth/domain/usecases/exit_guest_usecase.dart';
+import 'package:ydan_biad/features/auth/domain/usecases/refresh_profile_usecase.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/login_usecase.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/register_usecase.dart';
@@ -18,7 +18,7 @@ class FakeAuthRepository implements AuthRepository {
   AppUser? sessionUser;
   Failure? loginFailure;
   Failure? registerFailure;
-  bool guest = false;
+  AppUser? refreshedUser;
   RegistrationData? lastRegistration;
   int loginCalls = 0;
   int registerCalls = 0;
@@ -77,7 +77,6 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Result<void>> logout() async {
     sessionUser = null;
-    guest = false;
     return const Success(null);
   }
 
@@ -87,27 +86,15 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> enterGuestMode() async {
-    guest = true;
-    return const Success(null);
-  }
-
-  @override
-  Future<bool> get isGuest async => guest;
-
-  @override
-  Future<Result<void>> exitGuestMode() async {
-    guest = false;
-    return const Success(null);
-  }
+  Future<Result<AppUser?>> refreshCurrentUser() async =>
+      Success(refreshedUser ?? sessionUser);
 }
 
 AuthCubit makeAuthCubit(FakeAuthRepository repo) => AuthCubit(
   RestoreSessionUseCase(repo),
   LoginUseCase(repo),
   LogoutUseCase(repo),
-  EnterGuestUseCase(repo),
-  ExitGuestUseCase(repo),
+  RefreshProfileUseCase(repo),
 );
 
 void main() {
@@ -164,14 +151,27 @@ void main() {
       await cubit.close();
     });
 
-    test('guest mode enters and exits to login', () async {
-      final repo = FakeAuthRepository();
+    test('pending activation unlocks when refresh shows active', () async {
+      final repo = FakeAuthRepository()
+        ..sessionUser = const AppUser(
+          id: 3,
+          fullName: 'قيد التفعيل',
+          phone: '771234567',
+          status: UserStatus.inactive,
+        );
       final cubit = makeAuthCubit(repo);
-      await cubit.enterGuest();
-      expect(cubit.state, isA<AuthGuest>());
-      await cubit.exitGuestToLogin();
-      expect(cubit.state, isA<AuthUnauthenticated>());
-      expect(await repo.isGuest, isFalse);
+      await cubit.appStarted();
+      expect(cubit.isPendingActivation, isTrue);
+      repo.refreshedUser = const AppUser(
+        id: 3,
+        fullName: 'قيد التفعيل',
+        phone: '771234567',
+        status: UserStatus.active,
+        accountVerifiedAt: '2026-12-28T00:00:00Z',
+      );
+      await cubit.refreshProfile();
+      expect(cubit.isPendingActivation, isFalse);
+      expect(cubit.currentUser?.isActivated, isTrue);
       await cubit.close();
     });
 

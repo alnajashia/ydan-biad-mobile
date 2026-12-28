@@ -127,7 +127,6 @@ class AuthRepositoryImpl implements AuthRepository {
       }
     } finally {
       await _local.clearSession();
-      await _local.setGuest(false);
     }
     return const Success(null);
   }
@@ -170,18 +169,25 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> enterGuestMode() async {
-    await _local.setGuest(true);
-    return const Success(null);
-  }
-
-  @override
-  Future<bool> get isGuest async => _local.isGuest;
-
-  @override
-  Future<Result<void>> exitGuestMode() async {
-    await _local.setGuest(false);
-    return const Success(null);
+  Future<Result<AppUser?>> refreshCurrentUser() async {
+    if (!await _local.hasSession) return const Success(null);
+    try {
+      final fresh = await _remote.currentUser();
+      if (fresh.status == UserStatus.suspended) {
+        await _local.clearSession();
+        await SessionGuard.notifyAccountSuspended();
+        return const Success(null);
+      }
+      await _local.saveUser(fresh);
+      return Success(fresh);
+    } catch (e) {
+      if (SessionGuard.isLatched || _isSuspendedError(e)) {
+        await _local.clearSession();
+        await SessionGuard.notifyAccountSuspended();
+        return const Success(null);
+      }
+      return ResultFailure(mapExceptionToFailure(e));
+    }
   }
 }
 

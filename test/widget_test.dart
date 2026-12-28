@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,7 +70,7 @@ void main() {
     throw StateError('not found: $finder');
   }
 
-  testWidgets('First launch: onboarding, skip to login, guest enters shell', (
+  testWidgets('First launch: onboarding, skip to login, no guest entry', (
     tester,
   ) async {
     await tester.pumpWidget(const YdanBiadApp());
@@ -78,22 +79,14 @@ void main() {
     await pumpUntilFound(tester, find.text('شحناتك بأمان وسرعة'));
     expect(find.text('تخطي'), findsOneWidget);
 
-    // Skip → login (no saved session in a fresh install).
+    // Skip → login (no saved session in a fresh install), with
+    // the modern logo and NO guest entry anywhere.
     await tester.tap(find.text('تخطي'));
-    await pumpUntilFound(tester, find.text('المتابعة كضيف'));
+    await pumpUntilFound(tester, find.text('إنشاء حساب'));
     expect(find.text('تسجيل الدخول'), findsWidgets);
-    expect(find.text('إنشاء حساب'), findsOneWidget);
     expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
-
-    // Continue as guest → the shell with his home screen. The
-    // forgot-password link made the card taller than the test
-    // surface, so scroll the guest button into view first.
-    await tester.ensureVisible(find.text('المتابعة كضيف'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('المتابعة كضيف'));
-    await pumpUntilFound(tester, find.text('إنشاء شحنة جديدة'));
-    expect(find.text('حسابي'), findsOneWidget);
-    expect(find.text('مرحباً بك في يد بيد'), findsOneWidget);
+    expect(find.text('المتابعة كضيف'), findsNothing);
+    expect(find.byType(Image), findsWidgets);
   });
 
   testWidgets('Login opens the registration flow (step 1)', (tester) async {
@@ -101,7 +94,7 @@ void main() {
     // is the entry point.
     await sl<CacheHelper>().setBool(StorageKeys.onboardingDone, true);
     await tester.pumpWidget(const YdanBiadApp());
-    await pumpUntilFound(tester, find.text('المتابعة كضيف'));
+    await pumpUntilFound(tester, find.text('إنشاء حساب'));
 
     await tester.tap(find.text('إنشاء حساب'));
     await pumpUntilFound(tester, find.text('الاسم الكامل'));

@@ -36,9 +36,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skip => 'Skip';
 
   @override
-  String get continueAsGuest => 'Continue as guest';
-
-  @override
   String get phoneRequired => 'Phone number is required';
 
   @override
@@ -173,7 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingBody =>
-      'Your account will be confirmed by an admin, and you will be able to log in as soon as it is activated.';
+      'Your account was created and is waiting for admin activation. You can sign in now and follow your notifications; the full app unlocks as soon as it is activated.';
 
   @override
   String get waitingAction => 'Back to login';
@@ -242,13 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLatest => 'Latest shipments';
 
   @override
-  String get homeGuestGreeting => 'Welcome to Yadan Biad';
-
-  @override
   String get ok => 'OK';
-
-  @override
-  String get guestCreateShipmentBlocked => 'Log in first to create a shipment';
 
   @override
   String get profileTitle => 'Profile';
@@ -296,12 +287,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
-  String get guestName => 'Guest';
-
-  @override
-  String get guestHint => 'Browsing as a guest — log in to use all features';
-
-  @override
   String get statusLabel => 'Account status';
 
   @override
@@ -315,6 +300,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusInactive => 'Inactive';
+
+  @override
+  String get pendingActivationTitle => 'Your account is pending activation';
+
+  @override
+  String get pendingActivationBody =>
+      'Your account is waiting for admin activation. Until then you can only follow your notifications, request an account edit, and edit your «المنزل» address.';
+
+  @override
+  String get pendingTabDisabled =>
+      'This page is unavailable until your account is activated';
+
+  @override
+  String get accountEditRequest => 'Request account edit';
+
+  @override
+  String get accountEditRequestHint =>
+      'Your personal data never changes directly; submit an edit request and the admin will review it.';
+
+  @override
+  String get accountEditSubmit => 'Submit edit request';
+
+  @override
+  String get accountEditSubmitted =>
+      'Your account edit request was submitted and is under review';
+
+  @override
+  String get accountEditRequestPending =>
+      'You have an edit request under review';
+
+  @override
+  String get accountEditRequestApproved =>
+      'Your last edit request was approved';
+
+  @override
+  String get accountEditRequestRejected =>
+      'Your last edit request was rejected';
+
+  @override
+  String get accountEditRejectionReason => 'Rejection reason';
+
+  @override
+  String get accountEditNoRequest => 'No previous edit request';
+
+  @override
+  String get accountEditLoadFailed => 'Could not load the edit request status';
 
   @override
   String get genderLabel => 'Gender';

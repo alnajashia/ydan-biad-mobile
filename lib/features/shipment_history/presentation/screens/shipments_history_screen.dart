@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -124,16 +126,30 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
       ? sl<PinnedTrackingStore>()
       : PinnedTrackingStore();
 
+  StreamSubscription<AuthState>? _authSub;
+  bool _wasPending = false;
+
   @override
   void initState() {
     super.initState();
     _pinStore.pins.addListener(_onPinsChanged);
     _pinStore.load();
+    _wasPending = context.read<AuthCubit>().isPendingActivation;
+    // Activation unlocks this tab: fetch for real then.
+    _authSub = context.read<AuthCubit>().stream.listen((state) {
+      final pending =
+          state is AuthAuthenticated && state.user.isPendingActivation;
+      if (_wasPending && !pending && state is AuthAuthenticated) {
+        _fetch();
+      }
+      _wasPending = pending;
+    });
     _fetch();
   }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _pinStore.pins.removeListener(_onPinsChanged);
     super.dispose();
   }
@@ -166,6 +182,7 @@ class _ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
     if (!mounted || _loading) return;
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated ||
+        authState.user.isPendingActivation ||
         !sl.isRegistered<CustomerApiService>()) {
       return;
     }

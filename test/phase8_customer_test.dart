@@ -187,13 +187,7 @@ class FakePhoneRepository implements AuthRepository {
   Future<Result<AppUser?>> restoreSession() async => throw UnimplementedError();
 
   @override
-  Future<Result<void>> enterGuestMode() async => throw UnimplementedError();
-
-  @override
-  Future<bool> get isGuest async => false;
-
-  @override
-  Future<Result<void>> exitGuestMode() async => throw UnimplementedError();
+  Future<Result<AppUser?>> refreshCurrentUser() async => const Success(null);
 }
 
 void main() {

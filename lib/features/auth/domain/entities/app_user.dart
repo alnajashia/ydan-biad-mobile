@@ -17,6 +17,8 @@ class AppUser extends Equatable {
     this.identityNumber,
     this.identityExpiryDate,
     this.accountVerifiedAt,
+    this.cityId,
+    this.districtId,
   });
 
   final int id;
@@ -29,6 +31,15 @@ class AppUser extends Equatable {
   final String? identityNumber;
   final String? identityExpiryDate;
   final String? accountVerifiedAt;
+  final int? cityId;
+  final int? districtId;
+
+  /// Registered but not yet activated by the admin: the shell
+  /// opens with everything disabled except notifications, the
+  /// account-edit request and the saved «المنزل» address.
+  bool get isPendingActivation => status?.isPendingActivation ?? false;
+
+  bool get isActivated => status?.isActive ?? false;
 
   /// First letter of the name, for avatar placeholders.
   String get initial => fullName.trim().isEmpty ? '؟' : fullName.trim()[0];
@@ -45,5 +56,7 @@ class AppUser extends Equatable {
     identityNumber,
     identityExpiryDate,
     accountVerifiedAt,
+    cityId,
+    districtId,
   ];
 }

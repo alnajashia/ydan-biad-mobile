@@ -10,7 +10,6 @@ import 'core/network/session_guard.dart';
 import 'core/storage/cache_helper.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/app_validators.dart';
-import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
@@ -79,9 +78,9 @@ class YdanBiadApp extends StatelessWidget {
 }
 
 /// Decides the first screen, in Ahmed's order:
-/// onboarding (first launch only) → login (with register and
-/// guest-skip) → the shell (signed-in or guest). A saved session
-/// skips login; a remembered guest choice reopens as guest.
+/// onboarding (first launch only) → login (with register; no
+/// guest entry) → the shell. A saved session skips login; a
+/// pending-activation account opens the shell disabled.
 class RootGate extends StatefulWidget {
   const RootGate({super.key});
 
@@ -103,10 +102,6 @@ class _RootGateState extends State<RootGate> {
     final done = cache.getBool(StorageKeys.onboardingDone) ?? false;
     final auth = context.read<AuthCubit>();
     await auth.appStarted();
-    if (auth.state is AuthUnauthenticated &&
-        await sl<AuthRepository>().isGuest) {
-      await auth.restoreGuest();
-    }
     if (mounted) setState(() => _onboardingDone = done);
   }
 
@@ -124,7 +119,7 @@ class _RootGateState extends State<RootGate> {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) => switch (state) {
         AuthUnknown() => const _Splash(),
-        AuthAuthenticated() || AuthGuest() => const MainShellScreen(),
+        AuthAuthenticated() => const MainShellScreen(),
         AuthUnauthenticated() => const LoginScreen(),
       },
     );

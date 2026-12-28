@@ -8,7 +8,7 @@ import '../../domain/entities/app_user.dart';
 import '../models/user_model.dart';
 
 /// Everything auth keeps on the device: Sanctum tokens in secure
-/// storage, the cached user + guest flag in preferences.
+/// storage, the cached user in preferences.
 class AuthLocalDataSource {
   const AuthLocalDataSource(this._tokens, this._cache);
 
@@ -24,7 +24,6 @@ class AuthLocalDataSource {
       StorageKeys.cachedUser,
       jsonEncode(session.userJson),
     );
-    await _cache.setBool(StorageKeys.guestMode, false);
   }
 
   Future<void> saveUser(AppUser user) => _cache.setString(
@@ -53,9 +52,4 @@ class AuthLocalDataSource {
     await _tokens.clear();
     await _cache.remove(StorageKeys.cachedUser);
   }
-
-  bool get isGuest => _cache.getBool(StorageKeys.guestMode) ?? false;
-
-  Future<void> setGuest(bool value) =>
-      _cache.setBool(StorageKeys.guestMode, value);
 }
