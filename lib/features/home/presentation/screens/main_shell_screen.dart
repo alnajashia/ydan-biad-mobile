@@ -34,6 +34,9 @@ class _MainShellScreenState extends State<MainShellScreen>
     with WidgetsBindingObserver {
   late int _index = widget.initialIndex;
 
+  final _historyKey = GlobalKey<ShipmentsHistoryScreenState>();
+  final _trackingKey = GlobalKey<ShipmentTrackingScreenState>();
+
   /// Tab visit history: system back returns to the previous tab
   /// the user was on instead of leaving the app; only at the
   /// first tab with no history does back exit.
@@ -103,11 +106,17 @@ class _MainShellScreenState extends State<MainShellScreen>
                       HomeScreen(onCreateShipment: _createShipment),
                       _disabledWhenPending(
                         pending,
-                        ShipmentsHistoryScreen(onNavTap: _goTo),
+                        ShipmentsHistoryScreen(
+                          key: _historyKey,
+                          onNavTap: _goTo,
+                        ),
                       ),
                       _disabledWhenPending(
                         pending,
-                        ShipmentTrackingScreen(onNavTap: _goTo),
+                        ShipmentTrackingScreen(
+                          key: _trackingKey,
+                          onNavTap: _goTo,
+                        ),
                       ),
                       const ProfileScreen(),
                     ],
@@ -118,6 +127,28 @@ class _MainShellScreenState extends State<MainShellScreen>
             bottomNavigationBar: AppBottomNav(
               currentIndex: _index,
               onTap: _goTo,
+              // Separate circular action beside the pill bar:
+              // Home creates a shipment, Shipments/Tracking
+              // focus their search, Account has none. Pending
+              // activation disables it (greyed, untappable).
+              actionIcon: switch (_index) {
+                0 => Icons.add_rounded,
+                1 || 2 => Icons.search,
+                _ => null,
+              },
+              actionTooltip: switch (_index) {
+                0 => context.l10n.homeCreateShipment,
+                1 => context.l10n.histSearch,
+                2 => context.l10n.trackingSearchHint,
+                _ => null,
+              },
+              actionEnabled: !pending,
+              onAction: switch (_index) {
+                0 => _createShipment,
+                1 => () => _historyKey.currentState?.focusSearch(),
+                2 => () => _trackingKey.currentState?.focusSearch(),
+                _ => null,
+              },
             ),
           ),
         );

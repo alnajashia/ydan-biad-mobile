@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../auth/presentation/widgets/gender_selector.dart';
 
 /// «طلب تعديل الحساب» — personal data is never changed
@@ -208,7 +209,10 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
     final l10n = context.l10n;
     final formEnabled = !_loading && !_submitting && !_requestPending;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.accountEditRequest)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(l10n.accountEditRequest),
+      ),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())

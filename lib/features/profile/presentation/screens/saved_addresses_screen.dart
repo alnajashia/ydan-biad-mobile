@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../shipment_lifecycle/presentation/screens/map_picker_screen.dart';
 import '../../../shipment_lifecycle/presentation/widgets/pickup_widgets.dart';
+import '../../../../core/widgets/app_back_button.dart';
 
 /// «العنوان» — the customer has ONE saved address, wired to
 /// `/api/customer/addresses`. View + edit only: no list, no
@@ -287,7 +288,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     final theme = Theme.of(context);
     final address = _address;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.savedAddresses)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(context.l10n.savedAddresses),
+      ),
       body: SafeArea(
         child: _loading && address == null
             ? const Center(child: CircularProgressIndicator())

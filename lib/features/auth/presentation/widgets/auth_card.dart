@@ -7,10 +7,18 @@ import '../../../../core/theme/app_spacing.dart';
 /// flow, headed by the modern logo (the same asset as the
 /// splash) — login and every registration step alike.
 class AuthCard extends StatelessWidget {
-  const AuthCard({super.key, required this.title, required this.children});
+  const AuthCard({
+    super.key,
+    required this.title,
+    required this.children,
+    this.logoSize = 96,
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// 0 hides the logo (minimal screens like forgot password).
+  final double logoSize;
 
   @override
   Widget build(BuildContext context) {
@@ -32,18 +40,20 @@ class AuthCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Center(
-                    child: ClipRRect(
-                      borderRadius: AppRadius.borderXl,
-                      child: Image.asset(
-                        'assets/images/logo_ydan_biad.png',
-                        width: 96,
-                        height: 96,
-                        fit: BoxFit.cover,
+                  if (logoSize > 0) ...[
+                    Center(
+                      child: ClipRRect(
+                        borderRadius: AppRadius.borderXl,
+                        child: Image.asset(
+                          'assets/images/logo_ydan_biad.png',
+                          width: logoSize,
+                          height: logoSize,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   Text(
                     title,
                     textAlign: TextAlign.center,

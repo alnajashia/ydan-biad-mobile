@@ -394,7 +394,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get parcelDescription => 'وصف محتوى الطرد';
 
   @override
-  String get parcelDescHint => 'مثال: 2 أجهزة لابتوب';
+  String get parcelDescHint => 'مثال: 3 أجهزة لابتوب';
 
   @override
   String get ptDocuments => 'مستندات';
@@ -696,18 +696,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String receivedHeadline(int n) {
-    return 'تم استلام $n طرود من العميل';
+  String receivedHeadline(String label) {
+    return 'تم استلام $label من العميل';
   }
 
   @override
-  String deliveredHeadline(int n) {
-    return 'تم تسليم $n طرود للموصل';
-  }
-
-  @override
-  String parcelsCountLabel(int n) {
-    return '$n طرود';
+  String deliveredHeadline(String label) {
+    return 'تم تسليم $label للموصل';
   }
 
   @override
@@ -733,8 +728,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تجاوزت عدد المحاولات المسموح، اطلب رمزاً جديداً.';
 
   @override
-  String phoneAttemptsLeft(int n) {
-    return 'المحاولات المتبقية: $n';
+  String phoneAttemptsLeft(String label) {
+    return 'المحاولات المتبقية: $label';
   }
 
   @override
@@ -1215,4 +1210,149 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordRuleMin8 => '8 أحرف على الأقل';
+
+  @override
+  String get homeAddressTitle => 'عنوان «المنزل»';
+
+  @override
+  String get homeAddressSubtitle =>
+      'عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة';
+
+  @override
+  String get verifiedSince => 'مفعّل منذ';
+
+  @override
+  String get accountEditStatus => 'حالة طلب التعديل';
+
+  @override
+  String get settingsFavoritesSuggestions => 'إدارة المفضلة والاقتراحات';
+
+  @override
+  String get settingsManageFavorites => 'إدارة المفضلة';
+
+  @override
+  String get settingsManageSuggestions => 'إدارة الاقتراحات';
+
+  @override
+  String get settingsPrivacySecurity => 'الخصوصية والأمان';
+
+  @override
+  String get settingsTerms => 'الشروط والأحكام';
+
+  @override
+  String get settingsAdditional => 'إعدادات إضافية';
+
+  @override
+  String get settingsNotifications => 'الإشعارات';
+
+  @override
+  String get settingsPrices => 'أسعار الشحن والتوصيل';
+
+  @override
+  String get settingsSupport => 'الدعم والمساعدة';
+
+  @override
+  String get settingsFaq => 'الأسئلة الشائعة';
+
+  @override
+  String get settingsBranches => 'فروعنا';
+
+  @override
+  String get branchesSearchHint => 'ابحث باسم الفرع أو المدينة أو المديرية';
+
+  @override
+  String get branchesNoResults => 'لا فروع تطابق بحثك.';
+
+  @override
+  String get settingsSendReport => 'أرسل بلاغاً أو اقتراحاً';
+
+  @override
+  String get settingsCustomize => 'تخصيص التطبيق';
+
+  @override
+  String get settingsAppearance => 'مظهر التطبيق';
+
+  @override
+  String get settingsLanguage => 'لغة التطبيق';
+
+  @override
+  String get favoritesTitle => 'شحناتي المفضلة';
+
+  @override
+  String get favoritesEmpty =>
+      'لا شحنات مفضلة بعد. علّم شحنة بالقلب في شحناتي لتظهر هنا.';
+
+  @override
+  String get favoritesRemove => 'إزالة من المفضلة';
+
+  @override
+  String get suggestionsTitle => 'الاقتراحات والبلاغات';
+
+  @override
+  String get suggestionCategory => 'النوع';
+
+  @override
+  String get suggestionCategorySuggestion => 'اقتراح';
+
+  @override
+  String get suggestionCategoryReport => 'بلاغ عن مشكلة';
+
+  @override
+  String get suggestionMessage => 'اكتب اقتراحك أو بلاغك';
+
+  @override
+  String get suggestionSend => 'إرسال';
+
+  @override
+  String get suggestionSent => 'وصلنا اقتراحك، شكراً لك.';
+
+  @override
+  String get suggestionsMine => 'ما أرسلته';
+
+  @override
+  String get suggestionsEmpty => 'لم ترسل شيئاً بعد.';
+
+  @override
+  String get suggestionStatusNew => 'جديد';
+
+  @override
+  String get suggestionStatusRead => 'اطّلع عليه فريقنا';
+
+  @override
+  String get faqQ1 => 'كيف تُحسب أسعار الشحن؟';
+
+  @override
+  String get faqA1 =>
+      'بين مدينتين بسعر الكيلو في جدول الأسعار، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يوجد سعر في الجدول. تجد الأسعار في إعدادات إضافية.';
+
+  @override
+  String get faqQ2 => 'متى يظهر وزن شحنتي وسعرها؟';
+
+  @override
+  String get faqA2 =>
+      'بعد وزنها فعلاً عند الاستلام من منزلك أو في الفرع، لا قبل ذلك.';
+
+  @override
+  String get faqQ3 => 'كيف يستلم المستلم شحنته؟';
+
+  @override
+  String get faqA3 =>
+      'من فرع التسليم برمز التسليم، أو يطلب التوصيل إلى منزله من التطبيق إن كان مسجلاً وتُحسب رسوم التوصيل داخل مديريته أو مدينته.';
+
+  @override
+  String get faqQ4 => 'لماذا لا أستطيع تعديل بيانات حسابي مباشرة؟';
+
+  @override
+  String get faqA4 =>
+      'ترسل طلب تعديل من المعلومات الشخصية، ويراجعه مدير النظام ويعتمده فتتحدث بياناتك تلقائياً. عنوانك تستطيع تعديله دائماً بنفسك.';
+
+  @override
+  String get faqQ5 => 'حسابي بانتظار التفعيل، ماذا أفعل؟';
+
+  @override
+  String get faqA5 =>
+      'يراجع مدير النظام بياناتك ويفعّل حسابك، وسيصلك إشعار. حتى ذلك الحين تستطيع متابعة الإشعارات وتعديل عنوانك وطلب تعديل بياناتك.';
+
+  @override
+  String get supportBranchesEmpty => 'لا فروع مسجلة بعد.';
 }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/arabic_count.dart';
 import '../../domain/entities/shipment_outcome.dart';
 import '../widgets/outcome_widgets.dart';
 
@@ -30,7 +31,13 @@ class ShipmentReceivedScreen extends StatelessWidget {
       // Unknown count: omit the line, never invent a number.
       subtitle: outcome.parcelsCount == null
           ? ''
-          : context.l10n.receivedHeadline(outcome.parcelsCount!),
+          : context.l10n.receivedHeadline(
+              context.countLabel(
+                outcome.parcelsCount!,
+                ArabicCount.parcel,
+                grammaticalCase: ArabicCountCase.accusative,
+              ),
+            ),
       onFinish: () => Navigator.of(context).popUntil((r) => r.isFirst),
       children: [
         OutcomeSummaryCard(outcome: outcome),

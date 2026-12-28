@@ -7,6 +7,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../widgets/build_input.dart';
 import '../widgets/form_button.dart';
 import '../widgets/password_form_widgets.dart';
+import '../../../../core/widgets/app_back_button.dart';
 
 /// «تغيير كلمة المرور» from the account tab: current password +
 /// new password (with confirmation and eye toggles) →
@@ -133,7 +134,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.changePasswordTitle)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(l10n.changePasswordTitle),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.page),

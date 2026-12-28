@@ -348,7 +348,9 @@ void main() {
 
       // Find the older shipment through search and pin it too.
       await tester.enterText(find.byType(TextField), 'YB-2001');
-      await tester.tap(find.byIcon(Icons.search));
+      // First search icon is the field's button; the second is
+      // the bottom-nav circular search action.
+      await tester.tap(find.byIcon(Icons.search).first);
       await pumpUntilFound(tester, find.text('تتبع #YB-2001'));
       await pumpUntilFound(tester, find.text('تتبع الشحنة'));
       await tester.tap(find.text('تتبع الشحنة'));

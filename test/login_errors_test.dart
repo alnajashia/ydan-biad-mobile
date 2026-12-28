@@ -328,7 +328,7 @@ void main() {
       );
       expect(
         failure.message,
-        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانية',
+        'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد 37 ثانيةً',
       );
       expect(failure.retryAfterSeconds, 37);
 
@@ -341,7 +341,7 @@ void main() {
           ),
         ),
       );
-      expect(longWait.message, contains('2 دقيقة و5 ثانية'));
+      expect(longWait.message, contains('دقيقتين و5 ثوانٍ'));
     });
 
     test('Retry-After header is read when the body has no wait', () {

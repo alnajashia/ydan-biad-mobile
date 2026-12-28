@@ -82,6 +82,21 @@ class _HomeScreenState extends State<HomeScreen> {
   String _localizedStatus(BuildContext context, String status) =>
       shipmentStatusLabel(status, context.l10n);
 
+  /// «مرحباً» + first and last name only (Ahmed), never the
+  /// full multi-part name in the home header.
+  String _greeting(String? fullName) {
+    final parts = (fullName ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'مرحباً';
+    final name = parts.length == 1
+        ? parts.first
+        : '${parts.first} ${parts.last}';
+    return 'مرحباً، $name';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -121,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          user?.fullName ?? '',
+                          _greeting(user?.fullName),
                           style: context.textTheme.headlineMedium,
                         ),
                       ),

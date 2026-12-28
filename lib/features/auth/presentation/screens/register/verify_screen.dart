@@ -7,6 +7,7 @@ import '../../../../../core/errors/retry_block_store.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/arabic_count.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/otp_code_field.dart';
 import '../../cubit/phone_verification_cubit.dart';
@@ -191,7 +192,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
                 verifyDelay == 0) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                l10n.phoneAttemptsLeft(attemptsLeft),
+                l10n.phoneAttemptsLeft(
+                  context.countLabel(attemptsLeft, ArabicCount.attempt),
+                ),
                 style: context.textTheme.bodySmall?.copyWith(
                   color: AppColors.error,
                 ),

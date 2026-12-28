@@ -74,6 +74,9 @@ abstract final class ApiEndpoints {
   static const String myAccountEditRequest =
       '/customer/account-edit-requests/mine';
 
+  // Suggestions & reports to the admin.
+  static const String customerSuggestions = '/customer/suggestions';
+
   // Shipments lifecycle
   static const String customerShipments = '/customer/shipments';
   static String customerShipmentById(Object id) => '/customer/shipments/$id';

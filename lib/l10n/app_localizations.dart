@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @parcelDescHint.
   ///
   /// In ar, this message translates to:
-  /// **'مثال: 2 أجهزة لابتوب'**
+  /// **'مثال: 3 أجهزة لابتوب'**
   String get parcelDescHint;
 
   /// No description provided for @ptDocuments.
@@ -1433,20 +1433,14 @@ abstract class AppLocalizations {
   /// No description provided for @receivedHeadline.
   ///
   /// In ar, this message translates to:
-  /// **'تم استلام {n} طرود من العميل'**
-  String receivedHeadline(int n);
+  /// **'تم استلام {label} من العميل'**
+  String receivedHeadline(String label);
 
   /// No description provided for @deliveredHeadline.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسليم {n} طرود للموصل'**
-  String deliveredHeadline(int n);
-
-  /// No description provided for @parcelsCountLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'{n} طرود'**
-  String parcelsCountLabel(int n);
+  /// **'تم تسليم {label} للموصل'**
+  String deliveredHeadline(String label);
 
   /// No description provided for @phoneVerifyTitle.
   ///
@@ -1487,8 +1481,8 @@ abstract class AppLocalizations {
   /// No description provided for @phoneAttemptsLeft.
   ///
   /// In ar, this message translates to:
-  /// **'المحاولات المتبقية: {n}'**
-  String phoneAttemptsLeft(int n);
+  /// **'المحاولات المتبقية: {label}'**
+  String phoneAttemptsLeft(String label);
 
   /// No description provided for @phoneCodeSending.
   ///
@@ -2383,6 +2377,282 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'8 أحرف على الأقل'**
   String get passwordRuleMin8;
+
+  /// No description provided for @homeAddressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان «المنزل»'**
+  String get homeAddressTitle;
+
+  /// No description provided for @homeAddressSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة'**
+  String get homeAddressSubtitle;
+
+  /// No description provided for @verifiedSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل منذ'**
+  String get verifiedSince;
+
+  /// No description provided for @accountEditStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة طلب التعديل'**
+  String get accountEditStatus;
+
+  /// No description provided for @settingsFavoritesSuggestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المفضلة والاقتراحات'**
+  String get settingsFavoritesSuggestions;
+
+  /// No description provided for @settingsManageFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المفضلة'**
+  String get settingsManageFavorites;
+
+  /// No description provided for @settingsManageSuggestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الاقتراحات'**
+  String get settingsManageSuggestions;
+
+  /// No description provided for @settingsPrivacySecurity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والأمان'**
+  String get settingsPrivacySecurity;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsAdditional.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات إضافية'**
+  String get settingsAdditional;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsPrices.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الشحن والتوصيل'**
+  String get settingsPrices;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم والمساعدة'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsFaq.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get settingsFaq;
+
+  /// No description provided for @settingsBranches.
+  ///
+  /// In ar, this message translates to:
+  /// **'فروعنا'**
+  String get settingsBranches;
+
+  /// No description provided for @branchesSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الفرع أو المدينة أو المديرية'**
+  String get branchesSearchHint;
+
+  /// No description provided for @branchesNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا فروع تطابق بحثك.'**
+  String get branchesNoResults;
+
+  /// No description provided for @settingsSendReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل بلاغاً أو اقتراحاً'**
+  String get settingsSendReport;
+
+  /// No description provided for @settingsCustomize.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخصيص التطبيق'**
+  String get settingsCustomize;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظهر التطبيق'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة التطبيق'**
+  String get settingsLanguage;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحناتي المفضلة'**
+  String get favoritesTitle;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شحنات مفضلة بعد. علّم شحنة بالقلب في شحناتي لتظهر هنا.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoritesRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get favoritesRemove;
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراحات والبلاغات'**
+  String get suggestionsTitle;
+
+  /// No description provided for @suggestionCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get suggestionCategory;
+
+  /// No description provided for @suggestionCategorySuggestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح'**
+  String get suggestionCategorySuggestion;
+
+  /// No description provided for @suggestionCategoryReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلاغ عن مشكلة'**
+  String get suggestionCategoryReport;
+
+  /// No description provided for @suggestionMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اقتراحك أو بلاغك'**
+  String get suggestionMessage;
+
+  /// No description provided for @suggestionSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get suggestionSend;
+
+  /// No description provided for @suggestionSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلنا اقتراحك، شكراً لك.'**
+  String get suggestionSent;
+
+  /// No description provided for @suggestionsMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما أرسلته'**
+  String get suggestionsMine;
+
+  /// No description provided for @suggestionsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم ترسل شيئاً بعد.'**
+  String get suggestionsEmpty;
+
+  /// No description provided for @suggestionStatusNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get suggestionStatusNew;
+
+  /// No description provided for @suggestionStatusRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطّلع عليه فريقنا'**
+  String get suggestionStatusRead;
+
+  /// No description provided for @faqQ1.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تُحسب أسعار الشحن؟'**
+  String get faqQ1;
+
+  /// No description provided for @faqA1.
+  ///
+  /// In ar, this message translates to:
+  /// **'بين مدينتين بسعر الكيلو في جدول الأسعار، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يوجد سعر في الجدول. تجد الأسعار في إعدادات إضافية.'**
+  String get faqA1;
+
+  /// No description provided for @faqQ2.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى يظهر وزن شحنتي وسعرها؟'**
+  String get faqQ2;
+
+  /// No description provided for @faqA2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد وزنها فعلاً عند الاستلام من منزلك أو في الفرع، لا قبل ذلك.'**
+  String get faqA2;
+
+  /// No description provided for @faqQ3.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يستلم المستلم شحنته؟'**
+  String get faqQ3;
+
+  /// No description provided for @faqA3.
+  ///
+  /// In ar, this message translates to:
+  /// **'من فرع التسليم برمز التسليم، أو يطلب التوصيل إلى منزله من التطبيق إن كان مسجلاً وتُحسب رسوم التوصيل داخل مديريته أو مدينته.'**
+  String get faqA3;
+
+  /// No description provided for @faqQ4.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا لا أستطيع تعديل بيانات حسابي مباشرة؟'**
+  String get faqQ4;
+
+  /// No description provided for @faqA4.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترسل طلب تعديل من المعلومات الشخصية، ويراجعه مدير النظام ويعتمده فتتحدث بياناتك تلقائياً. عنوانك تستطيع تعديله دائماً بنفسك.'**
+  String get faqA4;
+
+  /// No description provided for @faqQ5.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي بانتظار التفعيل، ماذا أفعل؟'**
+  String get faqQ5;
+
+  /// No description provided for @faqA5.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجع مدير النظام بياناتك ويفعّل حسابك، وسيصلك إشعار. حتى ذلك الحين تستطيع متابعة الإشعارات وتعديل عنوانك وطلب تعديل بياناتك.'**
+  String get faqA5;
+
+  /// No description provided for @supportBranchesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا فروع مسجلة بعد.'**
+  String get supportBranchesEmpty;
 }
 
 class _AppLocalizationsDelegate

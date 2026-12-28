@@ -127,7 +127,7 @@
   "fragile": "قابل للكسر",
   "chemicals": "مواد كيميائية",
   "parcelDescription": "وصف محتوى الطرد",
-  "parcelDescHint": "مثال: 2 أجهزة لابتوب",
+  "parcelDescHint": "مثال: 3 أجهزة لابتوب",
   "ptDocuments": "مستندات",
   "ptParcel": "طرد عام",
   "ptElectronics": "إلكترونيات",
@@ -264,27 +264,19 @@
       }
     }
   },
-  "receivedHeadline": "تم استلام {n} طرود من العميل",
+  "receivedHeadline": "تم استلام {label} من العميل",
   "@receivedHeadline": {
     "placeholders": {
-      "n": {
-        "type": "int"
+      "label": {
+        "type": "String"
       }
     }
   },
-  "deliveredHeadline": "تم تسليم {n} طرود للموصل",
+  "deliveredHeadline": "تم تسليم {label} للموصل",
   "@deliveredHeadline": {
     "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "parcelsCountLabel": "{n} طرود",
-  "@parcelsCountLabel": {
-    "placeholders": {
-      "n": {
-        "type": "int"
+      "label": {
+        "type": "String"
       }
     }
   },
@@ -294,7 +286,7 @@
   "phoneResendIn": "إعادة الإرسال بعد {time}",
   "phoneWrongCode": "رمز التحقق غير صحيح، حاول مجدداً.",
   "phoneTooManyAttempts": "تجاوزت عدد المحاولات المسموح، اطلب رمزاً جديداً.",
-  "phoneAttemptsLeft": "المحاولات المتبقية: {n}",
+  "phoneAttemptsLeft": "المحاولات المتبقية: {label}",
   "phoneCodeSending": "جارٍ إرسال الرمز...",
   "phoneVerifying": "جارٍ التحقق...",
   "termsTitle": "الشروط والأحكام",
@@ -382,8 +374,8 @@
   },
   "@phoneAttemptsLeft": {
     "placeholders": {
-      "n": {
-        "type": "int"
+      "label": {
+        "type": "String"
       }
     }
   },
@@ -471,5 +463,51 @@
   "otpExpired": "انتهت صلاحية الرمز، اطلب رمزاً جديداً.",
   "otpEnterShipmentCode": "أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.",
   "codeVerified": "تم التحقق من الرمز",
-  "passwordRuleMin8": "8 أحرف على الأقل"
+  "passwordRuleMin8": "8 أحرف على الأقل",
+  "homeAddressTitle": "عنوان «المنزل»",
+  "homeAddressSubtitle": "عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة",
+  "verifiedSince": "مفعّل منذ",
+  "accountEditStatus": "حالة طلب التعديل",
+  "settingsFavoritesSuggestions": "إدارة المفضلة والاقتراحات",
+  "settingsManageFavorites": "إدارة المفضلة",
+  "settingsManageSuggestions": "إدارة الاقتراحات",
+  "settingsPrivacySecurity": "الخصوصية والأمان",
+  "settingsTerms": "الشروط والأحكام",
+  "settingsAdditional": "إعدادات إضافية",
+  "settingsNotifications": "الإشعارات",
+  "settingsPrices": "أسعار الشحن والتوصيل",
+  "settingsSupport": "الدعم والمساعدة",
+  "settingsFaq": "الأسئلة الشائعة",
+  "settingsBranches": "فروعنا",
+  "branchesSearchHint": "ابحث باسم الفرع أو المدينة أو المديرية",
+  "branchesNoResults": "لا فروع تطابق بحثك.",
+  "settingsSendReport": "أرسل بلاغاً أو اقتراحاً",
+  "settingsCustomize": "تخصيص التطبيق",
+  "settingsAppearance": "مظهر التطبيق",
+  "settingsLanguage": "لغة التطبيق",
+  "favoritesTitle": "شحناتي المفضلة",
+  "favoritesEmpty": "لا شحنات مفضلة بعد. علّم شحنة بالقلب في شحناتي لتظهر هنا.",
+  "favoritesRemove": "إزالة من المفضلة",
+  "suggestionsTitle": "الاقتراحات والبلاغات",
+  "suggestionCategory": "النوع",
+  "suggestionCategorySuggestion": "اقتراح",
+  "suggestionCategoryReport": "بلاغ عن مشكلة",
+  "suggestionMessage": "اكتب اقتراحك أو بلاغك",
+  "suggestionSend": "إرسال",
+  "suggestionSent": "وصلنا اقتراحك، شكراً لك.",
+  "suggestionsMine": "ما أرسلته",
+  "suggestionsEmpty": "لم ترسل شيئاً بعد.",
+  "suggestionStatusNew": "جديد",
+  "suggestionStatusRead": "اطّلع عليه فريقنا",
+  "faqQ1": "كيف تُحسب أسعار الشحن؟",
+  "faqA1": "بين مدينتين بسعر الكيلو في جدول الأسعار، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يوجد سعر في الجدول. تجد الأسعار في إعدادات إضافية.",
+  "faqQ2": "متى يظهر وزن شحنتي وسعرها؟",
+  "faqA2": "بعد وزنها فعلاً عند الاستلام من منزلك أو في الفرع، لا قبل ذلك.",
+  "faqQ3": "كيف يستلم المستلم شحنته؟",
+  "faqA3": "من فرع التسليم برمز التسليم، أو يطلب التوصيل إلى منزله من التطبيق إن كان مسجلاً وتُحسب رسوم التوصيل داخل مديريته أو مدينته.",
+  "faqQ4": "لماذا لا أستطيع تعديل بيانات حسابي مباشرة؟",
+  "faqA4": "ترسل طلب تعديل من المعلومات الشخصية، ويراجعه مدير النظام ويعتمده فتتحدث بياناتك تلقائياً. عنوانك تستطيع تعديله دائماً بنفسك.",
+  "faqQ5": "حسابي بانتظار التفعيل، ماذا أفعل؟",
+  "faqA5": "يراجع مدير النظام بياناتك ويفعّل حسابك، وسيصلك إشعار. حتى ذلك الحين تستطيع متابعة الإشعارات وتعديل عنوانك وطلب تعديل بياناتك.",
+  "supportBranchesEmpty": "لا فروع مسجلة بعد."
 }

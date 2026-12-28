@@ -8,6 +8,7 @@ import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
@@ -41,13 +42,14 @@ class ShipmentTrackingScreen extends StatefulWidget {
   final String? initialTrackingNumber;
 
   @override
-  State<ShipmentTrackingScreen> createState() => _ShipmentTrackingScreenState();
+  State<ShipmentTrackingScreen> createState() => ShipmentTrackingScreenState();
 }
 
 enum _TrackingMode { loading, empty, error, single, pinned }
 
-class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
+class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
   final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
   late final PinnedTrackingStore _pinStore =
       sl.isRegistered<PinnedTrackingStore>()
       ? sl<PinnedTrackingStore>()
@@ -93,12 +95,16 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
     _authSub?.cancel();
     _pinStore.pins.removeListener(_onPinsChanged);
     _searchCtrl.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
   /// Pins changed (from this screen, the history tab, anywhere):
   /// the tab reloads so it always shows the live pinned set, while a
   /// pushed details view only refreshes its pin button.
+  /// Bottom-nav search action: focus the tracking field.
+  void focusSearch() => _searchFocus.requestFocus();
+
   void _onPinsChanged() {
     if (!mounted) return;
     if (_isDetailsView) {
@@ -256,7 +262,14 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
         ),
       ),
       bottomNavigationBar: widget.onNavTap == null
-          ? AppBottomNav(currentIndex: 2, onTap: (i) => _onNavTap(context, i))
+          ? AppBottomNav(
+              currentIndex: 2,
+              onTap: (i) => _onNavTap(context, i),
+              actionIcon: Icons.search,
+              actionTooltip: context.l10n.trackingSearchHint,
+              actionEnabled: !context.watch<AuthCubit>().isPendingActivation,
+              onAction: focusSearch,
+            )
           : null,
       body: SafeArea(
         child: Column(
@@ -276,6 +289,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
                       Expanded(
                         child: TextField(
                           controller: _searchCtrl,
+                          focusNode: _searchFocus,
                           style: theme.textTheme.bodyLarge,
                           decoration: InputDecoration(
                             hintText: context.l10n.trackingSearchHint,
@@ -781,7 +795,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
                 // Unknown count shows «—», never a fabricated 0/1.
                 value: s.parcelsCount == null
                     ? '—'
-                    : context.l10n.parcelsCountLabel(s.parcelsCount!),
+                    : context.countLabel(s.parcelsCount!, ArabicCount.parcel),
               ),
             ),
             const SizedBox(width: AppSpacing.md),

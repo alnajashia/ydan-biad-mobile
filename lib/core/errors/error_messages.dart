@@ -1,3 +1,5 @@
+import '../utils/arabic_count.dart';
+
 /// UI-language holder and localized texts for API / login errors.
 ///
 /// Arabic is the default UI language; the app shell sets
@@ -82,18 +84,25 @@ abstract final class ErrorMessages {
     final wait = seconds < 1 ? 1 : seconds;
     if (ErrorMessageLocale.isEnglish) {
       final when = wait < 60
-          ? '$wait seconds'
+          ? ArabicCount.formatForLocale(wait, ArabicCount.second, 'en')
           : wait % 60 == 0
           ? '${wait ~/ 60} min'
           : '${wait ~/ 60} min ${wait % 60} sec';
       return 'Attempts are temporarily paused to protect your '
           'account. Try again in $when.';
     }
+    // «حاول بعد …» — genitive after بعد: بعد ثانية واحدة /
+    // بعد ثانيتين / بعد 5 ثوانٍ / بعد 37 ثانيةً, never
+    // «بعد 1 ثانية» or «بعد 2 دقيقة».
     final when = wait < 60
-        ? '$wait ثانية'
+        ? ArabicCount.seconds(wait, grammaticalCase: ArabicCountCase.genitive)
         : wait % 60 == 0
-        ? '${wait ~/ 60} دقيقة'
-        : '${wait ~/ 60} دقيقة و${wait % 60} ثانية';
+        ? ArabicCount.minutes(
+            wait ~/ 60,
+            grammaticalCase: ArabicCountCase.genitive,
+          )
+        : '${ArabicCount.minutes(wait ~/ 60, grammaticalCase: ArabicCountCase.genitive)}'
+              ' و${ArabicCount.seconds(wait % 60, grammaticalCase: ArabicCountCase.genitive)}';
     return 'تم إيقاف المحاولات مؤقتاً لحماية حسابك. حاول بعد $when';
   }
 
@@ -310,7 +319,10 @@ abstract final class ErrorMessages {
       ),
       'full_name' =>
         required
-            ? ErrorMessageLocale.pick('الاسم الكامل مطلوب', 'Full name is required')
+            ? ErrorMessageLocale.pick(
+                'الاسم الكامل مطلوب',
+                'Full name is required',
+              )
             : ErrorMessageLocale.pick(
                 'تحقق من الاسم الكامل المدخل',
                 'Check the full name you entered',
