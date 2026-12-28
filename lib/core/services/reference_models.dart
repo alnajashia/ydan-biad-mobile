@@ -108,6 +108,29 @@ class ReferenceCity {
   };
 }
 
+/// «رسوم التوصيل إلى المنزل» for a chosen address (Ahmed,
+/// 2026-12-28): the district's delivery price when one exists,
+/// else the city's, else null — the fee is PAID by the recipient,
+/// never free, and never invented as 0 when no price is set. The
+/// server charges exactly this on request (`home_delivery_fee`).
+double? homeDeliveryFeeFor(
+  List<ReferenceCity> cities, {
+  int? cityId,
+  int? districtId,
+}) {
+  ReferenceCity? city;
+  for (final c in cities) {
+    if (cityId != null && c.id == cityId) city = c;
+    for (final d in c.districts) {
+      if (districtId != null && d.id == districtId) {
+        if (d.deliveryPrice != null) return d.deliveryPrice;
+        city ??= c;
+      }
+    }
+  }
+  return city?.deliveryPrice;
+}
+
 class ReferenceBranch {
   const ReferenceBranch({
     required this.id,

@@ -45,6 +45,11 @@ class ReviewStep extends StatelessWidget {
         ReviewRow(label: context.l10n.revRecipient, value: draft.recipientName),
         ReviewRow(label: context.l10n.revPhone, value: draft.recipientPhone),
         ReviewRow(label: context.l10n.revGovernorate, value: draft.governorate),
+        if (draft.homeDeliveryPrepaidBySender)
+          ReviewRow(
+            label: context.l10n.homeDeliveryFeeLabel,
+            value: context.l10n.homeDeliveryPaidBySender,
+          ),
         if (!isDropOff)
           ReviewRow(
             label: context.l10n.revDeliveryAddress,

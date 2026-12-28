@@ -1130,6 +1130,12 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
                                       phoneController: _phone,
                                       altPhoneController: _altPhone,
                                       onBranchChanged: _onBranchChanged,
+                                      onPrepaidChanged: (v) =>
+                                          _cubit.updateDraft(
+                                            draft.copyWith(
+                                              homeDeliveryPrepaidBySender: v,
+                                            ),
+                                          ),
                                       branches: _branches,
                                       branchesLoading: _branchesLoading,
                                       branchesError: _branchesError,
