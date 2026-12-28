@@ -2387,7 +2387,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetPasswordButton.
   ///
   /// In ar, this message translates to:
-  /// **'تعيين كلمة المرور الجديدة'**
+  /// **'تعيين كلمة المرور'**
   String get resetPasswordButton;
 
   /// No description provided for @passwordResetSuccess.

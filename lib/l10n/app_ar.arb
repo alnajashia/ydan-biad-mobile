@@ -465,7 +465,7 @@
   "confirmPasswordLabel": "تأكيد كلمة المرور الجديدة",
   "confirmPasswordRequired": "أكّد كلمة المرور الجديدة",
   "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
-  "resetPasswordButton": "تعيين كلمة المرور الجديدة",
+  "resetPasswordButton": "تعيين كلمة المرور",
   "passwordResetSuccess": "تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.",
   "resendCodeButton": "إعادة إرسال الرمز",
   "changePasswordTitle": "تغيير كلمة المرور",

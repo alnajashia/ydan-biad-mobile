@@ -340,7 +340,7 @@ void main() {
 
         ElevatedButton resetButton() => tester.widget<ElevatedButton>(
           find.ancestor(
-            of: find.text('تعيين كلمة المرور الجديدة'),
+            of: find.text('تعيين كلمة المرور'),
             matching: find.byType(ElevatedButton),
           ),
         );

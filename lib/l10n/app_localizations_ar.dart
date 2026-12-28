@@ -1220,7 +1220,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
 
   @override
-  String get resetPasswordButton => 'تعيين كلمة المرور الجديدة';
+  String get resetPasswordButton => 'تعيين كلمة المرور';
 
   @override
   String get passwordResetSuccess =>
