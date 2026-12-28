@@ -19,7 +19,7 @@
   "genderMale": "ذكر",
   "genderFemale": "أنثى",
   "genderRequired": "اختر الجنس",
-  "agreeTermsPrefix": "الموافقة على",
+  "agreeTermsPrefix": "أوافق على",
   "termsWord": "الشروط والأحكام",
   "termsRequired": "يجب الموافقة على الشروط",
   "next": "التالي",
@@ -467,5 +467,17 @@
   "passwordSameAsCurrent": "كلمة المرور الجديدة يجب أن تختلف عن الحالية",
   "changePasswordButton": "حفظ كلمة المرور الجديدة",
   "passwordChangedSuccess": "تم تغيير كلمة المرور بنجاح.",
-  "okButton": "حسناً"
+  "okButton": "حسناً",
+  "otpSentToPhone": "أدخل رمز التحقق المرسل إلى رقم هاتفك",
+  "otpNotReceived": "لم يصلك الرمز؟",
+  "otpExpiresIn": "ينتهي الرمز خلال {time}",
+  "@otpExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpExpired": "انتهت صلاحية الرمز، اطلب رمزاً جديداً.",
+  "otpEnterShipmentCode": "أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام."
 }

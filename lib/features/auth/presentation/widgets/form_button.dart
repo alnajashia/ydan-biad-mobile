@@ -10,6 +10,7 @@ class FormButton extends StatelessWidget {
     required this.buttonName,
     required this.functionName,
     this.isLoading = false,
+    this.height = 52,
   });
 
   final String buttonName;
@@ -17,11 +18,13 @@ class FormButton extends StatelessWidget {
   /// Null = grey disabled (form not filled/changed yet).
   final VoidCallback? functionName;
   final bool isLoading;
+  final double height;
 
   @override
   Widget build(BuildContext context) => AppButton(
     label: buttonName,
     onPressed: functionName,
     isLoading: isLoading,
+    height: height,
   );
 }

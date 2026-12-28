@@ -1244,4 +1244,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get okButton => 'OK';
+
+  @override
+  String get otpSentToPhone =>
+      'Enter the verification code sent to your phone number';
+
+  @override
+  String get otpNotReceived => 'Didn\'t receive the code?';
+
+  @override
+  String otpExpiresIn(String time) {
+    return 'The code expires in $time';
+  }
+
+  @override
+  String get otpExpired => 'The code has expired. Request a new one.';
+
+  @override
+  String get otpEnterShipmentCode =>
+      'Enter the shipment verification code to complete receipt.';
 }

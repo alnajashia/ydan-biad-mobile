@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/password_visibility_toggle.dart';
+import '../../../../core/widgets/otp_code_field.dart';
 import '../../domain/entities/shipment_outcome.dart';
 import 'shipment_received_screen.dart';
 
 /// «تأكيد الاستلام» — يتحقق من رمز الاستلام عبر
-/// `POST /api/customer/shipments/{id}/verify-receipt`.
+/// `POST /api/customer/shipments/{id}/verify-receipt`, with the
+/// shared square-box code entry. Shipment codes never expire
+/// by time (valid until used once), so there is no countdown
+/// or resend here.
 class VerifyReceiptScreen extends StatefulWidget {
   const VerifyReceiptScreen({
     super.key,
@@ -27,10 +27,9 @@ class VerifyReceiptScreen extends StatefulWidget {
 }
 
 class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _code = TextEditingController();
-  bool _obscure = true;
   bool _submitting = false;
+  String? _codeError;
 
   @override
   void dispose() {
@@ -39,8 +38,15 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
   }
 
   Future<void> _confirm() async {
-    if (!(_formKey.currentState?.validate() ?? false) || _submitting) return;
-    setState(() => _submitting = true);
+    if (_submitting) return;
+    if (_code.text.trim().length != 6) {
+      setState(() => _codeError = context.l10n.verifyCodeShort);
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _codeError = null;
+    });
     try {
       var resultOutcome = widget.outcome;
       final shipmentId = widget.outcome.shipmentId;
@@ -67,7 +73,6 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.verifyReceiptTitle)),
       body: SafeArea(
@@ -78,51 +83,32 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
             AppSpacing.page,
             AppSpacing.xxl,
           ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  context.l10n.verifyCodeLabel,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium,
-                ),
-                const SizedBox(height: AppSpacing.xxxl),
-                AppTextField(
-                  label: context.l10n.verifyEnterCode,
-                  controller: _code,
-                  hint: '••••••',
-                  keyboardType: TextInputType.number,
-                  obscureText: _obscure,
-                  prefixIcon: Icons.lock_outline,
-                  suffixIcon: PasswordVisibilityToggle(
-                    obscured: _obscure,
-                    showTooltip: context.l10n.showCode,
-                    hideTooltip: context.l10n.hideCode,
-                    onToggle: () => setState(() => _obscure = !_obscure),
-                  ),
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (v) {
-                    final required = AppValidators.required(
-                      v,
-                      field: context.l10n.verifyCodeLabel,
-                    );
-                    if (required != null) return required;
-                    if (v!.trim().length < 4) {
-                      return context.l10n.verifyCodeShort;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                AppButton(
-                  label: context.l10n.confirm,
-                  onPressed: _confirm,
-                  isLoading: _submitting,
-                ),
-              ],
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OtpHeader(
+                title: context.l10n.verifyCodeLabel,
+                message: context.l10n.otpEnterShipmentCode,
+              ),
+              const SizedBox(height: AppSpacing.xxxl),
+              OtpCodeField(
+                controller: _code,
+                length: 6,
+                autofocus: true,
+                enabled: !_submitting,
+                errorText: _codeError,
+                onChanged: (_) => setState(() => _codeError = null),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              AppButton(
+                label: context.l10n.confirm,
+                height: 56,
+                onPressed: (_submitting || _code.text.trim().length != 6)
+                    ? null
+                    : _confirm,
+                isLoading: _submitting,
+              ),
+            ],
           ),
         ),
       ),

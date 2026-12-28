@@ -66,7 +66,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get genderRequired => 'اختر الجنس';
 
   @override
-  String get agreeTermsPrefix => 'الموافقة على';
+  String get agreeTermsPrefix => 'أوافق على';
 
   @override
   String get termsWord => 'الشروط والأحكام';
@@ -1228,4 +1228,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get okButton => 'حسناً';
+
+  @override
+  String get otpSentToPhone => 'أدخل رمز التحقق المرسل إلى رقم هاتفك';
+
+  @override
+  String get otpNotReceived => 'لم يصلك الرمز؟';
+
+  @override
+  String otpExpiresIn(String time) {
+    return 'ينتهي الرمز خلال $time';
+  }
+
+  @override
+  String get otpExpired => 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.';
+
+  @override
+  String get otpEnterShipmentCode =>
+      'أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.';
 }

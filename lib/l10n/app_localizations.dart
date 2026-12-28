@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @agreeTermsPrefix.
   ///
   /// In ar, this message translates to:
-  /// **'الموافقة على'**
+  /// **'أوافق على'**
   String get agreeTermsPrefix;
 
   /// No description provided for @termsWord.
@@ -2401,6 +2401,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حسناً'**
   String get okButton;
+
+  /// No description provided for @otpSentToPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز التحقق المرسل إلى رقم هاتفك'**
+  String get otpSentToPhone;
+
+  /// No description provided for @otpNotReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصلك الرمز؟'**
+  String get otpNotReceived;
+
+  /// No description provided for @otpExpiresIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي الرمز خلال {time}'**
+  String otpExpiresIn(String time);
+
+  /// No description provided for @otpExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية الرمز، اطلب رمزاً جديداً.'**
+  String get otpExpired;
+
+  /// No description provided for @otpEnterShipmentCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز التحقق الخاص بالشحنة لإتمام الاستلام.'**
+  String get otpEnterShipmentCode;
 }
 
 class _AppLocalizationsDelegate
