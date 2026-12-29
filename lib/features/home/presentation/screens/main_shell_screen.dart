@@ -18,7 +18,7 @@ import 'home_screen.dart';
 /// Pending activation: the same normal shell (tabs +
 /// notifications bell) with a pending banner, and every tab's
 /// content/actions disabled except notifications, the
-/// account-edit request and the saved «المنزل» address (those
+/// account-edit request and the saved saved address (those
 /// live on the account tab). Resuming the app re-reads the
 /// profile, so activation unlocks without signing in again.
 class MainShellScreen extends StatefulWidget {

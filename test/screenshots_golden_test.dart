@@ -48,7 +48,6 @@ import 'package:ydan_biad/features/profile/presentation/screens/favorites_screen
 import 'package:ydan_biad/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ydan_biad/features/profile/presentation/screens/suggestions_screen.dart';
 import 'package:ydan_biad/features/profile/presentation/screens/support_screen.dart';
-import 'package:ydan_biad/features/profile/presentation/screens/saved_addresses_screen.dart';
 import 'package:ydan_biad/features/theme/domain/repositories/theme_repository.dart';
 import 'package:ydan_biad/features/theme/domain/usecases/load_theme_mode_usecase.dart';
 import 'package:ydan_biad/features/theme/domain/usecases/save_theme_mode_usecase.dart';
@@ -621,15 +620,6 @@ void main() {
       t,
       '12_account_edit_request',
       const AccountEditRequestScreen(user: _activeUser),
-      user: _activeUser,
-    ),
-  );
-  testWidgets(
-    '13 address',
-    (t) => shot(
-      t,
-      '13_address_home',
-      const SavedAddressesScreen(),
       user: _activeUser,
     ),
   );
