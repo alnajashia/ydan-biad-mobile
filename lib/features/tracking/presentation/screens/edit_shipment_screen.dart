@@ -420,7 +420,7 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
                           enabled: !_branchBlocked(b),
                           child: Text(
                             _branchBlocked(b)
-                                ? '${b.name} — في مديرية الاستلام نفسها، '
+                                ? '${b.name} — في مديرية الإرسال نفسها، '
                                       'لا يمكن اختياره'
                                 : b.name,
                           ),

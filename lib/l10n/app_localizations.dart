@@ -1865,13 +1865,13 @@ abstract class AppLocalizations {
   /// No description provided for @stInTransit.
   ///
   /// In ar, this message translates to:
-  /// **'في الطريق إلى فرع الوجهة'**
+  /// **'في الطريق إلى فرع التسليم'**
   String get stInTransit;
 
   /// No description provided for @stAtDestBranch.
   ///
   /// In ar, this message translates to:
-  /// **'في فرع الوجهة'**
+  /// **'في فرع التسليم'**
   String get stAtDestBranch;
 
   /// No description provided for @stOutForDelivery.
@@ -1985,19 +1985,19 @@ abstract class AppLocalizations {
   /// No description provided for @stDescToSourceBranch.
   ///
   /// In ar, this message translates to:
-  /// **'استلم المندوب الشحنة من المرسل ويتجه بها إلى الفرع المصدر.'**
+  /// **'استلم المندوب الشحنة من المرسل ويتجه بها إلى فرع الإرسال.'**
   String get stDescToSourceBranch;
 
   /// No description provided for @stDescAtSourceBranch.
   ///
   /// In ar, this message translates to:
-  /// **'وصلت الشحنة إلى الفرع المصدر.'**
+  /// **'وصلت الشحنة إلى فرع الإرسال.'**
   String get stDescAtSourceBranch;
 
   /// No description provided for @stDescInTransit.
   ///
   /// In ar, this message translates to:
-  /// **'غادرت الشحنة فرع الإرسال باتجاه فرع المحافظة المستقبلة.'**
+  /// **'غادرت الشحنة فرع الإرسال باتجاه فرع التسليم.'**
   String get stDescInTransit;
 
   /// No description provided for @stDescAtDestBranch.
@@ -2009,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @stDescOutForDelivery.
   ///
   /// In ar, this message translates to:
-  /// **'استلم مندوب التوصيل الشحنة من فرع الوجهة ويتجه بها إلى المستلم.'**
+  /// **'استلم مندوب التوصيل الشحنة من فرع التسليم ويتجه بها إلى المستلم.'**
   String get stDescOutForDelivery;
 
   /// No description provided for @stDescDelivered.

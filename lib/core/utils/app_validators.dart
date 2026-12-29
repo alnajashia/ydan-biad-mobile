@@ -1,3 +1,4 @@
+import '../services/reference_payload.dart';
 import 'arabic_count.dart';
 
 /// Form validators matching the backend rules of ydan-biad
@@ -95,10 +96,13 @@ abstract final class AppValidators {
     if (value == null || value.isEmpty) {
       return _t('أدخل كلمة المرور', 'Enter the password');
     }
-    if (value.length < 8) {
+    // Minimum length from the reference payload limits
+    // (cached offline; built-in fallback 8 = backend rule).
+    final min = ReferenceStore.current.limits.passwordMin;
+    if (value.length < min) {
       return _t(
-        'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
-        'The password must be at least 8 characters',
+        'كلمة المرور يجب أن تكون $min أحرف على الأقل',
+        'The password must be at least $min characters',
       );
     }
     return null;

@@ -928,10 +928,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stAtSourceBranch => 'في فرع الإرسال';
 
   @override
-  String get stInTransit => 'في الطريق إلى فرع الوجهة';
+  String get stInTransit => 'في الطريق إلى فرع التسليم';
 
   @override
-  String get stAtDestBranch => 'في فرع الوجهة';
+  String get stAtDestBranch => 'في فرع التسليم';
 
   @override
   String get stOutForDelivery => 'في طريقها إلى المستلم';
@@ -991,14 +991,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stDescToSourceBranch =>
-      'استلم المندوب الشحنة من المرسل ويتجه بها إلى الفرع المصدر.';
+      'استلم المندوب الشحنة من المرسل ويتجه بها إلى فرع الإرسال.';
 
   @override
-  String get stDescAtSourceBranch => 'وصلت الشحنة إلى الفرع المصدر.';
+  String get stDescAtSourceBranch => 'وصلت الشحنة إلى فرع الإرسال.';
 
   @override
-  String get stDescInTransit =>
-      'غادرت الشحنة فرع الإرسال باتجاه فرع المحافظة المستقبلة.';
+  String get stDescInTransit => 'غادرت الشحنة فرع الإرسال باتجاه فرع التسليم.';
 
   @override
   String get stDescAtDestBranch =>
@@ -1006,7 +1005,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stDescOutForDelivery =>
-      'استلم مندوب التوصيل الشحنة من فرع الوجهة ويتجه بها إلى المستلم.';
+      'استلم مندوب التوصيل الشحنة من فرع التسليم ويتجه بها إلى المستلم.';
 
   @override
   String get stDescDelivered => 'تم تسليم الشحنة إلى المستلم بنجاح.';

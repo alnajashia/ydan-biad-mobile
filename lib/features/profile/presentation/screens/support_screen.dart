@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/reference_payload.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'suggestions_screen.dart';
@@ -17,13 +18,24 @@ class SupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final faqs = <(String, String)>[
-      (l10n.faqQ1, l10n.faqA1),
-      (l10n.faqQ2, l10n.faqA2),
-      (l10n.faqQ3, l10n.faqA3),
-      (l10n.faqQ4, l10n.faqA4),
-      (l10n.faqQ5, l10n.faqA5),
-    ];
+    // FAQ/company from the unified reference payload (cached
+    // offline) when the backend carries them; the built-in FAQ
+    // is the fallback. Company contacts are shown only when
+    // the payload actually has them — never invented.
+    final reference = ReferenceStore.current;
+    final language = Localizations.localeOf(context).languageCode;
+    final faqs = reference.faq.isNotEmpty
+        ? <(String, String)>[
+            for (final faq in reference.faq)
+              (faq.question(language), faq.answer(language)),
+          ]
+        : <(String, String)>[
+            (l10n.faqQ1, l10n.faqA1),
+            (l10n.faqQ2, l10n.faqA2),
+            (l10n.faqQ3, l10n.faqA3),
+            (l10n.faqQ4, l10n.faqA4),
+            (l10n.faqQ5, l10n.faqA5),
+          ];
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
@@ -67,6 +79,34 @@ class SupportScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+          ],
+          if (reference.companyPhone.isNotEmpty ||
+              reference.companyWhatsapp.isNotEmpty ||
+              reference.workingHours(language).isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              reference.companyName(language),
+              style: context.textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (reference.companyPhone.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.phone_outlined),
+                title: Text(reference.companyPhone),
+                contentPadding: EdgeInsets.zero,
+              ),
+            if (reference.companyWhatsapp.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.chat_outlined),
+                title: Text(reference.companyWhatsapp),
+                contentPadding: EdgeInsets.zero,
+              ),
+            if (reference.workingHours(language).isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.schedule_outlined),
+                title: Text(reference.workingHours(language)),
+                contentPadding: EdgeInsets.zero,
+              ),
           ],
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(

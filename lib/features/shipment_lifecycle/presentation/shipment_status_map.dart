@@ -1,3 +1,4 @@
+import '../../../core/services/reference_payload.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Ahmed's 9 shipment statuses (2026-12-13, STATUS-SPEC) — the
@@ -7,8 +8,8 @@ import '../../../l10n/app_localizations.dart';
 /// awaiting_pickup   عند المرسل
 /// to_source_branch  في طريقها إلى فرع الإرسال
 /// at_source_branch  في فرع الإرسال
-/// in_transit        في الطريق إلى فرع الوجهة
-/// at_destination_branch في فرع الوجهة
+/// in_transit        في الطريق إلى فرع التسليم
+/// at_destination_branch في فرع التسليم
 /// out_for_delivery  في طريقها إلى المستلم
 /// delivered         تم التسليم
 /// cancelled         ملغاة (exception)
@@ -45,22 +46,30 @@ extension ShipmentJourneyStageLabel on ShipmentJourneyStage {
   String labelFor(AppLocalizations l10n) => shipmentStatusLabel(apiValue, l10n);
 }
 
-/// Maps a raw backend status to Ahmed's label. The server also
-/// sends `status_label`; this local map keeps the UI correct even
-/// for cached/older payloads.
-String shipmentStatusLabel(String rawStatus, AppLocalizations l10n) =>
-    switch (rawStatus) {
-      'awaiting_pickup' => l10n.stAwaitingPickup,
-      'to_source_branch' => l10n.stToSourceBranch,
-      'at_source_branch' => l10n.stAtSourceBranch,
-      'in_transit' => l10n.stInTransit,
-      'at_destination_branch' => l10n.stAtDestBranch,
-      'out_for_delivery' => l10n.stOutForDelivery,
-      'delivered' => l10n.stDelivered,
-      'cancelled' => l10n.stCancelled,
-      'on_hold' => l10n.stOnHold,
-      _ => l10n.stUnknown,
-    };
+/// Maps a raw backend status to Ahmed's label. The unified
+/// reference payload (`GET /api/reference`, cached offline) is
+/// the source; the local l10n map is the fallback before the
+/// first fetch and for any status the payload does not carry.
+String shipmentStatusLabel(String rawStatus, AppLocalizations l10n) {
+  final fromReference = ReferenceStore.current.statusLabel(
+    'shipment',
+    rawStatus,
+    l10n.localeName,
+  );
+  if (fromReference != null) return fromReference;
+  return switch (rawStatus) {
+    'awaiting_pickup' => l10n.stAwaitingPickup,
+    'to_source_branch' => l10n.stToSourceBranch,
+    'at_source_branch' => l10n.stAtSourceBranch,
+    'in_transit' => l10n.stInTransit,
+    'at_destination_branch' => l10n.stAtDestBranch,
+    'out_for_delivery' => l10n.stOutForDelivery,
+    'delivered' => l10n.stDelivered,
+    'cancelled' => l10n.stCancelled,
+    'on_hold' => l10n.stOnHold,
+    _ => l10n.stUnknown,
+  };
+}
 
 /// Ahmed's description of a status (status-guide screen).
 String shipmentStatusDescription(String rawStatus, AppLocalizations l10n) =>

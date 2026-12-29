@@ -28,7 +28,7 @@ enum PickupMethod {
 /// a shipment inside one district needs no branch. This exact
 /// wording is shown wherever the rule blocks a choice.
 const String sameDistrictDeliveryBranchMessage =
-    'فرع التسليم في مديرية الاستلام نفسها، اختر فرعاً في مديرية أخرى';
+    'فرع التسليم في مديرية الإرسال نفسها، اختر فرعاً في مديرية أخرى';
 
 /// كل ما يجمعه معالج «طلب شحنة جديدة» عبر خطواته الأربع.
 /// Text fields start EMPTY — the designs' sample names are hints

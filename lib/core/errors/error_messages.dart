@@ -152,7 +152,7 @@ abstract final class ErrorMessages {
   /// wording: the delivery branch may not sit in the pickup
   /// district itself.
   static String get sameDistrictDeliveryBranch => ErrorMessageLocale.pick(
-    'فرع التسليم في مديرية الاستلام نفسها، اختر فرعاً في مديرية أخرى',
+    'فرع التسليم في مديرية الإرسال نفسها، اختر فرعاً في مديرية أخرى',
     'The delivery branch is in the pickup district itself; '
         'choose a branch in another district.',
   );
@@ -172,10 +172,10 @@ abstract final class ErrorMessages {
     'The server is temporarily unavailable. Please try again shortly.',
   );
 
-  static String get network => ErrorMessageLocale.pick(
-    'لا يوجد اتصال بالإنترنت، تحقق من الشبكة وحاول مجدداً.',
-    'No internet connection. Please check your network and try again.',
-  );
+  /// Mutations are online-only (never queued): offline, the
+  /// exact plain reason is shown and nothing is sent.
+  static String get network =>
+      ErrorMessageLocale.pick('غير متصل بالإنترنت', 'No internet connection');
 
   static String get timeout => ErrorMessageLocale.pick(
     'انتهت مهلة الاتصال بالخادم، حاول مجدداً.',
@@ -337,7 +337,7 @@ abstract final class ErrorMessages {
         // never as the raw field message.
         (lower.contains('same district') ||
                 lower.contains('pickup district') ||
-                rawMessage.contains('مديرية الاستلام') ||
+                rawMessage.contains('مديرية الإرسال') ||
                 rawMessage.contains('نفس المديرية'))
             ? sameDistrictDeliveryBranch
             : required

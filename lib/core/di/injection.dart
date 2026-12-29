@@ -12,6 +12,7 @@ import '../network/interceptors/logging_interceptor.dart';
 import '../network/interceptors/token_refresh_interceptor.dart';
 import '../network/network_info.dart';
 import '../services/customer_api_service.dart';
+import '../services/reference_payload.dart';
 import '../storage/cache_helper.dart';
 import '../storage/token_storage.dart';
 
@@ -55,9 +56,20 @@ abstract final class Injection {
       }
       return dio;
     });
-    sl.registerLazySingleton<ApiClient>(() => DioApiClient(sl()));
+    sl.registerLazySingleton<ApiClient>(
+      () => DioApiClient(sl(), networkInfo: sl<NetworkInfo>()),
+    );
     sl.registerLazySingleton<CustomerApiService>(
       () => CustomerApiService(sl<ApiClient>(), sl<CacheHelper>()),
     );
+
+    // Unified reference payload: cached copy loads immediately
+    // (offline labels/terms/FAQ), then a conditional ETag
+    // refresh runs in the background — it never blocks startup
+    // and never throws offline.
+    final reference = ReferenceStore(sl<Dio>(), cache);
+    sl.registerSingleton<ReferenceStore>(reference);
+    // ignore: discarded_futures
+    reference.refresh();
   }
 }

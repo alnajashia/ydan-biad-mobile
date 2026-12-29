@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -7,6 +8,7 @@ import 'core/constants/storage_keys.dart';
 import 'core/di/injection.dart';
 import 'core/errors/error_messages.dart';
 import 'core/network/session_guard.dart';
+import 'core/services/reference_payload.dart';
 import 'core/storage/cache_helper.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/app_validators.dart';
@@ -68,6 +70,8 @@ class YdanBiadApp extends StatelessWidget {
                   GlobalCupertinoLocalizations.delegate,
                 ],
                 home: const RootGate(),
+                builder: (context, child) =>
+                    _OfflineBanner(child: child ?? const SizedBox.shrink()),
               );
             },
           );
@@ -143,6 +147,102 @@ class _Splash extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Stale/offline notice bar: shown while the device has no
+/// connection, or after a read was served from the on-device
+/// cache («غير متصل بالإنترنت — تُعرض آخر بيانات محفوظة»).
+/// Hidden otherwise, so it never covers the normal UI. When
+/// connectivity returns it refreshes the reference payload.
+class _OfflineBanner extends StatefulWidget {
+  const _OfflineBanner({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_OfflineBanner> createState() => _OfflineBannerState();
+}
+
+class _OfflineBannerState extends State<_OfflineBanner> {
+  bool _offline = false;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      Connectivity().onConnectivityChanged.listen((results) {
+        final offline =
+            results.isEmpty ||
+            results.every((r) => r == ConnectivityResult.none);
+        if (!mounted) return;
+        if (_offline && !offline) {
+          // Back online: refresh reference data (ETag) and
+          // drop the stale notice; screens refetch on entry.
+          OfflineState.clearStale();
+          // ignore: discarded_futures
+          ReferenceStore.instance?.refresh();
+        }
+        setState(() => _offline = offline);
+      }, onError: (_) {});
+    } catch (_) {
+      // Connectivity plugin unavailable (tests/desktop): the
+      // stale-served notice below still works.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: OfflineState.staleServed,
+      builder: (context, stale, child) {
+        if (!_offline && !stale) return child!;
+        final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+        return Column(
+          children: [
+            Material(
+              color: const Color(0xFFB45309),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.cloud_off_outlined,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          isEnglish
+                              ? 'No internet connection — showing the '
+                                    'last saved data'
+                              : 'غير متصل بالإنترنت — تُعرض آخر بيانات محفوظة',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: child!),
+          ],
+        );
+      },
+      child: widget.child,
     );
   }
 }

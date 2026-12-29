@@ -11,6 +11,7 @@ import '../utils/app_validators.dart';
 import '../utils/arabic_count.dart';
 import '../utils/formatters.dart';
 import 'reference_models.dart';
+import 'reference_payload.dart';
 
 class RemoteTrackingEvent {
   const RemoteTrackingEvent({
@@ -823,6 +824,82 @@ class CustomerApiService {
         .toList();
   }
 
+  // --- Offline read cache ---
+  //
+  // The last successful live response of each account read is
+  // kept on-device. When the network fails (no connection /
+  // timeout) the cached copy is served and the shell shows the
+  // stale notice («غير متصل بالإنترنت — تُعرض آخر بيانات
+  // محفوظة»). Server refusals (401/403/422/…) are never masked
+  // by cache. Mutations are online-only (gated in
+  // DioApiClient) and invalidate these caches, so a change made
+  // online can never reappear as stale data offline.
+
+  bool _isOffline(Object error) =>
+      error is NoInternetException || error is RequestTimeoutException;
+
+  Future<T> _readCached<T>(
+    String key,
+    String slot,
+    Future<Object?> Function() fetch,
+    T Function(Object? raw) parse,
+  ) async {
+    try {
+      final raw = await fetch();
+      await _storeRaw(key, slot, raw);
+      OfflineState.clearStale();
+      return parse(raw);
+    } catch (error) {
+      if (!_isOffline(error)) rethrow;
+      final cached = _loadRaw(key, slot);
+      if (cached == null) rethrow;
+      OfflineState.markStale();
+      return parse(cached);
+    }
+  }
+
+  Future<void> _storeRaw(String key, String slot, Object? raw) async {
+    final cache = _cache;
+    if (cache == null || raw == null) return;
+    try {
+      final stored = cache.getJson(key) ?? <String, dynamic>{};
+      stored[slot] = {
+        'fetched_at': DateTime.now().toIso8601String(),
+        'data': raw,
+      };
+      await cache.setJson(key, stored);
+    } catch (_) {
+      // A failed cache write must never fail the live call.
+    }
+  }
+
+  Object? _loadRaw(String key, String slot) {
+    final stored = _cache?.getJson(key);
+    final entry = stored?[slot];
+    if (entry is Map) return entry['data'];
+    return null;
+  }
+
+  Future<void> _invalidate(List<String> keys) async {
+    final cache = _cache;
+    if (cache == null) return;
+    for (final key in keys) {
+      try {
+        await cache.remove(key);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _invalidateShipments() => _invalidate(const [
+    StorageKeys.cachedShipments,
+    StorageKeys.cachedShipmentDetails,
+    StorageKeys.cachedDashboard,
+  ]);
+
+  /// Clears every account-data cache (logout / session end).
+  Future<void> clearCustomerCache() =>
+      _invalidate(StorageKeys.customerDataCaches);
+
   // --- Phase 8: recipient lookup + parcel-type requests ---
 
   /// `GET /customer/recipients/search?phone=` — returns the
@@ -888,21 +965,25 @@ class CustomerApiService {
 
   // --- Profile / shipments ---
 
-  Future<CustomerProfile> getProfile() async {
-    final raw = await _client.get(ApiEndpoints.customerProfile);
-    return CustomerProfile.fromJson(_asMap(raw));
-  }
+  Future<CustomerProfile> getProfile() => _readCached(
+    StorageKeys.cachedProfile,
+    'main',
+    () => _client.get(ApiEndpoints.customerProfile),
+    (raw) => CustomerProfile.fromJson(_asMap(raw)),
+  );
 
-  Future<RemoteShipment> getShipment(int shipmentId) async {
-    final raw = await _client.get(
-      ApiEndpoints.customerShipmentById(shipmentId),
-    );
-    final map = _asMap(raw);
-    final shipmentMap = map['shipment'] is Map
-        ? Map<String, dynamic>.from(map['shipment'] as Map)
-        : map;
-    return RemoteShipment.fromJson(shipmentMap);
-  }
+  Future<RemoteShipment> getShipment(int shipmentId) => _readCached(
+    StorageKeys.cachedShipmentDetails,
+    'id:$shipmentId',
+    () => _client.get(ApiEndpoints.customerShipmentById(shipmentId)),
+    (raw) {
+      final map = _asMap(raw);
+      final shipmentMap = map['shipment'] is Map
+          ? Map<String, dynamic>.from(map['shipment'] as Map)
+          : map;
+      return RemoteShipment.fromJson(shipmentMap);
+    },
+  );
 
   /// Home delivery on a shipment at the destination branch.
   /// Either a saved address (`addressId`) or a free-form address
@@ -934,6 +1015,7 @@ class CustomerApiService {
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
         : map;
+    await _invalidateShipments();
     return RemoteShipment.fromJson(shipmentMap);
   }
 
@@ -943,6 +1025,7 @@ class CustomerApiService {
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
         : map;
+    await _invalidateShipments();
     return RemoteShipment.fromJson(shipmentMap);
   }
 
@@ -969,10 +1052,12 @@ class CustomerApiService {
     return null;
   }
 
-  Future<CustomerDashboardData> getDashboard() async {
-    final raw = await _client.get(ApiEndpoints.customerDashboard);
-    return CustomerDashboardData.fromJson(_asMap(raw));
-  }
+  Future<CustomerDashboardData> getDashboard() => _readCached(
+    StorageKeys.cachedDashboard,
+    'main',
+    () => _client.get(ApiEndpoints.customerDashboard),
+    (raw) => CustomerDashboardData.fromJson(_asMap(raw)),
+  );
 
   Future<CustomerShipmentsPage> getShipments({
     String? status,
@@ -986,40 +1071,70 @@ class CustomerApiService {
 
     // Every page: the backend paginates (15 by default), so a
     // single fetch silently hid shipments beyond page one while
-    // the filter counts still claimed them.
-    final shipments = <RemoteShipment>[];
-    final counts = <String, int>{};
-    var page = 1;
-    while (true) {
-      final raw = await _client.get(
-        ApiEndpoints.customerShipments,
-        queryParameters: {...params, 'per_page': 100, 'page': page},
-      );
-      final map = _asMap(raw);
-      final rawList = map['data'];
-      if (rawList is List) {
-        shipments.addAll(
-          rawList.whereType<Map>().map(
-            (e) => RemoteShipment.fromJson(Map<String, dynamic>.from(e)),
-          ),
-        );
-      }
-      if (page == 1) {
+    // the filter counts still claimed them. The raw rows are
+    // cached per filter variant and served offline (stale
+    // notice) when the network fails.
+    final slot =
+        'status=${status ?? ''}|q=${query?.trim() ?? ''}|fav=$favoritesOnly';
+    return _readCached(
+      StorageKeys.cachedShipments,
+      slot,
+      () async {
+        final rows = <Map<String, dynamic>>[];
+        final counts = <String, int>{};
+        var page = 1;
+        while (true) {
+          final raw = await _client.get(
+            ApiEndpoints.customerShipments,
+            queryParameters: {...params, 'per_page': 100, 'page': page},
+          );
+          final map = _asMap(raw);
+          final rawList = map['data'];
+          if (rawList is List) {
+            rows.addAll(
+              rawList.whereType<Map>().map((e) => Map<String, dynamic>.from(e)),
+            );
+          }
+          if (page == 1) {
+            final rawCounts = map['counts'];
+            if (rawCounts is Map) {
+              for (final entry in rawCounts.entries) {
+                counts[entry.key.toString()] =
+                    (entry.value as num?)?.toInt() ?? 0;
+              }
+            }
+          }
+          final meta = map['meta'] is Map
+              ? Map<String, dynamic>.from(map['meta'] as Map)
+              : map;
+          final lastPage = (meta['last_page'] as num?)?.toInt() ?? page;
+          if (page >= lastPage) break;
+          page++;
+        }
+        return {'data': rows, 'counts': counts};
+      },
+      (raw) {
+        final map = _asMap(raw);
+        final rawList = map['data'];
+        final shipments = rawList is List
+            ? rawList
+                  .whereType<Map>()
+                  .map(
+                    (e) =>
+                        RemoteShipment.fromJson(Map<String, dynamic>.from(e)),
+                  )
+                  .toList()
+            : const <RemoteShipment>[];
+        final counts = <String, int>{};
         final rawCounts = map['counts'];
         if (rawCounts is Map) {
           for (final entry in rawCounts.entries) {
             counts[entry.key.toString()] = (entry.value as num?)?.toInt() ?? 0;
           }
         }
-      }
-      final meta = map['meta'] is Map
-          ? Map<String, dynamic>.from(map['meta'] as Map)
-          : map;
-      final lastPage = (meta['last_page'] as num?)?.toInt() ?? page;
-      if (page >= lastPage) break;
-      page++;
-    }
-    return CustomerShipmentsPage(shipments: shipments, counts: counts);
+        return CustomerShipmentsPage(shipments: shipments, counts: counts);
+      },
+    );
   }
 
   Future<RemoteShipment> createShipment(ShipmentDraft draft) async {
@@ -1030,6 +1145,7 @@ class CustomerApiService {
       idempotencyKey: _idempotency.keyFor('create-shipment', body),
     );
     _idempotency.complete('create-shipment');
+    await _invalidateShipments();
     final map = _asMap(raw);
     final shipmentMap = map['shipment'] is Map
         ? Map<String, dynamic>.from(map['shipment'] as Map)
@@ -1128,16 +1244,18 @@ class CustomerApiService {
     return body;
   }
 
-  Future<RemoteShipment> trackShipment(String trackingNumber) async {
-    final raw = await _client.get(
-      ApiEndpoints.trackShipment(trackingNumber.trim()),
-    );
-    final map = _asMap(raw);
-    final shipmentMap = map['shipment'] is Map
-        ? Map<String, dynamic>.from(map['shipment'] as Map)
-        : map;
-    return RemoteShipment.fromJson(shipmentMap);
-  }
+  Future<RemoteShipment> trackShipment(String trackingNumber) => _readCached(
+    StorageKeys.cachedShipmentDetails,
+    'track:${trackingNumber.trim()}',
+    () => _client.get(ApiEndpoints.trackShipment(trackingNumber.trim())),
+    (raw) {
+      final map = _asMap(raw);
+      final shipmentMap = map['shipment'] is Map
+          ? Map<String, dynamic>.from(map['shipment'] as Map)
+          : map;
+      return RemoteShipment.fromJson(shipmentMap);
+    },
+  );
 
   /// Sender edit while `awaiting_pickup` — full payload, same
   /// shape as create (`StoreCustomerShipmentRequest`); the server
@@ -1150,6 +1268,7 @@ class CustomerApiService {
       ApiEndpoints.customerShipmentById(shipmentId),
       data: body,
     );
+    await _invalidateShipments();
     return _shipmentFrom(raw);
   }
 
@@ -1157,16 +1276,19 @@ class CustomerApiService {
   /// delete removes the row; cancel only changes the status).
   Future<void> deleteShipment(int shipmentId) async {
     await _client.delete(ApiEndpoints.customerShipmentById(shipmentId));
+    await _invalidateShipments();
   }
 
   Future<RemoteShipment> cancelShipment(int shipmentId) async {
     final raw = await _client.post(ApiEndpoints.cancelShipment(shipmentId));
+    await _invalidateShipments();
     return _shipmentFrom(raw);
   }
 
   /// Undo a sender cancellation: back to `awaiting_pickup`.
   Future<RemoteShipment> uncancelShipment(int shipmentId) async {
     final raw = await _client.post(ApiEndpoints.uncancelShipment(shipmentId));
+    await _invalidateShipments();
     return _shipmentFrom(raw);
   }
 
@@ -1178,16 +1300,20 @@ class CustomerApiService {
     return RemoteShipment.fromJson(shipmentMap);
   }
 
-  Future<List<CustomerSuggestion>> getMySuggestions() async {
-    final raw = await _client.get(ApiEndpoints.customerSuggestions);
-    final map = _asMap(raw);
-    final list = map['data'];
-    if (list is! List) return const [];
-    return list
-        .whereType<Map>()
-        .map((e) => CustomerSuggestion.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-  }
+  Future<List<CustomerSuggestion>> getMySuggestions() => _readCached(
+    StorageKeys.cachedSuggestions,
+    'main',
+    () => _client.get(ApiEndpoints.customerSuggestions),
+    (raw) {
+      final map = _asMap(raw);
+      final list = map['data'];
+      if (list is! List) return const <CustomerSuggestion>[];
+      return list
+          .whereType<Map>()
+          .map((e) => CustomerSuggestion.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    },
+  );
 
   Future<CustomerSuggestion> submitSuggestion({
     required String category,
@@ -1201,6 +1327,7 @@ class CustomerApiService {
       },
     );
     final map = _asMap(raw);
+    await _invalidate(const [StorageKeys.cachedSuggestions]);
     final inner = map['suggestion'] ?? map['data'] ?? map;
     return CustomerSuggestion.fromJson(Map<String, dynamic>.from(inner as Map));
   }
@@ -1210,6 +1337,7 @@ class CustomerApiService {
       ApiEndpoints.toggleFavoriteShipment(shipmentId),
     );
     final map = _asMap(raw);
+    await _invalidateShipments();
     return map['is_favorite'] == true;
   }
 
@@ -1222,6 +1350,7 @@ class CustomerApiService {
       data: {'code': code.trim()},
     );
     final map = _asMap(raw);
+    await _invalidateShipments();
     final shipment = map['shipment'] is Map
         ? RemoteShipment.fromJson(
             Map<String, dynamic>.from(map['shipment'] as Map),
@@ -1285,10 +1414,15 @@ class CustomerApiService {
           // Cache write failure must not fail the live list.
         }
       }
+      OfflineState.clearStale();
       return fetched;
-    } catch (_) {
+    } catch (error) {
+      if (!_isOffline(error)) rethrow;
       final cached = await getCachedNotifications();
-      if (cached.isNotEmpty) return cached;
+      if (cached.isNotEmpty) {
+        OfflineState.markStale();
+        return cached;
+      }
       rethrow;
     }
   }
@@ -1313,17 +1447,25 @@ class CustomerApiService {
 
   Future<void> markNotificationRead(int id) async {
     await _client.patch(ApiEndpoints.markNotificationRead(id));
+    await _invalidate(const [StorageKeys.cachedNotifications]);
   }
 
   Future<void> markAllNotificationsRead() async {
     await _client.post(ApiEndpoints.markAllNotificationsRead);
+    await _invalidate(const [StorageKeys.cachedNotifications]);
   }
 
   /// The customer's ONE saved address, or null when none is saved
   /// yet. The backend keeps a single address per customer; if a
   /// legacy list ever comes back, the default (else first) wins.
-  Future<SavedAddress?> getAddress() async {
-    final raw = await _client.get(ApiEndpoints.customerAddresses);
+  Future<SavedAddress?> getAddress() => _readCached(
+    StorageKeys.cachedAddress,
+    'main',
+    () => _client.get(ApiEndpoints.customerAddresses),
+    _parseAddress,
+  );
+
+  SavedAddress? _parseAddress(Object? raw) {
     final map = _asMap(raw);
     final data = map['data'] ?? map['address'];
     if (data is Map) {
@@ -1366,6 +1508,7 @@ class CustomerApiService {
       idempotencyKey: _idempotency.keyFor('save-address', data),
     );
     _idempotency.complete('save-address');
+    await _invalidate(const [StorageKeys.cachedAddress]);
     final map = _asMap(raw);
     final addr = map['address'] is Map
         ? Map<String, dynamic>.from(map['address'] as Map)
@@ -1380,10 +1523,12 @@ class CustomerApiService {
   /// `GET /customer/account-edit-requests/mine` — the latest
   /// request and its status/rejection reason, or null when the
   /// customer never submitted one.
-  Future<AccountEditRequest?> getMyAccountEditRequest() async {
-    final raw = await _client.get(ApiEndpoints.myAccountEditRequest);
-    return _parseAccountEditRequest(raw);
-  }
+  Future<AccountEditRequest?> getMyAccountEditRequest() => _readCached(
+    StorageKeys.cachedAccountEditRequest,
+    'main',
+    () => _client.get(ApiEndpoints.myAccountEditRequest),
+    _parseAccountEditRequest,
+  );
 
   /// `POST /customer/account-edit-requests` with exactly the
   /// requested personal fields. The profile itself does not
@@ -1412,6 +1557,7 @@ class CustomerApiService {
       idempotencyKey: _idempotency.keyFor('account-edit-request', data),
     );
     _idempotency.complete('account-edit-request');
+    await _invalidate(const [StorageKeys.cachedAccountEditRequest]);
     return _parseAccountEditRequest(raw);
   }
 
