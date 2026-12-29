@@ -284,7 +284,7 @@ Failure _validationFailure(ValidationException error) {
                   message.contains('مسجل مسبقاً')))
             ErrorMessages.identityAlreadyRegistered
           else if (entry.key == 'receiver_branch_id' &&
-              (message.contains('مديرية الاستلام') ||
+              (message.contains('مديرية الإرسال') ||
                   message.contains('نفس المديرية') ||
                   message.toLowerCase().contains('same district') ||
                   message.toLowerCase().contains('pickup district')))

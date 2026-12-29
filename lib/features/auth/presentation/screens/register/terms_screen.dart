@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/services/reference_payload.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
@@ -44,6 +45,17 @@ class _TermsScreenState extends State<TermsScreen> {
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Terms from the unified reference payload when the backend
+  /// carries them (cached offline); otherwise the built-in
+  /// draft sections below.
+  List<(String, String)> get _sections {
+    final terms = ReferenceStore.current.terms(
+      Localizations.localeOf(context).languageCode,
+    );
+    if (terms.trim().isEmpty) return _termsSections;
+    return [('الشروط والأحكام', terms.trim())];
   }
 
   void _onScroll() {
@@ -130,11 +142,11 @@ class _TermsScreenState extends State<TermsScreen> {
                       AppSpacing.page,
                       AppSpacing.xxl,
                     ),
-                    itemCount: _termsSections.length,
+                    itemCount: _sections.length,
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.md),
                     itemBuilder: (context, index) {
-                      final section = _termsSections[index];
+                      final section = _sections[index];
                       return _TermsSectionCard(
                         number: index + 1,
                         title: section.$1,

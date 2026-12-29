@@ -214,7 +214,7 @@ void main() {
     test('network and timeout errors are Arabic', () {
       expect(
         mapLoginExceptionToFailure(const NoInternetException()).message,
-        'لا يوجد اتصال بالإنترنت، تحقق من الشبكة وحاول مجدداً.',
+        'غير متصل بالإنترنت',
       );
       expect(
         mapLoginExceptionToFailure(const RequestTimeoutException()).message,
@@ -401,7 +401,7 @@ void main() {
       );
       expect(
         mapLoginExceptionToFailure(const NoInternetException()).message,
-        'No internet connection. Please check your network and try again.',
+        'No internet connection',
       );
     });
 

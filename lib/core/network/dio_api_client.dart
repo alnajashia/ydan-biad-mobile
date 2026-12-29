@@ -3,11 +3,34 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../errors/dio_error_mapper.dart';
+import '../errors/exceptions.dart';
 import 'api_client.dart';
+import 'network_info.dart';
 
 class DioApiClient implements ApiClient {
-  DioApiClient(this._dio);
+  DioApiClient(this._dio, {NetworkInfo? networkInfo})
+    : _networkInfo = networkInfo;
   final Dio _dio;
+
+  /// When wired, every mutation is gated on live connectivity:
+  /// offline it fails immediately with «غير متصل بالإنترنت»
+  /// and is NEVER queued for later sending. Reads are not
+  /// gated — cached data may serve them offline.
+  final NetworkInfo? _networkInfo;
+
+  Future<void> _requireOnline() async {
+    final info = _networkInfo;
+    if (info == null) return;
+    bool connected;
+    try {
+      connected = await info.isConnected;
+    } catch (_) {
+      // A connectivity probe failure must not block the call;
+      // the request itself will surface the real error.
+      return;
+    }
+    if (!connected) throw const NoInternetException();
+  }
 
   Options _options({required bool public, String? idempotencyKey}) => Options(
     extra: {'public': public},
@@ -40,7 +63,7 @@ class DioApiClient implements ApiClient {
     bool public = false,
     String? idempotencyKey,
     CancelToken? cancelToken,
-  }) => _send(
+  }) => _sendMutation(
     () => _dio.post<Object?>(
       path,
       data: _body(data, isFormData),
@@ -57,7 +80,7 @@ class DioApiClient implements ApiClient {
     Map<String, dynamic>? queryParameters,
     bool isFormData = false,
     CancelToken? cancelToken,
-  }) => _send(
+  }) => _sendMutation(
     () => _dio.put<Object?>(
       path,
       data: _body(data, isFormData),
@@ -74,7 +97,7 @@ class DioApiClient implements ApiClient {
     Map<String, dynamic>? queryParameters,
     bool isFormData = false,
     CancelToken? cancelToken,
-  }) => _send(
+  }) => _sendMutation(
     () => _dio.patch<Object?>(
       path,
       data: _body(data, isFormData),
@@ -90,7 +113,7 @@ class DioApiClient implements ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     CancelToken? cancelToken,
-  }) => _send(
+  }) => _sendMutation(
     () => _dio.delete<Object?>(
       path,
       data: data,
@@ -107,6 +130,7 @@ class DioApiClient implements ApiClient {
     required Map<String, String> headers,
     CancelToken? cancelToken,
   }) async {
+    await _requireOnline();
     final file = File(filePath);
     final length = await file.length();
     // A bare Dio: no API base URL and none of the app
@@ -144,7 +168,7 @@ class DioApiClient implements ApiClient {
       ...?fields,
       fieldName: await MultipartFile.fromFile(filePath),
     });
-    return _send(
+    return _sendMutation(
       () => _dio.post<Object?>(
         path,
         data: form,
@@ -159,6 +183,13 @@ class DioApiClient implements ApiClient {
     if (!isFormData || data == null) return data;
     if (data is Map<String, dynamic>) return FormData.fromMap(data);
     return data;
+  }
+
+  Future<Object?> _sendMutation(
+    Future<Response<Object?>> Function() request,
+  ) async {
+    await _requireOnline();
+    return _send(request);
   }
 
   Future<Object?> _send(Future<Response<Object?>> Function() request) async {

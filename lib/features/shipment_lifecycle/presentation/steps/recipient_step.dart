@@ -186,7 +186,7 @@ class RecipientStep extends StatelessWidget {
                   enabled: !isBlocked(b),
                   child: Text(
                     isBlocked(b)
-                        ? '${b.name} — في مديرية الاستلام نفسها، '
+                        ? '${b.name} — في مديرية الإرسال نفسها، '
                               'لا يمكن اختياره'
                         : b.name,
                   ),

@@ -27,6 +27,10 @@ abstract final class ApiEndpoints {
   static const String presignRegistrationUpload =
       '/uploads/presign-registration';
 
+  // Unified reference payload (statuses/company/terms/FAQ/
+  // limits, ETag-cached; backend PR #123)
+  static const String reference = '/reference';
+
   // Public customer reference data
   static const String refCities = '/customer/reference/cities';
   static const String refBranches = '/customer/reference/branches';

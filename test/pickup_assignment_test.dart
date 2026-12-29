@@ -134,7 +134,7 @@ void main() {
   });
 
   group('recipient step label', () {
-    testWidgets('branch field is «فرع التسليم», never «فرع الاستلام»', (
+    testWidgets('branch field is «فرع التسليم», never «فرع الإرسال»', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -152,7 +152,7 @@ void main() {
         ),
       );
       expect(find.text('فرع التسليم *'), findsOneWidget);
-      expect(find.text('فرع الاستلام'), findsNothing);
+      expect(find.text('فرع الإرسال'), findsNothing);
     });
   });
 

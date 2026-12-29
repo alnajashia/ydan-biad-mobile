@@ -51,5 +51,11 @@ class AuthLocalDataSource {
   Future<void> clearSession() async {
     await _tokens.clear();
     await _cache.remove(StorageKeys.cachedUser);
+    // The offline read caches are this account's data
+    // (shipments, address, notifications…): they never survive
+    // logout / session end on a shared device.
+    for (final key in StorageKeys.customerDataCaches) {
+      await _cache.remove(key);
+    }
   }
 }
