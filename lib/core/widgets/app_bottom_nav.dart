@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../extensions/context_extensions.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Floating pill bottom navigation (الرئيسية / شحناتي / تتبع /
-/// حسابي) with a separate circular action button beside it
-/// (Ahmed's reference): the selected tab is an orange pill
-/// with icon + label, the rest are quiet icons with small
-/// labels, on a rounded surface bar with a flat border
-/// and no shadow anywhere (Ahmed). The
-/// round action button (create on Home, search on Shipments /
-/// Tracking, none on Account) floats next to the bar in the
-/// same surface style; disabled it greys out and ignores taps
-/// (pending activation). Tab badges are brand-orange with a
-/// surface ring so they read on light and dark alike.
+/// Bottom navigation in Ahmed's reference style: a separate
+/// circular action button at the far left (create on Home,
+/// search on Shipments / Tracking, none on Account) and the
+/// tabs in a dark pill bar at the far right. The selected tab
+/// is a filled pill with a filled icon + its label; every
+/// unselected tab is its icon only. Brand orange action
+/// button and badges, flat border, no shadow anywhere.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -31,7 +28,7 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   /// Icon of the separate circular action button; null hides it
-  /// (Account tab) and the pill bar takes the full width.
+  /// (Account tab) and the pill bar stays at the far right.
   final IconData? actionIcon;
   final VoidCallback? onAction;
   final bool actionEnabled;
@@ -40,23 +37,32 @@ class AppBottomNav extends StatelessWidget {
   /// Brand badge counts by tab index (0 hides the badge).
   final Map<int, int> badges;
 
-  static const List<IconData> icons = [
-    Icons.home_outlined,
-    Icons.inventory_2_outlined,
-    Icons.gps_fixed,
-    Icons.person_outline,
+  // Ahmed approved downloaded SVG icons: Phosphor for every
+  // tab/action except Account, which is Tabler user.
+  // (outline, filled) asset pairs; licenses beside the assets.
+  static const List<(String, String)> _icons = [
+    ('assets/icons/nav/house.svg', 'assets/icons/nav/house-fill.svg'),
+    ('assets/icons/nav/package.svg', 'assets/icons/nav/package-fill.svg'),
+    ('assets/icons/nav/crosshair.svg', 'assets/icons/nav/crosshair-fill.svg'),
+    (
+      'assets/icons/nav/tabler-user.svg',
+      'assets/icons/nav/tabler-user-filled.svg',
+    ),
   ];
 
-  static const List<IconData> activeIcons = [
-    Icons.home_rounded,
-    Icons.inventory_2_rounded,
-    Icons.gps_fixed,
-    Icons.person_rounded,
-  ];
+  // Reference bar: near-black pill, grey filled selected pill,
+  // white icons — in dark mode a deeper bar than the canvas
+  // with the muted dark surface as the selected fill.
+  static const Color _barLight = Color(0xFF111318);
+  static const Color _selectedLight = Color(0xFF3A3F4B);
+  static const Color _barDark = Color(0xFF171C28);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final barColor = dark ? _barDark : _barLight;
+    final selectedColor = dark ? AppColors.surfaceMutedDark : _selectedLight;
     final labels = [
       context.l10n.navHome,
       context.l10n.navShipments,
@@ -64,58 +70,25 @@ class AppBottomNav extends StatelessWidget {
       context.l10n.navAccount,
     ];
     final bar = Container(
-      height: 70,
+      height: 64,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: barColor,
         borderRadius: AppRadius.borderPill,
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        border: Border.all(color: dark ? AppColors.borderDark : _barLight),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < icons.length; i++)
-            Expanded(
-              flex: 1,
-              child: InkWell(
-                onTap: () => onTap(i),
-                borderRadius: AppRadius.borderPill,
-                child: AnimatedContainer(
-                  duration: AppDurations.normal,
-                  curve: Curves.easeOut,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 3,
-                    horizontal: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: i == currentIndex
-                        ? AppColors.primary
-                        : AppColors.transparent,
-                    borderRadius: AppRadius.borderPill,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _badgedIcon(context, i),
-                      const SizedBox(height: 3),
-                      Text(
-                        labels[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: i == currentIndex
-                              ? AppColors.onPrimary
-                              : theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
+      // Tab order follows the app language (home first,
+      // rightmost in Arabic) regardless of the fixed outer
+      // positions.
+      child: Directionality(
+        textDirection: Directionality.of(context),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < _icons.length; i++)
+              _tab(context, i, labels[i], barColor, selectedColor),
+          ],
+        ),
       ),
     );
     return SafeArea(
@@ -127,27 +100,96 @@ class AppBottomNav extends StatelessWidget {
           AppSpacing.lg,
           AppSpacing.md,
         ),
-        child: Row(
-          children: [
-            Expanded(child: bar),
-            if (actionIcon != null) ...[
-              const SizedBox(width: AppSpacing.md),
-              _actionButton(context),
+        // Positions are fixed by Ahmed's reference in both
+        // languages: action button far left, tabs far right.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              if (actionIcon != null) _actionButton(context),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: bar,
+                  ),
+                ),
+              ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _badgedIcon(BuildContext context, int i) {
-    final theme = Theme.of(context);
-    final icon = Icon(
-      i == currentIndex ? activeIcons[i] : icons[i],
-      size: 29,
-      color: i == currentIndex
-          ? AppColors.onPrimary
-          : theme.colorScheme.onSurfaceVariant,
+  Widget _tab(
+    BuildContext context,
+    int i,
+    String label,
+    Color barColor,
+    Color selectedColor,
+  ) {
+    final selected = i == currentIndex;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: () => onTap(i),
+        borderRadius: AppRadius.borderPill,
+        child: AnimatedContainer(
+          duration: AppDurations.normal,
+          curve: Curves.easeOut,
+          height: 54,
+          constraints: const BoxConstraints(minWidth: 42),
+          padding: EdgeInsets.symmetric(horizontal: selected ? 13 : 7),
+          decoration: BoxDecoration(
+            color: selected ? selectedColor : AppColors.transparent,
+            borderRadius: AppRadius.borderPill,
+          ),
+          child: AnimatedSize(
+            duration: AppDurations.normal,
+            curve: Curves.easeOut,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _badgedIcon(context, i, barColor, selectedColor),
+                if (selected) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _badgedIcon(
+    BuildContext context,
+    int i,
+    Color barColor,
+    Color selectedColor,
+  ) {
+    final selected = i == currentIndex;
+    final icon = _NavSvgIcon(
+      key: ValueKey('bottom-nav-icon-$i'),
+      asset: selected ? _icons[i].$2 : _icons[i].$1,
+      size: 24,
+      color: selected
+          ? AppColors.white
+          : AppColors.white.withValues(alpha: 0.88),
     );
     final count = badges[i] ?? 0;
     if (count <= 0) return icon;
@@ -165,12 +207,7 @@ class AppBottomNav extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.primary,
               borderRadius: AppRadius.borderPill,
-              border: Border.all(
-                color: i == currentIndex
-                    ? AppColors.onPrimary
-                    : theme.colorScheme.surface,
-                width: 1.5,
-              ),
+              border: Border.all(color: barColor, width: 1.5),
             ),
             child: Text(
               count > 9 ? '9+' : '$count',
@@ -204,20 +241,25 @@ class AppBottomNav extends StatelessWidget {
           onTap: enabled ? onAction : null,
           child: SizedBox(
             width: 64,
-            height: 70,
-            // The «+» is a bold glyph, not a thin icon (Ahmed).
+            height: 64,
             child: Center(
               child: actionIcon == Icons.add_rounded
-                  ? Text(
-                      '+',
-                      style: TextStyle(
-                        fontSize: 36,
-                        height: 1,
-                        fontWeight: FontWeight.w900,
-                        color: enabled
-                            ? AppColors.onPrimary
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
+                  ? _NavSvgIcon(
+                      key: const ValueKey('bottom-nav-action-add'),
+                      asset: 'assets/icons/nav/plus.svg',
+                      size: 30,
+                      color: enabled
+                          ? AppColors.onPrimary
+                          : theme.colorScheme.onSurfaceVariant,
+                    )
+                  : actionIcon == Icons.search
+                  ? _NavSvgIcon(
+                      key: const ValueKey('bottom-nav-action-search'),
+                      asset: 'assets/icons/nav/magnifying-glass.svg',
+                      size: 27,
+                      color: enabled
+                          ? AppColors.onPrimary
+                          : theme.colorScheme.onSurfaceVariant,
                     )
                   : Icon(
                       actionIcon,
@@ -234,4 +276,27 @@ class AppBottomNav extends StatelessWidget {
     final tooltip = actionTooltip;
     return tooltip == null ? button : Tooltip(message: tooltip, child: button);
   }
+}
+
+/// Downloaded SVG icon (Phosphor, Tabler for Account),
+/// tinted to [color]; outline unselected, filled selected.
+class _NavSvgIcon extends StatelessWidget {
+  const _NavSvgIcon({
+    super.key,
+    required this.asset,
+    required this.size,
+    required this.color,
+  });
+
+  final String asset;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.asset(
+    asset,
+    width: size,
+    height: size,
+    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+  );
 }
