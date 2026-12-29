@@ -268,8 +268,8 @@ void main() {
       api.listShipments = [];
       await pumpTracking(tester);
 
-      await pumpUntilFound(tester, find.text('لا يوجد أي شحنات تتبعها حالياً'));
-      expect(find.text('لا يوجد أي شحنات تتبعها حالياً'), findsOneWidget);
+      await pumpUntilFound(tester, find.text('لا توجد شحنات بعد'));
+      expect(find.text('لا توجد شحنات بعد'), findsOneWidget);
       // The old hardcoded sample shipment must never come back.
       expect(find.textContaining('1028'), findsNothing);
       expect(find.text('صنعاء'), findsNothing);
