@@ -553,8 +553,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get branchCode => 'رمز تأكيد التسليم للفرع';
 
   @override
-  String get giveCodeToBranch =>
-      'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة للفرع للتأكيد انك قمت بتسليم الشحنة';
+  String get giveCodeToBranch => 'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة';
 
   @override
   String get codeCopied => 'تم نسخ الرمز';
@@ -593,7 +592,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackingTabTitle => 'تتبع الشحنات';
 
   @override
-  String get trackingEmpty => 'لا يوجد أي شحنات تتبعها حالياً';
+  String get trackingEmpty => 'لا توجد شحنات بعد';
 
   @override
   String get trackShipmentAction => 'تتبع الشحنة';
@@ -709,8 +708,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneVerifyTitle => 'التحقق من رقم الهاتف';
 
   @override
-  String get phoneVerifyHint =>
-      'أدخل رمز التحقق الخاص برقم هاتفك — سيتم تأكيد الرقم قبل إكمال التسجيل.';
+  String get phoneVerifyHint => 'أدخل رمز التحقق الخاص برقم هاتفك';
 
   @override
   String get phoneResend => 'إعادة إرسال الكود';
@@ -769,7 +767,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل الأسعار. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
-  String get pricesCachedNote => 'الأسعار المعروضة محفوظة من آخر تحميل.';
+  String get pricesCachedNote => 'الأسعار من آخر تحميل';
 
   @override
   String get priceFlat => 'السعر الثابت';
@@ -807,14 +805,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recipientLookupTitle => 'رقم المستلم';
 
   @override
-  String get recipientLookupHint =>
-      'أدخل رقم هاتف المستلم للبحث عنه، أو تخطَّ للمتابعة يدوياً.';
+  String get recipientLookupHint => 'أدخل رقم هاتف المستلم';
 
   @override
   String get recipientSearchButton => 'بحث';
 
   @override
-  String get recipientNotFound => 'الرقم غير مسجل، أكمل بيانات المستلم يدوياً.';
+  String get recipientNotFound => 'الرقم غير مسجل';
 
   @override
   String get recipientAutofillTitle => 'هل تريد تعبئة بيانات المستلم تلقائياً؟';
@@ -844,7 +841,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestTypeDescLabel => 'وصف (اختياري)';
 
   @override
-  String get requestTypeSent => 'تم إرسال طلبك، وستتم مراجعته من قبل الإدارة.';
+  String get requestTypeSent => 'تم إرسال طلبك';
 
   @override
   String get requestTypeFailed => 'تعذّر إرسال الطلب، حاول مجدداً.';
@@ -866,8 +863,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickupOtpHint => 'أعطِ هذا الرمز للموصّل عند الاستلام.';
 
   @override
-  String get pickupOtpNotAvailable =>
-      'لم يصل رمز الاستلام بعد — ستجده في إشعاراتك.';
+  String get pickupOtpNotAvailable => 'لم يصل رمز الاستلام بعد';
 
   @override
   String get homeDeliveryTitle => 'توصيل للمنزل';
@@ -1058,8 +1054,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shipmentDeletedMsg => 'تم حذف الشحنة نهائياً.';
 
   @override
-  String get shipmentCancelledMsg =>
-      'تم إلغاء الشحنة. يمكنك إعادة تفعيلها متى أردت.';
+  String get shipmentCancelledMsg => 'تم إلغاء الشحنة';
 
   @override
   String get shipmentReactivatedMsg => 'تمت إعادة تفعيل الشحنة.';
@@ -1113,8 +1108,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotPasswordTitle => 'استعادة كلمة المرور';
 
   @override
-  String get forgotPasswordHint =>
-      'أدخل رقم هاتفك وسنرسل لك رمز تحقق عبر رسالة نصية لتعيين كلمة مرور جديدة.';
+  String get forgotPasswordHint => 'أدخل رقم هاتفك';
 
   @override
   String get sendCodeButton => 'إرسال رمز التحقق';
@@ -1215,8 +1209,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeAddressTitle => 'عنوان «المنزل»';
 
   @override
-  String get homeAddressSubtitle =>
-      'عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة';
+  String get homeAddressSubtitle => 'العنوان';
 
   @override
   String get verifiedSince => 'مفعّل منذ';
@@ -1279,8 +1272,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get favoritesTitle => 'شحناتي المفضلة';
 
   @override
-  String get favoritesEmpty =>
-      'لا شحنات مفضلة بعد. علّم شحنة بالقلب في شحناتي لتظهر هنا.';
+  String get favoritesEmpty => 'لا توجد شحنات مفضلة بعد';
 
   @override
   String get favoritesRemove => 'إزالة من المفضلة';

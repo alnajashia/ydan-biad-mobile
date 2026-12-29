@@ -559,7 +559,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giveCodeToBranch =>
-      'Give this code to the branch employee when you hand over the shipment, to confirm the delivery';
+      'Give this code to the branch employee when you hand over the shipment';
 
   @override
   String get codeCopied => 'Code copied';
@@ -598,7 +598,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingTabTitle => 'Track shipments';
 
   @override
-  String get trackingEmpty => 'You are not tracking any shipments right now';
+  String get trackingEmpty => 'No shipments yet';
 
   @override
   String get trackShipmentAction => 'Track shipment';
@@ -715,7 +715,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneVerifyHint =>
-      'Enter the verification code for your phone number — the number is confirmed before registration continues.';
+      'Enter the verification code for your phone number';
 
   @override
   String get phoneResend => 'Resend code';
@@ -774,7 +774,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load prices. Check your connection and try again.';
 
   @override
-  String get pricesCachedNote => 'Prices shown are from the last load.';
+  String get pricesCachedNote => 'Prices from the last load';
 
   @override
   String get priceFlat => 'Flat price';
@@ -812,15 +812,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipientLookupTitle => 'Recipient phone number';
 
   @override
-  String get recipientLookupHint =>
-      'Enter the recipient\'s phone number to look them up, or skip to continue manually.';
+  String get recipientLookupHint => 'Enter the recipient\'s phone number';
 
   @override
   String get recipientSearchButton => 'Search';
 
   @override
-  String get recipientNotFound =>
-      'This number is not registered, fill in the recipient details manually.';
+  String get recipientNotFound => 'Number not registered';
 
   @override
   String get recipientAutofillTitle =>
@@ -851,8 +849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestTypeDescLabel => 'Description (optional)';
 
   @override
-  String get requestTypeSent =>
-      'Your request was sent and will be reviewed by the administration.';
+  String get requestTypeSent => 'Your request was sent';
 
   @override
   String get requestTypeFailed => 'Could not send the request, try again.';
@@ -875,8 +872,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupOtpHint => 'Give this code to the courier at pickup.';
 
   @override
-  String get pickupOtpNotAvailable =>
-      'The pickup code is not available yet — you will find it in your notifications.';
+  String get pickupOtpNotAvailable => 'The pickup code has not arrived yet';
 
   @override
   String get homeDeliveryTitle => 'Home delivery';
@@ -1075,8 +1071,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shipmentDeletedMsg => 'Shipment permanently deleted.';
 
   @override
-  String get shipmentCancelledMsg =>
-      'Shipment cancelled. You can reactivate it any time.';
+  String get shipmentCancelledMsg => 'Shipment cancelled';
 
   @override
   String get shipmentReactivatedMsg => 'Shipment reactivated.';
@@ -1130,8 +1125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPasswordTitle => 'Recover password';
 
   @override
-  String get forgotPasswordHint =>
-      'Enter your phone number and we will text you a verification code to set a new password.';
+  String get forgotPasswordHint => 'Enter your phone number';
 
   @override
   String get sendCodeButton => 'Send verification code';
@@ -1234,7 +1228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAddressTitle => 'Home address';
 
   @override
-  String get homeAddressSubtitle => 'Your one saved address, directly editable';
+  String get homeAddressSubtitle => 'Address';
 
   @override
   String get verifiedSince => 'Activated since';
@@ -1297,8 +1291,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesTitle => 'My favorite shipments';
 
   @override
-  String get favoritesEmpty =>
-      'No favorite shipments yet. Mark a shipment with the heart in My Shipments to see it here.';
+  String get favoritesEmpty => 'No favorite shipments yet';
 
   @override
   String get favoritesRemove => 'Remove from favorites';

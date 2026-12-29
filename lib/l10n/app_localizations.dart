@@ -1175,7 +1175,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveCodeToBranch.
   ///
   /// In ar, this message translates to:
-  /// **'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة للفرع للتأكيد انك قمت بتسليم الشحنة'**
+  /// **'اعط هذا الرمز لموظف الفرع عند تسليم الشحنة'**
   String get giveCodeToBranch;
 
   /// No description provided for @codeCopied.
@@ -1253,7 +1253,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد أي شحنات تتبعها حالياً'**
+  /// **'لا توجد شحنات بعد'**
   String get trackingEmpty;
 
   /// No description provided for @trackShipmentAction.
@@ -1451,7 +1451,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneVerifyHint.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل رمز التحقق الخاص برقم هاتفك — سيتم تأكيد الرقم قبل إكمال التسجيل.'**
+  /// **'أدخل رمز التحقق الخاص برقم هاتفك'**
   String get phoneVerifyHint;
 
   /// No description provided for @phoneResend.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @pricesCachedNote.
   ///
   /// In ar, this message translates to:
-  /// **'الأسعار المعروضة محفوظة من آخر تحميل.'**
+  /// **'الأسعار من آخر تحميل'**
   String get pricesCachedNote;
 
   /// No description provided for @priceFlat.
@@ -1625,7 +1625,7 @@ abstract class AppLocalizations {
   /// No description provided for @recipientLookupHint.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل رقم هاتف المستلم للبحث عنه، أو تخطَّ للمتابعة يدوياً.'**
+  /// **'أدخل رقم هاتف المستلم'**
   String get recipientLookupHint;
 
   /// No description provided for @recipientSearchButton.
@@ -1637,7 +1637,7 @@ abstract class AppLocalizations {
   /// No description provided for @recipientNotFound.
   ///
   /// In ar, this message translates to:
-  /// **'الرقم غير مسجل، أكمل بيانات المستلم يدوياً.'**
+  /// **'الرقم غير مسجل'**
   String get recipientNotFound;
 
   /// No description provided for @recipientAutofillTitle.
@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestTypeSent.
   ///
   /// In ar, this message translates to:
-  /// **'تم إرسال طلبك، وستتم مراجعته من قبل الإدارة.'**
+  /// **'تم إرسال طلبك'**
   String get requestTypeSent;
 
   /// No description provided for @requestTypeFailed.
@@ -1739,7 +1739,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupOtpNotAvailable.
   ///
   /// In ar, this message translates to:
-  /// **'لم يصل رمز الاستلام بعد — ستجده في إشعاراتك.'**
+  /// **'لم يصل رمز الاستلام بعد'**
   String get pickupOtpNotAvailable;
 
   /// No description provided for @homeDeliveryTitle.
@@ -2099,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @shipmentCancelledMsg.
   ///
   /// In ar, this message translates to:
-  /// **'تم إلغاء الشحنة. يمكنك إعادة تفعيلها متى أردت.'**
+  /// **'تم إلغاء الشحنة'**
   String get shipmentCancelledMsg;
 
   /// No description provided for @shipmentReactivatedMsg.
@@ -2201,7 +2201,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotPasswordHint.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل رقم هاتفك وسنرسل لك رمز تحقق عبر رسالة نصية لتعيين كلمة مرور جديدة.'**
+  /// **'أدخل رقم هاتفك'**
   String get forgotPasswordHint;
 
   /// No description provided for @sendCodeButton.
@@ -2387,7 +2387,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAddressSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'عنوانك المحفوظ الوحيد، قابل للتعديل مباشرة'**
+  /// **'العنوان'**
   String get homeAddressSubtitle;
 
   /// No description provided for @verifiedSince.
@@ -2513,7 +2513,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoritesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا شحنات مفضلة بعد. علّم شحنة بالقلب في شحناتي لتظهر هنا.'**
+  /// **'لا توجد شحنات مفضلة بعد'**
   String get favoritesEmpty;
 
   /// No description provided for @favoritesRemove.
