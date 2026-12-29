@@ -31,14 +31,17 @@ abstract final class AppColors {
   static const Color borderStrong = Color(0xFFCBD2DF);
   static const Color divider = Color(0xFFECEFF4);
 
-  // Dark surfaces & text
-  static const Color backgroundDark = Color(0xFF252B3A);
-  static const Color surfaceDark = Color(0xFF30384B);
-  static const Color surfaceMutedDark = Color(0xFF3C455C);
+  // Dark surfaces & text — near-black canvas restored from Ahmed's
+  // reference screenshot (2026-12-29): background #101116, cards
+  // #191C25. Muted/border steps stay close so surfaces read as
+  // black, not light grey.
+  static const Color backgroundDark = Color(0xFF101116);
+  static const Color surfaceDark = Color(0xFF191C25);
+  static const Color surfaceMutedDark = Color(0xFF222633);
   static const Color textPrimaryDark = Color(0xFFF9FAFB);
-  static const Color textSecondaryDark = Color(0xFFB6BECF);
-  static const Color borderDark = Color(0xFF4A536C);
-  static const Color dividerDark = Color(0xFF414A61);
+  static const Color textSecondaryDark = Color(0xFFA8B0C2);
+  static const Color borderDark = Color(0xFF2C3244);
+  static const Color dividerDark = Color(0xFF242938);
 
   // Semantic — High-contrast foreground + soft tint pairs
   static const Color success = Color(0xFF15803D);
