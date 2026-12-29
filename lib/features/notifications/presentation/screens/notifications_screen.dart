@@ -137,29 +137,38 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.notifTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'تحديث',
-            onPressed: _loading
-                ? null
-                : () async {
-                    await context.read<AuthCubit>().refreshProfile();
-                    await _load();
-                  },
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'تحديث',
+                  onPressed: _loading
+                      ? null
+                      : () async {
+                          await context.read<AuthCubit>().refreshProfile();
+                          await _load();
+                        },
+                ),
+                TextButton.icon(
+                  onPressed: _hasUnread && !_markingAll ? _markAllRead : null,
+                  icon: _markingAll
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.done_all),
+                  label: Text(context.l10n.markAllRead),
+                ),
+              ],
+            ),
           ),
-          TextButton.icon(
-            onPressed: _hasUnread && !_markingAll ? _markAllRead : null,
-            icon: _markingAll
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.done_all),
-            label: Text(context.l10n.markAllRead),
-          ),
-        ],
+        ),
       ),
       body: SafeArea(
         child: Padding(
