@@ -65,7 +65,7 @@ void main() {
           body: ShipmentCard(
             id: 'YD123456',
             route: 'تعز - صنعاء',
-            status: 'بانتظار مندوب استلام الشحنة',
+            status: 'عند المرسل',
           ),
         ),
       ),
@@ -74,7 +74,7 @@ void main() {
     final route = tester.getSize(find.text('تعز - صنعاء'));
     // Route text keeps a real width, not one letter per line.
     expect(route.width, greaterThan(60));
-    expect(find.text('بانتظار مندوب استلام الشحنة'), findsOneWidget);
+    expect(find.text('عند المرسل'), findsOneWidget);
   });
 
   testWidgets('forward arrow sits at label end in RTL (item 2)', (

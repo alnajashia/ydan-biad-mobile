@@ -1961,7 +1961,7 @@ abstract class AppLocalizations {
   /// No description provided for @stAwaitingPickup.
   ///
   /// In ar, this message translates to:
-  /// **'بانتظار مندوب استلام الشحنة'**
+  /// **'عند المرسل'**
   String get stAwaitingPickup;
 
   /// No description provided for @stToSourceBranch.
@@ -2087,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @shipmentReactivateConfirmBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستعود الشحنة إلى حالة «بانتظار مندوب استلام الشحنة» وتستكمل رحلتها.'**
+  /// **'ستعود الشحنة إلى حالة «عند المرسل» وتستكمل رحلتها.'**
   String get shipmentReactivateConfirmBody;
 
   /// No description provided for @shipmentDeletedMsg.

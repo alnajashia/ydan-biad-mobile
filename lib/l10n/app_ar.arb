@@ -380,7 +380,7 @@
     }
   },
   "copyCode": "نسخ الرمز",
-  "stAwaitingPickup": "بانتظار مندوب استلام الشحنة",
+  "stAwaitingPickup": "عند المرسل",
   "stToSourceBranch": "في طريقها إلى فرع الإرسال",
   "stOnHold": "معلقة",
   "stDescAwaitingPickup": "الشحنة ما زالت لدى المرسل، وينتظر وصول المندوب لاستلامها.",
@@ -401,7 +401,7 @@
   "shipmentCancelConfirmTitle": "إلغاء الشحنة؟",
   "shipmentCancelConfirmBody": "لن يُرسل مندوب لاستلام الشحنة، وستبقى الشحنة محفوظة ويمكنك إعادة تفعيلها بنفسك لاحقاً لاستكمال رحلتها.",
   "shipmentReactivateConfirmTitle": "إعادة تفعيل الشحنة؟",
-  "shipmentReactivateConfirmBody": "ستعود الشحنة إلى حالة «بانتظار مندوب استلام الشحنة» وتستكمل رحلتها.",
+  "shipmentReactivateConfirmBody": "ستعود الشحنة إلى حالة «عند المرسل» وتستكمل رحلتها.",
   "shipmentDeletedMsg": "تم حذف الشحنة نهائياً.",
   "shipmentCancelledMsg": "تم إلغاء الشحنة. يمكنك إعادة تفعيلها متى أردت.",
   "shipmentReactivatedMsg": "تمت إعادة تفعيل الشحنة.",
