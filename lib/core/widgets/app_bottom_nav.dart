@@ -70,6 +70,7 @@ class AppBottomNav extends StatelessWidget {
       context.l10n.navAccount,
     ];
     final bar = Container(
+      key: const ValueKey('bottom-nav-bar'),
       height: 64,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -83,10 +84,12 @@ class AppBottomNav extends StatelessWidget {
       child: Directionality(
         textDirection: Directionality.of(context),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < _icons.length; i++)
-              _tab(context, i, labels[i], barColor, selectedColor),
+              Expanded(
+                flex: i == currentIndex ? 3 : 1,
+                child: _tab(context, i, labels[i], barColor, selectedColor),
+              ),
           ],
         ),
       ),
@@ -106,17 +109,13 @@ class AppBottomNav extends StatelessWidget {
           textDirection: TextDirection.ltr,
           child: Row(
             children: [
-              if (actionIcon != null) _actionButton(context),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: bar,
-                  ),
-                ),
-              ),
+              if (actionIcon != null) ...[
+                _actionButton(context),
+                // Small fixed gap (Ahmed): the pill stretches
+                // up close to the circular button.
+                const SizedBox(width: 10),
+              ],
+              Expanded(child: bar),
             ],
           ),
         ),
@@ -143,15 +142,14 @@ class AppBottomNav extends StatelessWidget {
           duration: AppDurations.normal,
           curve: Curves.easeOut,
           height: 54,
-          constraints: const BoxConstraints(minWidth: 42),
-          padding: EdgeInsets.symmetric(horizontal: selected ? 13 : 7),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: selected ? 8 : 4),
           decoration: BoxDecoration(
             color: selected ? selectedColor : AppColors.transparent,
             borderRadius: AppRadius.borderPill,
           ),
-          child: AnimatedSize(
-            duration: AppDurations.normal,
-            curve: Curves.easeOut,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -162,7 +160,7 @@ class AppBottomNav extends StatelessWidget {
                     label,
                     maxLines: 1,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontSize: 15,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppColors.white,
                     ),
@@ -186,7 +184,7 @@ class AppBottomNav extends StatelessWidget {
     final icon = _NavSvgIcon(
       key: ValueKey('bottom-nav-icon-$i'),
       asset: selected ? _icons[i].$2 : _icons[i].$1,
-      size: 24,
+      size: 27,
       color: selected
           ? AppColors.white
           : AppColors.white.withValues(alpha: 0.88),
@@ -247,7 +245,7 @@ class AppBottomNav extends StatelessWidget {
                   ? _NavSvgIcon(
                       key: const ValueKey('bottom-nav-action-add'),
                       asset: 'assets/icons/nav/plus.svg',
-                      size: 30,
+                      size: 32,
                       color: enabled
                           ? AppColors.onPrimary
                           : theme.colorScheme.onSurfaceVariant,
@@ -256,7 +254,7 @@ class AppBottomNav extends StatelessWidget {
                   ? _NavSvgIcon(
                       key: const ValueKey('bottom-nav-action-search'),
                       asset: 'assets/icons/nav/magnifying-glass.svg',
-                      size: 27,
+                      size: 29,
                       color: enabled
                           ? AppColors.onPrimary
                           : theme.colorScheme.onSurfaceVariant,
