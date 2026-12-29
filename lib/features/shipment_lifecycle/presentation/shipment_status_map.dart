@@ -4,7 +4,7 @@ import '../../../l10n/app_localizations.dart';
 /// backend `ShipmentStatus` values, labels and descriptions in his
 /// words verbatim. Seven journey stages plus two exceptions:
 ///
-/// awaiting_pickup   بانتظار مندوب استلام الشحنة
+/// awaiting_pickup   عند المرسل
 /// to_source_branch  في طريقها إلى فرع الإرسال
 /// at_source_branch  في فرع الإرسال
 /// in_transit        في الطريق إلى فرع الوجهة

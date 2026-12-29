@@ -981,7 +981,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get copyCode => 'نسخ الرمز';
 
   @override
-  String get stAwaitingPickup => 'بانتظار مندوب استلام الشحنة';
+  String get stAwaitingPickup => 'عند المرسل';
 
   @override
   String get stToSourceBranch => 'في طريقها إلى فرع الإرسال';
@@ -1052,7 +1052,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shipmentReactivateConfirmBody =>
-      'ستعود الشحنة إلى حالة «بانتظار مندوب استلام الشحنة» وتستكمل رحلتها.';
+      'ستعود الشحنة إلى حالة «عند المرسل» وتستكمل رحلتها.';
 
   @override
   String get shipmentDeletedMsg => 'تم حذف الشحنة نهائياً.';

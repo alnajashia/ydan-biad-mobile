@@ -17,8 +17,8 @@ class ShipmentStatus extends StatelessWidget {
     final isDark = brightness == Brightness.dark;
     final (background, foreground) = switch (status) {
       // Ahmed's 9 status labels (Arabic + English).
-      'بانتظار مندوب استلام الشحنة' ||
-      'Awaiting pickup courier' ||
+      'عند المرسل' ||
+      'With the sender' ||
       'في طريقها إلى فرع الإرسال' ||
       'On its way to the source branch' ||
       'في الطريق إلى فرع الوجهة' ||

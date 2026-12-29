@@ -88,7 +88,7 @@ class ShipmentCard extends StatelessWidget {
                       ],
                       const SizedBox(height: AppSpacing.sm),
                       // Status pill under the route, not beside it:
-                      // long labels («بانتظار مندوب استلام الشحنة»)
+                      // long labels («في طريقها إلى فرع الإرسال»)
                       // squeezed the text column to one letter
                       // per line when the pill shared the row.
                       Align(

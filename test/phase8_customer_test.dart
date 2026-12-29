@@ -465,7 +465,7 @@ void main() {
   group("Ahmed's 9-status mapping", () {
     test('every backend status maps to his label verbatim', () {
       const expected = {
-        'awaiting_pickup': 'بانتظار مندوب استلام الشحنة',
+        'awaiting_pickup': 'عند المرسل',
         'to_source_branch': 'في طريقها إلى فرع الإرسال',
         'at_source_branch': 'في فرع الإرسال',
         'in_transit': 'في الطريق إلى فرع الوجهة',

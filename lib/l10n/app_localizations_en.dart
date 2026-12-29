@@ -995,7 +995,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyCode => 'Copy code';
 
   @override
-  String get stAwaitingPickup => 'Awaiting pickup courier';
+  String get stAwaitingPickup => 'With the sender';
 
   @override
   String get stToSourceBranch => 'On its way to the source branch';

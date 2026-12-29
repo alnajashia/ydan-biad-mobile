@@ -380,7 +380,7 @@
     }
   },
   "copyCode": "Copy code",
-  "stAwaitingPickup": "Awaiting pickup courier",
+  "stAwaitingPickup": "With the sender",
   "stToSourceBranch": "On its way to the source branch",
   "stOnHold": "On hold",
   "stDescAwaitingPickup": "The shipment is still with the sender, awaiting the courier.",
