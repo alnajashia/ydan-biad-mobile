@@ -4,6 +4,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/info_explanation.dart';
 
 /// «أدفع رسوم توصيل المستلم إلى منزله» (Ahmed, 2026-12-28) —
 /// shared by shipment creation (recipient step) and sender edit.
@@ -44,26 +45,49 @@ class HomeDeliveryPrepaidToggle extends StatelessWidget {
           width: value ? 1.4 : 1,
         ),
       ),
-      child: SwitchListTile(
-        contentPadding: AppSpacing.cardPadding,
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: AppColors.primary,
-        title: Text(
-          l10n.homeDeliveryPrepaidToggle,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+      child: Row(
+        // Info icon on the physical LEFT of the card; the
+        // explanation lives in its sheet, not under the title.
+        textDirection: TextDirection.ltr,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: AppSpacing.sm),
+            child: InfoExplanationButton(
+              title: l10n.homeDeliveryPrepaidToggle,
+              body: l10n.homeDeliveryPrepaidNote,
+            ),
           ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Text(
-            '${l10n.homeDeliveryFeeLabel}: '
-            '${fee == null ? (branchChosen ? l10n.homeDeliveryFeeUnset : l10n.homeDeliveryFeeChooseBranch) : '$fee ريال'}'
-            '\n${l10n.homeDeliveryPrepaidNote}',
-            style: theme.textTheme.bodyMedium,
+          Expanded(
+            child: Directionality(
+              textDirection: Directionality.of(context),
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                value: value,
+                onChanged: onChanged,
+                activeThumbColor: AppColors.primary,
+                title: Text(
+                  l10n.homeDeliveryPrepaidToggle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    '${l10n.homeDeliveryFeeLabel}: '
+                    '${fee == null ? (branchChosen ? l10n.homeDeliveryFeeUnset : l10n.homeDeliveryFeeChooseBranch) : '$fee ريال'}',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

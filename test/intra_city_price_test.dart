@@ -123,10 +123,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('سعر التوصيل داخل المدينة'), findsOneWidget);
+    // Explanation is NOT visible under the title; it opens from
+    // the info icon on the left of the title.
+    expect(
+      find.textContaining('يأتي الموصل إليك ويستلم الشحنة من منزلك'),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(
+      tester.getCenter(find.byIcon(Icons.info_outline)).dx,
+      lessThan(tester.getCenter(find.text('سعر التوصيل داخل المدينة')).dx),
+    );
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
     expect(
       find.textContaining('يأتي الموصل إليك ويستلم الشحنة من منزلك'),
       findsOneWidget,
     );
+    expect(find.textContaining('جدول الأسعار'), findsNothing);
+    await tester.tap(find.text('حسناً'));
+    await tester.pumpAndSettle();
     // Registered place first, district fee wins over city fee.
     expect(
       find.textContaining('مدينتك: أمانة العاصمة — بني الحارث'),

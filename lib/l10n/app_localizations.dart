@@ -524,6 +524,12 @@ abstract class AppLocalizations {
   /// **'حسناً'**
   String get ok;
 
+  /// No description provided for @infoExplanationTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح'**
+  String get infoExplanationTooltip;
+
   /// No description provided for @profileTitle.
   ///
   /// In ar, this message translates to:
@@ -653,7 +659,7 @@ abstract class AppLocalizations {
   /// No description provided for @pendingActivationBody.
   ///
   /// In ar, this message translates to:
-  /// **'حسابك بانتظار تفعيل مدير النظام. يمكنك متابعة إشعاراتك وطلب تعديل بيانات حسابك وتعديل عنوان «المنزل» فقط حتى يتم تفعيله.'**
+  /// **'حسابك بانتظار تفعيل مدير النظام. يمكنك متابعة إشعاراتك وطلب تعديل بيانات حسابك وتعديل عنوانك فقط حتى يتم تفعيله.'**
   String get pendingActivationBody;
 
   /// No description provided for @pendingTabDisabled.
@@ -1583,7 +1589,7 @@ abstract class AppLocalizations {
   /// No description provided for @intraCityPriceSameCityNote.
   ///
   /// In ar, this message translates to:
-  /// **'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يوجد سعر لها في جدول الأسعار.'**
+  /// **'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يكن لهما سعر نقل خاص بين الفرعين.'**
   String get intraCityPriceSameCityNote;
 
   /// No description provided for @interCityPriceTitle.
@@ -2063,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @shipmentDeleteConfirmBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستُحذف الشحنة نهائياً من قاعدة البيانات ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».'**
+  /// **'ستُحذف الشحنة نهائياً ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».'**
   String get shipmentDeleteConfirmBody;
 
   /// No description provided for @shipmentCancelConfirmTitle.
@@ -2381,7 +2387,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAddressTitle.
   ///
   /// In ar, this message translates to:
-  /// **'عنوان «المنزل»'**
+  /// **'العنوان'**
   String get homeAddressTitle;
 
   /// No description provided for @homeAddressSubtitle.
@@ -2597,7 +2603,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqA1.
   ///
   /// In ar, this message translates to:
-  /// **'بين مدينتين بسعر الكيلو في جدول الأسعار، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يوجد سعر في الجدول. تجد الأسعار في إعدادات إضافية.'**
+  /// **'بين مدينتين بسعر الكيلو، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يكن لهما سعر نقل خاص بين الفرعين. تجد الأسعار في إعدادات إضافية.'**
   String get faqA1;
 
   /// No description provided for @faqQ2.

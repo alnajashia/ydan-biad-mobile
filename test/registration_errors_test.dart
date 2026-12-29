@@ -9,7 +9,7 @@ void main() {
   tearDown(() => ErrorMessageLocale.languageCode = 'ar');
 
   const duplicatePhone =
-      'رقم الهاتف مسجل مسبقاً في النظام، لا يمكنك إنشاء حساب جديد به. سجّل الدخول أو استخدم رقماً آخر.';
+      'رقم الهاتف مسجل مسبقاً، لا يمكنك إنشاء حساب جديد به. سجّل الدخول أو استخدم رقماً آخر.';
 
   test('duplicate phone code shows the exact Arabic reason, not generic', () {
     // Even if the backend answered in English, the code decides.
@@ -62,14 +62,16 @@ void main() {
     );
     expect(
       failure.message,
-      'رقم الهوية مسجل مسبقاً في النظام، لا يمكنك إنشاء حساب جديد به. تحقق من الرقم أو سجّل الدخول.',
+      'رقم الهوية مسجل مسبقاً، لا يمكنك إنشاء حساب جديد به. تحقق من الرقم أو سجّل الدخول.',
     );
   });
 
   test('wrong, expired and locked OTP codes are distinct Arabic reasons', () {
     final cases = {
-      'phone_code_wrong': 'رمز التحقق غير صحيح، تحقق من الرمز المدخل وحاول مجدداً.',
-      'phone_code_expired': 'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً ثم أدخله.',
+      'phone_code_wrong':
+          'رمز التحقق غير صحيح، تحقق من الرمز المدخل وحاول مجدداً.',
+      'phone_code_expired':
+          'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً ثم أدخله.',
       'phone_code_locked':
           'تجاوزت عدد محاولات إدخال الرمز المسموح، اطلب رمزاً جديداً ثم حاول مجدداً.',
     };

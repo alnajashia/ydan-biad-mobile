@@ -224,6 +224,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ok => 'OK';
 
   @override
+  String get infoExplanationTooltip => 'Explanation';
+
+  @override
   String get profileTitle => 'Profile';
 
   @override
@@ -791,7 +794,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intraCityPriceSameCityNote =>
-      'It is also the shipping price between two branches in different districts of the same city when no price for it exists in the price table.';
+      'It is also the shipping price between two branches in different districts of the same city when the two branches have no specific transfer price between them.';
 
   @override
   String get interCityPriceTitle => 'Shipping prices between cities';
@@ -1051,7 +1054,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shipmentDeleteConfirmBody =>
-      'The shipment will be permanently deleted from the database. To only stop it and reactivate later, choose cancel instead.';
+      'The shipment will be permanently deleted. To only stop it and reactivate later, choose cancel instead.';
 
   @override
   String get shipmentCancelConfirmTitle => 'Cancel shipment?';
@@ -1334,7 +1337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqA1 =>
-      'Between two cities by the per-kilo price in the price table; within one city between two districts by the intra-city delivery price when no table price exists. See prices under Additional settings.';
+      'Between two cities by the per-kilo price; within one city between two districts by the intra-city delivery price when the two branches have no specific transfer price between them. See prices under Additional settings.';
 
   @override
   String get faqQ2 => 'When do my shipment weight and price appear?';

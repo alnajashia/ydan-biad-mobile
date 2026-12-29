@@ -223,6 +223,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ok => 'حسناً';
 
   @override
+  String get infoExplanationTooltip => 'شرح';
+
+  @override
   String get profileTitle => 'الملف الشخصي';
 
   @override
@@ -784,7 +787,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get intraCityPriceSameCityNote =>
-      'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يوجد سعر لها في جدول الأسعار.';
+      'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يكن لهما سعر نقل خاص بين الفرعين.';
 
   @override
   String get interCityPriceTitle => 'أسعار الشحن بين المدن';
@@ -1033,7 +1036,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shipmentDeleteConfirmBody =>
-      'ستُحذف الشحنة نهائياً من قاعدة البيانات ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».';
+      'ستُحذف الشحنة نهائياً ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».';
 
   @override
   String get shipmentCancelConfirmTitle => 'إلغاء الشحنة؟';
@@ -1314,7 +1317,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqA1 =>
-      'بين مدينتين بسعر الكيلو في جدول الأسعار، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يوجد سعر في الجدول. تجد الأسعار في إعدادات إضافية.';
+      'بين مدينتين بسعر الكيلو، وداخل المدينة نفسها بين مديريتين بسعر التوصيل داخل المدينة إن لم يكن لهما سعر نقل خاص بين الفرعين. تجد الأسعار في إعدادات إضافية.';
 
   @override
   String get faqQ2 => 'متى يظهر وزن شحنتي وسعرها؟';
