@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
@@ -295,7 +296,12 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.histTitle)),
+      // Tab root in the shell (no back); pushed standalone it
+      // gets the one-row header with its back button.
+      appBar: AppHeader(
+        title: context.l10n.histTitle,
+        showBack: widget.onNavTap == null,
+      ),
       bottomNavigationBar: widget.onNavTap == null
           ? AppBottomNav(
               currentIndex: 1,

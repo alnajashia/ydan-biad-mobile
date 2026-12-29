@@ -7,6 +7,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/screens/change_password_screen.dart';
@@ -127,9 +128,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.navAccount,
-                      style: context.textTheme.headlineMedium,
+                    AppHeaderRow(
+                      title: l10n.navAccount,
+                      showBack: false,
+                      titleStyle: context.textTheme.headlineMedium,
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     _identityCard(context, user, pending),

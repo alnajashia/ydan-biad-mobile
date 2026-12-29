@@ -4,6 +4,7 @@ import '../../../../../core/services/reference_payload.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_header.dart';
 
 /// «الشروط والأحكام» — the full «يد بيد» shipping terms.
 ///
@@ -93,30 +94,24 @@ class _TermsScreenState extends State<TermsScreen> {
                   ),
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            tooltip: 'رجوع',
-                            onPressed: () => Navigator.of(context).maybePop(),
-                          ),
-                        ],
-                      ),
-                      ClipRRect(
-                        borderRadius: AppRadius.borderXl,
-                        child: Image.asset(
-                          'assets/images/logo_ydan_biad.png',
-                          width: 76,
-                          height: 76,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        'اقرأ وأكد قبولك للشروط والأحكام',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
+                      // One-row header (Ahmed, 2026-12-29): back
+                      // at the start, title centered, the logo
+                      // small at the far end.
+                      AppHeaderRow(
+                        title: 'اقرأ وأكد قبولك للشروط والأحكام',
+                        titleMaxLines: 2,
+                        backIcon: Icons.arrow_back_rounded,
+                        titleStyle: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
+                        ),
+                        endWidget: ClipRRect(
+                          borderRadius: AppRadius.borderMd,
+                          child: Image.asset(
+                            'assets/images/logo_ydan_biad.png',
+                            width: 36,
+                            height: 36,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),

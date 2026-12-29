@@ -5,7 +5,7 @@ import '../../../../core/services/reference_payload.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'suggestions_screen.dart';
-import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// «الدعم والمساعدة» — FAQ from the system's real rules and
 /// a report channel. Branches live on their own screen
@@ -37,10 +37,7 @@ class SupportScreen extends StatelessWidget {
             (l10n.faqQ5, l10n.faqA5),
           ];
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.settingsSupport),
-      ),
+      appBar: AppHeader(title: l10n.settingsSupport),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [

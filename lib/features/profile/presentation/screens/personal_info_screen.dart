@@ -11,7 +11,7 @@ import '../widgets/orange_circles_background.dart';
 import '../widgets/profile_avatar.dart';
 import 'account_edit_request_screen.dart';
 import '../widgets/edit_address_popup.dart';
-import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// «المعلومات الشخصية» — avatar ring, name and phone on top,
 /// then one clean card of label–value rows (real fields only:
@@ -111,11 +111,9 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       backgroundColor: isDark
           ? AppColors.backgroundDark
           : AppColors.primaryLight.withValues(alpha: 0.55),
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.personalInfo),
+      appBar: AppHeader(
+        title: l10n.personalInfo,
         backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: OrangeCirclesBackground(
         child: SafeArea(

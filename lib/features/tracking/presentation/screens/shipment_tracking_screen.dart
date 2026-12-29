@@ -12,6 +12,7 @@ import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shipment_lifecycle/domain/entities/shipment_outcome.dart';
 import '../../../shipment_lifecycle/presentation/screens/home_delivery_screen.dart';
@@ -254,12 +255,13 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
     final theme = Theme.of(context);
     final single = _mode == _TrackingMode.single ? _single : null;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          single != null
-              ? context.l10n.trackingTitle(single.displayTrackingNumber)
-              : context.l10n.trackingTabTitle,
-        ),
+      // Tab root in the shell (no back); pushed standalone it
+      // gets the one-row header with its back button.
+      appBar: AppHeader(
+        title: single != null
+            ? context.l10n.trackingTitle(single.displayTrackingNumber)
+            : context.l10n.trackingTabTitle,
+        showBack: widget.onNavTap == null,
       ),
       bottomNavigationBar: widget.onNavTap == null
           ? AppBottomNav(
