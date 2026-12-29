@@ -32,7 +32,7 @@ import 'support_screen.dart';
 /// grouped white rows (personal info, home address, edit
 /// request status, language, appearance, change password).
 /// Pending activation: view-only; only the edit request and
-/// the saved «المنزل» address stay enabled (plus logout).
+/// the saved saved address stay enabled (plus logout).
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 

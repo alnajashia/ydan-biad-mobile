@@ -452,8 +452,10 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('العنوان'), findsWidgets);
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    // Popup, not a separate screen: no «المنزل», cancel closes.
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('المنزل'), findsNothing);
+    await tester.tap(find.text('إلغاء'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

@@ -288,7 +288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingActivationBody =>
-      'Your account is waiting for admin activation. Until then you can only follow your notifications, request an account edit, and edit your «المنزل» address.';
+      'Your account is waiting for admin activation. Until then you can only follow your notifications, request an account edit, and edit your address.';
 
   @override
   String get pendingTabDisabled =>

@@ -105,7 +105,7 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
       failed = true;
     }
     // City/district prefill: the profile first, then the saved
-    // «المنزل» address (same place, same ids).
+    // saved address (same place, same ids).
     if (_cityId == null) {
       try {
         final profile = await api.getProfile();

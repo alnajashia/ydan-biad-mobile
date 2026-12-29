@@ -10,7 +10,7 @@ import '../../../auth/domain/entities/app_user.dart';
 import '../widgets/orange_circles_background.dart';
 import '../widgets/profile_avatar.dart';
 import 'account_edit_request_screen.dart';
-import 'saved_addresses_screen.dart';
+import '../widgets/edit_address_popup.dart';
 import '../../../../core/widgets/app_back_button.dart';
 
 /// «المعلومات الشخصية» — avatar ring, name and phone on top,
@@ -259,11 +259,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         OutlinedButton.icon(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const SavedAddressesScreen(),
-                            ),
-                          ),
+                          onPressed: () async {
+                            final saved = await showEditAddressPopup(context);
+                            if (saved && mounted) _loadAddress();
+                          },
                           icon: const Icon(
                             Icons.location_on_outlined,
                             size: 19,

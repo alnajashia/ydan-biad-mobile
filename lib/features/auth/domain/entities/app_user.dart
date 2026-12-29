@@ -36,7 +36,7 @@ class AppUser extends Equatable {
 
   /// Registered but not yet activated by the admin: the shell
   /// opens with everything disabled except notifications, the
-  /// account-edit request and the saved «المنزل» address.
+  /// account-edit request and the saved saved address.
   bool get isPendingActivation => status?.isPendingActivation ?? false;
 
   bool get isActivated => status?.isActive ?? false;

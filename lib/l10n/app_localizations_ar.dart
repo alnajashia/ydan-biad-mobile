@@ -287,7 +287,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pendingActivationBody =>
-      'حسابك بانتظار تفعيل مدير النظام. يمكنك متابعة إشعاراتك وطلب تعديل بيانات حسابك وتعديل عنوان «المنزل» فقط حتى يتم تفعيله.';
+      'حسابك بانتظار تفعيل مدير النظام. يمكنك متابعة إشعاراتك وطلب تعديل بيانات حسابك وتعديل عنوانك فقط حتى يتم تفعيله.';
 
   @override
   String get pendingTabDisabled => 'هذه الصفحة غير متاحة حتى يتم تفعيل حسابك';
@@ -1205,7 +1205,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordRuleMin8 => '8 أحرف على الأقل';
 
   @override
-  String get homeAddressTitle => 'عنوان «المنزل»';
+  String get homeAddressTitle => 'العنوان';
 
   @override
   String get homeAddressSubtitle => 'العنوان';

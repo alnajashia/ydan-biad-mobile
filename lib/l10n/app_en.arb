@@ -92,7 +92,7 @@
   "statusSuspended": "Suspended",
   "statusInactive": "Inactive",
   "pendingActivationTitle": "Your account is pending activation",
-  "pendingActivationBody": "Your account is waiting for admin activation. Until then you can only follow your notifications, request an account edit, and edit your «المنزل» address.",
+  "pendingActivationBody": "Your account is waiting for admin activation. Until then you can only follow your notifications, request an account edit, and edit your address.",
   "pendingTabDisabled": "This page is unavailable until your account is activated",
   "accountEditRequest": "Request account edit",
   "accountEditSubmit": "Submit edit request",

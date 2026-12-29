@@ -35,7 +35,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// Registered, waiting for admin activation: the shell is
   /// open but disabled except notifications, the account-edit
-  /// request and the saved «المنزل» address.
+  /// request and the saved saved address.
   bool get isPendingActivation => currentUser?.isPendingActivation ?? false;
 
   /// Called once at app start (after the onboarding check).
