@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/info_explanation.dart';
 
 /// «توصيل للمنزل» (spec §3.1, ص 42–44): once the shipment is at
 /// the destination branch, the customer confirms delivery to the
@@ -553,17 +554,24 @@ class _FeeCard extends StatelessWidget {
                   color: AppColors.primary,
                 ),
               ),
+              // Info icon on the left of the card (trailing in
+              // RTL); the fee explanation lives in its sheet.
+              if (!prepaidBySender)
+                InfoExplanationButton(
+                  title: l10n.homeDeliveryFeeLabel,
+                  body: l10n.homeDeliveryFeeNote,
+                ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            prepaidBySender
-                ? l10n.homeDeliveryPaidBySender
-                : l10n.homeDeliveryFeeNote,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: prepaidBySender ? FontWeight.w800 : null,
+          if (prepaidBySender) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.homeDeliveryPaidBySender,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

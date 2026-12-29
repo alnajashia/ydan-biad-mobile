@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/info_explanation.dart';
 
 /// «أسعار الشحن» — two sections, both live from the server:
 /// «سعر التوصيل داخل المدينة» (the intra-city fee the sender
@@ -241,21 +242,14 @@ class _PricesScreenState extends State<PricesScreen>
                       const SizedBox(height: AppSpacing.md),
                     ],
                     // ── سعر التوصيل داخل المدينة ──────────────────
-                    Text(
-                      l10n.intraCityPriceTitle,
+                    // Explanation behind the info icon on the left
+                    // of the title, never as text under it.
+                    TitleWithInfoExplanation(
+                      title: l10n.intraCityPriceTitle,
                       style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      l10n.intraCityPriceExplain,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.intraCityPriceSameCityNote,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      infoBody:
+                          '${l10n.intraCityPriceExplain}\n\n'
+                          '${l10n.intraCityPriceSameCityNote}',
                     ),
                     const SizedBox(height: AppSpacing.md),
                     if (myPlace != null) ...[

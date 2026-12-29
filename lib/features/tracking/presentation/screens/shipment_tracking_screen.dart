@@ -13,6 +13,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/info_explanation.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shipment_lifecycle/domain/entities/shipment_outcome.dart';
 import '../../../shipment_lifecycle/presentation/screens/home_delivery_screen.dart';
@@ -879,20 +880,26 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (s.status == 'cancelled' || s.status == 'on_hold') ...[
-          Text(
-            shipmentStatusLabel(s.status, context.l10n),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: s.status == 'cancelled'
-                  ? theme.colorScheme.error
-                  : AppColors.warning,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            shipmentStatusDescription(s.status, context.l10n),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          Row(
+            // Info icon on the physical LEFT of the status.
+            textDirection: TextDirection.ltr,
+            children: [
+              InfoExplanationButton(
+                title: shipmentStatusLabel(s.status, context.l10n),
+                body: shipmentStatusDescription(s.status, context.l10n),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  shipmentStatusLabel(s.status, context.l10n),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: s.status == 'cancelled'
+                        ? theme.colorScheme.error
+                        : AppColors.warning,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
