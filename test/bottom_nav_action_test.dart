@@ -33,9 +33,9 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('+'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-nav-action-add')), findsOneWidget);
     expect(find.text('3'), findsOneWidget); // brand badge
-    await tester.tap(find.text('+'));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-action-add')));
     expect(actions, 1);
   });
 
@@ -58,8 +58,48 @@ void main() {
     );
     await tester.pump();
     expect(find.text('9+'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.search), warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const ValueKey('bottom-nav-action-search')),
+      warnIfMissed: false,
+    );
     expect(actions, 0);
+  });
+
+  testWidgets('action far left, tabs far right, label only selected', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        AppBottomNav(
+          currentIndex: 0,
+          onTap: (_) {},
+          actionIcon: Icons.add_rounded,
+          onAction: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+    // Selected tab: filled icon + label; the rest icon only.
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('شحناتي'), findsNothing);
+    expect(find.text('تتبع'), findsNothing);
+    expect(find.text('حسابي'), findsNothing);
+    // Downloaded SVG icons (Phosphor, Tabler account): one
+    // per tab, no Material glyphs.
+    for (var i = 0; i < 4; i++) {
+      expect(find.byKey(ValueKey('bottom-nav-icon-$i')), findsOneWidget);
+    }
+    expect(find.byType(Icon), findsNothing);
+    // Action button at the far left, tabs at the far right.
+    final action = tester.getCenter(
+      find.byKey(const ValueKey('bottom-nav-action-add')),
+    );
+    final home = tester.getCenter(
+      find.byKey(const ValueKey('bottom-nav-icon-0')),
+    );
+    expect(action.dx, lessThan(home.dx));
+    expect(action.dx, lessThan(80));
+    expect(home.dx, greaterThan(600));
   });
 
   testWidgets('account tab has no action button', (tester) async {
@@ -67,8 +107,11 @@ void main() {
       _host(AppBottomNav(currentIndex: 3, onTap: (_) {})),
     );
     await tester.pump();
-    expect(find.text('+'), findsNothing);
-    expect(find.byIcon(Icons.search), findsNothing);
+    expect(find.byKey(const ValueKey('bottom-nav-action-add')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('bottom-nav-action-search')),
+      findsNothing,
+    );
     expect(find.text('حسابي'), findsOneWidget);
   });
 }
