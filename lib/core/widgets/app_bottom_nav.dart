@@ -50,19 +50,16 @@ class AppBottomNav extends StatelessWidget {
     ),
   ];
 
-  // Reference bar: near-black pill, grey filled selected pill,
-  // white icons — in dark mode a deeper bar than the canvas
-  // with the muted dark surface as the selected fill.
-  static const Color _barLight = Color(0xFF111318);
-  static const Color _selectedLight = Color(0xFF3A3F4B);
-  static const Color _barDark = Color(0xFF171C28);
+  // Colours like the previous app (Ahmed): surface bar,
+  // orange selected icon/label on a soft orange pill,
+  // muted unselected icons, orange hover/press tint.
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final barColor = dark ? _barDark : _barLight;
-    final selectedColor = dark ? AppColors.surfaceMutedDark : _selectedLight;
+    final barColor = dark ? AppColors.surfaceDark : AppColors.surface;
+    final selectedColor = AppColors.primaryTint(theme.brightness);
     final labels = [
       context.l10n.navHome,
       context.l10n.navShipments,
@@ -76,7 +73,7 @@ class AppBottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: barColor,
         borderRadius: AppRadius.borderPill,
-        border: Border.all(color: dark ? AppColors.borderDark : _barLight),
+        border: Border.all(color: dark ? AppColors.borderDark : AppColors.border),
       ),
       // Tab order follows the app language (home first,
       // rightmost in Arabic) regardless of the fixed outer
@@ -138,6 +135,9 @@ class AppBottomNav extends StatelessWidget {
       child: InkWell(
         onTap: () => onTap(i),
         borderRadius: AppRadius.borderPill,
+        hoverColor: AppColors.primary.withValues(alpha: 0.08),
+        splashColor: AppColors.primary.withValues(alpha: 0.14),
+        highlightColor: AppColors.primary.withValues(alpha: 0.08),
         child: AnimatedContainer(
           duration: AppDurations.normal,
           curve: Curves.easeOut,
@@ -162,7 +162,7 @@ class AppBottomNav extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.white,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -186,8 +186,10 @@ class AppBottomNav extends StatelessWidget {
       asset: selected ? _icons[i].$2 : _icons[i].$1,
       size: 27,
       color: selected
-          ? AppColors.white
-          : AppColors.white.withValues(alpha: 0.88),
+          ? AppColors.primary
+          : (Theme.of(context).brightness == Brightness.dark
+                ? AppColors.textSecondaryDark
+                : AppColors.textSecondary),
     );
     final count = badges[i] ?? 0;
     if (count <= 0) return icon;
@@ -236,6 +238,9 @@ class AppBottomNav extends StatelessWidget {
         shadowColor: AppColors.transparent,
         child: InkWell(
           customBorder: const CircleBorder(),
+          hoverColor: AppColors.white.withValues(alpha: 0.12),
+          splashColor: AppColors.white.withValues(alpha: 0.18),
+          highlightColor: AppColors.white.withValues(alpha: 0.10),
           onTap: enabled ? onAction : null,
           child: SizedBox(
             width: 64,

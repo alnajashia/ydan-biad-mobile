@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ydan_biad/core/theme/app_colors.dart';
 import 'package:ydan_biad/core/theme/app_theme.dart';
 import 'package:ydan_biad/core/widgets/app_bottom_nav.dart';
 import 'package:ydan_biad/l10n/app_localizations.dart';
@@ -129,5 +130,13 @@ void main() {
       findsNothing,
     );
     expect(find.text('حسابي'), findsOneWidget);
+  });
+
+  testWidgets('previous-app colours: orange selected, muted rest, orange hover', (tester) async {
+    await tester.pumpWidget(_host(AppBottomNav(currentIndex: 0, onTap: (_) {}, actionIcon: Icons.add_rounded, onAction: () {})));
+    await tester.pump();
+    final label = tester.widget<Text>(find.text('الرئيسية'));
+    expect(label.style?.color, AppColors.primary);
+    expect(tester.widgetList<InkWell>(find.byType(InkWell)).any((w)=>w.hoverColor==AppColors.primary.withValues(alpha: 0.08)), isTrue);
   });
 }
