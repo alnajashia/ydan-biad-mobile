@@ -109,12 +109,12 @@ abstract final class ErrorMessages {
   /// The number already has an account: registration with it is
   /// impossible, so say exactly that and what to do instead.
   static String get phoneAlreadyRegistered => ErrorMessageLocale.pick(
-    'رقم الهاتف مسجل مسبقاً في النظام، لا يمكنك إنشاء حساب جديد به. سجّل الدخول أو استخدم رقماً آخر.',
+    'رقم الهاتف مسجل مسبقاً، لا يمكنك إنشاء حساب جديد به. سجّل الدخول أو استخدم رقماً آخر.',
     'This phone number is already registered. You cannot create a new account with it. Log in or use another number.',
   );
 
   static String get identityAlreadyRegistered => ErrorMessageLocale.pick(
-    'رقم الهوية مسجل مسبقاً في النظام، لا يمكنك إنشاء حساب جديد به. تحقق من الرقم أو سجّل الدخول.',
+    'رقم الهوية مسجل مسبقاً، لا يمكنك إنشاء حساب جديد به. تحقق من الرقم أو سجّل الدخول.',
     'This identity number is already registered. You cannot create a new account with it. Check the number or log in.',
   );
 
@@ -163,13 +163,13 @@ abstract final class ErrorMessages {
   );
 
   static String get server => ErrorMessageLocale.pick(
-    'حدث خطأ غير متوقع في الخادم، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
-    'An unexpected server error occurred. Wait a moment and try again; if it repeats, contact the administration.',
+    'حدث خطأ غير متوقع، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
+    'An unexpected error occurred. Wait a moment and try again; if it repeats, contact the administration.',
   );
 
   static String get serviceUnavailable => ErrorMessageLocale.pick(
-    'الخادم غير متاح مؤقتاً (قيد الصيانة أو إعادة التشغيل)، حاول مجدداً بعد قليل.',
-    'The server is temporarily unavailable. Please try again shortly.',
+    'الخدمة غير متاحة مؤقتاً، حاول مجدداً بعد قليل.',
+    'The service is temporarily unavailable. Please try again shortly.',
   );
 
   /// Mutations are online-only (never queued): offline, the
@@ -178,8 +178,8 @@ abstract final class ErrorMessages {
       ErrorMessageLocale.pick('غير متصل بالإنترنت', 'No internet connection');
 
   static String get timeout => ErrorMessageLocale.pick(
-    'انتهت مهلة الاتصال بالخادم، حاول مجدداً.',
-    'The connection to the server timed out. Please try again.',
+    'انتهت مهلة الاتصال، حاول مجدداً.',
+    'The connection timed out. Please try again.',
   );
 
   static String get cancelled =>
@@ -202,16 +202,53 @@ abstract final class ErrorMessages {
 
   static bool hasArabic(String text) => _arabic.hasMatch(text);
 
+  /// Plain customer wording for text that arrives from outside
+  /// the app (error messages, FAQ, terms): internal mentions —
+  /// server, database, price table — never reach the customer
+  /// (Ahmed, 2026-12-29). Meaning is kept, only the internal
+  /// noun is swapped or dropped.
+  static String plainWording(String text) {
+    var out = text;
+    const arabic = <String, String>{
+      'جدول الأسعار': 'أسعار النقل بين الفرعين',
+      'من قاعدة البيانات': '',
+      'في قاعدة البيانات': '',
+      'قاعدة البيانات': 'بياناتنا',
+      'بالخادم': 'بالخدمة',
+      'الخادم': 'الخدمة',
+      'الجدول': 'القائمة',
+      'جدول': 'قائمة',
+    };
+    arabic.forEach((from, to) => out = out.replaceAll(from, to));
+    const english = <String, String>{
+      'price table': 'transfer prices between branches',
+      'from the database': '',
+      'in the database': '',
+      'database': 'our records',
+      'backend': 'service',
+      'server': 'service',
+      'table': 'list',
+    };
+    english.forEach(
+      (from, to) =>
+          out = out.replaceAll(RegExp(from, caseSensitive: false), to),
+    );
+    return out.replaceAll(RegExp(r' {2,}'), ' ').trim();
+  }
+
   /// The backend [raw] message when it is written in the UI's
-  /// language (shown as-is), otherwise null so the caller falls
-  /// back to a localized text. HTML error pages never pass.
+  /// language (shown as-is, in plain wording), otherwise null so
+  /// the caller falls back to a localized text. HTML error pages
+  /// never pass.
   static String? backendInUiLanguage(String? raw) {
     final text = raw?.trim() ?? '';
     if (text.isEmpty || text.startsWith('<')) return null;
     if (ErrorMessageLocale.isEnglish) {
-      return (_latin.hasMatch(text) && !hasArabic(text)) ? text : null;
+      return (_latin.hasMatch(text) && !hasArabic(text))
+          ? plainWording(text)
+          : null;
     }
-    return hasArabic(text) ? text : null;
+    return hasArabic(text) ? plainWording(text) : null;
   }
 
   /// Localized stand-in for a backend validation message that is

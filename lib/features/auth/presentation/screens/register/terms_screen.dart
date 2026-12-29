@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/errors/error_messages.dart';
 import '../../../../../core/services/reference_payload.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_spacing.dart';
@@ -55,7 +56,7 @@ class _TermsScreenState extends State<TermsScreen> {
       Localizations.localeOf(context).languageCode,
     );
     if (terms.trim().isEmpty) return _termsSections;
-    return [('الشروط والأحكام', terms.trim())];
+    return [('الشروط والأحكام', ErrorMessages.plainWording(terms))];
   }
 
   void _onScroll() {

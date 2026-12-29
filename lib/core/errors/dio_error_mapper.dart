@@ -20,7 +20,8 @@ AppException mapDioError(DioException e) {
       return ServerException(
         ErrorModel(
           statusCode: 0,
-          message: 'تعذر التحقق من أمان الاتصال بالخادم، تحقق من تاريخ ووقت هاتفك ثم حاول مجدداً.',
+          message:
+              'تعذر التحقق من أمان الاتصال، تحقق من تاريخ ووقت هاتفك ثم حاول مجدداً.',
         ),
       );
     case DioExceptionType.badResponse:

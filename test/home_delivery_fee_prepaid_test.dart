@@ -255,6 +255,10 @@ void homeDeliveryFeeWidgetTests() {
     await pump(tester, prepaid: false);
     expect(find.text('رسوم التوصيل إلى المنزل'), findsOneWidget);
     expect(find.text('500 ريال'), findsOneWidget);
+    // Fee explanation behind the info icon, not under the card.
+    expect(find.textContaining('يدفع المستلم هذه الرسوم فقط'), findsNothing);
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
     expect(find.textContaining('يدفع المستلم هذه الرسوم فقط'), findsOneWidget);
   });
 

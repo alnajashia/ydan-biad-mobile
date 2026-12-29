@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/errors/error_messages.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/reference_payload.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -27,7 +28,10 @@ class SupportScreen extends StatelessWidget {
     final faqs = reference.faq.isNotEmpty
         ? <(String, String)>[
             for (final faq in reference.faq)
-              (faq.question(language), faq.answer(language)),
+              (
+                ErrorMessages.plainWording(faq.question(language)),
+                ErrorMessages.plainWording(faq.answer(language)),
+              ),
           ]
         : <(String, String)>[
             (l10n.faqQ1, l10n.faqA1),

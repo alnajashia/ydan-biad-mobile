@@ -218,7 +218,7 @@ void main() {
       );
       expect(
         mapLoginExceptionToFailure(const RequestTimeoutException()).message,
-        'انتهت مهلة الاتصال بالخادم، حاول مجدداً.',
+        'انتهت مهلة الاتصال، حاول مجدداً.',
       );
     });
 
@@ -278,7 +278,7 @@ void main() {
       );
       expect(
         failure.message,
-        'حدث خطأ غير متوقع في الخادم، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
+        'حدث خطأ غير متوقع، انتظر قليلاً ثم حاول مجدداً، وإن تكرر تواصل مع الإدارة.',
       );
     });
 
@@ -299,7 +299,7 @@ void main() {
         expect(mapped, isA<ServiceUnavailableException>());
         expect(
           mapExceptionToFailure(mapped).message,
-          'الخادم غير متاح مؤقتاً (قيد الصيانة أو إعادة التشغيل)، حاول مجدداً بعد قليل.',
+          'الخدمة غير متاحة مؤقتاً، حاول مجدداً بعد قليل.',
         );
       }
     });

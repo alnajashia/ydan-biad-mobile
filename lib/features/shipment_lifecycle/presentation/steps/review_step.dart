@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/info_explanation.dart';
 import '../../domain/entities/shipment_draft.dart';
 import '../labels.dart';
 import '../widgets/pickup_widgets.dart';
@@ -40,6 +41,12 @@ class ReviewStep extends StatelessWidget {
         WizardSectionHeader(
           icon: Icons.assignment_outlined,
           title: context.l10n.reviewOrder,
+          // Price-cities explanation behind the info icon on
+          // the left of the header, never as text under the rows.
+          trailing: InfoExplanationButton(
+            title: context.l10n.finalPrice,
+            body: context.l10n.revPriceCitiesHint,
+          ),
         ),
         const Divider(height: AppSpacing.xxl),
         ReviewRow(label: context.l10n.revRecipient, value: draft.recipientName),
@@ -86,15 +93,6 @@ class ReviewStep extends StatelessWidget {
         ReviewRow(
           label: context.l10n.revDestinationCity,
           value: destinationCityName ?? draft.governorate,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          context.l10n.revPriceCitiesHint,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.brightness == Brightness.dark
-                ? AppColors.secondaryLight
-                : AppColors.secondaryDark,
-          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
