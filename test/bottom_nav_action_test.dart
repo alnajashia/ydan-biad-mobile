@@ -100,6 +100,22 @@ void main() {
     expect(action.dx, lessThan(home.dx));
     expect(action.dx, lessThan(80));
     expect(home.dx, greaterThan(600));
+    // Small fixed gap between circle and pill (Ahmed), with
+    // bigger icons and a smaller selected label.
+    final actionRect = tester.getRect(
+      find.byKey(const ValueKey('bottom-nav-action-add')),
+    );
+    final barRect = tester.getRect(
+      find.byKey(const ValueKey('bottom-nav-bar')),
+    );
+    // Action icon is centred in its 64dp circle.
+    expect(barRect.left - (actionRect.center.dx + 32), closeTo(10, 0.5));
+    expect(
+      tester.getSize(find.byKey(const ValueKey('bottom-nav-icon-0'))),
+      const Size(27, 27),
+    );
+    final label = tester.widget<Text>(find.text('الرئيسية'));
+    expect(label.style?.fontSize, 13);
   });
 
   testWidgets('account tab has no action button', (tester) async {
