@@ -9,6 +9,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// What the map picker returns: the chosen point, the picked
 /// location's area name (reverse-geocoded), because the user
@@ -323,7 +324,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.mapPick)),
+      appBar: AppHeader(title: context.l10n.mapPick),
       body: Stack(
         children: [
           // Maps are LTR surfaces: inside the app's RTL directionality

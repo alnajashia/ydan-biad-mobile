@@ -7,7 +7,7 @@ import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/arabic_count.dart';
-import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// «فروعنا» — its own screen (Ahmed, 2026-12-28), separate
 /// from «أرسل بلاغاً أو اقتراحاً»: the active branches from
@@ -70,10 +70,7 @@ class _BranchesScreenState extends State<BranchesScreen> {
     final l10n = context.l10n;
     final visible = _visible;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.settingsBranches),
-      ),
+      appBar: AppHeader(title: l10n.settingsBranches),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [

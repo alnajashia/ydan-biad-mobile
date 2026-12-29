@@ -228,16 +228,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     return AuthCard(
       logoSize: 0,
       title: l10n.forgotPasswordTitle,
+      onBack: () => Navigator.of(context).maybePop(),
+      backEnabled: !_submitting,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: _submitting
-                ? null
-                : () => Navigator.of(context).maybePop(),
-          ),
-        ),
         if (!_codeSent) ...[
           BuildInput(
             label: l10n.phoneLabel,

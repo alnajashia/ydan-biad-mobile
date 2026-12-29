@@ -9,6 +9,7 @@ import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/info_explanation.dart';
@@ -254,7 +255,7 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
     final theme = Theme.of(context);
     final profile = _profile;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.homeDeliveryTitle)),
+      appBar: AppHeader(title: context.l10n.homeDeliveryTitle),
       body: SafeArea(
         child: _loading
             ? const AppLoading()

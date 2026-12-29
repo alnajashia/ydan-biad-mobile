@@ -7,14 +7,28 @@ import 'package:flutter/material.dart';
 /// to return to. The arrow flips with text direction, so in
 /// Arabic it points right, toward where the user came from.
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key});
+  const AppBackButton({
+    super.key,
+    this.onPressed,
+    this.icon,
+    this.enabled = true,
+  });
+
+  /// Defaults to popping the current route; screens with their
+  /// own back walk (the shipment wizard) pass theirs. A null
+  /// [onPressed] with [enabled] false renders disabled.
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      icon: const Icon(Icons.arrow_back),
+      icon: Icon(icon ?? Icons.arrow_back),
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onPressed: () => Navigator.of(context).maybePop(),
+      onPressed: !enabled
+          ? null
+          : onPressed ?? () => Navigator.of(context).maybePop(),
     );
   }
 }

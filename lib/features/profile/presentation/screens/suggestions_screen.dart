@@ -5,7 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// «إدارة الاقتراحات» — send a suggestion or a problem
 /// report to the admin and see what was sent and whether
@@ -75,10 +75,7 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
     final l10n = context.l10n;
     final canSend = _controller.text.trim().isNotEmpty && !_sending;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.suggestionsTitle),
-      ),
+      appBar: AppHeader(title: l10n.suggestionsTitle),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.page),
         children: [

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/utils/app_validators.dart';
 import '../core/widgets/app_button.dart';
+import '../core/widgets/app_header.dart';
 import '../core/widgets/app_text_field.dart';
 import '../core/widgets/step_progress_indicator.dart';
 
@@ -54,13 +55,7 @@ class _DesignSystemPreviewPageState extends State<DesignSystemPreviewPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('طلب شحنة جديدة'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _back,
-        ),
-      ),
+      appBar: AppHeader(title: 'طلب شحنة جديدة', onBack: _back),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
