@@ -13,6 +13,7 @@ import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/app_lottie.dart';
 import '../../../../core/widgets/step_progress_indicator.dart';
 import '../../domain/entities/shipment_draft.dart';
@@ -1031,7 +1032,6 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     // System back walks the wizard backwards (previous step, then
     // the recipient lookup) and only leaves from the first screen.
     return BlocBuilder<ShipmentWizardCubit, ShipmentWizardState>(
@@ -1058,29 +1058,13 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: IconButton(
-                            icon: const Icon(Icons.arrow_back),
-                            onPressed: _back,
-                          ),
-                        ),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.l10n.wizTitle,
-                                    style: theme.textTheme.headlineSmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const _HeaderArt(),
-                          ],
+                        // One-row header (Ahmed, 2026-12-29): back
+                        // at the start, title centered, the parcel
+                        // art small at the far end.
+                        AppHeaderRow(
+                          title: context.l10n.wizTitle,
+                          onBack: _back,
+                          endWidget: const _HeaderArt(),
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         StepProgressIndicator(
@@ -1217,9 +1201,9 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
   }
 }
 
-/// Decorative header element from the reference design: the parcel
-/// + location-pin illustration, shipped as an SVG asset
-/// (`assets/images/parcel_header.svg`) and rendered with flutter_svg.
+/// Small decorative header icon at the far end of the one-row
+/// header: the parcel + location-pin illustration, shipped as an
+/// SVG asset (`assets/images/parcel_header.svg`).
 class _HeaderArt extends StatelessWidget {
   const _HeaderArt();
 
@@ -1227,8 +1211,8 @@ class _HeaderArt extends StatelessWidget {
   Widget build(BuildContext context) {
     return SvgPicture.asset(
       'assets/images/parcel_header.svg',
-      width: 76,
-      height: 61,
+      width: 44,
+      height: 35,
     );
   }
 }

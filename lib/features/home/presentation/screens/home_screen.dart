@@ -7,6 +7,7 @@ import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
@@ -130,82 +131,78 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top greeting header + notifications bell + avatar
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _greeting(user?.fullName),
-                          style: context.textTheme.headlineMedium,
-                        ),
-                      ),
-                      if (user != null) ...[
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: context.colors.surface,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: context.theme.dividerColor,
+                  // One-row header (Ahmed, 2026-12-29): greeting
+                  // centered, notifications bell at the far end.
+                  AppHeaderRow(
+                    title: _greeting(user?.fullName),
+                    showBack: false,
+                    titleStyle: context.textTheme.headlineMedium,
+                    endIsAction: true,
+                    endWidget: user == null
+                        ? null
+                        : Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: context.colors.surface,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: context.theme.dividerColor,
+                                  ),
+                                ),
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.notifications_outlined,
+                                    size: 22,
+                                  ),
+                                  onPressed: () async {
+                                    final auth = context.read<AuthCubit>();
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const NotificationsScreen(),
+                                      ),
+                                    );
+                                    if (!mounted) return;
+                                    await auth.refreshProfile();
+                                    _loadDashboard();
+                                  },
                                 ),
                               ),
-                              child: IconButton(
-                                icon: const Icon(
-                                  Icons.notifications_outlined,
-                                  size: 22,
-                                ),
-                                onPressed: () async {
-                                  final auth = context.read<AuthCubit>();
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const NotificationsScreen(),
+                              if (unreadCount > 0)
+                                PositionedDirectional(
+                                  top: -2,
+                                  end: -2,
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minWidth: 20,
+                                      minHeight: 20,
                                     ),
-                                  );
-                                  if (!mounted) return;
-                                  await auth.refreshProfile();
-                                  _loadDashboard();
-                                },
-                              ),
-                            ),
-                            if (unreadCount > 0)
-                              PositionedDirectional(
-                                top: -2,
-                                end: -2,
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    minWidth: 20,
-                                    minHeight: 20,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                    vertical: 2,
-                                  ),
-                                  alignment: Alignment.center,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    unreadCount > 9 ? '9+' : '$unreadCount',
-                                    style: const TextStyle(
-                                      color: AppColors.white,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 2,
+                                    ),
+                                    alignment: Alignment.center,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      unreadCount > 9 ? '9+' : '$unreadCount',
+                                      style: const TextStyle(
+                                        color: AppColors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
-                    ],
+                            ],
+                          ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   AbsorbPointer(

@@ -11,6 +11,7 @@ import '../../../../core/utils/app_validators.dart';
 import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/pickup_person_id_hint.dart';
@@ -345,10 +346,8 @@ class _EditShipmentScreenState extends State<EditShipmentScreen> {
     final theme = Theme.of(context);
     final s = widget.shipment;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          '${context.l10n.editShipmentTitle} — ${s.displayTrackingNumber}',
-        ),
+      appBar: AppHeader(
+        title: '${context.l10n.editShipmentTitle} — ${s.displayTrackingNumber}',
       ),
       body: SafeArea(
         child: Form(

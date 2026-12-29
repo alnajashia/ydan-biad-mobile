@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// Centered elevated card used across the auth & registration
 /// flow, headed by the modern logo (the same asset as the
@@ -12,6 +13,8 @@ class AuthCard extends StatelessWidget {
     required this.title,
     required this.children,
     this.logoSize = 96,
+    this.onBack,
+    this.backEnabled = true,
   });
 
   final String title;
@@ -19,6 +22,12 @@ class AuthCard extends StatelessWidget {
 
   /// 0 hides the logo (minimal screens like forgot password).
   final double logoSize;
+
+  /// When set, the header is one row (Ahmed, 2026-12-29): back
+  /// at the start, title centered — never a back button on its
+  /// own row below the title.
+  final VoidCallback? onBack;
+  final bool backEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +61,19 @@ class AuthCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.headlineMedium,
-                  ),
+                  if (onBack != null)
+                    AppHeaderRow(
+                      title: title,
+                      onBack: onBack,
+                      backEnabled: backEnabled,
+                      titleStyle: context.textTheme.headlineMedium,
+                    )
+                  else
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.headlineMedium,
+                    ),
                   const SizedBox(height: AppSpacing.xl),
                   ...children,
                 ],

@@ -5,7 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// «إدارة المفضلة» — the customer's favorite shipments
 /// (heart-marked in My Shipments), with removal.
@@ -68,10 +68,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.favoritesTitle),
-      ),
+      appBar: AppHeader(title: l10n.favoritesTitle),
       body: _error != null
           ? Center(child: Text(_error!))
           : _items == null

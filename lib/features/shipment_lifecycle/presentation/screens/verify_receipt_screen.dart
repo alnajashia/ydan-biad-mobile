@@ -5,6 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/otp_code_field.dart';
 import '../../domain/entities/shipment_outcome.dart';
 import 'shipment_received_screen.dart';
@@ -74,7 +75,7 @@ class _VerifyReceiptScreenState extends State<VerifyReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.verifyReceiptTitle)),
+      appBar: AppHeader(title: context.l10n.verifyReceiptTitle),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(

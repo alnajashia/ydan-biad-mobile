@@ -4,6 +4,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
+import '../../../../core/widgets/app_header.dart';
 
 /// «شرح حالات الشحنة» — Ahmed's 9 statuses with his descriptions
 /// verbatim, in journey order then the two exceptions. The
@@ -18,7 +19,7 @@ class StatusGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.statusGuideTitle)),
+      appBar: AppHeader(title: context.l10n.statusGuideTitle),
       body: SafeArea(
         child: ListView.separated(
           padding: const EdgeInsets.all(AppSpacing.page),
