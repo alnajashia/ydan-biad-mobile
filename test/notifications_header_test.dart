@@ -8,7 +8,6 @@ import 'package:ydan_biad/core/network/api_client.dart';
 import 'package:ydan_biad/core/services/customer_api_service.dart';
 import 'package:ydan_biad/core/theme/app_theme.dart';
 import 'package:ydan_biad/core/utils/result.dart';
-import 'package:ydan_biad/core/widgets/app_back_button.dart';
 import 'package:ydan_biad/features/auth/domain/entities/app_user.dart';
 import 'package:ydan_biad/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ydan_biad/features/auth/domain/usecases/login_usecase.dart';
@@ -30,6 +29,22 @@ class _FakeAuthRepository implements AuthRepository {
 }
 
 class _FakeApiClient implements ApiClient {
+  final List<String> posts = [];
+
+  @override
+  Future<Object?> post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool isFormData = false,
+    bool public = false,
+    String? idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    posts.add(path);
+    return {'data': null};
+  }
+
   @override
   Future<Object?> get(
     String path, {
@@ -40,10 +55,19 @@ class _FakeApiClient implements ApiClient {
     'data': [
       {
         'id': 1,
-        'title': 'تم إنشاء الشحنة',
+        'title': 'إشعار اليوم',
         'body': 'نص الإشعار',
-        'created_at': '2026-12-29T00:00:00Z',
+        'created_at': DateTime.now().toIso8601String(),
         'is_read': false,
+      },
+      {
+        'id': 2,
+        'title': 'إشعار قديم',
+        'body': 'نص قديم',
+        'created_at': DateTime.now()
+            .subtract(const Duration(days: 10))
+            .toIso8601String(),
+        'is_read': true,
       },
     ],
   };
@@ -53,63 +77,86 @@ class _FakeApiClient implements ApiClient {
 }
 
 void main() {
-  testWidgets('notifications header: back and title, then actions below', (
-    tester,
-  ) async {
-    await sl.reset();
-    addTearDown(() async => sl.reset());
-    sl.registerSingleton<CustomerApiService>(
-      CustomerApiService(_FakeApiClient()),
-    );
-    final repo = _FakeAuthRepository();
-    final auth = AuthCubit(
-      RestoreSessionUseCase(repo),
-      LoginUseCase(repo),
-      LogoutUseCase(repo),
-      RefreshProfileUseCase(repo),
-    );
-    addTearDown(auth.close);
+  testWidgets(
+    'notifications: auto-read on entry, no mark button, period filter',
+    (tester) async {
+      await sl.reset();
+      addTearDown(() async => sl.reset());
+      final fakeApi = _FakeApiClient();
+      sl.registerSingleton<CustomerApiService>(CustomerApiService(fakeApi));
+      final repo = _FakeAuthRepository();
+      final auth = AuthCubit(
+        RestoreSessionUseCase(repo),
+        LoginUseCase(repo),
+        LogoutUseCase(repo),
+        RefreshProfileUseCase(repo),
+      );
+      addTearDown(auth.close);
 
-    await tester.pumpWidget(
-      BlocProvider<AuthCubit>.value(
-        value: auth,
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const NotificationsScreen(
-            notifications: [
-              AppNotification(
-                id: 1,
-                title: 'تم إنشاء الشحنة',
-                body: 'نص الإشعار',
-                timeLabel: '2026-12-29',
-              ),
+      await tester.pumpWidget(
+        BlocProvider<AuthCubit>.value(
+          value: auth,
+          child: MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
             ],
+            home: const NotificationsScreen(
+              notifications: [
+                AppNotification(
+                  id: 1,
+                  title: 'تم إنشاء الشحنة',
+                  body: 'نص الإشعار',
+                  timeLabel: '2026-12-29',
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
+      );
+      await tester.pump();
+      await tester.pump();
 
-    final appBar = tester.widget<AppBar>(find.byType(AppBar));
-    expect(appBar.actions, isNull);
-    expect(appBar.bottom, isNotNull);
+      final appBar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(appBar.bottom, isNull);
+      // No mark-all text; icons only, same row as the search.
+      expect(find.text('تحديد الكل كمقروء'), findsNothing);
+      final searchY = tester.getCenter(find.byType(TextField)).dy;
+      expect(
+        tester.getCenter(find.byIcon(Icons.refresh)).dy,
+        closeTo(searchY, 1),
+      );
+      // No manual mark-read anywhere: entering marks all read.
+      expect(find.byIcon(Icons.done_all), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
+      expect(fakeApi.posts, contains('/customer/notifications/read-all'));
+      expect(
+        tester.getCenter(find.byIcon(Icons.filter_list)).dy,
+        closeTo(searchY, 1),
+      );
+      // Search sits right of the two action icons (RTL).
+      expect(
+        tester.getCenter(find.byType(TextField)).dx,
+        greaterThan(tester.getCenter(find.byIcon(Icons.refresh)).dx),
+      );
+      expect(find.text('إشعار اليوم'), findsOneWidget);
+      expect(find.text('إشعار قديم'), findsOneWidget);
 
-    final titleY = tester.getCenter(find.text('الإشعارات')).dy;
-    final backY = tester.getCenter(find.byType(AppBackButton)).dy;
-    final refreshY = tester.getCenter(find.byIcon(Icons.refresh)).dy;
-    final markAllY = tester.getCenter(find.text('تحديد الكل كمقروء')).dy;
-
-    expect(backY, closeTo(titleY, 1));
-    expect(refreshY, greaterThan(titleY));
-    expect(markAllY, closeTo(refreshY, 1));
-  });
+      // Filter: آخر يوم hides the 10-day-old notification.
+      await tester.tapAt(tester.getCenter(find.byIcon(Icons.filter_list)));
+      await tester.pumpAndSettle();
+      expect(find.text('آخر يوم'), findsOneWidget);
+      expect(find.text('آخر أسبوع'), findsOneWidget);
+      expect(find.text('آخر شهر'), findsOneWidget);
+      await tester.tap(find.text('آخر يوم'));
+      await tester.pumpAndSettle();
+      expect(find.text('إشعار اليوم'), findsOneWidget);
+      expect(find.text('إشعار قديم'), findsNothing);
+    },
+  );
 }

@@ -16,6 +16,7 @@ class SettingsRow extends StatelessWidget {
     this.icon,
     this.subtitle,
     this.value,
+    this.trailing,
     this.grouped = false,
   });
 
@@ -24,6 +25,9 @@ class SettingsRow extends StatelessWidget {
   final IconData? icon;
   final String? subtitle;
   final String? value;
+
+  /// Replaces the chevron (e.g. the fingerprint switch).
+  final Widget? trailing;
   final bool grouped;
 
   @override
@@ -81,13 +85,12 @@ class SettingsRow extends StatelessWidget {
                 ),
               ],
               const SizedBox(width: AppSpacing.xs),
-              Icon(
-                enabled ? Icons.chevron_right : Icons.lock_outline,
-                color: enabled
-                    ? context.colors.onSurfaceVariant
-                    : context.colors.onSurfaceVariant,
-                size: 22,
-              ),
+              trailing ??
+                  Icon(
+                    enabled ? Icons.chevron_right : Icons.lock_outline,
+                    color: context.colors.onSurfaceVariant,
+                    size: 22,
+                  ),
             ],
           ),
         ),

@@ -268,7 +268,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('اقرأ وأكد قبولك للشروط والأحكام'), findsOneWidget);
+      expect(find.text('الشروط والأحكام'), findsWidgets);
+      expect(find.text('اقرأ الشروط بهدوء ووافق عليها'), findsOneWidget);
       expect(find.text('أوافق على الشروط والأحكام'), findsOneWidget);
       // Scroll-to-bottom shortcut is present.
       expect(
@@ -292,7 +293,8 @@ void main() {
       );
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
-      expect(find.text('اقرأ وأكد قبولك للشروط والأحكام'), findsOneWidget);
+      expect(find.text('الشروط والأحكام'), findsWidgets);
+      expect(find.text('اقرأ الشروط بهدوء ووافق عليها'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();

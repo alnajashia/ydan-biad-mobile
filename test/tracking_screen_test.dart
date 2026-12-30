@@ -301,7 +301,14 @@ void main() {
 
       await pumpUntilFound(tester, find.text('تتبع #YB-2002'));
       expect(find.text('المستلم الأخير'), findsOneWidget);
-      expect(find.text('تم إنشاء الطلب'), findsOneWidget);
+      // «مسار الشحنة» full route + «حالة الشحنة» actual history.
+      expect(find.text('حالة الشحنة'), findsOneWidget);
+      expect(find.text('مسار الشحنة'), findsOneWidget);
+      await tester.ensureVisible(find.text('حالة الشحنة'));
+      await tester.pump();
+      expect(find.text('تم إنشاء الشحنة'), findsOneWidget);
+      expect(find.text('في الطريق إلى فرع التسليم'), findsWidgets);
+      expect(find.text('تم التسليم'), findsOneWidget); // route only
       // …and the pin action is offered on the default view.
       expect(find.text('تتبع الشحنة'), findsOneWidget);
       expect(find.textContaining('1028'), findsNothing);

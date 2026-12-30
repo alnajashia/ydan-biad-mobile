@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/services/biometric_login_service.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -15,7 +16,6 @@ import '../widgets/form_button.dart';
 import '../widgets/retry_countdown.dart';
 import 'forgot_password_screen.dart';
 import 'register/customer_register.dart';
-import 'register/terms_screen.dart';
 
 /// The login screen — built in the same card style as Ahmed's
 /// registration screens (modern logo on the card): phone +
@@ -33,6 +33,45 @@ class _LoginScreenState extends State<LoginScreen> with RetryCountdownMixin {
   final _password = TextEditingController();
   String? _phoneError;
   String? _passwordError;
+  bool _biometricReady = false;
+  bool _biometricBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBiometric();
+  }
+
+  /// Fingerprint button shows only when the customer enabled
+  /// it in settings and this device can do it.
+  Future<void> _loadBiometric() async {
+    if (!sl.isRegistered<BiometricLoginService>()) return;
+    final service = sl<BiometricLoginService>();
+    final ready = await service.isEnabled && await service.isAvailable;
+    if (mounted && ready) setState(() => _biometricReady = true);
+  }
+
+  Future<void> _biometricLogin() async {
+    if (_biometricBusy) return;
+    setState(() => _biometricBusy = true);
+    try {
+      final credentials = await sl<BiometricLoginService>().unlock(
+        context.l10n.biometricReason,
+      );
+      if (!mounted) return;
+      if (credentials == null) {
+        context.showSnackBar(context.l10n.biometricFailed, isError: true);
+        return;
+      }
+      _phone.text = credentials.phone;
+      context.read<AuthCubit>().login(
+        phone: credentials.phone,
+        password: credentials.password,
+      );
+    } finally {
+      if (mounted) setState(() => _biometricBusy = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -162,6 +201,30 @@ class _LoginScreenState extends State<LoginScreen> with RetryCountdownMixin {
                   : _login,
               isLoading: unauthenticated.submitting,
             ),
+            if (_biometricReady) ...[
+              const SizedBox(height: AppSpacing.md),
+              OutlinedButton.icon(
+                onPressed: (_biometricBusy || unauthenticated.submitting)
+                    ? null
+                    : _biometricLogin,
+                icon: _biometricBusy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.fingerprint, size: 24),
+                label: Text(l10n.biometricLogin),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.borderPill,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -172,12 +235,6 @@ class _LoginScreenState extends State<LoginScreen> with RetryCountdownMixin {
                   child: Text(l10n.createAccount),
                 ),
               ],
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const TermsScreen())),
-              child: Text(l10n.termsWord),
             ),
           ],
         );

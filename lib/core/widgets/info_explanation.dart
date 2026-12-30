@@ -102,6 +102,7 @@ class TitleWithInfoExplanation extends StatelessWidget {
     required this.infoBody,
     this.style,
     this.infoTitle,
+    this.infoColor,
   });
 
   final String title;
@@ -111,13 +112,19 @@ class TitleWithInfoExplanation extends StatelessWidget {
   /// Sheet heading; defaults to [title].
   final String? infoTitle;
 
+  final Color? infoColor;
+
   @override
   Widget build(BuildContext context) {
     return Row(
       // Physical left for the icon even in RTL.
       textDirection: TextDirection.ltr,
       children: [
-        InfoExplanationButton(title: infoTitle ?? title, body: infoBody),
+        InfoExplanationButton(
+          title: infoTitle ?? title,
+          body: infoBody,
+          color: infoColor,
+        ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(child: Text(title, style: style)),
       ],

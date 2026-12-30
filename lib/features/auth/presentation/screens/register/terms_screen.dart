@@ -63,7 +63,7 @@ class _TermsScreenState extends State<TermsScreen> {
   void _onScroll() {
     if (!_scroll.hasClients) return;
     final atBottom =
-        _scroll.position.pixels >= _scroll.position.maxScrollExtent - 24;
+        _scroll.position.pixels >= _scroll.position.maxScrollExtent - 140;
     if (atBottom != _atBottom) setState(() => _atBottom = atBottom);
   }
 
@@ -95,36 +95,26 @@ class _TermsScreenState extends State<TermsScreen> {
                   ),
                   child: Column(
                     children: [
-                      // One-row header (Ahmed, 2026-12-29): back
-                      // at the start, title centered, the logo
-                      // small at the far end.
+                      // Title only, no logo (Ahmed, 2026-12-30).
                       AppHeaderRow(
-                        title: 'اقرأ وأكد قبولك للشروط والأحكام',
-                        titleMaxLines: 2,
+                        title: 'الشروط والأحكام',
                         backIcon: Icons.arrow_back_rounded,
                         titleStyle: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
-                        endWidget: ClipRRect(
-                          borderRadius: AppRadius.borderMd,
-                          child: Image.asset(
-                            'assets/images/logo_ydan_biad.png',
-                            width: 36,
-                            height: 36,
-                            fit: BoxFit.cover,
+                      ),
+                      // Intro only from registration; from
+                      // settings/login there is no intro.
+                      if (widget.requireAgreement) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'اقرأ الشروط بهدوء ووافق عليها',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        'باستخدامك تطبيق «يد بيد» وإنشاء حساب أو طلب '
-                        'شحنة، فأنت توافق على الشروط التالية. اقرأها '
-                        'بهدوء قبل الموافقة.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -138,10 +128,21 @@ class _TermsScreenState extends State<TermsScreen> {
                       AppSpacing.page,
                       AppSpacing.xxl,
                     ),
-                    itemCount: _sections.length,
+                    itemCount:
+                        _sections.length + (widget.requireAgreement ? 0 : 1),
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.md),
                     itemBuilder: (context, index) {
+                      if (!widget.requireAgreement &&
+                          index == _sections.length) {
+                        // Orange close at the very end of the
+                        // scroll (settings/login context).
+                        return AppButton(
+                          label: 'إغلاق',
+                          height: 56,
+                          onPressed: () => Navigator.of(context).pop(),
+                        );
+                      }
                       final section = _sections[index];
                       return _TermsSectionCard(
                         number: index + 1,

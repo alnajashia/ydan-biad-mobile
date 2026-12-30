@@ -576,6 +576,7 @@ class AccountEditRequest {
     this.gender,
     this.identityType,
     this.identityNumber,
+    this.identityExpiryDate,
     this.cityId,
     this.districtId,
   });
@@ -590,6 +591,7 @@ class AccountEditRequest {
   final String? gender;
   final String? identityType;
   final String? identityNumber;
+  final String? identityExpiryDate;
   final int? cityId;
   final int? districtId;
 
@@ -614,6 +616,7 @@ class AccountEditRequest {
       gender: text(json['gender']),
       identityType: text(json['identity_type']),
       identityNumber: text(json['identity_number']),
+      identityExpiryDate: text(json['identity_expiry_date']),
       cityId: (json['city_id'] as num?)?.toInt(),
       districtId: (json['district_id'] as num?)?.toInt(),
     );
@@ -1037,19 +1040,35 @@ class CustomerApiService {
   /// [trackingNumber]. Returns null when the notification (or the
   /// code inside it) is not available yet.
   Future<String?> fetchPickupCode(String trackingNumber) async {
-    final notifications = await getNotifications();
-    // Anchored to the code label: a recipient name containing
-    // six digits must never be mistaken for the pickup code.
-    final match = RegExp(r'رمز التحقق عند الاستلام:\s*(\d{6})');
-    for (final n in notifications) {
-      if (!n.title.contains(trackingNumber) &&
-          !n.body.contains(trackingNumber)) {
-        continue;
-      }
-      final code = match.firstMatch(n.body)?.group(1);
-      if (code != null) return code;
+    final codes = await fetchShipmentCodes(trackingNumber);
+    for (final c in codes) {
+      if (c.label.contains('عند الاستلام')) return c.code;
     }
     return null;
+  }
+
+  /// Every labelled code the backend sent this customer for
+  /// [trackingNumber] (pickup verification, delivery, …),
+  /// read from his own notifications — the only place the
+  /// backend puts them. Shown copyable on the tracking
+  /// screen (Ahmed, 2026-12-30).
+  Future<List<NotificationCode>> fetchShipmentCodes(
+    String trackingNumber,
+  ) async {
+    final notifications = await getNotifications();
+    final seen = <String>{};
+    final result = <NotificationCode>[];
+    for (final n in notifications) {
+      final matchesShipment =
+          n.shipmentTrackingNumber == trackingNumber ||
+          n.title.contains(trackingNumber) ||
+          n.body.contains(trackingNumber);
+      if (!matchesShipment) continue;
+      for (final c in n.codes) {
+        if (seen.add('${c.label}|${c.code}')) result.add(c);
+      }
+    }
+    return result;
   }
 
   Future<CustomerDashboardData> getDashboard() => _readCached(
@@ -1392,6 +1411,8 @@ class CustomerApiService {
           body: m['body']?.toString() ?? '',
           timeLabel: _formatTime(m['created_at']?.toString()),
           isRead: m['is_read'] == true,
+          createdAt: DateTime.tryParse(m['created_at']?.toString() ?? ''),
+          shipmentTrackingNumber: m['shipment_tracking_number']?.toString(),
         );
       }).toList();
       final cache = _cache;
@@ -1406,6 +1427,8 @@ class CustomerApiService {
                     'body': n.body,
                     'timeLabel': n.timeLabel,
                     'is_read': n.isRead,
+                    'created_at': n.createdAt?.toIso8601String(),
+                    'shipment_tracking_number': n.shipmentTrackingNumber,
                   },
                 )
                 .toList(),
@@ -1441,6 +1464,8 @@ class CustomerApiService {
         body: m['body']?.toString() ?? '',
         timeLabel: m['timeLabel']?.toString() ?? '',
         isRead: m['is_read'] == true,
+        createdAt: DateTime.tryParse(m['created_at']?.toString() ?? ''),
+        shipmentTrackingNumber: m['shipment_tracking_number']?.toString(),
       );
     }).toList();
   }
@@ -1539,7 +1564,8 @@ class CustomerApiService {
     required String gender,
     required String identityType,
     required String identityNumber,
-    required int cityId,
+    required String identityExpiryDate,
+    required int? cityId,
     required int? districtId,
   }) async {
     final data = <String, dynamic>{
@@ -1548,8 +1574,9 @@ class CustomerApiService {
       'gender': gender,
       'identity_type': identityType,
       'identity_number': identityNumber.trim(),
-      'city_id': cityId,
-      'district_id': districtId,
+      'identity_expiry_date': identityExpiryDate.trim(),
+      'city_id': ?cityId,
+      'district_id': ?districtId,
     };
     final raw = await _client.post(
       ApiEndpoints.accountEditRequests,

@@ -627,6 +627,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get evShipmentCreated => 'تم إنشاء الشحنة';
+
+  @override
+  String get evShipmentEdited => 'تم تعديل الشحنة';
+
+  @override
   String get evToDestination => 'إلى الوجهة';
 
   @override
@@ -784,10 +790,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get intraCityPriceExplain =>
       'هذا ما تدفعه عندما يأتي الموصل إليك ويستلم الشحنة من منزلك داخل مدينتك، ويُضاف إلى سعر الشحن عند طلب الاستلام من المنزل.';
-
-  @override
-  String get intraCityPriceSameCityNote =>
-      'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يكن لهما سعر نقل خاص بين الفرعين.';
 
   @override
   String get interCityPriceTitle => 'أسعار الشحن بين المدن';
@@ -1349,4 +1351,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supportBranchesEmpty => 'لا فروع مسجلة بعد.';
+
+  @override
+  String get biometricLogin => 'الدخول بالبصمة';
+
+  @override
+  String get biometricReason => 'أكّد هويتك بالبصمة لتسجيل الدخول';
+
+  @override
+  String get biometricEnableReason =>
+      'أكّد هويتك بالبصمة لتفعيل الدخول بالبصمة';
+
+  @override
+  String get biometricPasswordTitle => 'أدخل كلمة المرور لتفعيل البصمة';
+
+  @override
+  String get biometricEnabledMsg => 'تم تفعيل الدخول بالبصمة';
+
+  @override
+  String get biometricDisabledMsg => 'تم إيقاف الدخول بالبصمة';
+
+  @override
+  String get biometricFailed =>
+      'لم يتم التعرف على البصمة، حاول مرة أخرى أو سجّل بكلمة المرور';
+
+  @override
+  String get biometricUnavailable => 'البصمة غير متاحة على هذا الجهاز';
+
+  @override
+  String get enableAction => 'تفعيل';
+
+  @override
+  String get biometricLoginSetting => 'استخدام البصمة لتسجيل الدخول';
+
+  @override
+  String get biometricConfirmSetting => 'استخدام البصمة لتأكيد العمليات';
+
+  @override
+  String get biometricConfirmReason => 'أكّد العملية بالبصمة';
+
+  @override
+  String get biometricConfirmEnabledMsg => 'تم تفعيل تأكيد العمليات بالبصمة';
+
+  @override
+  String get biometricConfirmDisabledMsg => 'تم إيقاف تأكيد العمليات بالبصمة';
+
+  @override
+  String get notifFilter => 'فلترة الإشعارات';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterLastDay => 'آخر يوم';
+
+  @override
+  String get filterLastWeek => 'آخر أسبوع';
+
+  @override
+  String get filterLastMonth => 'آخر شهر';
+
+  @override
+  String get filterUnread => 'غير المقروءة';
+
+  @override
+  String get refreshAction => 'تحديث';
 }

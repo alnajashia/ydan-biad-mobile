@@ -11,6 +11,7 @@ import '../network/interceptors/auth_interceptor.dart';
 import '../network/interceptors/logging_interceptor.dart';
 import '../network/interceptors/token_refresh_interceptor.dart';
 import '../network/network_info.dart';
+import '../services/biometric_login_service.dart';
 import '../services/customer_api_service.dart';
 import '../services/reference_payload.dart';
 import '../storage/cache_helper.dart';
@@ -27,6 +28,9 @@ abstract final class Injection {
       () => const FlutterSecureStorage(),
     );
     sl.registerLazySingleton<TokenStorage>(() => TokenStorage(sl()));
+    sl.registerLazySingleton<BiometricLoginService>(
+      () => BiometricLoginService(sl()),
+    );
     final cache = await CacheHelper.create();
     sl.registerSingleton<CacheHelper>(cache);
 
