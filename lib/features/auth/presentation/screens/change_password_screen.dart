@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/services/biometric_login_service.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -86,6 +87,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         _generalError = null;
       });
       return;
+    }
+    if (sl.isRegistered<BiometricLoginService>()) {
+      final ok = await sl<BiometricLoginService>().confirmOperation(
+        l10n.biometricConfirmReason,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        setState(() => _generalError = l10n.biometricFailed);
+        return;
+      }
     }
     setState(() {
       _submitting = true;

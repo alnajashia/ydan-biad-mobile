@@ -216,6 +216,8 @@
       }
     }
   },
+  "evShipmentCreated": "تم إنشاء الشحنة",
+  "evShipmentEdited": "تم تعديل الشحنة",
   "evToDestination": "إلى الوجهة",
   "histTitle": "سجل الشحنات",
   "histSearch": "ابحث برقم الطلب أو الهاتف...",
@@ -304,7 +306,6 @@
   "pricePerKgLabel": "السعر لكل كيلو",
   "intraCityPriceTitle": "سعر التوصيل داخل المدينة",
   "intraCityPriceExplain": "هذا ما تدفعه عندما يأتي الموصل إليك ويستلم الشحنة من منزلك داخل مدينتك، ويُضاف إلى سعر الشحن عند طلب الاستلام من المنزل.",
-  "intraCityPriceSameCityNote": "وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يكن لهما سعر نقل خاص بين الفرعين.",
   "interCityPriceTitle": "أسعار الشحن بين المدن",
   "myCityPrice": "مدينتك",
   "priceNotSetYet": "غير محدد بعد",
@@ -317,6 +318,7 @@
   "recipientAutofillTitle": "هل تريد تعبئة بيانات المستلم تلقائياً؟",
   "recipientAutofillYes": "تعبئة تلقائياً",
   "recipientAutofillNo": "إدخال يدوي",
+
   "recipientSearching": "جارٍ البحث...",
   "requestNewType": "طلب نوع جديد",
   "requestNewTypeTitle": "طلب نوع طرد جديد",
@@ -510,5 +512,26 @@
   "faqA4": "ترسل طلب تعديل من المعلومات الشخصية، ويراجعه مدير النظام ويعتمده فتتحدث بياناتك تلقائياً. عنوانك تستطيع تعديله دائماً بنفسك.",
   "faqQ5": "حسابي بانتظار التفعيل، ماذا أفعل؟",
   "faqA5": "يراجع مدير النظام بياناتك ويفعّل حسابك، وسيصلك إشعار. حتى ذلك الحين تستطيع متابعة الإشعارات وتعديل عنوانك وطلب تعديل بياناتك.",
-  "supportBranchesEmpty": "لا فروع مسجلة بعد."
+  "supportBranchesEmpty": "لا فروع مسجلة بعد.",
+  "biometricLogin": "الدخول بالبصمة",
+  "biometricReason": "أكّد هويتك بالبصمة لتسجيل الدخول",
+  "biometricEnableReason": "أكّد هويتك بالبصمة لتفعيل الدخول بالبصمة",
+  "biometricPasswordTitle": "أدخل كلمة المرور لتفعيل البصمة",
+  "biometricEnabledMsg": "تم تفعيل الدخول بالبصمة",
+  "biometricDisabledMsg": "تم إيقاف الدخول بالبصمة",
+  "biometricFailed": "لم يتم التعرف على البصمة، حاول مرة أخرى أو سجّل بكلمة المرور",
+  "biometricUnavailable": "البصمة غير متاحة على هذا الجهاز",
+  "enableAction": "تفعيل",
+  "biometricLoginSetting": "استخدام البصمة لتسجيل الدخول",
+  "biometricConfirmSetting": "استخدام البصمة لتأكيد العمليات",
+  "biometricConfirmReason": "أكّد العملية بالبصمة",
+  "biometricConfirmEnabledMsg": "تم تفعيل تأكيد العمليات بالبصمة",
+  "biometricConfirmDisabledMsg": "تم إيقاف تأكيد العمليات بالبصمة",
+  "notifFilter": "فلترة الإشعارات",
+  "filterAll": "الكل",
+  "filterLastDay": "آخر يوم",
+  "filterLastWeek": "آخر أسبوع",
+  "filterLastMonth": "آخر شهر",
+  "filterUnread": "غير المقروءة",
+  "refreshAction": "تحديث"
 }

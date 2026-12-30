@@ -611,10 +611,12 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() => _searchingRecipient = false);
       if (found == null) {
-        setState(() {
-          _recipientNotFound = true;
-          _lookupDone = true;
-        });
+        // Not registered (Ahmed, 2026-12-30): stay on the lookup
+        // screen and show the «الرقم غير مسجل» banner — no popup
+        // and no silent advance to the recipient form. The
+        // customer can correct the number, search again, or use
+        // «تخطي» for manual entry.
+        setState(() => _recipientNotFound = true);
         return;
       }
       final autofill = await showDialog<bool>(
@@ -639,6 +641,10 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
         ),
       );
       if (!mounted) return;
+      // Tapping outside the popup dismisses it and stays on the
+      // lookup screen (Ahmed, 2026-12-30) — it must not advance
+      // to the recipient form like «إدخال يدوي» does.
+      if (autofill == null) return;
       if (autofill == true) {
         setState(() {
           _name.text = found.name;

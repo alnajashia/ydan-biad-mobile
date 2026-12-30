@@ -5,6 +5,11 @@ abstract final class StorageKeys {
   static const String accessToken = 'auth.access_token';
   static const String refreshToken = 'auth.refresh_token';
 
+  // Biometric login credentials (secure storage only, opt-in).
+  static const String biometricPhone = 'auth.biometric_phone';
+  static const String biometricPassword = 'auth.biometric_password';
+  static const String biometricConfirmOps = 'auth.biometric_confirm_ops';
+
   // SharedPreferences
   static const String themeMode = 'settings.theme_mode';
   static const String localeCode = 'settings.locale_code';

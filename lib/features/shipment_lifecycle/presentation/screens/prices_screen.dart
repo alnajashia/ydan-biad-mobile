@@ -19,8 +19,9 @@ import '../../../../core/widgets/info_explanation.dart';
 /// `GET /customer/reference/prices`. No hard-coded prices
 /// anywhere: while loading a spinner, on failure an error with
 /// retry, and offline the last cached copy is shown with a note
-/// that it is cached. A fee the admin has not set shows
-/// «غير محدد بعد», never zero. This fee is the sender's home
+/// that it is cached. Only cities/districts that actually have
+/// a delivery price are shown (Ahmed, 2026-12-30) — unpriced
+/// places are hidden, like the shipping prices below. This fee is the sender's home
 /// pickup — the recipient's app-requested home delivery is a
 /// separate, free rule and is not priced here.
 class PricesScreen extends StatefulWidget {
@@ -165,15 +166,28 @@ class _PricesScreenState extends State<PricesScreen>
     return null;
   }
 
+  /// Only places with an actual delivery price: a priced city,
+  /// or a city with at least one priced district.
   List<ReferenceCity> get _visibleCities {
+    final priced = _cities
+        .where(
+          (c) =>
+              c.deliveryPrice != null ||
+              c.districts.any((d) => d.deliveryPrice != null),
+        )
+        .toList();
     final q = _query.trim();
-    if (q.isEmpty) return _cities;
-    return _cities
+    if (q.isEmpty) return priced;
+    return priced
         .where(
           (c) =>
               c.nameAr.contains(q) ||
               (c.nameEn?.contains(q) ?? false) ||
-              c.districts.any((d) => d.nameAr.contains(q)),
+              c.districts.any(
+                (d) =>
+                    d.nameAr.contains(q) &&
+                    (d.deliveryPrice ?? c.deliveryPrice) != null,
+              ),
         )
         .toList();
   }
@@ -247,12 +261,16 @@ class _PricesScreenState extends State<PricesScreen>
                     TitleWithInfoExplanation(
                       title: l10n.intraCityPriceTitle,
                       style: theme.textTheme.titleLarge,
-                      infoBody:
-                          '${l10n.intraCityPriceExplain}\n\n'
-                          '${l10n.intraCityPriceSameCityNote}',
+                      // Grey info icon, first explanation only
+                      // (Ahmed, 2026-12-30).
+                      infoColor: theme.colorScheme.onSurfaceVariant,
+                      infoBody: l10n.intraCityPriceExplain,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    if (myPlace != null) ...[
+                    if (myPlace != null &&
+                        (myPlace.$2?.deliveryPrice ??
+                                myPlace.$1.deliveryPrice) !=
+                            null) ...[
                       _IntraCityCard(
                         title:
                             '${l10n.myCityPrice}: ${myPlace.$1.nameAr}'
@@ -398,9 +416,12 @@ class _CityDeliveryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final pricedDistricts = city.districts
+        .where((d) => (d.deliveryPrice ?? city.deliveryPrice) != null)
+        .toList();
     final districts = query.isEmpty || city.nameAr.contains(query)
-        ? city.districts
-        : city.districts.where((d) => d.nameAr.contains(query)).toList();
+        ? pricedDistricts
+        : pricedDistricts.where((d) => d.nameAr.contains(query)).toList();
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -412,23 +433,19 @@ class _CityDeliveryCard extends StatelessWidget {
         shape: const Border(),
         collapsedShape: const Border(),
         title: Text(city.nameAr, style: theme.textTheme.titleMedium),
-        subtitle: Text(
-          city.deliveryPrice == null
-              ? context.l10n.priceNotSetYet
-              : Formatters.money(city.deliveryPrice!),
-          style: theme.textTheme.bodySmall,
-        ),
+        subtitle: city.deliveryPrice == null
+            ? null
+            : Text(
+                Formatters.money(city.deliveryPrice!),
+                style: theme.textTheme.bodySmall,
+              ),
         children: [
           for (final district in districts)
             ListTile(
               dense: true,
               title: Text(district.nameAr),
               trailing: Text(
-                (district.deliveryPrice ?? city.deliveryPrice) == null
-                    ? context.l10n.priceNotSetYet
-                    : Formatters.money(
-                        district.deliveryPrice ?? city.deliveryPrice!,
-                      ),
+                Formatters.money(district.deliveryPrice ?? city.deliveryPrice!),
                 style: theme.textTheme.titleSmall,
               ),
             ),

@@ -32,6 +32,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   String? _cityName;
   String? _districtName;
   String? _addressText;
+  bool _openingAddress = false;
 
   @override
   void initState() {
@@ -257,14 +258,37 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         OutlinedButton.icon(
-                          onPressed: () async {
-                            final saved = await showEditAddressPopup(context);
-                            if (saved && mounted) _loadAddress();
-                          },
-                          icon: const Icon(
-                            Icons.location_on_outlined,
-                            size: 19,
-                          ),
+                          // Immediate feedback (Ahmed, 2026-12-30):
+                          // spinner + disabled the moment it is
+                          // pressed, never a dead-looking button
+                          // while the popup loads.
+                          onPressed: _openingAddress
+                              ? null
+                              : () async {
+                                  setState(() => _openingAddress = true);
+                                  try {
+                                    final saved = await showEditAddressPopup(
+                                      context,
+                                    );
+                                    if (saved && mounted) _loadAddress();
+                                  } finally {
+                                    if (mounted) {
+                                      setState(() => _openingAddress = false);
+                                    }
+                                  }
+                                },
+                          icon: _openingAddress
+                              ? const SizedBox(
+                                  width: 19,
+                                  height: 19,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.location_on_outlined,
+                                  size: 19,
+                                ),
                           label: Text(l10n.editAddressTitle),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,

@@ -633,6 +633,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get evShipmentCreated => 'Shipment created';
+
+  @override
+  String get evShipmentEdited => 'Shipment edited';
+
+  @override
   String get evToDestination => 'To the destination';
 
   @override
@@ -791,10 +797,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get intraCityPriceExplain =>
       'This is what you pay when the courier comes to you and collects the shipment from your home inside your city. It is added to the shipping price when you request home pickup.';
-
-  @override
-  String get intraCityPriceSameCityNote =>
-      'It is also the shipping price between two branches in different districts of the same city when the two branches have no specific transfer price between them.';
 
   @override
   String get interCityPriceTitle => 'Shipping prices between cities';
@@ -1369,4 +1371,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportBranchesEmpty => 'No branches registered yet.';
+
+  @override
+  String get biometricLogin => 'Sign in with fingerprint';
+
+  @override
+  String get biometricReason =>
+      'Confirm your identity with your fingerprint to sign in';
+
+  @override
+  String get biometricEnableReason =>
+      'Confirm your identity to enable fingerprint sign-in';
+
+  @override
+  String get biometricPasswordTitle =>
+      'Enter your password to enable fingerprint';
+
+  @override
+  String get biometricEnabledMsg => 'Fingerprint sign-in enabled';
+
+  @override
+  String get biometricDisabledMsg => 'Fingerprint sign-in disabled';
+
+  @override
+  String get biometricFailed =>
+      'Fingerprint not recognised. Try again or sign in with your password';
+
+  @override
+  String get biometricUnavailable =>
+      'Fingerprint is not available on this device';
+
+  @override
+  String get enableAction => 'Enable';
+
+  @override
+  String get biometricLoginSetting => 'Use fingerprint to sign in';
+
+  @override
+  String get biometricConfirmSetting => 'Use fingerprint to confirm operations';
+
+  @override
+  String get biometricConfirmReason =>
+      'Confirm this operation with your fingerprint';
+
+  @override
+  String get biometricConfirmEnabledMsg => 'Fingerprint confirmation enabled';
+
+  @override
+  String get biometricConfirmDisabledMsg => 'Fingerprint confirmation disabled';
+
+  @override
+  String get notifFilter => 'Filter notifications';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterLastDay => 'Last day';
+
+  @override
+  String get filterLastWeek => 'Last week';
+
+  @override
+  String get filterLastMonth => 'Last month';
+
+  @override
+  String get filterUnread => 'Unread';
+
+  @override
+  String get refreshAction => 'Refresh';
 }

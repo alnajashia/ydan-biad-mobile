@@ -50,6 +50,8 @@ dependencies:
   # Local storage: preferences + secure token storage (Sanctum)
   shared_preferences: ^2.5.3
   flutter_secure_storage: ^9.2.4
+  # Fingerprint / biometric login (Ahmed, 2026-12-30)
+  local_auth: ^3.0.1
   # Connectivity checks before API calls
   connectivity_plus: ^6.1.5
   # Value equality for entities / states

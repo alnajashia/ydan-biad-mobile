@@ -5,12 +5,13 @@ import '../../../../core/constants/app_enums.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/biometric_login_service.dart';
 import '../../../../core/services/customer_api_service.dart';
-import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -20,8 +21,10 @@ import '../../../auth/presentation/widgets/gender_selector.dart';
 /// «طلب تعديل الحساب» — personal data is never changed
 /// directly. The form is prefilled with the current profile;
 /// submitting POSTs an edit request for admin review, and the
-/// latest request's status (pending / approved / rejected with
-/// its reason) is shown from `GET …/mine`. Works the same for
+/// latest request still gates resubmission while pending, but
+/// no status card is shown (Ahmed, 2026-12-30) and city /
+/// district are not fields here — they belong to the address
+/// popup; current values ride along silently. Works the same for
 /// pending-activation and activated accounts.
 class AccountEditRequestScreen extends StatefulWidget {
   const AccountEditRequestScreen({super.key, required this.user});
@@ -39,14 +42,15 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
   late final _identityNumber = TextEditingController(
     text: widget.user.identityNumber ?? '',
   );
+  late final _identityExpiryDate = TextEditingController(
+    text: _dateOnly(widget.user.identityExpiryDate),
+  );
   Gender? _gender;
   IdentityType? _identityType;
   int? _cityId;
   int? _districtId;
-  List<ReferenceCity> _cities = const [];
   AccountEditRequest? _request;
   bool _loading = true;
-  bool _loadFailed = false;
   bool _submitting = false;
 
   // The values the form started from: the submit button stays
@@ -69,6 +73,7 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
     _name.dispose();
     _phone.dispose();
     _identityNumber.dispose();
+    _identityExpiryDate.dispose();
     super.dispose();
   }
 
@@ -78,31 +83,25 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
     _gender?.value ?? '',
     _identityType?.value ?? '',
     _identityNumber.text.trim(),
-    '${_cityId ?? ''}',
-    '${_districtId ?? ''}',
+    _identityExpiryDate.text.trim(),
   ].join('|');
 
   bool get _changed => _snapshot() != _initialSnapshot;
 
   bool get _requestPending => _request?.isPending ?? false;
 
-  ReferenceCity? get _city => _cities.where((c) => c.id == _cityId).firstOrNull;
-
   Future<void> _load() async {
     if (!sl.isRegistered<CustomerApiService>()) {
-      setState(() {
-        _loading = false;
-        _loadFailed = true;
-      });
+      setState(() => _loading = false);
       return;
     }
     final api = sl<CustomerApiService>();
     AccountEditRequest? request;
-    var failed = false;
     try {
       request = await api.getMyAccountEditRequest();
     } catch (_) {
-      failed = true;
+      // No status card (Ahmed, 2026-12-30): a failed status
+      // load never blocks or banners the form.
     }
     // City/district prefill: the profile first, then the saved
     // saved address (same place, same ids).
@@ -120,17 +119,9 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
         _districtId ??= address?.districtId;
       } catch (_) {}
     }
-    List<ReferenceCity> cities;
-    try {
-      cities = await api.getCities(forceRefresh: true);
-    } catch (_) {
-      cities = await api.getCachedCities();
-    }
     if (!mounted) return;
     setState(() {
       _request = request;
-      _loadFailed = failed;
-      _cities = cities;
       _loading = false;
       // A rejected request prefills what was asked for, so he
       // can correct it instead of retyping everything.
@@ -143,8 +134,9 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
         if (request.identityNumber != null) {
           _identityNumber.text = request.identityNumber!;
         }
-        _cityId = request.cityId ?? _cityId;
-        _districtId = request.districtId ?? _districtId;
+        if (request.identityExpiryDate != null) {
+          _identityExpiryDate.text = _dateOnly(request.identityExpiryDate);
+        }
       }
       _initialSnapshot = _snapshot();
     });
@@ -161,11 +153,43 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
     if (_identityNumber.text.trim().isEmpty) {
       return l10n.identityNumberRequired;
     }
-    if (_cityId == null) return l10n.cityRequired;
-    if ((_city?.districts.isNotEmpty ?? false) && _districtId == null) {
-      return l10n.districtRequired;
+    if (DateTime.tryParse(_identityExpiryDate.text.trim()) == null) {
+      return l10n.identityExpiryRequired;
     }
     return null;
+  }
+
+  static String _dateOnly(String? value) {
+    final text = value?.trim() ?? '';
+    final parsed = DateTime.tryParse(text);
+    if (parsed == null) return text;
+    return '${parsed.year}-${parsed.month.toString().padLeft(2, '0')}-'
+        '${parsed.day.toString().padLeft(2, '0')}';
+  }
+
+  bool _pickingDate = false;
+
+  Future<void> _pickIdentityExpiryDate() async {
+    if (_pickingDate) return;
+    _pickingDate = true;
+    try {
+      final current = DateTime.tryParse(_identityExpiryDate.text.trim());
+      final picked = await showAppDatePicker(
+        context: context,
+        initialDate: current ?? DateTime.now().add(const Duration(days: 365)),
+        firstDate: DateTime(2000),
+        lastDate: DateTime(2100),
+        helpText: context.l10n.identityExpiryLabel,
+      );
+      if (picked == null || !mounted) return;
+      setState(() {
+        _identityExpiryDate.text =
+            '${picked.year}-${picked.month.toString().padLeft(2, '0')}-'
+            '${picked.day.toString().padLeft(2, '0')}';
+      });
+    } finally {
+      _pickingDate = false;
+    }
   }
 
   Future<void> _submit() async {
@@ -175,6 +199,16 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
       context.showSnackBar(error, isError: true);
       return;
     }
+    if (sl.isRegistered<BiometricLoginService>()) {
+      final ok = await sl<BiometricLoginService>().confirmOperation(
+        context.l10n.biometricConfirmReason,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        context.showSnackBar(context.l10n.biometricFailed, isError: true);
+        return;
+      }
+    }
     setState(() => _submitting = true);
     try {
       final submitted = await sl<CustomerApiService>().submitAccountEditRequest(
@@ -183,7 +217,8 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
         gender: _gender!.value,
         identityType: _identityType!.value,
         identityNumber: _identityNumber.text,
-        cityId: _cityId!,
+        identityExpiryDate: _identityExpiryDate.text,
+        cityId: _cityId,
         districtId: _districtId,
       );
       if (!mounted) return;
@@ -218,8 +253,6 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _StatusCard(request: _request, loadFailed: _loadFailed),
-                    const SizedBox(height: AppSpacing.xl),
                     AppTextField(
                       label: l10n.fullNameLabel,
                       controller: _name,
@@ -272,44 +305,16 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    _dropdown<int>(
-                      label: l10n.cityLabel,
-                      value: _city?.id,
+                    AppTextField(
+                      label: l10n.identityExpiryLabel,
+                      controller: _identityExpiryDate,
                       enabled: formEnabled,
-                      hint: l10n.choosePlaceholder,
-                      items: _cities
-                          .map(
-                            (c) => DropdownMenuItem(
-                              value: c.id,
-                              child: Text(c.displayName),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) => setState(() {
-                        _cityId = v;
-                        _districtId = null;
-                      }),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _dropdown<int>(
-                      label: l10n.districtLabel,
-                      value: _city?.districts
-                          .where((d) => d.id == _districtId)
-                          .firstOrNull
-                          ?.id,
-                      enabled: formEnabled && _city != null,
-                      hint: _city == null
-                          ? l10n.chooseCityFirst
-                          : l10n.choosePlaceholder,
-                      items: (_city?.districts ?? const [])
-                          .map(
-                            (d) => DropdownMenuItem(
-                              value: d.id,
-                              child: Text(d.displayName),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) => setState(() => _districtId = v),
+                      readOnly: true,
+                      onTap: formEnabled ? _pickIdentityExpiryDate : null,
+                      suffixIcon: const Icon(
+                        Icons.calendar_month_outlined,
+                        color: AppColors.primary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppButton(
@@ -349,75 +354,6 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
           onChanged: enabled ? onChanged : null,
         ),
       ],
-    );
-  }
-}
-
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.request, required this.loadFailed});
-
-  final AccountEditRequest? request;
-  final bool loadFailed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (icon, text, color) = switch (request) {
-      AccountEditRequest(isPending: true) => (
-        Icons.hourglass_top_outlined,
-        l10n.accountEditRequestPending,
-        AppColors.warning,
-      ),
-      AccountEditRequest(isApproved: true) => (
-        Icons.check_circle_outline,
-        l10n.accountEditRequestApproved,
-        AppColors.success,
-      ),
-      AccountEditRequest(isRejected: true) => (
-        Icons.cancel_outlined,
-        l10n.accountEditRequestRejected,
-        AppColors.error,
-      ),
-      _ when loadFailed => (
-        Icons.error_outline,
-        l10n.accountEditLoadFailed,
-        AppColors.error,
-      ),
-      _ => (
-        Icons.info_outline,
-        l10n.accountEditNoRequest,
-        context.colors.onSurfaceVariant,
-      ),
-    };
-    final reason = request?.rejectionReason;
-    return Card(
-      child: Padding(
-        padding: AppSpacing.cardPadding,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(text, style: context.textTheme.titleSmall),
-                  if (request?.isRejected == true &&
-                      reason != null &&
-                      reason.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '${l10n.accountEditRejectionReason}: $reason',
-                      style: context.textTheme.bodyMedium,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

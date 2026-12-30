@@ -7,7 +7,6 @@ import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_header.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
@@ -95,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = parts.length == 1
         ? parts.first
         : '${parts.first} ${parts.last}';
-    return 'مرحباً، $name';
+    return 'مرحباً $name';
   }
 
   @override
@@ -131,78 +130,88 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // One-row header (Ahmed, 2026-12-29): greeting
-                  // centered, notifications bell at the far end.
-                  AppHeaderRow(
-                    title: _greeting(user?.fullName),
-                    showBack: false,
-                    titleStyle: context.textTheme.headlineMedium,
-                    endIsAction: true,
-                    endWidget: user == null
-                        ? null
-                        : Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: context.colors.surface,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: context.theme.dividerColor,
-                                  ),
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(
-                                    Icons.notifications_outlined,
-                                    size: 22,
-                                  ),
-                                  onPressed: () async {
-                                    final auth = context.read<AuthCubit>();
-                                    await Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const NotificationsScreen(),
-                                      ),
-                                    );
-                                    if (!mounted) return;
-                                    await auth.refreshProfile();
-                                    _loadDashboard();
-                                  },
+                  // Greeting at the far right (Ahmed, 2026-12-30),
+                  // slightly smaller; bell at the far left.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _greeting(user?.fullName),
+                          textAlign: TextAlign.right,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textTheme.headlineMedium?.copyWith(
+                            fontSize: 19,
+                          ),
+                        ),
+                      ),
+                      if (user != null) ...[
+                        const SizedBox(width: AppSpacing.md),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: context.colors.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: context.theme.dividerColor,
                                 ),
                               ),
-                              if (unreadCount > 0)
-                                PositionedDirectional(
-                                  top: -2,
-                                  end: -2,
-                                  child: Container(
-                                    constraints: const BoxConstraints(
-                                      minWidth: 20,
-                                      minHeight: 20,
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.notifications_outlined,
+                                  size: 22,
+                                ),
+                                onPressed: () async {
+                                  final auth = context.read<AuthCubit>();
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const NotificationsScreen(),
                                     ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                      vertical: 2,
-                                    ),
-                                    alignment: Alignment.center,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.primary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Text(
-                                      unreadCount > 9 ? '9+' : '$unreadCount',
-                                      style: const TextStyle(
-                                        color: AppColors.white,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1,
-                                      ),
+                                  );
+                                  if (!mounted) return;
+                                  await auth.refreshProfile();
+                                  _loadDashboard();
+                                },
+                              ),
+                            ),
+                            if (unreadCount > 0)
+                              PositionedDirectional(
+                                top: -2,
+                                end: -2,
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    minWidth: 20,
+                                    minHeight: 20,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 2,
+                                  ),
+                                  alignment: Alignment.center,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    unreadCount > 9 ? '9+' : '$unreadCount',
+                                    style: const TextStyle(
+                                      color: AppColors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1,
                                     ),
                                   ),
                                 ),
-                            ],
-                          ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   AbsorbPointer(

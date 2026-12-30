@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/biometric_login_service.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/arabic_count.dart';
@@ -13,13 +14,15 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/info_explanation.dart';
+import '../../../../core/widgets/copyable_code_row.dart';
+import '../../../notifications/domain/entities/app_notification.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shipment_lifecycle/domain/entities/shipment_outcome.dart';
 import '../../../shipment_lifecycle/presentation/screens/home_delivery_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/verify_receipt_screen.dart';
 import '../../../shipment_lifecycle/presentation/shipment_status_map.dart';
 import '../../../shipment_history/presentation/screens/shipments_history_screen.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/pinned_tracking_store.dart';
 import 'edit_shipment_screen.dart';
 import 'status_guide_screen.dart';
@@ -632,6 +635,42 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
   /// one shows a spinner; cleared on success, cancel and error.
   String? _busyAction;
 
+  /// Labelled codes for this shipment (pickup/delivery),
+  /// from the customer's own notifications.
+  List<NotificationCode> _codes = const [];
+
+  /// «رموز الشحنة» is a drop-down like the parcel accordion:
+  /// collapsed until the customer taps its header.
+  bool _codesExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCodes();
+  }
+
+  @override
+  void didUpdateWidget(_ShipmentDetails oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shipment.trackingNumber != widget.shipment.trackingNumber) {
+      _codes = const [];
+      _loadCodes();
+    }
+  }
+
+  Future<void> _loadCodes() async {
+    if (!sl.isRegistered<CustomerApiService>()) return;
+    try {
+      final codes = await sl<CustomerApiService>().fetchShipmentCodes(
+        widget.shipment.trackingNumber,
+      );
+      if (mounted) setState(() => _codes = codes);
+    } catch (_) {
+      // Codes are an extra; the tracking view itself already
+      // loaded, so a failed codes fetch shows nothing extra.
+    }
+  }
+
   RemoteShipment get shipment => widget.shipment;
   Widget? get headerAction => widget.headerAction;
   VoidCallback? get onRefresh => widget.onRefresh;
@@ -658,7 +697,8 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final s = shipment;
-    final journey = shipmentJourneySteps(s.status, context.l10n);
+    final route = shipmentJourneySteps(s.status, context.l10n);
+    final history = _actualStatusEvents(s, context.l10n);
     final fromCity = s.senderBranchName ?? context.l10n.senderBranchPending;
     final toCity = s.receiverBranchName ?? s.pickupBranchName ?? '—';
 
@@ -769,6 +809,65 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
           const SizedBox(height: AppSpacing.lg),
           headerAction!,
         ],
+        // «رموز الشحنة»: tracking number + every code sent
+        // for this shipment, each copyable (Ahmed, 2026-12-30).
+        const SizedBox(height: AppSpacing.xl),
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.borderLg,
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                onTap: () => setState(() => _codesExpanded = !_codesExpanded),
+                borderRadius: AppRadius.borderLg,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'رموز الشحنة',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Icon(
+                        _codesExpanded
+                            ? Icons.keyboard_arrow_up
+                            : Icons.keyboard_arrow_down,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_codesExpanded) ...[
+                const Divider(height: 1),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CopyableCodeRow(
+                        label: 'رقم التتبع',
+                        code: s.displayTrackingNumber,
+                      ),
+                      for (final c in _codes) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        CopyableCodeRow(label: c.label, code: c.code),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
         const SizedBox(height: AppSpacing.xl),
         Row(
           children: [
@@ -859,6 +958,8 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
           ],
         ],
         const SizedBox(height: AppSpacing.xxl),
+        // «مسار الشحنة»: the full route, current stage
+        // highlighted, future stages greyed.
         Row(
           children: [
             Expanded(
@@ -868,6 +969,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
               ),
             ),
             TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: AppColors.secondary),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => StatusGuideScreen(currentStatus: s.status),
@@ -879,58 +981,35 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (s.status == 'cancelled' || s.status == 'on_hold') ...[
-          Row(
-            // Info icon on the physical LEFT of the status.
-            textDirection: TextDirection.ltr,
-            children: [
-              InfoExplanationButton(
-                title: shipmentStatusLabel(s.status, context.l10n),
-                body: shipmentStatusDescription(s.status, context.l10n),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  shipmentStatusLabel(s.status, context.l10n),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: s.status == 'cancelled'
-                        ? theme.colorScheme.error
-                        : AppColors.warning,
-                  ),
-                ),
-              ),
-            ],
+        for (var i = 0; i < route.length; i++)
+          _TimelineEvent(
+            title: route[i].stage.labelFor(context.l10n),
+            date: route[i].note,
+            compact: true,
+            state: switch (route[i].state) {
+              ShipmentJourneyStepState.done => _EventState.done,
+              ShipmentJourneyStepState.current => _EventState.current,
+              ShipmentJourneyStepState.pending => _EventState.pending,
+            },
+            isFirst: i == 0,
+            isLast: i == route.length - 1,
           ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (s.status != 'cancelled')
-          for (var i = 0; i < journey.length; i++)
-            _TimelineEvent(
-              title: journey[i].stage.labelFor(context.l10n),
-              date: journey[i].note,
-              state: switch (journey[i].state) {
-                ShipmentJourneyStepState.done => _EventState.done,
-                ShipmentJourneyStepState.current => _EventState.current,
-                ShipmentJourneyStepState.pending => _EventState.pending,
-              },
-              isFirst: i == 0,
-              isLast: i == journey.length - 1,
-            ),
-        if (s.trackingEvents.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xxl),
-          Text(context.l10n.trackStatus, style: theme.textTheme.headlineSmall),
-          const SizedBox(height: AppSpacing.lg),
-          for (var i = 0; i < s.trackingEvents.length; i++)
-            _TimelineEvent(
-              title: s.trackingEvents[i].title,
-              date: Formatters.arabicDateTime(s.trackingEvents[i].occurredAt),
-              state: i == s.trackingEvents.length - 1
-                  ? _EventState.current
-                  : _EventState.done,
-              isFirst: i == 0,
-              isLast: i == s.trackingEvents.length - 1,
-            ),
-        ],
+        const SizedBox(height: AppSpacing.xxl),
+        // «حالة الشحنة»: detailed history of what actually
+        // happened, with dates. Unoccurred stages and internal
+        // custody/warehouse/driver transfers never appear here.
+        Text(context.l10n.trackStatus, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: AppSpacing.lg),
+        for (var i = 0; i < history.length; i++)
+          _TimelineEvent(
+            title: history[i].title,
+            date: history[i].date,
+            state: history[i].isCurrent
+                ? _EventState.current
+                : _EventState.done,
+            isFirst: i == 0,
+            isLast: i == history.length - 1,
+          ),
         const SizedBox(height: AppSpacing.xxl),
         ..._actions(context),
       ],
@@ -1174,6 +1253,18 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    // Fingerprint confirmation for sensitive operations,
+    // when the customer enabled it in settings.
+    if (sl.isRegistered<BiometricLoginService>()) {
+      final ok = await sl<BiometricLoginService>().confirmOperation(
+        context.l10n.biometricConfirmReason,
+      );
+      if (!context.mounted) return;
+      if (!ok) {
+        context.showSnackBar(context.l10n.biometricFailed, isError: true);
+        return;
+      }
+    }
     if (!sl.isRegistered<CustomerApiService>()) return;
     try {
       await run(sl<CustomerApiService>());
@@ -1185,6 +1276,139 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
       }
     }
   }
+}
+
+class _ActualStatusEvent {
+  const _ActualStatusEvent(this.title, this.date, {this.isCurrent = false});
+  final String title;
+  final String? date;
+  final bool isCurrent;
+}
+
+/// «حالة الشحنة» (Ahmed, 2026-12-30): only what actually
+/// happened, in order — تم إنشاء الشحنة، عند المرسل، في طريقها إلى فرع الإرسال
+/// (only when a courier really picked it up; never for
+/// branch drop-off), then each reached stage. Future stages
+/// and internal custody transfers are omitted entirely.
+List<_ActualStatusEvent> _actualStatusEvents(
+  RemoteShipment s,
+  AppLocalizations l10n,
+) {
+  bool isInternal(RemoteTrackingEvent e) {
+    final title = e.title;
+    return title.contains('المخزن') ||
+        title.contains('أمين') ||
+        title.contains('عهدة') ||
+        title.contains('السائق') ||
+        title.contains('تحويل الشحنة');
+  }
+
+  final events = s.trackingEvents.where((e) => !isInternal(e)).toList();
+  String? dateFor(bool Function(RemoteTrackingEvent) test) {
+    for (final e in events) {
+      if (test(e) && e.occurredAt.isNotEmpty) {
+        return Formatters.arabicDateTime(e.occurredAt);
+      }
+    }
+    return null;
+  }
+
+  final stages = ShipmentJourneyStage.values;
+  var currentIndex = stages.indexWhere((stage) => stage.apiValue == s.status);
+  final isException = s.status == 'cancelled' || s.status == 'on_hold';
+  if (isException) {
+    // Furthest stage the real events prove was reached.
+    currentIndex = 0;
+    for (final e in events) {
+      final i = stages.indexWhere((stage) => stage.apiValue == e.status);
+      if (i > currentIndex) currentIndex = i;
+    }
+  }
+  if (currentIndex < 0) currentIndex = 0;
+
+  final courierEvent = events.any(
+    (e) =>
+        e.status == 'to_source_branch' ||
+        ((e.title.contains('الموصل') || e.title.contains('المندوب')) &&
+            e.title.contains('استلام')),
+  );
+  final hasCourier =
+      courierEvent ||
+      (s.pickupMethod != null && s.pickupMethod != 'branch_dropoff');
+
+  final result = <_ActualStatusEvent>[
+    _ActualStatusEvent(
+      l10n.evShipmentCreated,
+      dateFor(
+        (e) => e.title.contains('إنشاء') || e.status == 'awaiting_pickup',
+      ),
+    ),
+  ];
+
+  // Real edits (only possible while with the sender).
+  for (final e in events.where((e) => e.title.contains('تعديل'))) {
+    result.add(
+      _ActualStatusEvent(
+        l10n.evShipmentEdited,
+        e.occurredAt.isEmpty ? null : Formatters.arabicDateTime(e.occurredAt),
+      ),
+    );
+  }
+
+  result.add(
+    _ActualStatusEvent(
+      shipmentStatusLabel('awaiting_pickup', l10n),
+      dateFor((e) => e.status == 'awaiting_pickup'),
+      isCurrent: !isException && currentIndex == 0,
+    ),
+  );
+
+  if (currentIndex >= 1) {
+    if (hasCourier) {
+      result.add(
+        _ActualStatusEvent(
+          shipmentStatusLabel('to_source_branch', l10n),
+          dateFor(
+            (e) =>
+                e.status == 'to_source_branch' ||
+                ((e.title.contains('الموصل') || e.title.contains('المندوب')) &&
+                    e.title.contains('استلام')),
+          ),
+          isCurrent: !isException && currentIndex == 1,
+        ),
+      );
+    } else if (currentIndex == 1) {
+      result.add(
+        _ActualStatusEvent(
+          shipmentStatusLabel('to_source_branch', l10n),
+          dateFor((e) => e.status == 'to_source_branch'),
+          isCurrent: !isException,
+        ),
+      );
+    }
+  }
+
+  for (var i = 2; i <= currentIndex; i++) {
+    final stage = stages[i];
+    result.add(
+      _ActualStatusEvent(
+        stage.labelFor(l10n),
+        dateFor((e) => e.status == stage.apiValue),
+        isCurrent: !isException && i == currentIndex,
+      ),
+    );
+  }
+
+  if (isException) {
+    result.add(
+      _ActualStatusEvent(
+        shipmentStatusLabel(s.status, l10n),
+        dateFor((e) => e.status == s.status),
+        isCurrent: true,
+      ),
+    );
+  }
+  return result;
 }
 
 class _InfoCard extends StatelessWidget {
@@ -1221,6 +1445,7 @@ class _TimelineEvent extends StatelessWidget {
     required this.state,
     this.isFirst = false,
     this.isLast = false,
+    this.compact = false,
   });
 
   final String title;
@@ -1231,6 +1456,7 @@ class _TimelineEvent extends StatelessWidget {
   final _EventState state;
   final bool isFirst;
   final bool isLast;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -1278,7 +1504,9 @@ class _TimelineEvent extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.lg),
+              padding: EdgeInsets.only(
+                bottom: isLast ? 0 : (compact ? AppSpacing.md : AppSpacing.lg),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

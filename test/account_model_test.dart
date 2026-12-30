@@ -256,6 +256,7 @@ void main() {
           gender: 'female',
           identityType: 'passport',
           identityNumber: 'P123',
+          identityExpiryDate: '2030-01-01',
           cityId: 3,
           districtId: 7,
         );
@@ -269,6 +270,7 @@ void main() {
           'gender': 'female',
           'identity_type': 'passport',
           'identity_number': 'P123',
+          'identity_expiry_date': '2030-01-01',
           'city_id': 3,
           'district_id': 7,
         });

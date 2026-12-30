@@ -228,11 +228,21 @@ void main() {
       expect(find.text('مدينة الوجهة'), findsOneWidget);
       // صنعاء also reads as the governorate row above.
       expect(find.text('صنعاء'), findsWidgets);
+      // Price-cities explanation sits behind the info icon,
+      // never as visible text under the rows (Ahmed, 2026-12-29).
+      expect(
+        find.textContaining('يحسب السعر بعد الوزن الفعلي من هاتين المدينتين'),
+        findsNothing,
+      );
+      await tester.tap(find.byIcon(Icons.info_outline));
+      await tester.pumpAndSettle();
       expect(
         find.textContaining('يحسب السعر بعد الوزن الفعلي من هاتين المدينتين'),
         findsOneWidget,
       );
       expect(find.textContaining('غيّر عنوانك من «العنوان»'), findsOneWidget);
+      await tester.tap(find.text('حسناً'));
+      await tester.pumpAndSettle();
       // Pre-receipt: no sender branch / weight / price yet.
       expect(find.text('لم تصل إلى فرع الإرسال بعد'), findsOneWidget);
       expect(find.text('لم يوزن بعد'), findsOneWidget);

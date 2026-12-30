@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_enums.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/services/biometric_login_service.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../auth/domain/entities/app_user.dart';
+import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/screens/change_password_screen.dart';
 import '../../../auth/presentation/screens/register/terms_screen.dart';
@@ -16,7 +18,6 @@ import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
 import '../../../locale/presentation/cubit/locale_cubit.dart';
 import '../../../theme/presentation/cubit/theme_cubit.dart';
-import '../widgets/orange_circles_background.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/setting_row.dart';
 import 'account_edit_request_screen.dart';
@@ -46,12 +47,107 @@ class _ProfileScreenState extends State<ProfileScreen> {
   AccountEditRequest? _editRequest;
   bool _editRequestLoaded = false;
   String? _addressText;
+  bool _biometricAvailable = false;
+  bool _biometricEnabled = false;
+  bool _biometricConfirmEnabled = false;
+  bool _biometricBusy = false;
 
   @override
   void initState() {
     super.initState();
     _loadEditRequest();
     _loadAddress();
+    _loadBiometric();
+  }
+
+  Future<void> _loadBiometric() async {
+    if (!sl.isRegistered<BiometricLoginService>()) return;
+    final service = sl<BiometricLoginService>();
+    final available = await service.isAvailable;
+    final enabled = await service.isEnabled;
+    final confirmEnabled = await service.confirmOpsEnabled;
+    if (mounted) {
+      setState(() {
+        _biometricAvailable = available;
+        _biometricEnabled = enabled;
+        _biometricConfirmEnabled = confirmEnabled;
+      });
+    }
+  }
+
+  /// Enable: confirm password (verified against the server)
+  /// + system fingerprint prompt, then store securely.
+  /// Disable: delete the stored credentials at once.
+  Future<void> _toggleBiometric(AppUser user, bool turnOn) async {
+    if (_biometricBusy) return;
+    final l10n = context.l10n;
+    final service = sl<BiometricLoginService>();
+    if (!turnOn) {
+      await service.disable();
+      if (mounted) {
+        setState(() => _biometricEnabled = false);
+        context.showSnackBar(l10n.biometricDisabledMsg);
+      }
+      return;
+    }
+    if (!_biometricAvailable) {
+      context.showSnackBar(l10n.biometricUnavailable, isError: true);
+      return;
+    }
+    final password = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        final controller = TextEditingController();
+        return AlertDialog(
+          title: Text(ctx.l10n.biometricPasswordTitle),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(labelText: ctx.l10n.passwordLabel),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(ctx.l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(controller.text),
+              child: Text(ctx.l10n.enableAction),
+            ),
+          ],
+        );
+      },
+    );
+    if (password == null || password.isEmpty || !mounted) return;
+    setState(() => _biometricBusy = true);
+    try {
+      final verified = await sl<AuthRepository>().login(
+        phone: user.phone,
+        password: password,
+      );
+      if (!mounted) return;
+      if (!verified.isSuccess) {
+        context.showSnackBar(
+          verified.failureOrNull?.message ?? l10n.biometricFailed,
+          isError: true,
+        );
+        return;
+      }
+      final ok = await service.authenticate(l10n.biometricEnableReason);
+      if (!mounted) return;
+      if (!ok) {
+        context.showSnackBar(l10n.biometricFailed, isError: true);
+        return;
+      }
+      await service.enable(phone: user.phone, password: password);
+      if (mounted) {
+        setState(() => _biometricEnabled = true);
+        context.showSnackBar(l10n.biometricEnabledMsg);
+      }
+    } finally {
+      if (mounted) setState(() => _biometricBusy = false);
+    }
   }
 
   Future<void> _loadAddress() async {
@@ -84,6 +180,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _toggleBiometricConfirm(bool turnOn) async {
+    if (_biometricBusy) return;
+    final l10n = context.l10n;
+    final service = sl<BiometricLoginService>();
+    if (!turnOn) {
+      await service.setConfirmOps(false);
+      if (mounted) {
+        setState(() => _biometricConfirmEnabled = false);
+        context.showSnackBar(l10n.biometricConfirmDisabledMsg);
+      }
+      return;
+    }
+    if (!_biometricAvailable) {
+      context.showSnackBar(l10n.biometricUnavailable, isError: true);
+      return;
+    }
+    setState(() => _biometricBusy = true);
+    try {
+      final ok = await service.authenticate(l10n.biometricEnableReason);
+      if (!mounted) return;
+      if (!ok) {
+        context.showSnackBar(l10n.biometricFailed, isError: true);
+        return;
+      }
+      await service.setConfirmOps(true);
+      if (mounted) {
+        setState(() => _biometricConfirmEnabled = true);
+        context.showSnackBar(l10n.biometricConfirmEnabledMsg);
+      }
+    } finally {
+      if (mounted) setState(() => _biometricBusy = false);
+    }
+  }
+
   Future<void> _runAuth(Future<void> Function() fn) async {
     if (_authBusy) return;
     setState(() => _authBusy = true);
@@ -100,246 +230,277 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     _loadEditRequest();
     _loadAddress();
+    _loadBiometric();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
         final user = authState is AuthAuthenticated ? authState.user : null;
         final pending = user?.isPendingActivation ?? false;
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.backgroundDark
-                : AppColors.primaryLight.withValues(alpha: 0.55),
+            color: context.theme.scaffoldBackgroundColor,
           ),
-          child: OrangeCirclesBackground(
-            child: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.page,
-                  AppSpacing.lg,
-                  AppSpacing.page,
-                  AppSpacing.xxl,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppHeaderRow(
-                      title: l10n.navAccount,
-                      showBack: false,
-                      titleStyle: context.textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    _identityCard(context, user, pending),
-                    const SizedBox(height: AppSpacing.lg),
-                    _infoCard(context, user),
-                    const SizedBox(height: AppSpacing.lg),
-                    _section(
-                      context,
-                      icon: Icons.favorite_border,
-                      title: l10n.settingsFavoritesSuggestions,
-                      initiallyExpanded: true,
-                      rows: [
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.favorite_outline,
-                          title: l10n.settingsManageFavorites,
-                          onTap: pending
-                              ? null
-                              : () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => const FavoritesScreen(),
-                                  ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.lg,
+                AppSpacing.page,
+                AppSpacing.xxl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeaderRow(
+                    title: l10n.navAccount,
+                    showBack: false,
+                    titleStyle: context.textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _identityCard(context, user, pending),
+                  const SizedBox(height: AppSpacing.lg),
+                  _infoCard(context, user),
+                  const SizedBox(height: AppSpacing.lg),
+                  _section(
+                    context,
+                    icon: Icons.favorite_border,
+                    title: l10n.settingsFavoritesSuggestions,
+                    initiallyExpanded: true,
+                    rows: [
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.favorite_outline,
+                        title: l10n.settingsManageFavorites,
+                        onTap: pending
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const FavoritesScreen(),
                                 ),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.lightbulb_outline,
-                          title: l10n.settingsManageSuggestions,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const SuggestionsScreen(),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _section(
-                      context,
-                      icon: Icons.shield_outlined,
-                      title: l10n.settingsPrivacySecurity,
-                      rows: [
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.lock_outline,
-                          title: l10n.changePasswordTitle,
-                          onTap: (user == null || pending)
-                              ? null
-                              : () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        const ChangePasswordScreen(),
-                                  ),
-                                ),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.description_outlined,
-                          title: l10n.settingsTerms,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const TermsScreen(),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _section(
-                      context,
-                      icon: Icons.tune_outlined,
-                      title: l10n.settingsAdditional,
-                      rows: [
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.edit_note_outlined,
-                          title: l10n.accountEditStatus,
-                          subtitle: _editRequestSubtitle(context),
-                          onTap: user == null
-                              ? null
-                              : () => _openEditRequest(user),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.notifications_outlined,
-                          title: l10n.settingsNotifications,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const NotificationsScreen(),
-                            ),
-                          ),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.price_change_outlined,
-                          title: l10n.settingsPrices,
-                          onTap: pending
-                              ? null
-                              : () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => const PricesScreen(),
-                                  ),
-                                ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _section(
-                      context,
-                      icon: Icons.support_agent_outlined,
-                      title: l10n.settingsSupport,
-                      rows: [
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.help_outline,
-                          title: l10n.settingsFaq,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const SupportScreen(),
-                            ),
-                          ),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.storefront_outlined,
-                          title: l10n.settingsBranches,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const BranchesScreen(),
-                            ),
-                          ),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.rate_review_outlined,
-                          title: l10n.settingsSendReport,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const SuggestionsScreen(
-                                initialCategory: 'report',
                               ),
-                            ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.lightbulb_outline,
+                        title: l10n.settingsManageSuggestions,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SuggestionsScreen(),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _section(
-                      context,
-                      icon: Icons.palette_outlined,
-                      title: l10n.settingsCustomize,
-                      initiallyExpanded: true,
-                      rows: [
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.brightness_6_outlined,
-                          title: l10n.settingsAppearance,
-                          value: _themeLabel(context),
-                          onTap: () => _pickTheme(context),
-                        ),
-                        const Divider(height: 1, indent: 68),
-                        SettingsRow(
-                          grouped: true,
-                          icon: Icons.language_outlined,
-                          title: l10n.settingsLanguage,
-                          value:
-                              context.watch<LocaleCubit>().state.languageCode ==
-                                  'ar'
-                              ? l10n.languageArabic
-                              : l10n.languageEnglish,
-                          onTap: () => _pickLanguage(context),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxl),
-                    OutlinedButton.icon(
-                      onPressed: _authBusy
-                          ? null
-                          : () => _runAuth(
-                              () => context.read<AuthCubit>().logout(),
-                            ),
-                      icon: _authBusy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.logout_outlined),
-                      label: Text(l10n.logout),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error,
-                        side: const BorderSide(color: AppColors.error),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.md,
-                        ),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: AppRadius.borderPill,
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _section(
+                    context,
+                    icon: Icons.shield_outlined,
+                    title: l10n.settingsPrivacySecurity,
+                    rows: [
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.lock_outline,
+                        title: l10n.changePasswordTitle,
+                        onTap: (user == null || pending)
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const ChangePasswordScreen(),
+                                ),
+                              ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.fingerprint,
+                        title: l10n.biometricLoginSetting,
+                        onTap: (user == null || pending || _biometricBusy)
+                            ? null
+                            : () => _toggleBiometric(user, !_biometricEnabled),
+                        trailing: Switch(
+                          value: _biometricEnabled,
+                          activeTrackColor: AppColors.primary,
+                          activeThumbColor: AppColors.white,
+                          onChanged: (user == null || pending || _biometricBusy)
+                              ? null
+                              : (v) => _toggleBiometric(user, v),
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.fingerprint,
+                        title: l10n.biometricConfirmSetting,
+                        onTap: (user == null || pending || _biometricBusy)
+                            ? null
+                            : () => _toggleBiometricConfirm(
+                                !_biometricConfirmEnabled,
+                              ),
+                        trailing: Switch(
+                          value: _biometricConfirmEnabled,
+                          activeTrackColor: AppColors.primary,
+                          activeThumbColor: AppColors.white,
+                          onChanged: (user == null || pending || _biometricBusy)
+                              ? null
+                              : _toggleBiometricConfirm,
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.description_outlined,
+                        title: l10n.settingsTerms,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const TermsScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _section(
+                    context,
+                    icon: Icons.tune_outlined,
+                    title: l10n.settingsAdditional,
+                    rows: [
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.edit_note_outlined,
+                        title: l10n.accountEditStatus,
+                        subtitle: _editRequestSubtitle(context),
+                        onTap: user == null
+                            ? null
+                            : () => _openEditRequest(user),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.notifications_outlined,
+                        title: l10n.settingsNotifications,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.price_change_outlined,
+                        title: l10n.settingsPrices,
+                        onTap: pending
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const PricesScreen(),
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _section(
+                    context,
+                    icon: Icons.support_agent_outlined,
+                    title: l10n.settingsSupport,
+                    rows: [
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.help_outline,
+                        title: l10n.settingsFaq,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SupportScreen(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.storefront_outlined,
+                        title: l10n.settingsBranches,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const BranchesScreen(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.rate_review_outlined,
+                        title: l10n.settingsSendReport,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SuggestionsScreen(
+                              initialCategory: 'report',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _section(
+                    context,
+                    icon: Icons.palette_outlined,
+                    title: l10n.settingsCustomize,
+                    initiallyExpanded: true,
+                    rows: [
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.brightness_6_outlined,
+                        title: l10n.settingsAppearance,
+                        value: _themeLabel(context),
+                        onTap: () => _pickTheme(context),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsRow(
+                        grouped: true,
+                        icon: Icons.language_outlined,
+                        title: l10n.settingsLanguage,
+                        value:
+                            context.watch<LocaleCubit>().state.languageCode ==
+                                'ar'
+                            ? l10n.languageArabic
+                            : l10n.languageEnglish,
+                        onTap: () => _pickLanguage(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  OutlinedButton.icon(
+                    onPressed: _authBusy
+                        ? null
+                        : () => _runAuth(
+                            () => context.read<AuthCubit>().logout(),
+                          ),
+                    icon: _authBusy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.logout_outlined),
+                    label: Text(l10n.logout),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.error,
+                      side: const BorderSide(color: AppColors.error),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.borderPill,
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -505,87 +666,99 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       (l10n.addressTitle, _addressText ?? '—'),
     ];
+    // Whole card tappable (Ahmed, 2026-12-30): one professional
+    // button-like surface with ripple, chevron as affordance.
     return _card(
       context,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.sm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.personalInfo,
-                    style: context.textTheme.titleLarge,
+      Material(
+        color: AppColors.transparent,
+        borderRadius: BorderRadius.circular(28),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: user == null
+              ? null
+              : () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => PersonalInfoScreen(user: user),
                   ),
                 ),
-                IconButton(
-                  onPressed: user == null
-                      ? null
-                      : () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => PersonalInfoScreen(user: user),
-                          ),
-                        ),
-                  icon: const Icon(Icons.chevron_right),
-                  color: context.colors.onSurfaceVariant,
+          borderRadius: BorderRadius.circular(28),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.personalInfo,
+                        style: context.textTheme.titleLarge,
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ],
                 ),
+                for (var i = 0; i < rows.length; i++) ...[
+                  if (i > 0) const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    // Address stacked start-aligned (right in Arabic),
+                    // city - district - street, never an LTR line.
+                    child: rows[i].$1 == l10n.addressTitle
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                rows[i].$1,
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: context.colors.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                rows[i].$2,
+                                textDirection: Directionality.of(context),
+                                textAlign: TextAlign.start,
+                                style: context.textTheme.titleSmall,
+                              ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  rows[i].$1,
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    color: context.colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              Flexible(
+                                child: Text(
+                                  rows[i].$2,
+                                  textAlign: TextAlign.end,
+                                  style: context.textTheme.titleSmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
               ],
             ),
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                // Address stacked start-aligned (right in Arabic),
-                // city - district - street, never an LTR line.
-                child: rows[i].$1 == l10n.addressTitle
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            rows[i].$1,
-                            style: context.textTheme.bodyMedium?.copyWith(
-                              color: context.colors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            rows[i].$2,
-                            textDirection: Directionality.of(context),
-                            textAlign: TextAlign.start,
-                            style: context.textTheme.titleSmall,
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              rows[i].$1,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: context.colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Flexible(
-                            child: Text(
-                              rows[i].$2,
-                              textAlign: TextAlign.end,
-                              style: context.textTheme.titleSmall,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

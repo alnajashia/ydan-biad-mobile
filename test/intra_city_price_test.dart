@@ -151,17 +151,25 @@ void main() {
     expect(find.textContaining('1,200'), findsWidgets);
     // District without its own fee falls back to the city fee.
     expect(find.text('شعوب'), findsOneWidget);
-    // City/district with no fee at all: «غير محدد بعد», never 0.
-    expect(find.text('غير محدد بعد'), findsWidgets);
+    // City/district with no fee at all are hidden entirely
+    // (Ahmed, 2026-12-30): no «غير محدد بعد», never 0.
+    expect(find.text('غير محدد بعد'), findsNothing);
+    expect(find.text('القاهرة'), findsNothing);
     expect(find.textContaining('0 ريال'), findsNothing);
     // Intercity section still there.
     expect(find.text('أسعار الشحن بين المدن'), findsOneWidget);
     expect(find.text('أمانة العاصمة ← تعز'), findsOneWidget);
 
-    // Search narrows to the matching district's city.
+    // Search narrows to the matching priced district's city;
+    // an unpriced district never surfaces through search.
     await tester.enterText(find.byType(TextField), 'القاهرة');
     await tester.pumpAndSettle();
-    expect(find.text('تعز'), findsWidgets);
-    expect(find.text('شعوب'), findsNothing);
+    // Only the search field itself carries the word; no card.
+    expect(find.text('القاهرة'), findsOneWidget);
+    expect(find.text('تعز'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'شعوب');
+    await tester.pumpAndSettle();
+    expect(find.text('شعوب'), findsWidgets);
+    expect(find.text('بني الحارث'), findsNothing);
   });
 }

@@ -1310,6 +1310,18 @@ abstract class AppLocalizations {
   /// **'التسليم المتوقع: {date}'**
   String trackExpectedDelivery(String date);
 
+  /// No description provided for @evShipmentCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الشحنة'**
+  String get evShipmentCreated;
+
+  /// No description provided for @evShipmentEdited.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعديل الشحنة'**
+  String get evShipmentEdited;
+
   /// No description provided for @evToDestination.
   ///
   /// In ar, this message translates to:
@@ -1585,12 +1597,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا ما تدفعه عندما يأتي الموصل إليك ويستلم الشحنة من منزلك داخل مدينتك، ويُضاف إلى سعر الشحن عند طلب الاستلام من المنزل.'**
   String get intraCityPriceExplain;
-
-  /// No description provided for @intraCityPriceSameCityNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'وهو أيضاً سعر الشحن بين فرعين في مديريتين مختلفتين داخل المدينة نفسها إذا لم يكن لهما سعر نقل خاص بين الفرعين.'**
-  String get intraCityPriceSameCityNote;
 
   /// No description provided for @interCityPriceTitle.
   ///
@@ -2659,6 +2665,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا فروع مسجلة بعد.'**
   String get supportBranchesEmpty;
+
+  /// No description provided for @biometricLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول بالبصمة'**
+  String get biometricLogin;
+
+  /// No description provided for @biometricReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد هويتك بالبصمة لتسجيل الدخول'**
+  String get biometricReason;
+
+  /// No description provided for @biometricEnableReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد هويتك بالبصمة لتفعيل الدخول بالبصمة'**
+  String get biometricEnableReason;
+
+  /// No description provided for @biometricPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور لتفعيل البصمة'**
+  String get biometricPasswordTitle;
+
+  /// No description provided for @biometricEnabledMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل الدخول بالبصمة'**
+  String get biometricEnabledMsg;
+
+  /// No description provided for @biometricDisabledMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف الدخول بالبصمة'**
+  String get biometricDisabledMsg;
+
+  /// No description provided for @biometricFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم التعرف على البصمة، حاول مرة أخرى أو سجّل بكلمة المرور'**
+  String get biometricFailed;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'البصمة غير متاحة على هذا الجهاز'**
+  String get biometricUnavailable;
+
+  /// No description provided for @enableAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get enableAction;
+
+  /// No description provided for @biometricLoginSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام البصمة لتسجيل الدخول'**
+  String get biometricLoginSetting;
+
+  /// No description provided for @biometricConfirmSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام البصمة لتأكيد العمليات'**
+  String get biometricConfirmSetting;
+
+  /// No description provided for @biometricConfirmReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد العملية بالبصمة'**
+  String get biometricConfirmReason;
+
+  /// No description provided for @biometricConfirmEnabledMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل تأكيد العمليات بالبصمة'**
+  String get biometricConfirmEnabledMsg;
+
+  /// No description provided for @biometricConfirmDisabledMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف تأكيد العمليات بالبصمة'**
+  String get biometricConfirmDisabledMsg;
+
+  /// No description provided for @notifFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلترة الإشعارات'**
+  String get notifFilter;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @filterLastDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر يوم'**
+  String get filterLastDay;
+
+  /// No description provided for @filterLastWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر أسبوع'**
+  String get filterLastWeek;
+
+  /// No description provided for @filterLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر شهر'**
+  String get filterLastMonth;
+
+  /// No description provided for @filterUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير المقروءة'**
+  String get filterUnread;
+
+  /// No description provided for @refreshAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get refreshAction;
 }
 
 class _AppLocalizationsDelegate

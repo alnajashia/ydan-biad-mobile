@@ -216,6 +216,8 @@
       }
     }
   },
+  "evShipmentCreated": "Shipment created",
+  "evShipmentEdited": "Shipment edited",
   "evToDestination": "To the destination",
   "histTitle": "Shipments history",
   "histSearch": "Search by order number or phone...",
@@ -304,7 +306,6 @@
   "pricePerKgLabel": "Price per kg",
   "intraCityPriceTitle": "Delivery price inside your city",
   "intraCityPriceExplain": "This is what you pay when the courier comes to you and collects the shipment from your home inside your city. It is added to the shipping price when you request home pickup.",
-  "intraCityPriceSameCityNote": "It is also the shipping price between two branches in different districts of the same city when the two branches have no specific transfer price between them.",
   "interCityPriceTitle": "Shipping prices between cities",
   "myCityPrice": "Your city",
   "priceNotSetYet": "Not set yet",
@@ -317,6 +318,7 @@
   "recipientAutofillTitle": "Do you want to fill in the recipient details automatically?",
   "recipientAutofillYes": "Fill automatically",
   "recipientAutofillNo": "Enter manually",
+
   "recipientSearching": "Searching…",
   "requestNewType": "Request a new type",
   "requestNewTypeTitle": "Request a new parcel type",
@@ -510,5 +512,26 @@
   "faqA4": "Send an edit request from Personal information; the system admin reviews and approves it and your data updates automatically. Your address you can always edit yourself.",
   "faqQ5": "My account is awaiting activation, what do I do?",
   "faqA5": "The system admin reviews your data and activates your account; you will get a notification. Meanwhile you can follow notifications, edit your address and request data edits.",
-  "supportBranchesEmpty": "No branches registered yet."
+  "supportBranchesEmpty": "No branches registered yet.",
+  "biometricLogin": "Sign in with fingerprint",
+  "biometricReason": "Confirm your identity with your fingerprint to sign in",
+  "biometricEnableReason": "Confirm your identity to enable fingerprint sign-in",
+  "biometricPasswordTitle": "Enter your password to enable fingerprint",
+  "biometricEnabledMsg": "Fingerprint sign-in enabled",
+  "biometricDisabledMsg": "Fingerprint sign-in disabled",
+  "biometricFailed": "Fingerprint not recognised. Try again or sign in with your password",
+  "biometricUnavailable": "Fingerprint is not available on this device",
+  "enableAction": "Enable",
+  "biometricLoginSetting": "Use fingerprint to sign in",
+  "biometricConfirmSetting": "Use fingerprint to confirm operations",
+  "biometricConfirmReason": "Confirm this operation with your fingerprint",
+  "biometricConfirmEnabledMsg": "Fingerprint confirmation enabled",
+  "biometricConfirmDisabledMsg": "Fingerprint confirmation disabled",
+  "notifFilter": "Filter notifications",
+  "filterAll": "All",
+  "filterLastDay": "Last day",
+  "filterLastWeek": "Last week",
+  "filterLastMonth": "Last month",
+  "filterUnread": "Unread",
+  "refreshAction": "Refresh"
 }
