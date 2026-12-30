@@ -29,6 +29,22 @@ class _FakeAuthRepository implements AuthRepository {
 }
 
 class _FakeApiClient implements ApiClient {
+  final List<String> posts = [];
+
+  @override
+  Future<Object?> post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool isFormData = false,
+    bool public = false,
+    String? idempotencyKey,
+    CancelToken? cancelToken,
+  }) async {
+    posts.add(path);
+    return {'data': null};
+  }
+
   @override
   Future<Object?> get(
     String path, {
@@ -61,86 +77,86 @@ class _FakeApiClient implements ApiClient {
 }
 
 void main() {
-  testWidgets('notifications: one controls row, icons only, period filter', (
-    tester,
-  ) async {
-    await sl.reset();
-    addTearDown(() async => sl.reset());
-    sl.registerSingleton<CustomerApiService>(
-      CustomerApiService(_FakeApiClient()),
-    );
-    final repo = _FakeAuthRepository();
-    final auth = AuthCubit(
-      RestoreSessionUseCase(repo),
-      LoginUseCase(repo),
-      LogoutUseCase(repo),
-      RefreshProfileUseCase(repo),
-    );
-    addTearDown(auth.close);
+  testWidgets(
+    'notifications: auto-read on entry, no mark button, period filter',
+    (tester) async {
+      await sl.reset();
+      addTearDown(() async => sl.reset());
+      final fakeApi = _FakeApiClient();
+      sl.registerSingleton<CustomerApiService>(CustomerApiService(fakeApi));
+      final repo = _FakeAuthRepository();
+      final auth = AuthCubit(
+        RestoreSessionUseCase(repo),
+        LoginUseCase(repo),
+        LogoutUseCase(repo),
+        RefreshProfileUseCase(repo),
+      );
+      addTearDown(auth.close);
 
-    await tester.pumpWidget(
-      BlocProvider<AuthCubit>.value(
-        value: auth,
-        child: MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const NotificationsScreen(
-            notifications: [
-              AppNotification(
-                id: 1,
-                title: 'تم إنشاء الشحنة',
-                body: 'نص الإشعار',
-                timeLabel: '2026-12-29',
-              ),
+      await tester.pumpWidget(
+        BlocProvider<AuthCubit>.value(
+          value: auth,
+          child: MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
             ],
+            home: const NotificationsScreen(
+              notifications: [
+                AppNotification(
+                  id: 1,
+                  title: 'تم إنشاء الشحنة',
+                  body: 'نص الإشعار',
+                  timeLabel: '2026-12-29',
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
+      );
+      await tester.pump();
+      await tester.pump();
 
-    final appBar = tester.widget<AppBar>(find.byType(AppBar));
-    expect(appBar.bottom, isNull);
-    // No mark-all text; icons only, same row as the search.
-    expect(find.text('تحديد الكل كمقروء'), findsNothing);
-    final searchY = tester.getCenter(find.byType(TextField)).dy;
-    expect(
-      tester.getCenter(find.byIcon(Icons.refresh)).dy,
-      closeTo(searchY, 1),
-    );
-    expect(
-      tester.getCenter(find.byIcon(Icons.done_all)).dy,
-      closeTo(searchY, 1),
-    );
-    expect(
-      tester.getCenter(find.byIcon(Icons.filter_list)).dy,
-      closeTo(searchY, 1),
-    );
-    // Search sits right of the two action icons (RTL).
-    expect(
-      tester.getCenter(find.byType(TextField)).dx,
-      greaterThan(tester.getCenter(find.byIcon(Icons.refresh)).dx),
-    );
-    expect(find.text('إشعار اليوم'), findsOneWidget);
-    expect(find.text('إشعار قديم'), findsOneWidget);
+      final appBar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(appBar.bottom, isNull);
+      // No mark-all text; icons only, same row as the search.
+      expect(find.text('تحديد الكل كمقروء'), findsNothing);
+      final searchY = tester.getCenter(find.byType(TextField)).dy;
+      expect(
+        tester.getCenter(find.byIcon(Icons.refresh)).dy,
+        closeTo(searchY, 1),
+      );
+      // No manual mark-read anywhere: entering marks all read.
+      expect(find.byIcon(Icons.done_all), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
+      expect(fakeApi.posts, contains('/customer/notifications/read-all'));
+      expect(
+        tester.getCenter(find.byIcon(Icons.filter_list)).dy,
+        closeTo(searchY, 1),
+      );
+      // Search sits right of the two action icons (RTL).
+      expect(
+        tester.getCenter(find.byType(TextField)).dx,
+        greaterThan(tester.getCenter(find.byIcon(Icons.refresh)).dx),
+      );
+      expect(find.text('إشعار اليوم'), findsOneWidget);
+      expect(find.text('إشعار قديم'), findsOneWidget);
 
-    // Filter: آخر يوم hides the 10-day-old notification.
-    await tester.tapAt(tester.getCenter(find.byIcon(Icons.filter_list)));
-    await tester.pumpAndSettle();
-    expect(find.text('آخر يوم'), findsOneWidget);
-    expect(find.text('آخر أسبوع'), findsOneWidget);
-    expect(find.text('آخر شهر'), findsOneWidget);
-    await tester.tap(find.text('آخر يوم'));
-    await tester.pumpAndSettle();
-    expect(find.text('إشعار اليوم'), findsOneWidget);
-    expect(find.text('إشعار قديم'), findsNothing);
-  });
+      // Filter: آخر يوم hides the 10-day-old notification.
+      await tester.tapAt(tester.getCenter(find.byIcon(Icons.filter_list)));
+      await tester.pumpAndSettle();
+      expect(find.text('آخر يوم'), findsOneWidget);
+      expect(find.text('آخر أسبوع'), findsOneWidget);
+      expect(find.text('آخر شهر'), findsOneWidget);
+      await tester.tap(find.text('آخر يوم'));
+      await tester.pumpAndSettle();
+      expect(find.text('إشعار اليوم'), findsOneWidget);
+      expect(find.text('إشعار قديم'), findsNothing);
+    },
+  );
 }

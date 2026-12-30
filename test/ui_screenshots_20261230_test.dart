@@ -281,6 +281,17 @@ class _FakeApiClient implements ApiClient {
   }
 
   @override
+  Future<Object?> post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    bool isFormData = false,
+    bool public = false,
+    String? idempotencyKey,
+    CancelToken? cancelToken,
+  }) async => {'data': null};
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -565,6 +576,8 @@ void main() {
       const NotificationsScreen(),
       act: (tester) async {
         expect(find.textContaining('المخزن'), findsNothing);
+        expect(find.byIcon(Icons.done_all), findsNothing);
+        expect(find.byIcon(Icons.check), findsNothing);
       },
     );
   });
@@ -624,10 +637,16 @@ void main() {
       const NotificationsScreen(),
       act: (tester) async {
         expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
+        // Copy icon only, beside the code in the body; the
+        // code text appears once (no extra card repeating it).
         expect(
           find.textContaining('رمز التحقق عند الاستلام: 123456'),
-          findsWidgets,
+          findsOneWidget,
         );
+        expect(find.byIcon(Icons.done_all), findsNothing);
+        // No shipment arrow on the card (Ahmed, 2026-12-30);
+        // tapping the card itself opens the shipment.
+        expect(find.byIcon(Icons.chevron_right), findsNothing);
       },
     );
   });

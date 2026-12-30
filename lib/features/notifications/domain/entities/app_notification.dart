@@ -20,6 +20,16 @@ class AppNotification extends Equatable {
     this.shipmentTrackingNumber,
   });
 
+  AppNotification copyWith({bool? isRead}) => AppNotification(
+    id: id,
+    title: title,
+    body: body,
+    timeLabel: timeLabel,
+    isRead: isRead ?? this.isRead,
+    createdAt: createdAt,
+    shipmentTrackingNumber: shipmentTrackingNumber,
+  );
+
   final int id;
   final String title;
   final String body;
