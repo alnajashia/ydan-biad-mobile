@@ -429,7 +429,7 @@
   "forgotPasswordTitle": "استعادة كلمة المرور",
   "forgotPasswordHint": "أدخل رقم هاتفك",
   "sendCodeButton": "إرسال رمز التحقق",
-  "resetCodeSent": "تم إرسال رمز التحقق إلى رقم هاتفك. أدخله مع كلمة المرور الجديدة.",
+  "resetCodeSent": "تم إرسال رمز التحقق إلى رقم هاتفك",
   "changePhoneNumber": "تغيير الرقم",
   "smsCodeLabel": "رمز التحقق",
   "smsCodeRequired": "أدخل رمز التحقق المرسل إليك",
