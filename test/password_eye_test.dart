@@ -93,6 +93,11 @@ void main() {
     expect(find.text('id-front.jpg'), findsOneWidget);
     expect(find.text('اضغط لتغيير الصورة'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    // Deletion is permanent: confirmation popup first.
+    expect(removed, isFalse);
+    await tester.tap(find.text('حذف الصورة').last);
+    await tester.pumpAndSettle();
     expect(removed, isTrue);
   });
 }

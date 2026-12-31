@@ -122,6 +122,8 @@ class RemoteShipment {
     this.totalPrice,
     this.parcelsCount,
     this.isFavorite = false,
+    this.isRecipient = false,
+    this.isSender = true,
     this.expectedDeliveryAt,
     this.trackingEvents = const [],
     this.warehouseState,
@@ -183,6 +185,11 @@ class RemoteShipment {
   /// rows came with the shipment — never fabricated as 0 or 1.
   final int? parcelsCount;
   final bool isFavorite;
+
+  /// Viewer-relative (server): I am this shipment's recipient /
+  /// sender. Sender actions hide for a pure recipient.
+  final bool isRecipient;
+  final bool isSender;
   final String? expectedDeliveryAt;
   final List<RemoteTrackingEvent> trackingEvents;
 
@@ -202,7 +209,7 @@ class RemoteShipment {
   /// Tracking number for display — never the database id.
   String get displayTrackingNumber => trackingNumber.trim().isNotEmpty
       ? trackingNumber.trim()
-      : 'رقم الشحنة غير متوفر بعد';
+      : 'رمز الشحنة غير متوفر بعد';
 
   /// Sender prepaid «رسوم التوصيل إلى المنزل» at creation/edit:
   /// the recipient's request then costs him 0
@@ -365,6 +372,8 @@ class RemoteShipment {
           Formatters.positiveCount(json['parcels_count']) ??
           (parcels.isEmpty ? null : parcels.length),
       isFavorite: json['is_favorite'] == true,
+      isRecipient: json['is_recipient'] == true,
+      isSender: json['is_sender'] != false,
       expectedDeliveryAt: json['expected_delivery_at']?.toString(),
       trackingEvents: events,
       warehouseState: json['warehouse_state']?.toString(),
@@ -1078,12 +1087,18 @@ class CustomerApiService {
     (raw) => CustomerDashboardData.fromJson(_asMap(raw)),
   );
 
+  /// [incoming] lists shipments addressed to my account phone
+  /// (registered recipient, `scope=incoming` server-side) instead
+  /// of the ones I sent — the recipient must see his incoming
+  /// shipments with status and tracking (Ahmed, 2026-12-31).
   Future<CustomerShipmentsPage> getShipments({
     String? status,
     String? query,
     bool favoritesOnly = false,
+    bool incoming = false,
   }) async {
     final params = <String, dynamic>{};
+    if (incoming) params['scope'] = 'incoming';
     if (status != null && status.isNotEmpty) params['status'] = status;
     if (query != null && query.trim().isNotEmpty) params['q'] = query.trim();
     if (favoritesOnly) params['favorites_only'] = true;
@@ -1094,7 +1109,7 @@ class CustomerApiService {
     // cached per filter variant and served offline (stale
     // notice) when the network fails.
     final slot =
-        'status=${status ?? ''}|q=${query?.trim() ?? ''}|fav=$favoritesOnly';
+        'scope=${incoming ? 'incoming' : 'sent'}|status=${status ?? ''}|q=${query?.trim() ?? ''}|fav=$favoritesOnly';
     return _readCached(
       StorageKeys.cachedShipments,
       slot,
@@ -1533,7 +1548,13 @@ class CustomerApiService {
       idempotencyKey: _idempotency.keyFor('save-address', data),
     );
     _idempotency.complete('save-address');
-    await _invalidate(const [StorageKeys.cachedAddress]);
+    // The profile carries the same address (city/district/
+    // current_address), so its offline copy must go too — a
+    // stale cached profile would resurrect the old address.
+    await _invalidate(const [
+      StorageKeys.cachedAddress,
+      StorageKeys.cachedProfile,
+    ]);
     final map = _asMap(raw);
     final addr = map['address'] is Map
         ? Map<String, dynamic>.from(map['address'] as Map)

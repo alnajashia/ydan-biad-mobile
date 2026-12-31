@@ -375,6 +375,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get removeParcel => 'حذف الطرد';
 
   @override
+  String get parcelDeleteConfirmBody =>
+      'سيُحذف الطرد نهائياً ولا يمكن التراجع عن ذلك.';
+
+  @override
   String get itemsCount => 'عدد العناصر';
 
   @override
@@ -601,11 +605,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retryAction => 'إعادة المحاولة';
 
   @override
-  String get trackingSearchHint => 'أدخل رقم التتبع (مثال: YB-XXXXXX)';
+  String get trackingSearchHint => 'أدخل رمز الشحنة (مثال: YB-XXXXXX)';
 
   @override
   String trackingNotFound(String code) {
-    return 'لم يتم العثور على شحنة برقم التتبع \"$code\"';
+    return 'لم يتم العثور على شحنة برمز الشحنة \"$code\"';
   }
 
   @override
@@ -629,13 +633,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get histTitle => 'سجل الشحنات';
 
   @override
-  String get histSearch => 'ابحث برقم الطلب أو الهاتف...';
+  String get histSearch => 'ابحث برمز الشحنة أو الهاتف...';
 
   @override
   String get histAll => 'الكل';
 
   @override
   String get histFavorites => 'المفضلة';
+
+  @override
+  String get histSent => 'المرسلة';
+
+  @override
+  String get histIncoming => 'الواردة';
+
+  @override
+  String get histIncomingEmpty => 'لا توجد شحنات واردة';
 
   @override
   String get histEmpty => 'لا توجد شحنات مطابقة';
@@ -680,7 +693,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trackingTitle(String id) {
-    return 'تتبع #$id';
+    return 'رمز الشحنة $id';
   }
 
   @override
@@ -923,7 +936,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stAtSourceBranch => 'في فرع الإرسال';
 
   @override
-  String get stInTransit => 'في الطريق إلى فرع التسليم';
+  String get stInTransit => 'في طريقها إلى فرع التسليم';
 
   @override
   String get stAtDestBranch => 'في فرع التسليم';
@@ -1096,6 +1109,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get removePhoto => 'حذف الصورة';
 
   @override
+  String get photoDeleteConfirmBody =>
+      'ستُحذف الصورة من هذا النموذج نهائياً ولا يمكن التراجع عن ذلك.';
+
+  @override
   String get forgotPasswordLink => 'نسيت كلمة المرور؟';
 
   @override
@@ -1108,8 +1125,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendCodeButton => 'إرسال رمز التحقق';
 
   @override
-  String get resetCodeSent =>
-      'تم إرسال رمز التحقق إلى رقم هاتفك';
+  String get resetCodeSent => 'تم إرسال رمز التحقق إلى رقم هاتفك';
 
   @override
   String get changePhoneNumber => 'تغيير الرقم';

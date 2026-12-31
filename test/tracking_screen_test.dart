@@ -106,6 +106,7 @@ class FakeCustomerApiService extends CustomerApiService {
     String? status,
     String? query,
     bool favoritesOnly = false,
+    bool incoming = false,
   }) async {
     if (failList) throw Exception('offline');
     return CustomerShipmentsPage(shipments: listShipments, counts: const {});
@@ -299,7 +300,7 @@ void main() {
 
       await pumpTracking(tester);
 
-      await pumpUntilFound(tester, find.text('تتبع #YB-2002'));
+      await pumpUntilFound(tester, find.text('رمز الشحنة YB-2002'));
       expect(find.text('المستلم الأخير'), findsOneWidget);
       // «مسار الشحنة» full route + «حالة الشحنة» actual history.
       expect(find.text('حالة الشحنة'), findsOneWidget);
@@ -307,7 +308,7 @@ void main() {
       await tester.ensureVisible(find.text('حالة الشحنة'));
       await tester.pump();
       expect(find.text('تم إنشاء الشحنة'), findsOneWidget);
-      expect(find.text('في الطريق إلى فرع التسليم'), findsWidgets);
+      expect(find.text('في طريقها إلى فرع التسليم'), findsWidgets);
       expect(find.text('تم التسليم'), findsOneWidget); // route only
       // …and the pin action is offered on the default view.
       expect(find.text('تتبع الشحنة'), findsOneWidget);
@@ -358,7 +359,7 @@ void main() {
       // First search icon is the field's button; the second is
       // the bottom-nav circular search action.
       await tester.tap(find.byIcon(Icons.search).first);
-      await pumpUntilFound(tester, find.text('تتبع #YB-2001'));
+      await pumpUntilFound(tester, find.text('رمز الشحنة YB-2001'));
       await pumpUntilFound(tester, find.text('تتبع الشحنة'));
       await tester.tap(find.text('تتبع الشحنة'));
 
@@ -403,7 +404,7 @@ void main() {
       expect(find.byType(ExpansionTile), findsNothing);
       expect(pinStore.pins.value, isEmpty);
       // Back to the default view of the latest shipment.
-      expect(find.text('تتبع #YB-2002'), findsOneWidget);
+      expect(find.text('رمز الشحنة YB-2002'), findsOneWidget);
     });
 
     testWidgets('load failure shows a retryable error, never sample data', (
@@ -425,7 +426,7 @@ void main() {
       api.listShipments = [latest];
       api.tracked = {'YB-2002': latest};
       await tester.tap(find.text('إعادة المحاولة'));
-      await pumpUntilFound(tester, find.text('تتبع #YB-2002'));
+      await pumpUntilFound(tester, find.text('رمز الشحنة YB-2002'));
       expect(find.text('المستلم الأخير'), findsOneWidget);
     });
   });

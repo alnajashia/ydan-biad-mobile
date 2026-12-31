@@ -755,7 +755,7 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (trackingNumber != null) Text('رقم التتبع: $trackingNumber'),
+              if (trackingNumber != null) Text('رمز الشحنة: $trackingNumber'),
               if (pickupCode != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Text(
