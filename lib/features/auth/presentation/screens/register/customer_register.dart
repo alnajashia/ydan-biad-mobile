@@ -278,7 +278,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     children: [
                       TextSpan(text: '${l10n.agreeTermsPrefix} '),
-                      TextSpan(text: l10n.termsWord),
+                      // «الشروط والأحكام» as a link: orange and
+                      // underlined; tapping it (or the row) opens
+                      // the terms (Ahmed, 2026-12-31).
+                      TextSpan(
+                        text: l10n.termsWord,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
