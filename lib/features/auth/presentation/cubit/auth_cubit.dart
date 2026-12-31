@@ -5,6 +5,7 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/network/session_guard.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/usecases/accept_terms_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/refresh_profile_usecase.dart';
@@ -20,13 +21,16 @@ class AuthCubit extends Cubit<AuthState> {
     this._restoreSession,
     this._login,
     this._logout,
-    this._refreshProfile,
-  ) : super(const AuthUnknown());
+    this._refreshProfile, {
+    AcceptTermsUseCase? acceptTerms,
+  }) : _acceptTerms = acceptTerms,
+       super(const AuthUnknown());
 
   final RestoreSessionUseCase _restoreSession;
   final LoginUseCase _login;
   final LogoutUseCase _logout;
   final RefreshProfileUseCase _refreshProfile;
+  final AcceptTermsUseCase? _acceptTerms;
 
   AppUser? get currentUser => switch (state) {
     AuthAuthenticated(:final user) => user,
@@ -37,6 +41,40 @@ class AuthCubit extends Cubit<AuthState> {
   /// open but disabled except notifications, the account-edit
   /// request and the saved saved address.
   bool get isPendingActivation => currentUser?.isPendingActivation ?? false;
+
+  /// Signed in but never agreed to the terms
+  /// (`terms_accepted_at` is null): the root gate shows the
+  /// non-dismissible terms popup instead of the shell — after
+  /// login and on app start with a saved session alike.
+  bool get mustAcceptTerms =>
+      state is AuthAuthenticated && !(currentUser?.hasAcceptedTerms ?? true);
+
+  bool _acceptingTerms = false;
+
+  /// «أوافق على الشروط والأحكام» in the terms popup:
+  /// POST /auth/terms/accept, then the shell opens. Returns
+  /// the exact error to show inside the popup on failure
+  /// (the popup stays; declining is logging out).
+  Future<String?> acceptTerms() async {
+    if (_acceptingTerms) return null;
+    final accept = _acceptTerms;
+    if (accept == null || state is! AuthAuthenticated) {
+      return ErrorMessages.unexpected;
+    }
+    _acceptingTerms = true;
+    try {
+      final result = await accept(const NoParams());
+      return result.fold((failure) => failure.message, (user) {
+        SessionGuard.reset();
+        emit(AuthAuthenticated(user));
+        return null;
+      });
+    } catch (_) {
+      return ErrorMessages.unexpected;
+    } finally {
+      _acceptingTerms = false;
+    }
+  }
 
   /// Called once at app start (after the onboarding check).
   Future<void> appStarted() async {

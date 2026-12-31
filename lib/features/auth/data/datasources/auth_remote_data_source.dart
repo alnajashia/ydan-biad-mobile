@@ -106,6 +106,10 @@ class AuthRemoteDataSource {
       UserKeys.identityType: data.identityType?.value,
       UserKeys.identityNumber: data.identityNumber.trim(),
       UserKeys.identityExpiryDate: data.identityExpiryDate,
+      // The register screen's checkbox is the agreement: the
+      // account is created already having accepted the terms,
+      // so no terms popup after the automatic sign-in.
+      'terms': true,
       'phone_verification_token': data.phoneVerificationToken,
     };
     if (data.cityId != null) payload['city_id'] = data.cityId;
@@ -348,12 +352,39 @@ class AuthRemoteDataSource {
     await _client.post(ApiEndpoints.logout);
   }
 
-  /// GET /user → `UserResource`.
+  /// GET /me → `{user: UserResource}`. This is the app-start
+  /// session check: it carries `terms_accepted_at`, so a saved
+  /// session that never agreed meets the terms popup instead
+  /// of the shell. (`data`/flat shapes are tolerated too.)
   Future<AppUser> currentUser() async {
-    final response = await _client.get(ApiEndpoints.currentUser);
+    final response = await _client.get(ApiEndpoints.me);
+    return _userFrom(response);
+  }
+
+  /// POST /auth/terms/accept — records the agreement for the
+  /// signed-in customer. Returns the updated user when the
+  /// response carries one, else the acceptance timestamp (the
+  /// caller stamps it onto the cached user); null timestamp
+  /// with a 2xx still means accepted, stamped locally.
+  Future<(AppUser?, String?)> acceptTerms() async {
+    final response = await _client.post(ApiEndpoints.acceptTerms);
+    if (response is! Map) return (null, null);
     final map = _asMap(response);
-    final data = map['data'];
-    final userJson = data is Map ? data : map;
+    final inner = map[AuthKeys.user] ?? map['data'];
+    if (inner is Map && inner.containsKey(UserKeys.id)) {
+      final user = UserModel.fromJson(Map<String, dynamic>.from(inner));
+      return (user, user.termsAcceptedAt);
+    }
+    final stamp =
+        map[UserKeys.termsAcceptedAt]?.toString() ??
+        (inner is Map ? inner[UserKeys.termsAcceptedAt]?.toString() : null);
+    return (null, stamp);
+  }
+
+  AppUser _userFrom(Object? response) {
+    final map = _asMap(response);
+    final inner = map[AuthKeys.user] ?? map['data'];
+    final userJson = inner is Map ? inner : map;
     return UserModel.fromJson(Map<String, dynamic>.from(userJson));
   }
 

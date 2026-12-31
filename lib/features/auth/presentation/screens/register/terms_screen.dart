@@ -55,16 +55,7 @@ class _TermsScreenState extends State<TermsScreen> {
     super.dispose();
   }
 
-  /// Terms from the unified reference payload when the backend
-  /// carries them (cached offline); otherwise the built-in
-  /// draft sections below.
-  List<(String, String)> get _sections {
-    final terms = ReferenceStore.current.terms(
-      Localizations.localeOf(context).languageCode,
-    );
-    if (terms.trim().isEmpty) return _termsSections;
-    return [('الشروط والأحكام', ErrorMessages.plainWording(terms))];
-  }
+  List<(String, String)> get _sections => termsSectionsFor(context);
 
   void _onScroll() {
     if (!_scroll.hasClients) return;
@@ -150,7 +141,7 @@ class _TermsScreenState extends State<TermsScreen> {
                         );
                       }
                       final section = _sections[index];
-                      return _TermsSectionCard(
+                      return TermsSectionCard(
                         number: index + 1,
                         title: section.$1,
                         body: section.$2,
@@ -204,8 +195,23 @@ class _TermsScreenState extends State<TermsScreen> {
   }
 }
 
-class _TermsSectionCard extends StatelessWidget {
-  const _TermsSectionCard({
+/// The terms sections to show: from the unified reference
+/// payload when the backend carries them (cached offline),
+/// otherwise the built-in draft sections below. Shared by the
+/// terms screen and the post-login terms popup, so both show
+/// exactly the same text.
+List<(String, String)> termsSectionsFor(BuildContext context) {
+  final terms = ReferenceStore.current.terms(
+    Localizations.localeOf(context).languageCode,
+  );
+  if (terms.trim().isEmpty) return _termsSections;
+  return [('الشروط والأحكام', ErrorMessages.plainWording(terms))];
+}
+
+/// One numbered terms section card (terms screen + popup).
+class TermsSectionCard extends StatelessWidget {
+  const TermsSectionCard({
+    super.key,
     required this.number,
     required this.title,
     required this.body,

@@ -22,6 +22,7 @@ abstract final class UserModel {
       identityNumber: json[UserKeys.identityNumber]?.toString(),
       identityExpiryDate: json[UserKeys.identityExpiryDate]?.toString(),
       accountVerifiedAt: json[UserKeys.accountVerifiedAt]?.toString(),
+      termsAcceptedAt: json[UserKeys.termsAcceptedAt]?.toString(),
       cityId: idOf('city_id'),
       districtId: idOf('district_id'),
     );
@@ -38,6 +39,7 @@ abstract final class UserModel {
     UserKeys.identityNumber: user.identityNumber,
     UserKeys.identityExpiryDate: user.identityExpiryDate,
     UserKeys.accountVerifiedAt: user.accountVerifiedAt,
+    UserKeys.termsAcceptedAt: user.termsAcceptedAt,
     'city_id': user.cityId,
     'district_id': user.districtId,
   };

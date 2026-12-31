@@ -12,7 +12,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_local_data_source.dart';
 import '../datasources/auth_remote_data_source.dart';
 
-class AuthRepositoryImpl implements AuthRepository {
+class AuthRepositoryImpl implements AuthRepository, TermsRepository {
   const AuthRepositoryImpl(this._remote, this._local);
 
   final AuthRemoteDataSource _remote;
@@ -130,6 +130,34 @@ class AuthRepositoryImpl implements AuthRepository {
       await _local.clearSession();
     }
     return const Success(null);
+  }
+
+  @override
+  Future<Result<AppUser>> acceptTerms() async {
+    try {
+      final (user, stamp) = await _remote.acceptTerms();
+      final accepted =
+          user ??
+          _local.cachedUser?.copyWith(
+            termsAcceptedAt: stamp ?? DateTime.now().toUtc().toIso8601String(),
+          );
+      if (accepted == null) {
+        return ResultFailure(ServerFailure(ErrorMessages.unexpected));
+      }
+      // The server confirmed (2xx): if its user payload somehow
+      // still lacks the stamp, keep the local one so the popup
+      // does not immediately return.
+      final stamped = accepted.hasAcceptedTerms
+          ? accepted
+          : accepted.copyWith(
+              termsAcceptedAt:
+                  stamp ?? DateTime.now().toUtc().toIso8601String(),
+            );
+      await _local.saveUser(stamped);
+      return Success(stamped);
+    } catch (e) {
+      return ResultFailure(mapExceptionToFailure(e));
+    }
   }
 
   @override

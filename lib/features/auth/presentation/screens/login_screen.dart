@@ -17,8 +17,8 @@ import '../widgets/retry_countdown.dart';
 import 'forgot_password_screen.dart';
 import 'register/customer_register.dart';
 
-/// The login screen — built in the same card style as Ahmed's
-/// registration screens (modern logo on the card): phone +
+/// The login screen — flat (Ahmed, 2026-12-31): modern logo +
+/// title + form directly on the background, no card: phone +
 /// password (with the eye toggle) and a link into registration.
 /// There is no guest entry.
 class LoginScreen extends StatefulWidget {
