@@ -43,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password is too short — at least 8 characters';
 
   @override
-  String get invalidPhone => 'Invalid Yemeni phone number';
+  String get invalidPhone => 'Invalid phone number';
 
   @override
   String get registerTitle => 'Create account';
@@ -161,16 +161,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createAccountButton => 'Create account';
-
-  @override
-  String get waitingTitle => 'Your account is under review';
-
-  @override
-  String get waitingBody =>
-      'Your account was created and is waiting for admin activation. You can sign in now and follow your notifications; the full app unlocks as soon as it is activated.';
-
-  @override
-  String get waitingAction => 'Back to login';
 
   @override
   String get submitting => 'Sending...';

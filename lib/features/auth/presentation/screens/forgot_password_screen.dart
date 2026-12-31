@@ -120,9 +120,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     final phone = _phone.text.trim();
     final phoneError = phone.isEmpty
         ? l10n.phoneRequired
-        : (AppValidators.normalizeYemeniPhone(phone) == null
-              ? l10n.invalidPhone
-              : null);
+        : AppValidators.yemeniPhone(phone);
     if (phoneError != null) {
       setState(() {
         _fieldErrors['phone'] = phoneError;

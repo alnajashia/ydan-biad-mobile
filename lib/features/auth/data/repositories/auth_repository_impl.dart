@@ -40,8 +40,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<AppUser>> register(RegistrationData data) async {
     try {
       final user = await _remote.register(data);
-      // No session is created: the account starts suspended and
-      // the flow continues to the waiting screen.
+      // No session is created here: the account starts pending
+      // activation and the flow signs in automatically, entering
+      // the normal shell in its disabled pending state.
       return Success(user);
     } catch (e) {
       return ResultFailure(mapExceptionToFailure(e));

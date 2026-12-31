@@ -295,7 +295,7 @@ void main() {
       await tester.tap(find.text('إرسال رمز التحقق'));
       await tester.pumpAndSettle();
       expect(repo.calls, isEmpty);
-      expect(find.text('رقم هاتف يمني غير صحيح'), findsOneWidget);
+      expect(find.text('رقم الهاتف ناقص، يجب أن يكون 9 أرقام'), findsOneWidget);
     });
   });
 

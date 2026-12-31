@@ -86,9 +86,7 @@ class _LoginScreenState extends State<LoginScreen> with RetryCountdownMixin {
     setState(() {
       _phoneError = _phone.text.trim().isEmpty
           ? l10n.phoneRequired
-          : (AppValidators.normalizeYemeniPhone(_phone.text) == null
-                ? l10n.invalidPhone
-                : null);
+          : AppValidators.yemeniPhone(_phone.text);
       _passwordError = _password.text.isEmpty ? l10n.passwordRequired : null;
     });
     if (_phoneError != null || _passwordError != null) return;
