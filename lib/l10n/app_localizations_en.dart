@@ -379,6 +379,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeParcel => 'Remove parcel';
 
   @override
+  String get parcelDeleteConfirmBody =>
+      'The parcel will be permanently deleted. This cannot be undone.';
+
+  @override
   String get itemsCount => 'Items count';
 
   @override
@@ -607,11 +611,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryAction => 'Retry';
 
   @override
-  String get trackingSearchHint => 'Enter the tracking number (e.g. YB-XXXXXX)';
+  String get trackingSearchHint => 'Enter the shipment code (e.g. YB-XXXXXX)';
 
   @override
   String trackingNotFound(String code) {
-    return 'No shipment found with tracking number \"$code\"';
+    return 'No shipment found with shipment code \"$code\"';
   }
 
   @override
@@ -635,13 +639,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get histTitle => 'Shipments history';
 
   @override
-  String get histSearch => 'Search by order number or phone...';
+  String get histSearch => 'Search by shipment code or phone...';
 
   @override
   String get histAll => 'All';
 
   @override
   String get histFavorites => 'Favorites';
+
+  @override
+  String get histSent => 'Sent';
+
+  @override
+  String get histIncoming => 'Incoming';
+
+  @override
+  String get histIncomingEmpty => 'No incoming shipments';
 
   @override
   String get histEmpty => 'No matching shipments';
@@ -686,7 +699,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackingTitle(String id) {
-    return 'Tracking #$id';
+    return 'Shipment code$id';
   }
 
   @override
@@ -1112,6 +1125,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removePhoto => 'Remove photo';
+
+  @override
+  String get photoDeleteConfirmBody =>
+      'The photo will be permanently removed from this form. This cannot be undone.';
 
   @override
   String get forgotPasswordLink => 'Forgot your password?';

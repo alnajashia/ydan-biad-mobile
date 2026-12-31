@@ -34,6 +34,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   String? _addressText;
   bool _openingAddress = false;
 
+  /// The saved address decided the city/district rows; the
+  /// login-time user snapshot must not overwrite them after.
+  bool _placeFromAddress = false;
+
   @override
   void initState() {
     super.initState();
@@ -52,7 +56,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
         for (final d in city.districts) {
           if (d.id == user.districtId) district = d.displayName;
         }
-        if (mounted) {
+        if (mounted && !_placeFromAddress) {
           setState(() {
             _cityName = city.displayName;
             _districtName = district;
@@ -72,10 +76,27 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       final address = await api.getAddress();
       if (address == null) return;
       var text = address.addressLine;
+      String? cityName;
+      String? districtName;
       try {
-        text = address.fullAddress(await api.getCities());
+        final cities = await api.getCities();
+        text = address.fullAddress(cities);
+        // City/district rows follow the one saved address, not
+        // the login-time snapshot: editing «العنوان» to another
+        // city/district updates these rows in the same load.
+        cityName = address.cityName(cities);
+        districtName = address.districtName(cities);
       } catch (_) {}
-      if (mounted) setState(() => _addressText = text);
+      if (mounted) {
+        setState(() {
+          _addressText = text;
+          if (cityName != null || districtName != null) {
+            _placeFromAddress = true;
+            _cityName = cityName;
+            _districtName = districtName;
+          }
+        });
+      }
     } catch (_) {}
   }
 
@@ -211,7 +232,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                   )
                                 : Row(
                                     children: [
-                                      Expanded(
+                                      SizedBox(
+                                        width: 140,
                                         child: Text(
                                           rows[i].$1,
                                           style: context.textTheme.bodyMedium
@@ -223,10 +245,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: AppSpacing.md),
-                                      Flexible(
+                                      Expanded(
                                         child: Text(
                                           rows[i].$2,
-                                          textAlign: TextAlign.end,
+                                          textAlign: TextAlign.start,
                                           style: context.textTheme.titleSmall,
                                         ),
                                       ),

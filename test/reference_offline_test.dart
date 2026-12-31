@@ -26,7 +26,7 @@ Map<String, dynamic> _payloadJson() => {
       },
       {
         'code': 'in_transit',
-        'label_ar': 'في الطريق إلى فرع التسليم',
+        'label_ar': 'في طريقها إلى فرع التسليم',
         'label_en': 'On Its Way to the Delivery Branch',
         'color': '#0f7668',
         'order': 4,
@@ -194,7 +194,7 @@ void main() {
     expect(payload.version, 'v123');
     expect(
       payload.statusLabel('shipment', 'in_transit', 'ar'),
-      'في الطريق إلى فرع التسليم',
+      'في طريقها إلى فرع التسليم',
     );
     expect(payload.statusLabel('request', 'pending', 'en'), 'Pending Review');
     expect(payload.companyPhone, '777000000');

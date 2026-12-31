@@ -161,8 +161,14 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
     }
 
     try {
-      final page = await api.getShipments();
+      var page = await api.getShipments();
       if (!mounted) return;
+      // A recipient who sent nothing still tracks his incoming
+      // shipments (Ahmed, 2026-12-31).
+      if (page.shipments.isEmpty) {
+        page = await api.getShipments(incoming: true);
+        if (!mounted) return;
+      }
       if (page.shipments.isEmpty) {
         setState(() {
           _mode = _TrackingMode.empty;
@@ -854,7 +860,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CopyableCodeRow(
-                        label: 'رقم التتبع',
+                        label: 'رمز الشحنة',
                         code: s.displayTrackingNumber,
                       ),
                       for (final c in _codes) ...[
@@ -1023,7 +1029,9 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
   List<Widget> _actions(BuildContext context) {
     final s = shipment;
     final l10n = context.l10n;
-    if (shipmentIsWithCustomer(s.status)) {
+    // Sender-only actions: a pure recipient sees status,
+    // tracking and his own home-delivery/receipt actions.
+    if (s.isSender && shipmentIsWithCustomer(s.status)) {
       return [
         Row(
           children: [
@@ -1088,7 +1096,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
         ),
       ];
     }
-    if (shipmentIsCancelled(s.status)) {
+    if (s.isSender && shipmentIsCancelled(s.status)) {
       return [
         SizedBox(
           width: double.infinity,

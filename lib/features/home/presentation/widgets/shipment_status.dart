@@ -21,7 +21,7 @@ class ShipmentStatus extends StatelessWidget {
       'With the sender' ||
       'في طريقها إلى فرع الإرسال' ||
       'On its way to the source branch' ||
-      'في الطريق إلى فرع التسليم' ||
+      'في طريقها إلى فرع التسليم' ||
       'On the way to the destination branch' ||
       'في طريقها إلى المستلم' ||
       'On its way to the recipient' => (

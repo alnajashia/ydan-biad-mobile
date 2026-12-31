@@ -121,6 +121,7 @@
   "addParcel": "إضافة طرد جديد",
   "seePriceList": "لمعرفة قائمة الأسعار",
   "removeParcel": "حذف الطرد",
+  "parcelDeleteConfirmBody": "سيُحذف الطرد نهائياً ولا يمكن التراجع عن ذلك.",
   "itemsCount": "عدد العناصر",
   "fragile": "قابل للكسر",
   "chemicals": "مواد كيميائية",
@@ -195,8 +196,8 @@
   "untrackShipmentAction": "إلغاء التتبع",
   "trackingLoadError": "تعذّر تحميل الشحنات. تحقق من اتصالك وحاول مرة أخرى",
   "retryAction": "إعادة المحاولة",
-  "trackingSearchHint": "أدخل رقم التتبع (مثال: YB-XXXXXX)",
-  "trackingNotFound": "لم يتم العثور على شحنة برقم التتبع \"{code}\"",
+  "trackingSearchHint": "أدخل رمز الشحنة (مثال: YB-XXXXXX)",
+  "trackingNotFound": "لم يتم العثور على شحنة برمز الشحنة \"{code}\"",
   "@trackingNotFound": {
     "placeholders": {
       "code": {
@@ -217,9 +218,12 @@
   "evShipmentEdited": "تم تعديل الشحنة",
   "evToDestination": "إلى الوجهة",
   "histTitle": "سجل الشحنات",
-  "histSearch": "ابحث برقم الطلب أو الهاتف...",
+  "histSearch": "ابحث برمز الشحنة أو الهاتف...",
   "histAll": "الكل",
   "histFavorites": "المفضلة",
+  "histSent": "المرسلة",
+  "histIncoming": "الواردة",
+  "histIncomingEmpty": "لا توجد شحنات واردة",
   "histEmpty": "لا توجد شحنات مطابقة",
   "histDelivered": "مسلمة",
   "notifTitle": "الإشعارات",
@@ -240,7 +244,7 @@
       }
     }
   },
-  "trackingTitle": "تتبع #{id}",
+  "trackingTitle": "رمز الشحنة {id}",
   "@trackingTitle": {
     "placeholders": {
       "id": {
@@ -350,7 +354,7 @@
   "shipmentEditAction": "تعديل الشحنة",
   "shipmentDeleteAction": "حذف الشحنة",
   "stAtSourceBranch": "في فرع الإرسال",
-  "stInTransit": "في الطريق إلى فرع التسليم",
+  "stInTransit": "في طريقها إلى فرع التسليم",
   "stAtDestBranch": "في فرع التسليم",
   "stOutForDelivery": "في طريقها إلى المستلم",
   "stDelivered": "تم التسليم",
@@ -425,6 +429,7 @@
   "uploadPhotoHint": "اضغط لرفع الصورة",
   "changePhoto": "اضغط لتغيير الصورة",
   "removePhoto": "حذف الصورة",
+  "photoDeleteConfirmBody": "ستُحذف الصورة من هذا النموذج نهائياً ولا يمكن التراجع عن ذلك.",
   "forgotPasswordLink": "نسيت كلمة المرور؟",
   "forgotPasswordTitle": "استعادة كلمة المرور",
   "forgotPasswordHint": "أدخل رقم هاتفك",

@@ -824,6 +824,12 @@ abstract class AppLocalizations {
   /// **'حذف الطرد'**
   String get removeParcel;
 
+  /// No description provided for @parcelDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف الطرد نهائياً ولا يمكن التراجع عن ذلك.'**
+  String get parcelDeleteConfirmBody;
+
   /// No description provided for @itemsCount.
   ///
   /// In ar, this message translates to:
@@ -1271,13 +1277,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackingSearchHint.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل رقم التتبع (مثال: YB-XXXXXX)'**
+  /// **'أدخل رمز الشحنة (مثال: YB-XXXXXX)'**
   String get trackingSearchHint;
 
   /// No description provided for @trackingNotFound.
   ///
   /// In ar, this message translates to:
-  /// **'لم يتم العثور على شحنة برقم التتبع \"{code}\"'**
+  /// **'لم يتم العثور على شحنة برمز الشحنة \"{code}\"'**
   String trackingNotFound(String code);
 
   /// No description provided for @trackingNoEvents.
@@ -1319,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @histSearch.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث برقم الطلب أو الهاتف...'**
+  /// **'ابحث برمز الشحنة أو الهاتف...'**
   String get histSearch;
 
   /// No description provided for @histAll.
@@ -1338,6 +1344,12 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'لا توجد شحنات مطابقة'**
+  String get histSent;
+
+  String get histIncoming;
+
+  String get histIncomingEmpty;
+
   String get histEmpty;
 
   /// No description provided for @histDelivered.
@@ -1415,7 +1427,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تتبع #{id}'**
+  /// **'رمز الشحنة {id}'**
   String trackingTitle(String id);
 
   /// No description provided for @priceRial.
@@ -1859,7 +1871,7 @@ abstract class AppLocalizations {
   /// No description provided for @stInTransit.
   ///
   /// In ar, this message translates to:
-  /// **'في الطريق إلى فرع التسليم'**
+  /// **'في طريقها إلى فرع التسليم'**
   String get stInTransit;
 
   /// No description provided for @stAtDestBranch.
@@ -2179,6 +2191,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف الصورة'**
   String get removePhoto;
+
+  /// No description provided for @photoDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف الصورة من هذا النموذج نهائياً ولا يمكن التراجع عن ذلك.'**
+  String get photoDeleteConfirmBody;
 
   /// No description provided for @forgotPasswordLink.
   ///

@@ -121,6 +121,7 @@
   "addParcel": "Add a new parcel",
   "seePriceList": "See the price list",
   "removeParcel": "Remove parcel",
+  "parcelDeleteConfirmBody": "The parcel will be permanently deleted. This cannot be undone.",
   "itemsCount": "Items count",
   "fragile": "Fragile",
   "chemicals": "Chemical materials",
@@ -195,8 +196,8 @@
   "untrackShipmentAction": "Stop tracking",
   "trackingLoadError": "Could not load shipments. Check your connection and try again",
   "retryAction": "Retry",
-  "trackingSearchHint": "Enter the tracking number (e.g. YB-XXXXXX)",
-  "trackingNotFound": "No shipment found with tracking number \"{code}\"",
+  "trackingSearchHint": "Enter the shipment code (e.g. YB-XXXXXX)",
+  "trackingNotFound": "No shipment found with shipment code \"{code}\"",
   "@trackingNotFound": {
     "placeholders": {
       "code": {
@@ -217,9 +218,12 @@
   "evShipmentEdited": "Shipment edited",
   "evToDestination": "To the destination",
   "histTitle": "Shipments history",
-  "histSearch": "Search by order number or phone...",
+  "histSearch": "Search by shipment code or phone...",
   "histAll": "All",
   "histFavorites": "Favorites",
+  "histSent": "Sent",
+  "histIncoming": "Incoming",
+  "histIncomingEmpty": "No incoming shipments",
   "histEmpty": "No matching shipments",
   "histDelivered": "Delivered",
   "notifTitle": "Notifications",
@@ -240,7 +244,7 @@
       }
     }
   },
-  "trackingTitle": "Tracking #{id}",
+  "trackingTitle": "Shipment code {id}",
   "@trackingTitle": {
     "placeholders": {
       "id": {
@@ -425,6 +429,7 @@
   "uploadPhotoHint": "Tap to upload the photo",
   "changePhoto": "Tap to change the photo",
   "removePhoto": "Remove photo",
+  "photoDeleteConfirmBody": "The photo will be permanently removed from this form. This cannot be undone.",
   "forgotPasswordLink": "Forgot your password?",
   "forgotPasswordTitle": "Recover password",
   "forgotPasswordHint": "Enter your phone number",

@@ -127,6 +127,11 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   final _searchFocus = FocusNode();
   String _query = '';
   ShipmentStatus? _filter;
+
+  /// «المرسلة» (sent by me) vs «الواردة» (addressed to my
+  /// account phone as recipient — Ahmed, 2026-12-31: the
+  /// recipient never saw his shipments at all).
+  bool _incoming = false;
   bool _loading = false;
   List<HistoryShipment> _items = const [];
   Map<String, int> _counts = const {};
@@ -206,6 +211,7 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
       final page = await sl<CustomerApiService>().getShipments(
         status: _filter?.apiValue,
         query: _query,
+        incoming: _incoming,
       );
       if (!mounted) return;
       setState(() {
@@ -320,6 +326,40 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                 AppSpacing.page,
                 AppSpacing.md,
                 AppSpacing.page,
+                0,
+              ),
+              child: Row(
+                children: [
+                  for (final incoming in const [false, true])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: AppSpacing.lg,
+                      ),
+                      child: _FilterTab(
+                        label: incoming
+                            ? context.l10n.histIncoming
+                            : context.l10n.histSent,
+                        selected: _incoming == incoming,
+                        onTap: () {
+                          if (_incoming == incoming) return;
+                          setState(() {
+                            _incoming = incoming;
+                            _filter = null;
+                            _items = const [];
+                            _counts = const {};
+                          });
+                          _fetch();
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.md,
+                AppSpacing.page,
                 AppSpacing.sm,
               ),
               child: Row(
@@ -408,7 +448,11 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                                   height: 260,
                                   child: Center(
                                     child: Text(
-                                      context.l10n.histEmpty,
+                                      _incoming &&
+                                              _filter == null &&
+                                              _query.isEmpty
+                                          ? context.l10n.histIncomingEmpty
+                                          : context.l10n.histEmpty,
                                       style: theme.textTheme.bodyLarge,
                                     ),
                                   ),
@@ -429,6 +473,10 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                                 final shipment = _items[i];
                                 return _ShipmentCard(
                                   shipment: shipment,
+                                  // Favorite is the sender's flag
+                                  // (server rejects recipient) —
+                                  // hidden on incoming cards.
+                                  showFavorite: !_incoming,
                                   isFavorite: shipment.isFavorite,
                                   isPinned: _pinStore.isPinned(shipment.id),
                                   pinBusy: _pinning.contains(shipment.id),
@@ -507,6 +555,7 @@ class _FilterTab extends StatelessWidget {
 class _ShipmentCard extends StatelessWidget {
   const _ShipmentCard({
     required this.shipment,
+    this.showFavorite = true,
     required this.isFavorite,
     required this.isPinned,
     required this.pinBusy,
@@ -517,6 +566,7 @@ class _ShipmentCard extends StatelessWidget {
   });
 
   final HistoryShipment shipment;
+  final bool showFavorite;
   final bool isFavorite;
   final bool isPinned;
   final bool pinBusy;
@@ -611,7 +661,8 @@ class _ShipmentCard extends StatelessWidget {
                         : context.l10n.trackShipmentAction,
                     onPressed: pinBusy ? null : onTogglePin,
                   ),
-                  IconButton(
+                  if (showFavorite)
+                    IconButton(
                     icon: favoriteBusy
                         ? const SizedBox(
                             width: 20,

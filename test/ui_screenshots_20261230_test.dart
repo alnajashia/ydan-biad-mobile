@@ -613,7 +613,7 @@ void main() {
         // Future stages show in the route only, never in history:
         // each appears exactly once (route), while reached stages
         // appear in both sections.
-        expect(find.text('في الطريق إلى فرع التسليم'), findsOneWidget);
+        expect(find.text('في طريقها إلى فرع التسليم'), findsOneWidget);
         expect(find.text('تم التسليم'), findsOneWidget);
         expect(find.textContaining('ديسمبر'), findsWidgets);
         final guide = tester.widget<TextButton>(
@@ -661,7 +661,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.text('رموز الشحنة'), findsOneWidget);
         expect(find.byIcon(Icons.keyboard_arrow_down), findsWidgets);
-        expect(find.textContaining('رقم التتبع:'), findsNothing);
+        expect(find.textContaining('رمز الشحنة:'), findsNothing);
         expect(find.byIcon(Icons.copy_outlined), findsNothing);
       },
     );
@@ -677,7 +677,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         await tester.tap(find.text('رموز الشحنة'));
         await tester.pump(const Duration(milliseconds: 400));
-        expect(find.textContaining('رقم التتبع: YB-DO6YAO'), findsOneWidget);
+        expect(find.textContaining('رمز الشحنة: YB-DO6YAO'), findsOneWidget);
         expect(
           find.textContaining('رمز التحقق عند الاستلام: 123456'),
           findsOneWidget,

@@ -8,7 +8,7 @@ import '../../../l10n/app_localizations.dart';
 /// awaiting_pickup   عند المرسل
 /// to_source_branch  في طريقها إلى فرع الإرسال
 /// at_source_branch  في فرع الإرسال
-/// in_transit        في الطريق إلى فرع التسليم
+/// in_transit        في طريقها إلى فرع التسليم
 /// at_destination_branch في فرع التسليم
 /// out_for_delivery  في طريقها إلى المستلم
 /// delivered         تم التسليم

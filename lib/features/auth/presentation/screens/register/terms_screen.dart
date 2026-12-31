@@ -11,7 +11,10 @@ import '../../../../../core/widgets/app_header.dart';
 ///
 /// Opened from the register screen's «أوافق على الشروط
 /// والأحكام» row with [requireAgreement]: the large bottom
-/// button pops with `true` (the register checkbox gets
+/// «أوافق على الشروط والأحكام» button does not appear until
+/// the user scrolls to the end of the terms (Ahmed,
+/// 2026-12-31) — the bottom-left button scrolls there — and
+/// pressing it pops with `true` (the register checkbox gets
 /// checked); leaving with the back button pops with `null`
 /// and the checkbox stays as it was. Opened from login it is
 /// read-only (no agreement button).
@@ -40,6 +43,9 @@ class _TermsScreenState extends State<TermsScreen> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    // Short terms that fit without scrolling count as already
+    // at the end, so the agree button appears.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
   }
 
   @override
@@ -152,7 +158,7 @@ class _TermsScreenState extends State<TermsScreen> {
                     },
                   ),
                 ),
-                if (widget.requireAgreement)
+                if (widget.requireAgreement && _atBottom)
                   Container(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.page,
@@ -176,12 +182,12 @@ class _TermsScreenState extends State<TermsScreen> {
             ),
             // Floating scroll-to-bottom shortcut, bottom-left as
             // in the reference design (physical left, even in
-            // RTL), above the agreement bar. It hides once the
-            // end of the terms is reached.
+            // RTL). It hides once the end of the terms is
+            // reached — which is when the agree button appears.
             if (!_atBottom)
               Positioned(
                 left: AppSpacing.lg,
-                bottom: widget.requireAgreement ? 104 : AppSpacing.xxl,
+                bottom: AppSpacing.xxl,
                 child: FloatingActionButton.small(
                   heroTag: 'terms-scroll-to-bottom',
                   tooltip: 'الانتقال إلى نهاية الشروط',
@@ -399,7 +405,7 @@ const List<(String, String)> _termsSections = [
     'التواصل والشكاوى',
     'لأي استفسار أو شكوى عن شحنة، تواصل مع فرع الإرسال أو فرع '
         'التسليم أو عبر وسائل التواصل المعلنة في التطبيق، مع ذكر '
-        'رقم الشحنة وبياناتها لتسريع المعالجة. سنراجع شكواك ونرد '
+        'رمز الشحنة وبياناتها لتسريع المعالجة. سنراجع شكواك ونرد '
         'عليك في أقرب وقت ممكن.',
   ),
 ];

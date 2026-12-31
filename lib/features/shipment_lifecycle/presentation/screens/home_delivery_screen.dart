@@ -99,8 +99,13 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
         _saved = saved;
         _cities = cities;
         _loading = false;
-        if (!profile.hasRegisteredAddress) {
-          _choice = saved != null ? _AddressChoice.saved : _AddressChoice.fresh;
+        // The one saved address is the customer's address: when
+        // it exists it wins over the registration copy on the
+        // profile, which no longer reflects an edited address.
+        if (saved != null) {
+          _choice = _AddressChoice.saved;
+        } else if (!profile.hasRegisteredAddress) {
+          _choice = _AddressChoice.fresh;
         }
       });
     } catch (_) {
@@ -310,7 +315,11 @@ class _HomeDeliveryScreenState extends State<HomeDeliveryScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    if (profile?.hasRegisteredAddress == true) ...[
+                    // Registration address only as a fallback
+                    // when no saved address exists yet — never
+                    // beside the edited saved address.
+                    if (_saved == null &&
+                        profile?.hasRegisteredAddress == true) ...[
                       _ChoiceTile(
                         title: context.l10n.registeredAddressLabel,
                         subtitle: profile!.addressLabel,

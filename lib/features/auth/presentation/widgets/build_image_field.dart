@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/confirm_delete_dialog.dart';
 
 /// Professional identity-photo upload card: dashed-border drop zone
 /// with a tinted icon, label and hint while empty; once a photo is
@@ -113,7 +114,15 @@ class BuildImageField extends StatelessWidget {
                         icon: const Icon(Icons.close_rounded),
                         color: AppColors.error,
                         tooltip: l10n.removePhoto,
-                        onPressed: onRemove,
+                        onPressed: () async {
+                          final confirmed = await showConfirmDeleteDialog(
+                            context,
+                            title: l10n.shipmentDeleteConfirmTitle,
+                            body: l10n.photoDeleteConfirmBody,
+                            confirmLabel: l10n.removePhoto,
+                          );
+                          if (confirmed) onRemove!();
+                        },
                       )
                     else
                       Icon(

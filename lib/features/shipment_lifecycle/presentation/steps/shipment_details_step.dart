@@ -6,6 +6,7 @@ import '../../../../core/services/reference_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/confirm_delete_dialog.dart';
 import '../../domain/entities/parcel.dart';
 import '../widgets/shipment_detail_widgets.dart';
 import '../widgets/wizard_chrome.dart';
@@ -249,7 +250,15 @@ class _ParcelAccordion extends StatelessWidget {
                       icon: const Icon(Icons.delete_outline, size: 20),
                       tooltip: context.l10n.removeParcel,
                       visualDensity: VisualDensity.compact,
-                      onPressed: onRemove,
+                      onPressed: () async {
+                        final confirmed = await showConfirmDeleteDialog(
+                          context,
+                          title: context.l10n.shipmentDeleteConfirmTitle,
+                          body: context.l10n.parcelDeleteConfirmBody,
+                          confirmLabel: context.l10n.removeParcel,
+                        );
+                        if (confirmed) onRemove();
+                      },
                     ),
                   Icon(
                     expanded

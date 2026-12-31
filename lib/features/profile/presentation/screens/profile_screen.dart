@@ -677,11 +677,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: InkWell(
           onTap: user == null
               ? null
-              : () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => PersonalInfoScreen(user: user),
-                  ),
-                ),
+              : () async {
+                  // Personal info is where «العنوان» is edited:
+                  // this tab stays alive in the shell, so reload
+                  // on return or the card keeps the old address
+                  // (Ahmed, 2026-12-31). The profile refresh
+                  // covers an account edit the admin approved
+                  // meanwhile (name/phone/identity expiry).
+                  final auth = context.read<AuthCubit>();
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PersonalInfoScreen(user: user),
+                    ),
+                  );
+                  if (!mounted) return;
+                  _loadAddress();
+                  _loadEditRequest();
+                  auth.refreshProfile();
+                },
           borderRadius: BorderRadius.circular(28),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -736,7 +749,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           )
                         : Row(
                             children: [
-                              Expanded(
+                              SizedBox(
+                                width: 140,
                                 child: Text(
                                   rows[i].$1,
                                   style: context.textTheme.bodyMedium?.copyWith(
@@ -745,10 +759,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
-                              Flexible(
+                              Expanded(
                                 child: Text(
                                   rows[i].$2,
-                                  textAlign: TextAlign.end,
+                                  textAlign: TextAlign.start,
                                   style: context.textTheme.titleSmall,
                                 ),
                               ),

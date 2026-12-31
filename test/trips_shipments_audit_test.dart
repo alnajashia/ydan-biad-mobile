@@ -13,7 +13,7 @@ void main() {
   test('missing tracking number never shows the database id', () {
     final s = RemoteShipment.fromJson(base({}));
     expect(s.trackingNumber, isEmpty);
-    expect(s.displayTrackingNumber, 'رقم الشحنة غير متوفر بعد');
+    expect(s.displayTrackingNumber, 'رمز الشحنة غير متوفر بعد');
     expect(s.displayTrackingNumber, isNot(contains('42')));
   });
 
