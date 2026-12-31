@@ -593,21 +593,36 @@ class _ShipmentCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(shipment.displayId, style: theme.textTheme.titleLarge),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeBg,
-                      borderRadius: AppRadius.borderPill,
-                    ),
+                  // Both sides flex: a long status label
+                  // («في طريقها إلى فرع التسليم») beside the
+                  // shipment code must ellipsize, never
+                  // overflow the card on narrow screens.
+                  Expanded(
                     child: Text(
-                      shipment.status.labelFor(context.l10n),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: badgeFg,
+                      shipment.displayId,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius: AppRadius.borderPill,
+                      ),
+                      child: Text(
+                        shipment.status.labelFor(context.l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: badgeFg,
+                        ),
                       ),
                     ),
                   ),
