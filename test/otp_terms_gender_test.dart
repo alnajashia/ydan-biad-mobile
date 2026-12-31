@@ -270,12 +270,18 @@ void main() {
 
       expect(find.text('الشروط والأحكام'), findsWidgets);
       expect(find.text('اقرأ الشروط بهدوء ووافق عليها'), findsOneWidget);
-      expect(find.text('أوافق على الشروط والأحكام'), findsOneWidget);
-      // Scroll-to-bottom shortcut is present.
+      // The agree button appears only at the end of the terms
+      // (Ahmed, 2026-12-31); the shortcut scrolls there.
+      expect(find.text('أوافق على الشروط والأحكام'), findsNothing);
       expect(
         find.byIcon(Icons.keyboard_double_arrow_down_rounded),
         findsOneWidget,
       );
+      await tester.tap(
+        find.byIcon(Icons.keyboard_double_arrow_down_rounded),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('أوافق على الشروط والأحكام'), findsOneWidget);
 
       await tester.tap(find.text('أوافق على الشروط والأحكام'));
       await tester.pumpAndSettle();

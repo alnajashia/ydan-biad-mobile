@@ -386,10 +386,14 @@ void main() {
     // Pill bar: selected tab labelled, the rest icons only,
     // plus the separate circular action (disabled pending).
     expect(find.text('الرئيسية'), findsOneWidget);
-    expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.gps_fixed), findsWidgets);
-    expect(find.byIcon(Icons.person_outline), findsOneWidget);
-    expect(find.text('+'), findsOneWidget);
+    // Tabs/action are approved SVG icons now, keyed in the nav.
+    expect(find.byKey(const ValueKey('bottom-nav-icon-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-nav-icon-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-nav-icon-3')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('bottom-nav-action-add')),
+      findsOneWidget,
+    );
     // Home actions are inert while pending.
     final create = tester.widget<ElevatedButton>(
       find.ancestor(
@@ -420,7 +424,7 @@ void main() {
 
     // Account tab: view-only profile, edit request + saved
     // address live, password locked; theme/language stay live.
-    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-icon-3')));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
