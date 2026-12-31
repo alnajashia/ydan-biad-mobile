@@ -2207,7 +2207,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetCodeSent.
   ///
   /// In ar, this message translates to:
-  /// **'تم إرسال رمز التحقق إلى رقم هاتفك. أدخله مع كلمة المرور الجديدة.'**
+  /// **'تم إرسال رمز التحقق إلى رقم هاتفك'**
   String get resetCodeSent;
 
   /// No description provided for @changePhoneNumber.

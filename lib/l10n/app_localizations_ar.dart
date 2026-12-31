@@ -1109,7 +1109,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetCodeSent =>
-      'تم إرسال رمز التحقق إلى رقم هاتفك. أدخله مع كلمة المرور الجديدة.';
+      'تم إرسال رمز التحقق إلى رقم هاتفك';
 
   @override
   String get changePhoneNumber => 'تغيير الرقم';
