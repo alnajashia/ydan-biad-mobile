@@ -354,7 +354,7 @@ abstract final class ErrorMessages {
         'انتهت صلاحية تأكيد رقم الهاتف، اطلب رمزاً جديداً وأكّد الرقم ثم حاول مجدداً',
         'Phone confirmation expired. Request a new code, confirm the number, then try again.',
       ),
-      'full_name' =>
+      'name' || 'full_name' =>
         required
             ? ErrorMessageLocale.pick(
                 'الاسم الكامل مطلوب',
@@ -364,6 +364,18 @@ abstract final class ErrorMessages {
                 'تحقق من الاسم الكامل المدخل',
                 'Check the full name you entered',
               ),
+      'gender' => ErrorMessageLocale.pick(
+        'اختر الجنس',
+        'Choose the gender',
+      ),
+      'identity_type' => ErrorMessageLocale.pick(
+        'اختر نوع الهوية',
+        'Choose the identity type',
+      ),
+      'status' => ErrorMessageLocale.pick(
+        'لديك طلب قيد المراجعة حالياً، انتظر مراجعته ثم حاول مجدداً',
+        'You already have a request under review; wait for its review, then try again',
+      ),
       'identity_expiry_date' => ErrorMessageLocale.pick(
         'تحقق من تاريخ انتهاء الهوية المدخل',
         'Check the identity expiry date you entered',
