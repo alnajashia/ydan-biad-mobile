@@ -17,6 +17,7 @@ class AppUser extends Equatable {
     this.identityNumber,
     this.identityExpiryDate,
     this.accountVerifiedAt,
+    this.termsAcceptedAt,
     this.cityId,
     this.districtId,
   });
@@ -31,6 +32,12 @@ class AppUser extends Equatable {
   final String? identityNumber;
   final String? identityExpiryDate;
   final String? accountVerifiedAt;
+
+  /// When the customer agreed to the terms and conditions
+  /// (`terms_accepted_at`). Null = never agreed: after login
+  /// (and on app start for a saved session) the terms popup
+  /// blocks entry until he agrees or logs out.
+  final String? termsAcceptedAt;
   final int? cityId;
   final int? districtId;
 
@@ -40,6 +47,25 @@ class AppUser extends Equatable {
   bool get isPendingActivation => status?.isPendingActivation ?? false;
 
   bool get isActivated => status?.isActive ?? false;
+
+  bool get hasAcceptedTerms =>
+      termsAcceptedAt != null && termsAcceptedAt!.trim().isNotEmpty;
+
+  AppUser copyWith({String? termsAcceptedAt}) => AppUser(
+    id: id,
+    fullName: fullName,
+    phone: phone,
+    gender: gender,
+    status: status,
+    role: role,
+    identityType: identityType,
+    identityNumber: identityNumber,
+    identityExpiryDate: identityExpiryDate,
+    accountVerifiedAt: accountVerifiedAt,
+    termsAcceptedAt: termsAcceptedAt ?? this.termsAcceptedAt,
+    cityId: cityId,
+    districtId: districtId,
+  );
 
   /// First letter of the name, for avatar placeholders.
   String get initial => fullName.trim().isEmpty ? '؟' : fullName.trim()[0];
@@ -56,6 +82,7 @@ class AppUser extends Equatable {
     identityNumber,
     identityExpiryDate,
     accountVerifiedAt,
+    termsAcceptedAt,
     cityId,
     districtId,
   ];

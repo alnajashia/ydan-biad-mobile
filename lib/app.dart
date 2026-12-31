@@ -14,6 +14,7 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/app_validators.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/widgets/terms_gate_popup.dart';
 import 'features/home/presentation/screens/main_shell_screen.dart';
 import 'features/locale/presentation/cubit/locale_cubit.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -72,31 +73,36 @@ class YdanBiadApp extends StatelessWidget {
 
   Widget _materialApp(Locale locale, ThemeMode themeMode) {
     return MaterialApp(
-                title: AppConfig.appName,
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.light,
-                darkTheme: AppTheme.dark,
-                themeMode: themeMode,
-                navigatorKey: navigatorKey,
-                locale: locale,
-                supportedLocales: const [Locale('ar'), Locale('en')],
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                home: const RootGate(),
-                builder: (context, child) =>
-                    _OfflineBanner(child: child ?? const SizedBox.shrink()),
-              );
+      title: AppConfig.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
+      navigatorKey: navigatorKey,
+      locale: locale,
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const RootGate(),
+      builder: (context, child) =>
+          _OfflineBanner(child: child ?? const SizedBox.shrink()),
+    );
   }
 }
 
 /// Decides the first screen, in Ahmed's order:
 /// onboarding (first launch only) → login (with register; no
 /// guest entry) → the shell. A saved session skips login; a
-/// pending-activation account opens the shell disabled.
+/// pending-activation account opens the shell disabled. A
+/// signed-in customer who never agreed to the terms
+/// (`terms_accepted_at` null — after login, or a saved
+/// session checked via GET /me on app start) meets the
+/// non-dismissible terms popup instead of the shell: agree
+/// (POST /auth/terms/accept) to enter, or decline = logout.
 class RootGate extends StatefulWidget {
   const RootGate({super.key});
 
@@ -135,6 +141,11 @@ class _RootGateState extends State<RootGate> {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) => switch (state) {
         AuthUnknown() => const _Splash(),
+        AuthAuthenticated(:final user) when !user.hasAcceptedTerms =>
+          TermsGatePopup(
+            onAgree: () => context.read<AuthCubit>().acceptTerms(),
+            onDeclineLogout: () => context.read<AuthCubit>().logout(),
+          ),
         AuthAuthenticated() => const MainShellScreen(),
         AuthUnauthenticated() => const LoginScreen(),
       },

@@ -33,6 +33,7 @@ abstract final class UserKeys {
   static const String identityBackImage = 'identity_back_image';
   static const String identityExpiryDate = 'identity_expiry_date';
   static const String accountVerifiedAt = 'account_verified_at';
+  static const String termsAcceptedAt = 'terms_accepted_at';
   static const String customer = 'customer';
   static const String createdAt = 'created_at';
   static const String updatedAt = 'updated_at';

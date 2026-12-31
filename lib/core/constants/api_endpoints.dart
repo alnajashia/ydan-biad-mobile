@@ -43,6 +43,11 @@ abstract final class ApiEndpoints {
   static const String currentUser = '/user';
   static const String me = '/me';
 
+  // Terms acceptance (Ahmed, 2027-01-01): a signed-in customer
+  // whose `terms_accepted_at` is null must agree in the
+  // non-dismissible popup before entering the app.
+  static const String acceptTerms = '/auth/terms/accept';
+
   // Users — admin only (role:admin), accounts must be active
   static const String users = '/users';
   static String userById(Object id) => '/users/$id';

@@ -7,6 +7,7 @@ import 'data/datasources/auth_local_data_source.dart';
 import 'data/datasources/auth_remote_data_source.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'domain/repositories/auth_repository.dart';
+import 'domain/usecases/accept_terms_usecase.dart';
 import 'domain/usecases/login_usecase.dart';
 import 'domain/usecases/logout_usecase.dart';
 import 'domain/usecases/register_usecase.dart';
@@ -27,6 +28,10 @@ void registerAuthDependencies(GetIt sl) {
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl(), sl()),
   );
+  sl.registerLazySingleton<TermsRepository>(
+    () => sl<AuthRepository>() as TermsRepository,
+  );
+  sl.registerLazySingleton(() => AcceptTermsUseCase(sl()));
   sl.registerLazySingleton(() => LoginUseCase(sl()));
   sl.registerLazySingleton(() => RegisterUseCase(sl()));
   sl.registerLazySingleton(() => SendPhoneCodeUseCase(sl()));
@@ -34,7 +39,9 @@ void registerAuthDependencies(GetIt sl) {
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
   sl.registerLazySingleton(() => RestoreSessionUseCase(sl()));
   sl.registerLazySingleton(() => RefreshProfileUseCase(sl()));
-  sl.registerFactory(() => AuthCubit(sl(), sl(), sl(), sl()));
+  sl.registerFactory(
+    () => AuthCubit(sl(), sl(), sl(), sl(), acceptTerms: sl()),
+  );
   sl.registerFactory(() => RegisterCubit(sl()));
   sl.registerFactory(() => PhoneVerificationCubit(sl(), sl()));
 }

@@ -73,3 +73,11 @@ abstract interface class AuthRepository {
   /// the admin activates it. Null when the session is gone.
   Future<Result<AppUser?>> refreshCurrentUser();
 }
+
+/// Terms acceptance, kept as its own contract beside
+/// [AuthRepository]: POST /auth/terms/accept records the
+/// agreement server-side and returns the updated user (with
+/// `terms_accepted_at` set), who may then enter the app.
+abstract interface class TermsRepository {
+  Future<Result<AppUser>> acceptTerms();
+}
