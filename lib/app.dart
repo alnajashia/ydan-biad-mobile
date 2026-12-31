@@ -54,7 +54,24 @@ class YdanBiadApp extends StatelessWidget {
             builder: (context, locale) {
               AppValidators.locale = locale.languageCode;
               ErrorMessageLocale.languageCode = locale.languageCode;
-              return MaterialApp(
+              // Status labels come from the backend reference
+              // payload: rebuild when a refreshed payload lands so
+              // a renamed label shows without restarting the app.
+              final reference = ReferenceStore.instance;
+              if (reference == null) return _materialApp(locale, themeMode);
+              return ValueListenableBuilder<ReferencePayload>(
+                valueListenable: reference.payload,
+                builder: (context, _, _) => _materialApp(locale, themeMode),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _materialApp(Locale locale, ThemeMode themeMode) {
+    return MaterialApp(
                 title: AppConfig.appName,
                 debugShowCheckedModeBanner: false,
                 theme: AppTheme.light,
@@ -73,11 +90,6 @@ class YdanBiadApp extends StatelessWidget {
                 builder: (context, child) =>
                     _OfflineBanner(child: child ?? const SizedBox.shrink()),
               );
-            },
-          );
-        },
-      ),
-    );
   }
 }
 
