@@ -12,6 +12,7 @@ class ShipmentCard extends StatelessWidget {
     required this.id,
     required this.route,
     required this.status,
+    this.statusCode,
     this.weightLabel,
     this.priceLabel,
     this.onTap,
@@ -20,6 +21,7 @@ class ShipmentCard extends StatelessWidget {
   final String id;
   final String route;
   final String status;
+  final String? statusCode;
 
   /// Real weight / price (or «لم يوزن بعد» / «لم يحسب بعد»).
   final String? weightLabel;
@@ -93,7 +95,7 @@ class ShipmentCard extends StatelessWidget {
                       // per line when the pill shared the row.
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: ShipmentStatus(status: status),
+                        child: ShipmentStatus(status: status, statusCode: statusCode),
                       ),
                     ],
                   ),

@@ -412,6 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   l10n.senderBranchPending,
                                 ),
                                 status: _localizedStatus(context, s.status),
+                                statusCode: s.status,
                                 weightLabel:
                                     Formatters.weightValue(
                                           s.effectiveTotalWeight,
