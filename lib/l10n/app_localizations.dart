@@ -1340,16 +1340,28 @@ abstract class AppLocalizations {
   /// **'المفضلة'**
   String get histFavorites;
 
+  /// No description provided for @histSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرسلة'**
+  String get histSent;
+
+  /// No description provided for @histIncoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الواردة'**
+  String get histIncoming;
+
+  /// No description provided for @histIncomingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شحنات واردة'**
+  String get histIncomingEmpty;
+
   /// No description provided for @histEmpty.
   ///
   /// In ar, this message translates to:
   /// **'لا توجد شحنات مطابقة'**
-  String get histSent;
-
-  String get histIncoming;
-
-  String get histIncomingEmpty;
-
   String get histEmpty;
 
   /// No description provided for @histDelivered.
@@ -2413,6 +2425,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حالة طلب التعديل'**
   String get accountEditStatus;
+
+  /// No description provided for @accountEditRequestDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الطلب'**
+  String get accountEditRequestDate;
+
+  /// No description provided for @accountEditReviewedDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ المراجعة'**
+  String get accountEditReviewedDate;
+
+  /// No description provided for @accountEditNewRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تعديل جديد'**
+  String get accountEditNewRequest;
 
   /// No description provided for @settingsFavoritesSuggestions.
   ///

@@ -474,6 +474,7 @@ class SavedAddress {
   final String label;
   final int? cityId;
   final int? districtId;
+
   final String? cityCode;
   final String? districtCode;
 
@@ -588,6 +589,9 @@ class AccountEditRequest {
     this.identityExpiryDate,
     this.cityId,
     this.districtId,
+    this.changes = const [],
+    this.createdAt,
+    this.reviewedAt,
   });
 
   final int? id;
@@ -603,6 +607,12 @@ class AccountEditRequest {
   final String? identityExpiryDate;
   final int? cityId;
   final int? districtId;
+
+  /// Field-by-field old → new list from the backend snapshot
+  /// (`changes` in the resource), shown in the request record.
+  final List<AccountEditChange> changes;
+  final DateTime? createdAt;
+  final DateTime? reviewedAt;
 
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
@@ -628,6 +638,50 @@ class AccountEditRequest {
       identityExpiryDate: text(json['identity_expiry_date']),
       cityId: (json['city_id'] as num?)?.toInt(),
       districtId: (json['district_id'] as num?)?.toInt(),
+      changes: [
+        for (final c in (json['changes'] as List? ?? const []))
+          if (c is Map)
+            AccountEditChange.fromJson(Map<String, dynamic>.from(c)),
+      ],
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+      reviewedAt: DateTime.tryParse(json['reviewed_at']?.toString() ?? ''),
+    );
+  }
+}
+
+/// One changed field in an account-edit request: old → new.
+class AccountEditChange {
+  const AccountEditChange({
+    required this.field,
+    this.labelAr,
+    this.oldValue,
+    this.newValue,
+    this.oldName,
+    this.newName,
+  });
+
+  final String field;
+  final String? labelAr;
+  final String? oldValue;
+  final String? newValue;
+
+  /// City/district display names (ids alone mean nothing).
+  final String? oldName;
+  final String? newName;
+
+  factory AccountEditChange.fromJson(Map<String, dynamic> json) {
+    String? text(Object? v) {
+      final t = v?.toString().trim();
+      return (t == null || t.isEmpty) ? null : t;
+    }
+
+    return AccountEditChange(
+      field: json['field']?.toString() ?? '',
+      labelAr: text(json['label_ar']),
+      oldValue: text(json['old']),
+      newValue: text(json['new']),
+      oldName: text(json['old_name']),
+      newName: text(json['new_name']),
     );
   }
 }

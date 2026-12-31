@@ -45,6 +45,16 @@ void main() {
         'customer': {'city_id': 1, 'district_id': 10},
       };
     });
+    client.on('/customer/addresses', () {
+      return {
+        'data': {
+          'id': 1,
+          'city_id': 1,
+          'district_id': 10,
+          'address_line': 'حي',
+        },
+      };
+    });
     client.on('/customer/reference/cities', () {
       return {
         'data': [
@@ -143,11 +153,11 @@ void main() {
     expect(find.textContaining('جدول الأسعار'), findsNothing);
     await tester.tap(find.text('حسناً'));
     await tester.pumpAndSettle();
-    // Registered place first, district fee wins over city fee.
-    expect(
-      find.textContaining('مدينتك: أمانة العاصمة — بني الحارث'),
-      findsOneWidget,
-    );
+    // No separate «مدينتك» card (Ahmed, 2026-12-31); his city
+    // stays first/highlighted in the list, district fee wins.
+    expect(find.textContaining('مدينتك:'), findsNothing);
+    expect(find.text('أمانة العاصمة'), findsWidgets);
+    expect(find.text('بني الحارث'), findsOneWidget);
     expect(find.textContaining('1,200'), findsWidgets);
     // District without its own fee falls back to the city fee.
     expect(find.text('شعوب'), findsOneWidget);
@@ -171,5 +181,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('شعوب'), findsWidgets);
     expect(find.text('بني الحارث'), findsNothing);
+  });
+
+  testWidgets('own unpriced city from saved address shows first', (
+    tester,
+  ) async {
+    // Saved address in تعز (no price) wins over profile city.
+    client.on('/customer/addresses', () {
+      return {
+        'data': {
+          'id': 1,
+          'city_id': 2,
+          'district_id': 20,
+          'address_line': 'حي',
+        },
+      };
+    });
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('ar'),
+        supportedLocales: [Locale('ar'), Locale('en')],
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: PricesScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مدينتك:'), findsNothing);
+    expect(find.text('القاهرة'), findsOneWidget);
+    expect(find.text('غير محدد بعد'), findsWidgets);
+    // His city card sits above the priced capital card.
+    expect(
+      tester.getTopLeft(find.text('تعز').first).dy,
+      lessThan(tester.getTopLeft(find.text('أمانة العاصمة').first).dy),
+    );
+    // Search still works.
+    await tester.enterText(find.byType(TextField), 'أمانة');
+    await tester.pumpAndSettle();
+    expect(find.text('أمانة العاصمة'), findsWidgets);
   });
 }

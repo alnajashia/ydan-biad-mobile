@@ -1228,6 +1228,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountEditStatus => 'حالة طلب التعديل';
 
   @override
+  String get accountEditRequestDate => 'تاريخ الطلب';
+
+  @override
+  String get accountEditReviewedDate => 'تاريخ المراجعة';
+
+  @override
+  String get accountEditNewRequest => 'طلب تعديل جديد';
+
+  @override
   String get settingsFavoritesSuggestions => 'إدارة المفضلة والاقتراحات';
 
   @override
