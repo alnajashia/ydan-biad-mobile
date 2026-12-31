@@ -20,7 +20,7 @@ import '../../../locale/presentation/cubit/locale_cubit.dart';
 import '../../../theme/presentation/cubit/theme_cubit.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/setting_row.dart';
-import 'account_edit_request_screen.dart';
+import 'account_edit_record_screen.dart';
 import 'branches_screen.dart';
 import 'favorites_screen.dart';
 import 'personal_info_screen.dart';
@@ -224,9 +224,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _openEditRequest(AppUser user) async {
+  /// «حالة طلب التعديل» card: shows the request record itself
+  /// (status, date, each field old → new), Ahmed 2026-12-31.
+  Future<void> _openEditRecord(AppUser user) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => AccountEditRequestScreen(user: user)),
+      MaterialPageRoute(
+        builder: (_) =>
+            AccountEditRecordScreen(user: user, request: _editRequest),
+      ),
     );
     _loadEditRequest();
     _loadAddress();
@@ -376,7 +381,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         subtitle: _editRequestSubtitle(context),
                         onTap: user == null
                             ? null
-                            : () => _openEditRequest(user),
+                            : () => _openEditRecord(user),
                       ),
                       const Divider(height: 1, indent: 68),
                       SettingsRow(

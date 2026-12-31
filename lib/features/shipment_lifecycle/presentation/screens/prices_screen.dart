@@ -36,6 +36,7 @@ class _PricesScreenState extends State<PricesScreen>
   List<ShippingPriceRow> _prices = const [];
   List<ReferenceCity> _cities = const [];
   CustomerProfile? _profile;
+  SavedAddress? _address;
   String _query = '';
   bool _loading = true;
   bool _fromCache = false;
@@ -92,10 +93,19 @@ class _PricesScreenState extends State<PricesScreen>
     // The profile only decides which city is highlighted first;
     // its failure must never hide the prices themselves.
     CustomerProfile? profile;
+    SavedAddress? address;
     try {
       profile = await api.getProfile();
     } catch (_) {
       profile = _profile;
+    }
+    // The saved address is the one source of truth for where
+    // the customer lives (Ahmed, 2026-12-31): his city comes
+    // from it first, the profile only as fallback.
+    try {
+      address = await api.getAddress();
+    } catch (_) {
+      address = _address;
     }
     try {
       // Each section loads on its own: a cities failure must not
@@ -121,6 +131,7 @@ class _PricesScreenState extends State<PricesScreen>
         if (prices != null) _prices = prices;
         if (cities != null) _cities = cities;
         _profile = profile;
+        _address = address;
         _loading = false;
       });
     } catch (_) {
@@ -129,6 +140,7 @@ class _PricesScreenState extends State<PricesScreen>
       if (_prices.isNotEmpty || _cities.isNotEmpty) {
         setState(() {
           _profile = profile;
+          _address = address;
           _loading = false;
         });
         return;
@@ -140,6 +152,7 @@ class _PricesScreenState extends State<PricesScreen>
         _prices = cachedPrices;
         _cities = cachedCities;
         _profile = profile;
+        _address = address;
         _loading = false;
         _fromCache = cachedPrices.isNotEmpty || cachedCities.isNotEmpty;
         if (cachedPrices.isEmpty && cachedCities.isEmpty) {
@@ -152,14 +165,24 @@ class _PricesScreenState extends State<PricesScreen>
   /// The customer's registered city/district, resolved against
   /// the live reference list — shown first so he sees his own
   /// intra-city fee without searching.
+  int? get _myCityId => _address?.cityId ?? _profile?.cityId;
+  int? get _myDistrictId => _address?.districtId ?? _profile?.districtId;
+
   (ReferenceCity, ReferenceDistrict?)? get _myPlace {
-    final profile = _profile;
-    if (profile?.cityId == null) return null;
+    final cityId = _myCityId;
+    final cityCode = _address?.cityCode ?? _profile?.cityCode;
+    if (cityId == null && cityCode == null) return null;
     for (final city in _cities) {
-      if (city.id != profile!.cityId) continue;
+      final cityMatches =
+          city.id == cityId || (cityCode != null && city.code == cityCode);
+      if (!cityMatches) continue;
       ReferenceDistrict? district;
+      final districtCode = _address?.districtCode ?? _profile?.districtCode;
       for (final d in city.districts) {
-        if (d.id == profile.districtId) district = d;
+        if (d.id == _myDistrictId ||
+            (districtCode != null && d.code == districtCode)) {
+          district = d;
+        }
       }
       return (city, district);
     }
@@ -176,6 +199,18 @@ class _PricesScreenState extends State<PricesScreen>
               c.districts.any((d) => d.deliveryPrice != null),
         )
         .toList();
+    // His own city first, and present even when it has no
+    // price yet — otherwise he cannot find his city at all
+    // (Ahmed, 2026-12-31). Other unpriced cities stay hidden.
+    final mine = _myPlace?.$1;
+    if (mine != null && !priced.any((c) => c.id == mine.id)) {
+      priced.insert(0, mine);
+    }
+    priced.sort((a, b) {
+      if (a.id == _myCityId) return -1;
+      if (b.id == _myCityId) return 1;
+      return 0;
+    });
     final q = _query.trim();
     if (q.isEmpty) return priced;
     return priced
@@ -186,7 +221,8 @@ class _PricesScreenState extends State<PricesScreen>
               c.districts.any(
                 (d) =>
                     d.nameAr.contains(q) &&
-                    (d.deliveryPrice ?? c.deliveryPrice) != null,
+                    ((d.deliveryPrice ?? c.deliveryPrice) != null ||
+                        c.id == _myCityId),
               ),
         )
         .toList();
@@ -197,7 +233,6 @@ class _PricesScreenState extends State<PricesScreen>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = context.l10n;
-    final myPlace = _myPlace;
     final visibleCities = _visibleCities;
     return Scaffold(
       appBar: AppHeader(title: l10n.pricesTitle),
@@ -267,21 +302,9 @@ class _PricesScreenState extends State<PricesScreen>
                       infoBody: l10n.intraCityPriceExplain,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    if (myPlace != null &&
-                        (myPlace.$2?.deliveryPrice ??
-                                myPlace.$1.deliveryPrice) !=
-                            null) ...[
-                      _IntraCityCard(
-                        title:
-                            '${l10n.myCityPrice}: ${myPlace.$1.nameAr}'
-                            '${myPlace.$2 == null ? '' : ' — ${myPlace.$2!.nameAr}'}',
-                        price:
-                            myPlace.$2?.deliveryPrice ??
-                            myPlace.$1.deliveryPrice,
-                        highlighted: true,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
+                    // No separate «مدينتك» card (Ahmed,
+                    // 2026-12-31): his city stays first and
+                    // highlighted in the list below the search.
                     TextField(
                       onChanged: (v) => setState(() => _query = v),
                       decoration: InputDecoration(
@@ -308,9 +331,10 @@ class _PricesScreenState extends State<PricesScreen>
                         _CityDeliveryCard(
                           city: city,
                           query: _query.trim(),
+                          highlighted: city.id == _myCityId,
+                          myDistrictId: _myDistrictId,
                           initiallyExpanded:
-                              _query.trim().isNotEmpty ||
-                              city.id == _profile?.cityId,
+                              _query.trim().isNotEmpty || city.id == _myCityId,
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],
@@ -336,25 +360,38 @@ class _PricesScreenState extends State<PricesScreen>
   }
 }
 
-/// One intra-city fee line: a place and its fee, or
-/// «غير محدد بعد» when the admin has not set one — never zero.
-class _IntraCityCard extends StatelessWidget {
-  const _IntraCityCard({
-    required this.title,
-    required this.price,
+/// A city and its districts' intra-city fees. The district fee
+/// wins; a district without its own fee shows the city's fee,
+/// exactly as the server charges it.
+class _CityDeliveryCard extends StatelessWidget {
+  const _CityDeliveryCard({
+    required this.city,
+    required this.query,
+    required this.initiallyExpanded,
     this.highlighted = false,
+    this.myDistrictId,
   });
 
-  final String title;
-  final double? price;
+  final ReferenceCity city;
+  final String query;
+  final bool initiallyExpanded;
   final bool highlighted;
+  final int? myDistrictId;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final pricedDistricts = city.districts
+        .where(
+          (d) =>
+              (d.deliveryPrice ?? city.deliveryPrice) != null ||
+              d.id == myDistrictId,
+        )
+        .toList();
+    final districts = query.isEmpty || city.nameAr.contains(query)
+        ? pricedDistricts
+        : pricedDistricts.where((d) => d.nameAr.contains(query)).toList();
     return Container(
-      padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: highlighted
             ? AppColors.primaryTint(theme.brightness)
@@ -364,88 +401,37 @@ class _IntraCityCard extends StatelessWidget {
           color: highlighted ? AppColors.primary : theme.dividerColor,
         ),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.primaryTint(theme.brightness),
-              borderRadius: AppRadius.borderMd,
-            ),
-            child: const Icon(
-              Icons.delivery_dining_outlined,
-              color: AppColors.primary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            price == null
-                ? context.l10n.priceNotSetYet
-                : Formatters.money(price!),
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: price == null
-                  ? theme.colorScheme.onSurfaceVariant
-                  : (isDark ? AppColors.primaryLight : AppColors.primaryDark),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A city and its districts' intra-city fees. The district fee
-/// wins; a district without its own fee shows the city's fee,
-/// exactly as the server charges it.
-class _CityDeliveryCard extends StatelessWidget {
-  const _CityDeliveryCard({
-    required this.city,
-    required this.query,
-    required this.initiallyExpanded,
-  });
-
-  final ReferenceCity city;
-  final String query;
-  final bool initiallyExpanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final pricedDistricts = city.districts
-        .where((d) => (d.deliveryPrice ?? city.deliveryPrice) != null)
-        .toList();
-    final districts = query.isEmpty || city.nameAr.contains(query)
-        ? pricedDistricts
-        : pricedDistricts.where((d) => d.nameAr.contains(query)).toList();
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: AppRadius.borderLg,
-        border: Border.all(color: theme.dividerColor),
-      ),
       child: ExpansionTile(
         initiallyExpanded: initiallyExpanded,
         shape: const Border(),
         collapsedShape: const Border(),
         title: Text(city.nameAr, style: theme.textTheme.titleMedium),
-        subtitle: city.deliveryPrice == null
-            ? null
-            : Text(
-                Formatters.money(city.deliveryPrice!),
-                style: theme.textTheme.bodySmall,
-              ),
+        subtitle: Text(
+          city.deliveryPrice == null
+              ? context.l10n.priceNotSetYet
+              : Formatters.money(city.deliveryPrice!),
+          style: theme.textTheme.bodySmall,
+        ),
         children: [
           for (final district in districts)
             ListTile(
               dense: true,
-              title: Text(district.nameAr),
+              selected: district.id == myDistrictId,
+              title: Text(
+                district.nameAr,
+                style: district.id == myDistrictId
+                    ? theme.textTheme.titleSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800,
+                      )
+                    : null,
+              ),
               trailing: Text(
-                Formatters.money(district.deliveryPrice ?? city.deliveryPrice!),
+                (district.deliveryPrice ?? city.deliveryPrice) == null
+                    ? context.l10n.priceNotSetYet
+                    : Formatters.money(
+                        district.deliveryPrice ?? city.deliveryPrice!,
+                      ),
                 style: theme.textTheme.titleSmall,
               ),
             ),
@@ -528,7 +514,8 @@ class _PriceLine extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: theme.textTheme.bodyMedium),
+        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+        const SizedBox(width: AppSpacing.sm),
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,

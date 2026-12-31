@@ -699,7 +699,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackingTitle(String id) {
-    return 'Shipment code$id';
+    return 'Shipment code $id';
   }
 
   @override
@@ -1247,6 +1247,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountEditStatus => 'Edit request status';
+
+  @override
+  String get accountEditRequestDate => 'Request date';
+
+  @override
+  String get accountEditReviewedDate => 'Review date';
+
+  @override
+  String get accountEditNewRequest => 'New edit request';
 
   @override
   String get settingsFavoritesSuggestions => 'Favorites & suggestions';

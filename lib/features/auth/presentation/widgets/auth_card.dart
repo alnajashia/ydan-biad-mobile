@@ -4,9 +4,10 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_header.dart';
 
-/// Centered elevated card used across the auth & registration
-/// flow, headed by the modern logo (the same asset as the
-/// splash) — login and every registration step alike.
+/// Flat auth layout (Ahmed, 2026-12-31): modern logo + title +
+/// form directly on the background — no card/popup container
+/// around it, on login and every registration step alike.
+/// Courier/driver already match this.
 class AuthCard extends StatelessWidget {
   const AuthCard({
     super.key,
@@ -36,48 +37,40 @@ class AuthCard extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.page),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: AppRadius.borderXl,
-                border: Border.all(color: context.theme.dividerColor),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (logoSize > 0) ...[
-                    Center(
-                      child: ClipRRect(
-                        borderRadius: AppRadius.borderXl,
-                        child: Image.asset(
-                          'assets/images/logo_ydan_biad.png',
-                          width: logoSize,
-                          height: logoSize,
-                          fit: BoxFit.cover,
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (logoSize > 0) ...[
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: AppRadius.borderXl,
+                      child: Image.asset(
+                        'assets/images/logo_ydan_biad.png',
+                        width: logoSize,
+                        height: logoSize,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  if (onBack != null)
-                    AppHeaderRow(
-                      title: title,
-                      onBack: onBack,
-                      backEnabled: backEnabled,
-                      titleStyle: context.textTheme.headlineMedium,
-                    )
-                  else
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: context.textTheme.headlineMedium,
-                    ),
-                  const SizedBox(height: AppSpacing.xl),
-                  ...children,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
-              ),
+                if (onBack != null)
+                  AppHeaderRow(
+                    title: title,
+                    onBack: onBack,
+                    backEnabled: backEnabled,
+                    titleStyle: context.textTheme.headlineMedium,
+                  )
+                else
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.headlineMedium,
+                  ),
+                const SizedBox(height: AppSpacing.xl),
+                ...children,
+              ],
             ),
           ),
         ),

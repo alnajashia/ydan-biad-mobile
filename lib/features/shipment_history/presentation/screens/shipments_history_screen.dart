@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/arabic_count.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -445,16 +446,18 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                           ? ListView(
                               children: [
                                 SizedBox(
-                                  height: 260,
-                                  child: Center(
-                                    child: Text(
-                                      _incoming &&
-                                              _filter == null &&
-                                              _query.isEmpty
-                                          ? context.l10n.histIncomingEmpty
-                                          : context.l10n.histEmpty,
-                                      style: theme.textTheme.bodyLarge,
-                                    ),
+                                  height: 320,
+                                  child: AppEmptyView(
+                                    // Same package icon as the
+                                    // shipments tab.
+                                    iconAsset:
+                                        'assets/icons/nav/package.svg',
+                                    message:
+                                        _incoming &&
+                                            _filter == null &&
+                                            _query.isEmpty
+                                        ? context.l10n.histIncomingEmpty
+                                        : context.l10n.histEmpty,
                                   ),
                                 ),
                               ],

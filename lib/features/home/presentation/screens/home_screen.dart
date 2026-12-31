@@ -7,6 +7,7 @@ import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../../shipment_lifecycle/presentation/screens/prices_screen.dart';
@@ -446,17 +447,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: AppSpacing.md),
                             ]
                           else
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.xl,
-                              ),
-                              child: Text(
-                                l10n.histEmpty,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
+                            AppEmptyView(
+                              // Same package icon as the
+                              // shipments tab.
+                              iconAsset: 'assets/icons/nav/package.svg',
+                              message: l10n.histEmpty,
                             ),
                         ],
                       ),

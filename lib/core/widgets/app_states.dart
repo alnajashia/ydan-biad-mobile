@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_spacing.dart';
 import 'app_button.dart';
@@ -74,12 +75,17 @@ class AppEmptyView extends StatelessWidget {
     super.key,
     required this.message,
     this.icon = Icons.inbox_outlined,
+    this.iconAsset,
     this.actionLabel,
     this.onAction,
   });
 
   final String message;
   final IconData icon;
+
+  /// SVG asset shown instead of [icon] (e.g. the shipments
+  /// tab's package icon on shipment empty states).
+  final String? iconAsset;
   final String? actionLabel;
   final FutureOr<void> Function()? onAction;
 
@@ -92,7 +98,18 @@ class AppEmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.onSurfaceVariant),
+            if (iconAsset != null)
+              SvgPicture.asset(
+                iconAsset!,
+                width: 64,
+                height: 64,
+                colorFilter: ColorFilter.mode(
+                  theme.colorScheme.onSurfaceVariant,
+                  BlendMode.srcIn,
+                ),
+              )
+            else
+              Icon(icon, size: 56, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: AppSpacing.lg),
             Text(
               message,
