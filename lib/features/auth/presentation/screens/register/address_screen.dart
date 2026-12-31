@@ -7,13 +7,13 @@ import '../../../../../core/services/customer_api_service.dart';
 import '../../../../../core/services/reference_models.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_states.dart';
+import '../../cubit/auth_cubit.dart';
 import '../../cubit/register_cubit.dart';
 import '../../widgets/auth_card.dart';
 import '../../widgets/build_dropdown.dart';
 import '../../widgets/build_input.dart';
 import '../../widgets/form_button.dart';
 import '../../widgets/retry_countdown.dart';
-import 'register_waiting_screen.dart';
 
 /// Registration step 4: city (from `GET /customer/reference/cities`),
 /// district (from the chosen city's districts — the district must
@@ -37,6 +37,10 @@ class _AddressScreenState extends State<AddressScreen>
   );
 
   bool _loading = true;
+
+  /// Account created; signing in automatically to enter the
+  /// normal shell in its disabled pending state.
+  bool _entering = false;
   String? _loadError;
   String? _cityError;
   String? _districtError;
@@ -148,10 +152,20 @@ class _AddressScreenState extends State<AddressScreen>
     if (!mounted) return;
     final state = cubit.state;
     if (state.submission == RegisterSubmission.success) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const RegisterWaitingScreen()),
-        (route) => route.isFirst,
+      // No waiting screen (Ahmed, 2026-12-31): sign in with the
+      // credentials just registered and enter the normal app,
+      // disabled while pending except notifications, the
+      // account-edit request and the saved address. If the
+      // automatic sign-in fails, the root gate is the login
+      // screen and the customer signs in manually.
+      setState(() => _entering = true);
+      final auth = context.read<AuthCubit>();
+      final navigator = Navigator.of(context);
+      await auth.login(
+        phone: state.data.phone,
+        password: state.data.password,
       );
+      navigator.popUntil((route) => route.isFirst);
     } else if (state.submission == RegisterSubmission.failure) {
       if ((state.retryAfterSeconds ?? 0) > 0) {
         // Temporary block: stay on this screen with the live
@@ -195,7 +209,8 @@ class _AddressScreenState extends State<AddressScreen>
     final l10n = context.l10n;
     return BlocBuilder<RegisterCubit, RegisterState>(
       builder: (context, state) {
-        final submitting = state.submission == RegisterSubmission.submitting;
+        final submitting =
+            state.submission == RegisterSubmission.submitting || _entering;
         final retryRemainingSeconds = retryRemaining(
           'register',
           state.data.phone,

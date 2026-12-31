@@ -72,9 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _nameError = _name.text.trim().isEmpty ? l10n.nameRequired : null;
       _phoneError = _phone.text.trim().isEmpty
           ? l10n.phoneRequired
-          : (AppValidators.normalizeYemeniPhone(_phone.text) == null
-                ? l10n.invalidPhone
-                : null);
+          : AppValidators.yemeniPhone(_phone.text);
       _passwordError = _password.text.isEmpty
           ? l10n.passwordRequired
           : (_password.text.length < 8 ? l10n.passwordTooShort : null);

@@ -15,9 +15,9 @@ abstract interface class AuthRepository {
   });
 
   /// POST /register (identity images direct to R2, INT-003) — 201 `{user, message}`, NO
-  /// session: new accounts start pending activation,
-  /// so a successful register leads to the waiting screen;
-  /// signing in opens the shell in its disabled pending state.
+  /// session: new accounts start pending activation; the flow
+  /// signs in automatically and opens the normal shell in its
+  /// disabled pending state (no waiting screen).
   /// Requires the phone-verification token from
   /// [verifyPhoneCode] (Phase 8).
   Future<Result<AppUser>> register(RegistrationData data);

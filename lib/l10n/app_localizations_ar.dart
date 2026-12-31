@@ -42,7 +42,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordTooShort => 'كلمة المرور قصيرة — ٨ أحرف على الأقل';
 
   @override
-  String get invalidPhone => 'رقم هاتف يمني غير صحيح';
+  String get invalidPhone => 'رقم الهاتف غير صحيح';
 
   @override
   String get registerTitle => 'إنشاء حساب';
@@ -160,16 +160,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createAccountButton => 'إنشاء الحساب';
-
-  @override
-  String get waitingTitle => 'حسابك قيد المراجعة';
-
-  @override
-  String get waitingBody =>
-      'تم إنشاء حسابك وهو بانتظار تفعيل مدير النظام. يمكنك تسجيل الدخول الآن ومتابعة إشعاراتك، وسيُفتح التطبيق كاملاً فور تفعيله.';
-
-  @override
-  String get waitingAction => 'العودة إلى تسجيل الدخول';
 
   @override
   String get submitting => 'جارٍ الإرسال...';

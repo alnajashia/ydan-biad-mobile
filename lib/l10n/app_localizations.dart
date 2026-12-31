@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidPhone.
   ///
   /// In ar, this message translates to:
-  /// **'رقم هاتف يمني غير صحيح'**
+  /// **'رقم الهاتف غير صحيح'**
   String get invalidPhone;
 
   /// No description provided for @registerTitle.
@@ -403,24 +403,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إنشاء الحساب'**
   String get createAccountButton;
-
-  /// No description provided for @waitingTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسابك قيد المراجعة'**
-  String get waitingTitle;
-
-  /// No description provided for @waitingBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم إنشاء حسابك وهو بانتظار تفعيل مدير النظام. يمكنك تسجيل الدخول الآن ومتابعة إشعاراتك، وسيُفتح التطبيق كاملاً فور تفعيله.'**
-  String get waitingBody;
-
-  /// No description provided for @waitingAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'العودة إلى تسجيل الدخول'**
-  String get waitingAction;
 
   /// No description provided for @submitting.
   ///

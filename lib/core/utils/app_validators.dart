@@ -79,14 +79,33 @@ abstract final class AppValidators {
     return digits;
   }
 
+  /// Exact plain cause for a bad phone number — never a generic
+  /// "invalid" and never naming the country (the system is local
+  /// by definition).
   static String? yemeniPhone(String? value) {
     if (value == null || value.trim().isEmpty) {
       return _t('أدخل رقم الهاتف', 'Enter the phone number');
     }
-    if (normalizeYemeniPhone(value) == null) {
+    var digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('00967')) digits = digits.substring(5);
+    if (digits.startsWith('967')) digits = digits.substring(3);
+    if (digits.startsWith('0')) digits = digits.substring(1);
+    if (digits.length < 9) {
       return _t(
-        'رقم هاتف يمني غير صحيح (9 أرقام تبدأ بـ 7)',
-        'Invalid Yemeni phone number (9 digits starting with 7)',
+        'رقم الهاتف ناقص، يجب أن يكون 9 أرقام',
+        'The phone number is incomplete; it must be 9 digits',
+      );
+    }
+    if (digits.length > 9) {
+      return _t(
+        'رقم الهاتف أطول من 9 أرقام',
+        'The phone number is longer than 9 digits',
+      );
+    }
+    if (!digits.startsWith('7')) {
+      return _t(
+        'رقم الهاتف يجب أن يبدأ بـ 7',
+        'The phone number must start with 7',
       );
     }
     return null;

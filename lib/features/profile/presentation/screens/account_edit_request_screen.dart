@@ -145,9 +145,8 @@ class _AccountEditRequestScreenState extends State<AccountEditRequestScreen> {
   String? _validate() {
     final l10n = context.l10n;
     if (_name.text.trim().isEmpty) return l10n.nameRequired;
-    if (AppValidators.normalizeYemeniPhone(_phone.text) == null) {
-      return l10n.invalidPhone;
-    }
+    final phoneError = AppValidators.yemeniPhone(_phone.text);
+    if (phoneError != null) return phoneError;
     if (_gender == null) return l10n.genderRequired;
     if (_identityType == null) return l10n.identityTypeRequired;
     if (_identityNumber.text.trim().isEmpty) {

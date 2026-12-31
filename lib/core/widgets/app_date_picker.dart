@@ -61,16 +61,21 @@ Future<DateTime?> showAppDatePicker({
           ),
           todayForegroundColor: const WidgetStatePropertyAll(AppColors.primary),
           todayBorder: const BorderSide(color: AppColors.primary, width: 1.4),
+          // Extra bottom padding lifts OK/Cancel a little away from
+          // the dialog's bottom edge (Ahmed, 2026-12-31) while the
+          // tap target still reaches the edge.
           cancelButtonStyle: TextButton.styleFrom(
             foregroundColor: isDark
                 ? AppColors.textSecondaryDark
                 : AppColors.textSecondary,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             textStyle: base.textTheme.labelLarge?.copyWith(
               fontFamily: AppTextStyles.fontFamily,
             ),
           ),
           confirmButtonStyle: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             textStyle: base.textTheme.labelLarge?.copyWith(
               fontFamily: AppTextStyles.fontFamily,
               fontWeight: FontWeight.w800,
