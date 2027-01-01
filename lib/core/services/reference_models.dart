@@ -83,9 +83,11 @@ class ReferenceCity {
     final districts = rawDistricts is List
         ? rawDistricts
               .whereType<Map>()
-              .map(
-                (e) => ReferenceDistrict.fromJson(Map<String, dynamic>.from(e)),
-              )
+              .map((e) => Map<String, dynamic>.from(e))
+              // Districts are soft-deleted on the server: a deleted
+              // district never reappears in a picker.
+              .where((e) => e['deleted_at'] == null)
+              .map(ReferenceDistrict.fromJson)
               .toList()
         : const <ReferenceDistrict>[];
     return ReferenceCity(
@@ -195,9 +197,7 @@ class ReferenceBranch {
           : json['district_name']?.toString(),
       // Decimal column may arrive as a string; zero = no fee set.
       deliveryPrice: Formatters.positiveDecimal(json['delivery_price']),
-      addressDetails: _textOrNull(
-        json['address_details'] ?? json['address'],
-      ),
+      addressDetails: _textOrNull(json['address_details'] ?? json['address']),
       phone: _textOrNull(json['phone'] ?? json['contact_phone']),
     );
   }

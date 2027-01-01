@@ -173,6 +173,7 @@ class ShipmentDraft extends Equatable {
     String? recipientAltPhone,
     String? pickupBranch,
     int? pickupBranchId,
+    bool clearPickupBranch = false,
     int? receiverBranchDistrictId,
     bool clearReceiverBranchDistrict = false,
     List<Parcel>? parcels,
@@ -199,8 +200,10 @@ class ShipmentDraft extends Equatable {
       recipientName: recipientName ?? this.recipientName,
       recipientPhone: recipientPhone ?? this.recipientPhone,
       recipientAltPhone: recipientAltPhone ?? this.recipientAltPhone,
-      pickupBranch: pickupBranch ?? this.pickupBranch,
-      pickupBranchId: pickupBranchId ?? this.pickupBranchId,
+      pickupBranch: clearPickupBranch ? '' : pickupBranch ?? this.pickupBranch,
+      pickupBranchId: clearPickupBranch
+          ? null
+          : pickupBranchId ?? this.pickupBranchId,
       receiverBranchDistrictId: clearReceiverBranchDistrict
           ? null
           : receiverBranchDistrictId ?? this.receiverBranchDistrictId,

@@ -131,7 +131,7 @@ List<ShipmentJourneyStep> shipmentJourneySteps(
 }
 
 /// The shipment is still with the sender: only then may he edit,
-/// hard-delete or cancel it (Ahmed's delete-vs-cancel rule).
+/// delete or cancel it (Ahmed's delete-vs-cancel rule).
 bool shipmentIsWithCustomer(String rawStatus) => rawStatus == 'awaiting_pickup';
 
 /// A cancelled shipment the sender can reactivate himself.

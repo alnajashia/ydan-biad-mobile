@@ -1055,11 +1055,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shipmentReactivateAction => 'Reactivate shipment';
 
   @override
-  String get shipmentDeleteConfirmTitle => 'Delete permanently?';
+  String get shipmentDeleteConfirmTitle => 'Delete shipment?';
+
+  @override
+  String get permanentDeleteConfirmTitle => 'Delete permanently?';
 
   @override
   String get shipmentDeleteConfirmBody =>
-      'The shipment will be permanently deleted. To only stop it and reactivate later, choose cancel instead.';
+      'The shipment will be deleted and will no longer appear in your account. This cannot be undone from the app. To only stop it and reactivate later, choose cancel instead.';
 
   @override
   String get shipmentCancelConfirmTitle => 'Cancel shipment?';
@@ -1076,7 +1079,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The shipment returns to awaiting pickup and continues its journey.';
 
   @override
-  String get shipmentDeletedMsg => 'Shipment permanently deleted.';
+  String get shipmentDeletedMsg => 'Shipment deleted.';
 
   @override
   String get shipmentCancelledMsg => 'Shipment cancelled';

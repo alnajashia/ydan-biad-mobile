@@ -253,7 +253,7 @@ class _ParcelAccordion extends StatelessWidget {
                       onPressed: () async {
                         final confirmed = await showConfirmDeleteDialog(
                           context,
-                          title: context.l10n.shipmentDeleteConfirmTitle,
+                          title: context.l10n.permanentDeleteConfirmTitle,
                           body: context.l10n.parcelDeleteConfirmBody,
                           confirmLabel: context.l10n.removeParcel,
                         );
