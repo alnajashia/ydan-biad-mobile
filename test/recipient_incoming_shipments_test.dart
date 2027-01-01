@@ -4,6 +4,7 @@
 // with its status. Screenshot (opt-in):
 //   flutter test --dart-define=SCREENSHOTS=true --update-goldens \
 //     test/recipient_incoming_shipments_test.dart
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ydan_biad/core/di/injection.dart';
+import 'package:ydan_biad/core/errors/exceptions.dart';
 import 'package:ydan_biad/core/network/api_client.dart';
 import 'package:ydan_biad/core/services/customer_api_service.dart';
 import 'package:ydan_biad/core/theme/app_theme.dart';
@@ -105,6 +107,16 @@ class _FakeApi extends CustomerApiService {
 
   final List<bool> incomingRequests = [];
 
+  /// Incoming fetch fails (offline) until cleared.
+  bool failIncoming = false;
+
+  /// Incoming fetch succeeds with nothing.
+  bool emptyIncoming = false;
+
+  /// When set, the sent fetch waits on this gate — lets a test
+  /// switch tabs while «المرسلة» is still in flight.
+  Completer<CustomerShipmentsPage>? sentGate;
+
   @override
   Future<CustomerShipmentsPage> getShipments({
     String? status,
@@ -114,6 +126,12 @@ class _FakeApi extends CustomerApiService {
   }) async {
     incomingRequests.add(incoming);
     if (!incoming) {
+      final gate = sentGate;
+      if (gate != null) return gate.future;
+      return const CustomerShipmentsPage(shipments: [], counts: {'all': 0});
+    }
+    if (failIncoming) throw const NoInternetException();
+    if (emptyIncoming) {
       return const CustomerShipmentsPage(shipments: [], counts: {'all': 0});
     }
     return const CustomerShipmentsPage(
@@ -211,6 +229,32 @@ Future<void> _loadFonts() async {
   }
 }
 
+Future<void> _pumpHistory(WidgetTester tester, AuthCubit authCubit) async {
+  tester.view.physicalSize = const Size(900, 1950);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    BlocProvider<AuthCubit>.value(
+      value: authCubit,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.dark,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const ShipmentsHistoryScreen(),
+      ),
+    ),
+  );
+}
+
 void main() {
   late _FakeApi api;
   late AuthCubit authCubit;
@@ -240,29 +284,7 @@ void main() {
   testWidgets('recipient sees his incoming shipment under «الواردة»', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(900, 1950);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      BlocProvider<AuthCubit>.value(
-        value: authCubit,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: ThemeMode.dark,
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const ShipmentsHistoryScreen(),
-        ),
-      ),
-    );
+    await _pumpHistory(tester, authCubit);
     await tester.pumpAndSettle();
 
     // Sent tab first: nothing sent, both tabs visible.
@@ -285,9 +307,90 @@ void main() {
         find.byType(ShipmentsHistoryScreen),
         matchesGoldenFile(
           '${Platform.environment['HOME']}/workspace/'
-          'recipient-shipments-screenshots/incoming-tab.png',
+          'recipient-fix-screenshots/incoming-tab.png',
         ),
       );
     }
+  });
+
+  testWidgets('incoming failure shows the exact error + retry, '
+      'never «لا توجد شحنات واردة»', (tester) async {
+    api.failIncoming = true;
+    await _pumpHistory(tester, authCubit);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الواردة'));
+    await tester.pumpAndSettle();
+
+    // Error state, distinct from empty.
+    expect(find.text('غير متصل بالإنترنت'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    expect(find.text('لا توجد شحنات واردة'), findsNothing);
+
+    if (_screenshots) {
+      await expectLater(
+        find.byType(ShipmentsHistoryScreen),
+        matchesGoldenFile(
+          '${Platform.environment['HOME']}/workspace/'
+          'recipient-fix-screenshots/incoming-error.png',
+        ),
+      );
+    }
+
+    // Retry after recovery loads the incoming shipment.
+    api.failIncoming = false;
+    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.pumpAndSettle();
+    expect(find.text('YB-2026-0042'), findsOneWidget);
+    expect(find.text('غير متصل بالإنترنت'), findsNothing);
+  });
+
+  testWidgets('incoming truly empty shows «لا توجد شحنات واردة», '
+      'no error, no retry', (tester) async {
+    api.emptyIncoming = true;
+    await _pumpHistory(tester, authCubit);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الواردة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لا توجد شحنات واردة'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsNothing);
+    expect(find.text('غير متصل بالإنترنت'), findsNothing);
+  });
+
+  testWidgets('switching to «الواردة» while «المرسلة» is in flight: '
+      'latest tab wins, stale sent response cannot overwrite', (tester) async {
+    api.sentGate = Completer<CustomerShipmentsPage>();
+    await _pumpHistory(tester, authCubit);
+    await tester.pump();
+    // Sent fetch still in flight; switch before it lands.
+    await tester.tap(find.text('الواردة'));
+    await tester.pumpAndSettle();
+    expect(api.incomingRequests, [false, true]);
+    expect(find.text('YB-2026-0042'), findsOneWidget);
+
+    // The stale sent response arrives late with a sent shipment.
+    api.sentGate!.complete(
+      const CustomerShipmentsPage(
+        shipments: [
+          RemoteShipment(
+            id: 7,
+            trackingNumber: 'YB-2026-0007',
+            status: 'awaiting_pickup',
+            recipientName: 'شخص آخر',
+            recipientPhone: '770000001',
+            isRecipient: false,
+            isSender: true,
+          ),
+        ],
+        counts: {'all': 1},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Incoming tab still shows the incoming shipment only.
+    expect(find.text('YB-2026-0042'), findsOneWidget);
+    expect(find.text('YB-2026-0007'), findsNothing);
   });
 }
