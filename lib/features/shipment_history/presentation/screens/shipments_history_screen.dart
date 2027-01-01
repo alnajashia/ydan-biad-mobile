@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/failure_mapper.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/customer_api_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -134,6 +135,18 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   /// recipient never saw his shipments at all).
   bool _incoming = false;
   bool _loading = false;
+
+  /// Exact failure of the latest fetch (null = none). An error
+  /// with no items renders the error view with retry — never
+  /// the empty state, which would claim «لا توجد شحنات واردة»
+  /// when the load simply failed.
+  String? _error;
+
+  /// Latest fetch wins: switching «المرسلة»/«الواردة» (or
+  /// filter/search) while a fetch is in flight starts a new
+  /// generation; a stale response can neither overwrite the
+  /// new tab nor clear its loading state.
+  int _fetchGeneration = 0;
   List<HistoryShipment> _items = const [];
   Map<String, int> _counts = const {};
 
@@ -200,21 +213,30 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
   }
 
   Future<void> _fetch() async {
-    if (!mounted || _loading) return;
+    if (!mounted) return;
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated ||
         authState.user.isPendingActivation ||
         !sl.isRegistered<CustomerApiService>()) {
       return;
     }
-    setState(() => _loading = true);
+    final generation = ++_fetchGeneration;
+    // Snapshot the request: the tab/filter/search may change
+    // while this fetch is in flight.
+    final incoming = _incoming;
+    final filter = _filter;
+    final query = _query;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final page = await sl<CustomerApiService>().getShipments(
-        status: _filter?.apiValue,
-        query: _query,
-        incoming: _incoming,
+        status: filter?.apiValue,
+        query: query,
+        incoming: incoming,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _fetchGeneration) return;
       setState(() {
         _counts = page.counts;
         _items = page.shipments
@@ -234,10 +256,15 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
             )
             .toList();
       });
-    } catch (_) {
-      // Keep existing list on transient error.
+    } catch (e) {
+      if (!mounted || generation != _fetchGeneration) return;
+      // Exact cause in plain words; existing items stay on
+      // screen, an empty list shows this error, not «empty».
+      setState(() => _error = mapExceptionToFailure(e).message);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _fetchGeneration) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -348,6 +375,7 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                             _filter = null;
                             _items = const [];
                             _counts = const {};
+                            _error = null;
                           });
                           _fetch();
                         },
@@ -440,6 +468,8 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
             Expanded(
               child: _loading && _items.isEmpty
                   ? const Center(child: CircularProgressIndicator())
+                  : _error != null && _items.isEmpty
+                  ? AppErrorView(message: _error!, onRetry: _fetch)
                   : RefreshIndicator(
                       onRefresh: _fetch,
                       child: _items.isEmpty
@@ -450,8 +480,7 @@ class ShipmentsHistoryScreenState extends State<ShipmentsHistoryScreen> {
                                   child: AppEmptyView(
                                     // Same package icon as the
                                     // shipments tab.
-                                    iconAsset:
-                                        'assets/icons/nav/package.svg',
+                                    iconAsset: 'assets/icons/nav/package.svg',
                                     message:
                                         _incoming &&
                                             _filter == null &&
@@ -681,24 +710,24 @@ class _ShipmentCard extends StatelessWidget {
                   ),
                   if (showFavorite)
                     IconButton(
-                    icon: favoriteBusy
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(
-                            isFavorite
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
-                            color: isFavorite
-                                ? AppColors.primary
-                                : theme.colorScheme.onSurfaceVariant,
-                            size: 26,
-                          ),
-                    tooltip: context.l10n.histFavorites,
-                    onPressed: favoriteBusy ? null : onToggleFavorite,
-                  ),
+                      icon: favoriteBusy
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              isFavorite
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              color: isFavorite
+                                  ? AppColors.primary
+                                  : theme.colorScheme.onSurfaceVariant,
+                              size: 26,
+                            ),
+                      tooltip: context.l10n.histFavorites,
+                      onPressed: favoriteBusy ? null : onToggleFavorite,
+                    ),
                 ],
               ),
             ],

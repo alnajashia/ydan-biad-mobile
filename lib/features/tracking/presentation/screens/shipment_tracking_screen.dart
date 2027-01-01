@@ -62,6 +62,11 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   _TrackingMode _mode = _TrackingMode.loading;
   bool _loading = false;
+
+  /// Latest load/track wins: a pin change or refresh while a
+  /// load is in flight must not let the stale load overwrite
+  /// the newer result (same race as the history tabs).
+  int _generation = 0;
   String? _searchError;
   RemoteShipment? _single;
   List<RemoteShipment> _pinnedShipments = const [];
@@ -121,12 +126,13 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   Future<void> _load() async {
     if (!mounted) return;
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _searchError = null;
     });
     await _pinStore.load();
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     final authState = context.read<AuthCubit>().state;
     if (authState is! AuthAuthenticated ||
         authState.user.isPendingActivation ||
@@ -150,7 +156,7 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
         // replaced with invented data.
       }
     }
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     if (pinned.isNotEmpty) {
       setState(() {
         _pinnedShipments = pinned;
@@ -162,12 +168,12 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
     try {
       var page = await api.getShipments();
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       // A recipient who sent nothing still tracks his incoming
       // shipments (Ahmed, 2026-12-31).
       if (page.shipments.isEmpty) {
         page = await api.getShipments(incoming: true);
-        if (!mounted) return;
+        if (!mounted || generation != _generation) return;
       }
       if (page.shipments.isEmpty) {
         setState(() {
@@ -179,7 +185,7 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
       final latest = await api.trackShipment(
         page.shipments.first.trackingNumber,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _single = latest;
         _searchCtrl.text = latest.trackingNumber;
@@ -187,7 +193,7 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _mode = _TrackingMode.error;
         _loading = false;
@@ -197,27 +203,30 @@ class ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   Future<void> _track(String trackingNumber) async {
     final code = trackingNumber.trim();
-    if (code.isEmpty || _loading || !sl.isRegistered<CustomerApiService>()) {
+    if (code.isEmpty || !sl.isRegistered<CustomerApiService>()) {
       return;
     }
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _searchError = null;
     });
     try {
       final found = await sl<CustomerApiService>().trackShipment(code);
-      if (mounted) {
+      if (mounted && generation == _generation) {
         setState(() {
           _single = found;
           _mode = _TrackingMode.single;
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && generation == _generation) {
         setState(() => _searchError = context.l10n.trackingNotFound(code));
       }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _generation) {
+        setState(() => _loading = false);
+      }
     }
   }
 
