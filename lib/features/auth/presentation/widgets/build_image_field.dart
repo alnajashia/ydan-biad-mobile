@@ -117,7 +117,7 @@ class BuildImageField extends StatelessWidget {
                         onPressed: () async {
                           final confirmed = await showConfirmDeleteDialog(
                             context,
-                            title: l10n.shipmentDeleteConfirmTitle,
+                            title: l10n.permanentDeleteConfirmTitle,
                             body: l10n.photoDeleteConfirmBody,
                             confirmLabel: l10n.removePhoto,
                           );

@@ -1031,7 +1031,7 @@ class _ShipmentDetailsState extends State<_ShipmentDetails> {
     );
   }
 
-  /// Customer actions per Ahmed's 9 statuses: edit / hard-delete
+  /// Customer actions per Ahmed's 9 statuses: edit / delete
   /// / cancel only while `awaiting_pickup`; reactivate on
   /// `cancelled`; home delivery at the destination branch;
   /// receipt confirmation while out for delivery.

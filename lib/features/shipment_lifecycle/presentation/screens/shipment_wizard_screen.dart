@@ -237,6 +237,26 @@ class _WizardViewState extends State<_WizardView> with WidgetsBindingObserver {
     if (match != null && draft.pickupBranchId != match.id) {
       _cubit.updateDraft(draft.copyWith(pickupBranchId: match.id));
       _loadAvailableDates(match.id);
+      return;
+    }
+    // The chosen delivery branch vanished from the live list
+    // (soft-deleted on the server, 2027-01-01): clear it from
+    // the draft so a deleted branch is never submitted, and
+    // tell the customer exactly to choose another one.
+    if (_branches.isNotEmpty &&
+        draft.pickupBranchId != null &&
+        !_branches.any((b) => b.id == draft.pickupBranchId)) {
+      _cubit.updateDraft(
+        draft.copyWith(
+          clearPickupBranch: true,
+          clearReceiverBranchDistrict: true,
+        ),
+      );
+      if (mounted) {
+        context.showSnackBar(
+          'فرع التسليم الذي اخترته لم يعد متاحاً، اختر فرعاً آخر',
+        );
+      }
     }
   }
 

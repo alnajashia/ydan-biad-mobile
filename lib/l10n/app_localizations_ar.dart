@@ -1037,11 +1037,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shipmentReactivateAction => 'إعادة تفعيل الشحنة';
 
   @override
-  String get shipmentDeleteConfirmTitle => 'حذف نهائي؟';
+  String get shipmentDeleteConfirmTitle => 'حذف الشحنة؟';
+
+  @override
+  String get permanentDeleteConfirmTitle => 'حذف نهائي؟';
 
   @override
   String get shipmentDeleteConfirmBody =>
-      'ستُحذف الشحنة نهائياً ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».';
+      'ستُحذف الشحنة ولن تظهر في حسابك، ولا يمكن التراجع عن ذلك من التطبيق. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».';
 
   @override
   String get shipmentCancelConfirmTitle => 'إلغاء الشحنة؟';
@@ -1058,7 +1061,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ستعود الشحنة إلى حالة «عند المرسل» وتستكمل رحلتها.';
 
   @override
-  String get shipmentDeletedMsg => 'تم حذف الشحنة نهائياً.';
+  String get shipmentDeletedMsg => 'تم حذف الشحنة.';
 
   @override
   String get shipmentCancelledMsg => 'تم إلغاء الشحنة';

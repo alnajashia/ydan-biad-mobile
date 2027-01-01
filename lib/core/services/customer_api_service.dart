@@ -425,7 +425,9 @@ class CustomerDashboardData {
     final latest = rawLatest is List
         ? rawLatest
               .whereType<Map>()
-              .map((e) => RemoteShipment.fromJson(Map<String, dynamic>.from(e)))
+              .map((e) => Map<String, dynamic>.from(e))
+              .where((e) => e['deleted_at'] == null)
+              .map(RemoteShipment.fromJson)
               .toList()
         : const <RemoteShipment>[];
     int stat(String key) => (stats[key] as num?)?.toInt() ?? 0;
@@ -852,6 +854,13 @@ class CustomerApiService {
     (m) => ParcelTypeRef.fromJson(m),
   );
 
+  /// Reference rows (cities, branches, prices, parcel types) are
+  /// soft-deleted on the server: a deleted row must never reach a
+  /// picker/list again, even if a payload or an old cached copy
+  /// still carries it with `deleted_at` set.
+  static bool _isDeletedRow(Map<String, dynamic> row) =>
+      row['deleted_at'] != null;
+
   List<Map<String, dynamic>> _dataList(Object? raw) {
     final map = _asMap(raw);
     final list = map['data'];
@@ -859,6 +868,7 @@ class CustomerApiService {
     return list
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
+        .where((e) => !_isDeletedRow(e))
         .toList();
   }
 
@@ -886,7 +896,9 @@ class CustomerApiService {
     if (items is! List) return const [];
     return items
         .whereType<Map>()
-        .map((e) => fromJson(Map<String, dynamic>.from(e)))
+        .map((e) => Map<String, dynamic>.from(e))
+        .where((e) => !_isDeletedRow(e))
+        .map(fromJson)
         .toList();
   }
 
@@ -1207,10 +1219,12 @@ class CustomerApiService {
         final shipments = rawList is List
             ? rawList
                   .whereType<Map>()
-                  .map(
-                    (e) =>
-                        RemoteShipment.fromJson(Map<String, dynamic>.from(e)),
-                  )
+                  .map((e) => Map<String, dynamic>.from(e))
+                  // Shipments are soft-deleted on the server: a
+                  // deleted shipment never reappears in a list,
+                  // search result or count surface here.
+                  .where((e) => !_isDeletedRow(e))
+                  .map(RemoteShipment.fromJson)
                   .toList()
             : const <RemoteShipment>[];
         final counts = <String, int>{};
@@ -1360,8 +1374,8 @@ class CustomerApiService {
     return _shipmentFrom(raw);
   }
 
-  /// Sender hard delete while `awaiting_pickup` (Ahmed's rule:
-  /// delete removes the row; cancel only changes the status).
+  /// Sender delete (soft delete on the server) while `awaiting_pickup` (Ahmed's rule:
+  /// the shipment leaves every list; cancel only changes the status).
   Future<void> deleteShipment(int shipmentId) async {
     await _client.delete(ApiEndpoints.customerShipmentById(shipmentId));
     await _invalidateShipments();

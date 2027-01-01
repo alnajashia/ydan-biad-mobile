@@ -2075,13 +2075,19 @@ abstract class AppLocalizations {
   /// No description provided for @shipmentDeleteConfirmTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حذف نهائي؟'**
+  /// **'حذف الشحنة؟'**
   String get shipmentDeleteConfirmTitle;
+
+  /// No description provided for @permanentDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي؟'**
+  String get permanentDeleteConfirmTitle;
 
   /// No description provided for @shipmentDeleteConfirmBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستُحذف الشحنة نهائياً ولا يمكن التراجع عن ذلك. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».'**
+  /// **'ستُحذف الشحنة ولن تظهر في حسابك، ولا يمكن التراجع عن ذلك من التطبيق. إن أردت إيقافها فقط مع إمكانية إعادة تفعيلها فاختر «إلغاء الشحنة».'**
   String get shipmentDeleteConfirmBody;
 
   /// No description provided for @shipmentCancelConfirmTitle.
@@ -2111,7 +2117,7 @@ abstract class AppLocalizations {
   /// No description provided for @shipmentDeletedMsg.
   ///
   /// In ar, this message translates to:
-  /// **'تم حذف الشحنة نهائياً.'**
+  /// **'تم حذف الشحنة.'**
   String get shipmentDeletedMsg;
 
   /// No description provided for @shipmentCancelledMsg.
